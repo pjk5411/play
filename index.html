@@ -486,7 +486,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
       <h2 id="islTitle"></h2>
       <div class="pill" style="background:#fff;border-radius:99px;padding:6px 12px;font-size:19px">⭐ <span id="iStar">0</span></div>
     </div>
-    <div class="spath" id="stage"></div>
+    <div class="spath" id="islStage"></div>
     <div class="gsheet-bg" id="gsheetBg"></div>
     <div class="gsheet" id="gsheet" role="dialog" aria-modal="true"></div>
   </section>
@@ -1421,7 +1421,7 @@ function stageCurve(P) {
 }
 
 function renderStage(id, intro) {
-  const stage = $('#stage'), th = STAGE_THEME[id] || STAGE_THEME.num;
+  const stage = $('#islStage'), th = STAGE_THEME[id] || STAGE_THEME.num;
   const games = GAMES.filter(g => g.isl === id), N = games.length;
   const W = stage.clientWidth || innerWidth, H = stage.clientHeight || innerHeight - 70;
   const horiz = W > H * 1.15;
@@ -1501,14 +1501,14 @@ function renderStage(id, intro) {
 }
 
 function stageTap(g, i, node) {
-  const s = $('#stage')._st; if (!s) return;
+  const s = $('#islStage')._st; if (!s) return;
   if (!isOpen(g)) {
     SFX.locked(); node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake');
     say(`별을 모두 ${g.need}개 모으면 열려요! 지금은 ${totalStars()}개예요.`); toast(`🔒 별 ${g.need}개 모으면 열려요`); return;
   }
   SFX.pop();
   if (s.here !== i) {
-    const prev = $$('#stage .snode')[s.here]; if (prev) prev.classList.remove('here');
+    const prev = $$('#islStage .snode')[s.here]; if (prev) prev.classList.remove('here');
     node.classList.add('here'); s.here = i; stagePosSet(s.id, g.id);
     const [x, y] = s.pts[i];
     s.charEl.classList.remove('hop'); void s.charEl.offsetWidth; s.charEl.classList.add('hop');
