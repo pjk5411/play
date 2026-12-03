@@ -1690,7 +1690,7 @@ function balloonGame(words) {
       const el = h(`<button class="balloon" style="--bc:${c};background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.86),rgba(255,255,255,0) 46%),${c}">${w}</button>`);
       const half = Math.min(54, Math.max(34, W / picks.length * .42));
       const x = Math.max(half + 4, Math.min(W - half - 4, slot * (k + .5) + rand(-slot * .13, slot * .13)));
-      const o = { el, w, target: w === target, x, y: -rand(16, 110), sp: rand(32, 46), seed: Math.random() * 9 };
+      const o = { el, w, target: w === target, x, y: rand(-90, Math.round(H * .72)), sp: rand(32, 46), seed: Math.random() * 9 };
       el.style.left = o.x + 'px'; el.style.bottom = o.y + 'px';
       el.onclick = () => (o.target ? hitOk(o) : hitNo(o));
       list.push(o); stage.appendChild(el);
