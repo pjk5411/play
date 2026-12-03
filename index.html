@@ -282,6 +282,18 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .shw-peek{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle,rgba(43,32,70,0) 0 4.6%,#1d1533 5.6%);background-size:300% 300%;animation:shPeek 5.5s ease-in-out infinite alternate;transition:opacity .5s}
 @keyframes shPeek{0%{background-position:36% 38%}20%{background-position:64% 36%}40%{background-position:58% 62%}60%{background-position:40% 64%}80%{background-position:50% 48%}100%{background-position:62% 52%}}
 .shw.reveal .shw-peek{opacity:0}
+.shw-cover{position:absolute;inset:0;z-index:2;background:#1d1533;transition:opacity .5s}
+.shw-cover.on{background:radial-gradient(circle at var(--x) var(--y),rgba(29,21,51,0) 0 17px,#1d1533 20px)}
+.shw.reveal .shw-cover{opacity:0}
+.shw-cnt{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);z-index:3;color:#fff;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 14px;font-size:clamp(15px,4vw,20px);white-space:nowrap;pointer-events:none}
+.shw.reveal .shw-cnt{opacity:0}
+.shw-t{position:absolute;left:50%;top:50%;font-size:min(26vw,108px);line-height:1;filter:brightness(0);transition:filter .6s}
+.shw.reveal .shw-t{filter:none}
+.shw.puz{border-radius:22px;container-type:inline-size;display:grid;place-items:stretch;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);background:#ffe7a8}
+.pz{position:relative;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);background:radial-gradient(circle,#fffbe6,#ffe7a8)}
+.pz-in{position:absolute;width:100cqw;height:100cqw;display:grid;place-items:center}
+.pz-in span{display:block;font-size:66cqw;line-height:1;filter:brightness(0);transition:filter .6s}
+.shw.puz.reveal .pz-in span{filter:none}
 
 /* ---------- ESCAPE ---------- */
 .esc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;width:100%;max-width:900px;padding-bottom:70px}
@@ -2208,24 +2220,31 @@ function runQuiz(cfg) {
     const vis = h(`<div class="qvisual"></div>`); if (q.visual) { typeof q.visual === 'string' ? vis.innerHTML = q.visual : vis.appendChild(q.visual); } body.appendChild(vis);
     const ch = h(`<div class="choices"></div>`); body.appendChild(ch);
     let done = false; const opts = shuffle(q.choices.map(String));
-    if (!opts.includes(String(q.answer))) opts[0] = String(q.answer);
+    const multi = Array.isArray(q.answer), ansSet = (multi ? q.answer : [q.answer]).map(String); let picked = 0;
+    if (!multi && !opts.includes(String(q.answer))) opts[0] = String(q.answer);
     shuffle(opts).forEach(o => {
       const b = h(`<button class="choice ${q.en ? 'en' : ''}">${q.label ? q.label(o) : o}</button>`); b.dataset.v = o;
       b.onclick = () => {
         if (done) return;
-        if (String(o) === String(q.answer)) {
+        if (multi && ansSet.includes(String(o))) {
+          if (b.classList.contains('ok')) return;
+          b.classList.add('ok'); picked++;
+          if (picked < ansSet.length) { SFX.coin(); q.onPart && q.onPart(o); return; }
+          done = true; stopTimer(); good(b, { silent: !!q.onRight });
+          q.onRight && q.onRight(); i++; setTimeout(next, q.wait || 1100);
+        } else if (!multi && String(o) === String(q.answer)) {
           done = true; stopTimer(); good(b, { silent: !!q.onRight });
           q.onRight && q.onRight(); i++; setTimeout(next, q.wait || 1100);
         } else {
           bad(b); q.onWrong && q.onWrong();
-          if (cfg.oneTry) { done = true; stopTimer(); $$('.choice', ch).forEach(x => { if (x.dataset.v === String(q.answer)) x.classList.add('ok'); }); i++; setTimeout(next, 1500); }
+          if (cfg.oneTry) { done = true; stopTimer(); $$('.choice', ch).forEach(x => { if (ansSet.includes(x.dataset.v)) x.classList.add('ok'); }); i++; setTimeout(next, 1500); }
         }
       };
       ch.appendChild(b);
     });
     const speak = () => q.say && (q.sayLang ? say(q.say, q.sayLang, true) : say(q.say));
     setRepeat(speak); speak();
-    startTimer(cfg.time || 15, () => { if (done) return; done = true; bad(null, { msg: '시간이 다 됐어요!' }); $$('.choice', ch).forEach(x => { if (x.dataset.v === String(q.answer)) x.classList.add('ok'); }); i++; setTimeout(next, 1500); });
+    startTimer(q.time || cfg.time || 15, () => { if (done) return; done = true; bad(null, { msg: '시간이 다 됐어요!' }); $$('.choice', ch).forEach(x => { if (ansSet.includes(x.dataset.v)) x.classList.add('ok'); }); i++; setTimeout(next, 1500); });
   };
   next();
 }
@@ -2939,24 +2958,49 @@ regGame({
     runQuiz({
       n: 8, time: 15, gen(i) {
         const pool = SHADOWS.filter(x => !used.has(x[1])), a = pick(pool); used.add(a[1]);
-        // 1~3번: 뒤집히거나 기운 그림자를 확대해 일부만 / 4~8번: 깜깜한 화면 속 작은 손전등 구멍으로만 (닮은 동물 보기)
-        const stage = i < 3 ? 1 : 2;
-        const grp = SHADOW_GROUPS.find(g => g.includes(a[1])) || [];
-        const near = shuffle(SHADOWS.filter(x => x[1] !== a[1] && grp.includes(x[1])));
-        const others = [...near, ...shuffle(SHADOWS.filter(x => x[1] !== a[1] && !grp.includes(x[1])))].slice(0, 3);
+        // 1~3번 확대 일부 · 4~5번 작은 손전등 · 6번 터치 엿보기 3번 · 7번 8조각 퍼즐 · 8번 세 마리 겹친 그림자
+        const mode = i < 3 ? 'zoom' : i < 5 ? 'peek' : i === 5 ? 'tap' : i === 6 ? 'puzzle' : 'triple';
         const byName = Object.fromEntries(SHADOWS.map(x => [x[1], x[0]]));
+        const nearOf = (b, n, ex) => { const grp = SHADOW_GROUPS.find(g => g.includes(b[1])) || []; return [...shuffle(SHADOWS.filter(x => !ex.includes(x[1]) && grp.includes(x[1]))), ...shuffle(SHADOWS.filter(x => !ex.includes(x[1]) && !grp.includes(x[1])))].slice(0, n); };
         const flip = Math.random() < .5 ? -1 : 1;
-        const tf = stage === 1 ? `transform:scaleX(${flip}) rotate(${pick([-30, -18, 18, 30, 180])}deg) scale(2.2) translate(${pick([-16, 16])}%, ${pick([-14, 14])}%);`
-          : `transform:scaleX(${flip}) scale(1.1);`;
-        const vis = h(`<div class="shw ${stage ? 'tricky' : ''}"><div class="shw-spot"></div><span class="shw-a" style="${tf}">${a[0]}</span>${stage === 2 ? '<div class="shw-peek"></div>' : ''}</div>`);
-        const pr = ['이 그림자는 누구일까?', '🔍 그림자가 조금만 보여요! 누구일까?', '🔦 손전등으로 살짝! 누구일까?'][stage];
-        return {
+        const label = o => `<span style="font-size:1.9em;line-height:1.05">${byName[o]}</span><br><span style="font-size:.75em">${o}</span>`;
+        let vis, pr, answer = a[1], choices, time, extra = {};
+        if (mode === 'triple') {
+          const b = pick(SHADOWS.filter(x => !used.has(x[1]))); used.add(b[1]);
+          const c = pick(SHADOWS.filter(x => !used.has(x[1]))); used.add(c[1]);
+          const three = [a, b, c], pos = shuffle([[-20, -14], [18, -10], [0, 16]]);
+          vis = h(`<div class="shw tricky"><div class="shw-spot"></div>${three.map((x, k) => `<span class="shw-t" style="transform:translate(calc(-50% + ${pos[k][0]}%), calc(-50% + ${pos[k][1]}%)) scaleX(${pick([-1, 1])})">${x[0]}</span>`).join('')}</div>`);
+          pr = '👀 그림자 세 마리가 겹쳐 있어요! 세 친구를 모두 찾아요';
+          answer = three.map(x => x[1]); choices = [...answer, ...nearOf(a, 3, answer).map(x => x[1])]; time = 30;
+          extra = { onPart: o => say(`${o} 찾았다! 또 누가 있을까요?`), onRight: () => { vis.classList.add('reveal'); SFX.magic(); say(`딩동댕! ${answer.join(', ')}!`); } };
+        } else if (mode === 'puzzle') {
+          let perm; do { perm = shuffle([0, 1, 2, 3, 4, 5, 6, 7]); } while (perm.every((v, k) => v === k));
+          vis = h(`<div class="shw puz">${perm.map(src => `<div class="pz" data-src="${src}"><div class="pz-in" style="left:${-(src % 4) * 25}cqw;top:${-Math.floor(src / 4) * 50}cqw"><span style="transform:scaleX(${flip})">${a[0]}</span></div></div>`).join('')}</div>`);
+          pr = '🧩 그림자 조각이 뒤죽박죽! 누구일까?'; time = 25;
+          extra = { onRight: () => { $$('.pz', vis).forEach(t => t.style.order = t.dataset.src); vis.classList.add('reveal'); SFX.magic(); say(`딩동댕! ${a[1]}! ${a[2]}`); } };
+        } else if (mode === 'tap') {
+          vis = h(`<div class="shw tricky"><div class="shw-spot"></div><span class="shw-a" style="transform:scaleX(${flip}) scale(1.15)">${a[0]}</span><div class="shw-cover"></div><div class="shw-cnt">👆 3번 엿보기</div></div>`);
+          let left = 3; const cover = $('.shw-cover', vis), cnt = $('.shw-cnt', vis);
+          vis.addEventListener('pointerdown', e => {
+            if (left <= 0 || vis.classList.contains('reveal')) return;
+            const r = vis.getBoundingClientRect(); left--;
+            cover.style.setProperty('--x', (e.clientX - r.left) + 'px'); cover.style.setProperty('--y', (e.clientY - r.top) + 'px');
+            cover.classList.add('on'); SFX.scan(); setTimeout(() => cover.classList.remove('on'), 500);
+            cnt.textContent = left ? `👆 ${left}번 남았어요` : '이제 골라요!';
+          });
+          pr = '👆 깜깜해요! 세 번만 톡 눌러 엿보기'; time = 25;
+        } else {
+          const tf = mode === 'zoom' ? `transform:scaleX(${flip}) rotate(${pick([-30, -18, 18, 30, 180])}deg) scale(2.2) translate(${pick([-16, 16])}%, ${pick([-14, 14])}%);` : `transform:scaleX(${flip}) scale(1.1);`;
+          vis = h(`<div class="shw tricky"><div class="shw-spot"></div><span class="shw-a" style="${tf}">${a[0]}</span>${mode === 'peek' ? '<div class="shw-peek"></div>' : ''}</div>`);
+          pr = mode === 'zoom' ? '🔍 그림자가 조금만 보여요! 누구일까?' : '🔦 손전등으로 살짝! 누구일까?';
+        }
+        if (!choices) choices = [a[1], ...nearOf(a, 3, [a[1]]).map(x => x[1])];
+        return Object.assign({
           prompt: pr, visual: vis, say: pr.replace(/^[^가-힣]+/, '').replace('누구일까?', '누구일까요?'),
-          choices: [a[1], ...others.map(x => x[1])], answer: a[1], wait: 1700,
-          label: o => `<span style="font-size:1.9em;line-height:1.05">${byName[o]}</span><br><span style="font-size:.75em">${o}</span>`,
+          choices, answer, wait: 1800, time, label,
           onRight: () => { vis.classList.add('reveal'); SFX.magic(); say(`딩동댕! ${a[1]}! ${a[2]}`); },
-          onWrong: () => say(`힌트! ${a[2]}`),
-        };
+          onWrong: () => say(mode === 'triple' ? '아니에요! 다시 찾아봐요.' : `힌트! ${a[2]}`),
+        }, extra);
       }
     });
   }
