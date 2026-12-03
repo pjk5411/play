@@ -46,6 +46,9 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .avatar .acc.face{top:.22em;left:50%;transform:translateX(-50%);font-size:.42em}
 .avatar .acc.hand{bottom:-.05em;right:-.32em;font-size:.45em;transform:rotate(15deg)}
 .avatar .acc.back{z-index:1;top:.05em;left:50%;transform:translateX(-50%);font-size:.95em;opacity:.9}
+.avatar .acc.cheek{top:2.55em;font-size:.2em;z-index:3}
+.avatar .acc.cheek.l{left:.55em}.avatar .acc.cheek.r{right:.55em}
+.avatar .acc.pet{z-index:3;bottom:-.08em;left:-.48em;font-size:.42em;animation:bob 1.6s ease-in-out infinite}
 .avatar.happy{animation:hop .5s ease 2}
 .avatar.sad{animation:shake .4s ease}
 .avatar.idle{animation:bob 2.4s ease-in-out infinite}
@@ -148,7 +151,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .tile.dim{opacity:.45}
 .tile .cost{font-size:15px;color:#c98a00}
 .tabs{display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
-.tab{padding:8px 14px;border-radius:999px;background:#f0f0f5;font-size:17px}
+.tab{padding:8px 12px;border-radius:999px;background:#f0f0f5;font-size:16px}
 .tab.on{background:var(--purple);color:#fff}
 .set-row{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:2px dashed #eee;font-size:20px}
 .toggle{width:64px;height:36px;border-radius:99px;background:#ccc;position:relative;transition:background .2s}
@@ -545,25 +548,61 @@ const CHARS = [
   { id: 'dino', e: `<svg class="dino" viewBox="0 0 100 100" aria-label="아기 공룡"><path d="M30 26 L38 8 L46 24 Z M46 22 L55 4 L63 22 Z M62 24 L72 10 L76 30 Z" fill="#ff9f1c"/><ellipse cx="50" cy="56" rx="41" ry="37" fill="#7ed957"/><ellipse cx="50" cy="56" rx="41" ry="37" fill="none" stroke="#4caf50" stroke-width="3"/><ellipse cx="50" cy="72" rx="25" ry="15" fill="#c8f7a6"/><circle cx="34" cy="47" r="7.5" fill="#2b2d42"/><circle cx="66" cy="47" r="7.5" fill="#2b2d42"/><circle cx="36.5" cy="44.5" r="2.6" fill="#fff"/><circle cx="68.5" cy="44.5" r="2.6" fill="#fff"/><ellipse cx="22" cy="62" rx="6" ry="4" fill="#ff8fb1" opacity=".7"/><ellipse cx="78" cy="62" rx="6" ry="4" fill="#ff8fb1" opacity=".7"/><circle cx="43" cy="66" r="2" fill="#4caf50"/><circle cx="57" cy="66" r="2" fill="#4caf50"/><path d="M40 76 Q50 84 60 76" stroke="#2b2d42" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`, n: '아기 공룡' },
 ];
 const ITEMS = [
+  // 머리
   { id: 'ribbon', slot: 'head', e: '🎀', n: '리본', cost: 10 },
   { id: 'flower', slot: 'head', e: '🌸', n: '꽃핀', cost: 10 },
+  { id: 'berry', slot: 'head', e: '🍓', n: '딸기 핀', cost: 12 },
+  { id: 'sunflower', slot: 'head', e: '🌻', n: '해바라기', cost: 12 },
   { id: 'cap', slot: 'head', e: '🧢', n: '탐험 모자', cost: 15 },
+  { id: 'straw', slot: 'head', e: '👒', n: '밀짚모자', cost: 18 },
   { id: 'tophat', slot: 'head', e: '🎩', n: '탐정 모자', cost: 20 },
-  { id: 'crown', slot: 'head', e: '👑', n: '왕관', cost: 35 },
+  { id: 'grad', slot: 'head', e: '🎓', n: '박사 모자', cost: 25 },
+  { id: 'rescue', slot: 'head', e: '⛑️', n: '구조대 모자', cost: 25 },
+  { id: 'crown', slot: 'head', e: '👑', n: '왕관', cost: 40 },
+  // 얼굴
   { id: 'glasses', slot: 'face', e: '👓', n: '동그란 안경', cost: 10 },
   { id: 'sun', slot: 'face', e: '🕶️', n: '선글라스', cost: 15 },
+  { id: 'goggle', slot: 'face', e: '🥽', n: '물안경', cost: 18 },
+  // 볼 스티커 (양쪽)
+  { id: 'chHeart', slot: 'cheek', e: '💗', n: '하트 볼', cost: 8 },
+  { id: 'chStar', slot: 'cheek', e: '⭐', n: '별 볼', cost: 8 },
+  { id: 'chFlower', slot: 'cheek', e: '🌼', n: '꽃 볼', cost: 10 },
+  { id: 'chClover', slot: 'cheek', e: '🍀', n: '클로버 볼', cost: 12 },
+  // 손
   { id: 'balloon', slot: 'hand', e: '🎈', n: '풍선', cost: 10 },
+  { id: 'lolli', slot: 'hand', e: '🍭', n: '막대사탕', cost: 10 },
+  { id: 'icecream', slot: 'hand', e: '🍦', n: '아이스크림', cost: 12 },
+  { id: 'rose', slot: 'hand', e: '🌹', n: '장미꽃', cost: 12 },
   { id: 'magnifier', slot: 'hand', e: '🔍', n: '돋보기', cost: 15 },
+  { id: 'ball', slot: 'hand', e: '⚽', n: '축구공', cost: 15 },
+  { id: 'teddy', slot: 'hand', e: '🧸', n: '곰 인형', cost: 18 },
   { id: 'star', slot: 'hand', e: '🌟', n: '반짝별', cost: 20 },
+  { id: 'guitar', slot: 'hand', e: '🎸', n: '기타', cost: 25 },
   { id: 'wand', slot: 'hand', e: '🪄', n: '요술봉', cost: 25 },
+  { id: 'trophy', slot: 'hand', e: '🏆', n: '트로피', cost: 50 },
+  // 등·배경
+  { id: 'cloud', slot: 'back', e: '☁️', n: '뭉게구름', cost: 15 },
+  { id: 'snow', slot: 'back', e: '❄️', n: '눈송이', cost: 20 },
+  { id: 'moon', slot: 'back', e: '🌙', n: '달님', cost: 25 },
   { id: 'wings', slot: 'back', e: '🦋', n: '나비 날개', cost: 30 },
+  { id: 'fire', slot: 'back', e: '🔥', n: '불꽃', cost: 30 },
+  { id: 'glow', slot: 'back', e: '🌟', n: '별빛', cost: 35 },
   { id: 'rainbow', slot: 'back', e: '🌈', n: '무지개', cost: 40 },
+  // 친구 (옆에 따라다녀요)
+  { id: 'petChick', slot: 'pet', e: '🐥', n: '병아리', cost: 20 },
+  { id: 'petDog', slot: 'pet', e: '🐶', n: '강아지', cost: 25 },
+  { id: 'petCat', slot: 'pet', e: '🐱', n: '아기 고양이', cost: 25 },
+  { id: 'petTurtle', slot: 'pet', e: '🐢', n: '거북이', cost: 25 },
+  { id: 'petPenguin', slot: 'pet', e: '🐧', n: '펭귄', cost: 30 },
+  { id: 'petFox', slot: 'pet', e: '🦊', n: '여우', cost: 30 },
+  { id: 'petUnicorn', slot: 'pet', e: '🦄', n: '유니콘', cost: 45 },
+  { id: 'petDragon', slot: 'pet', e: '🐉', n: '아기 용', cost: 60 },
 ];
-const SLOTS = [['head', '머리'], ['face', '얼굴'], ['hand', '손'], ['back', '등']];
+const SLOTS = [['head', '머리'], ['face', '얼굴'], ['cheek', '볼'], ['hand', '손'], ['back', '등·배경'], ['pet', '친구']];
 function avatarHTML(size = 56, cls = '', charId = S.char, equip = S.equip) {
   const c = CHARS.find(c => c.id === charId) || CHARS[0];
   let acc = '';
-  for (const [slot] of SLOTS) { const it = ITEMS.find(i => i.id === equip[slot]); if (it) acc += `<span class="acc ${slot}">${it.e}</span>`; }
+  for (const [slot] of SLOTS) { const it = ITEMS.find(i => i.id === equip[slot]); if (!it) continue; if (slot === 'cheek') acc += `<span class="acc cheek l">${it.e}</span><span class="acc cheek r">${it.e}</span>`; else acc += `<span class="acc ${slot}">${it.e}</span>`; }
   return `<span class="avatar ${cls}" style="font-size:${size}px"><span class="base">${c.e}</span>${acc}</span>`;
 }
 function refreshHUD() {
@@ -629,8 +668,10 @@ function openShop() {
     <div id="shopConfirm" style="display:none;text-align:center;background:#fff7d6;border:3px dashed #f0b400;border-radius:18px;padding:12px;margin-bottom:12px"></div>
     <div class="tabs">${SLOTS.map(([k, n]) => `<button class="tab" data-t="${k}">${n}</button>`).join('')}</div>
     <div class="grid3" id="shopGrid"></div>
-    <div class="row"><button class="bigbtn alt" id="chChange">🔄 친구 바꾸기</button></div>`, p => {
+    <div class="row"><button class="bigbtn alt" id="unAll" style="font-size:18px">🧺 모두 벗기</button><button class="bigbtn alt" id="chChange" style="font-size:18px">🔄 캐릭터 바꾸기</button></div>
+    <p style="text-align:center;font-size:15px;color:#999">모은 아이템 ${S.owned.length} / ${ITEMS.length}</p>`, p => {
     $$('.tab', p).forEach(t => t.onclick = () => { tab = t.dataset.t; trying = null; SFX.tap(); render(p); });
+    $('#unAll', p).onclick = () => { S.equip = {}; trying = null; save(); refreshHUD(); SFX.whoosh(); render(p); };
     $('#chChange', p).onclick = () => { closeModal(); openCharSelect(); };
     render(p);
   });
@@ -692,6 +733,8 @@ const BADGES = [
   { id: 'star100', e: '🌌', n: '별 대왕', d: '별을 모두 100개 모았어요', test: () => totalStars() >= 100 },
   { id: 'coupon', e: '🎟️', n: '첫 쿠폰', d: '아빠 쿠폰을 처음 받았어요', test: () => S.myCoupons.length >= 1 },
   { id: 'fashion', e: '👗', n: '멋쟁이', d: '꾸미기 아이템 5개', test: () => S.owned.length >= 5 },
+  { id: 'fashion2', e: '💃', n: '패션왕', d: '꾸미기 아이템 15개', test: () => S.owned.length >= 15 },
+  { id: 'petlover', e: '🐾', n: '동물 친구', d: '친구 3마리 모으기', test: () => ITEMS.filter(i => i.slot === 'pet' && S.owned.includes(i.id)).length >= 3 },
 ];
 function escCount() { return GAMES.filter(g => g.isl === 'esc' && S.best[g.id]).length; }
 function islandAllPlayed(isl) { return GAMES.filter(g => g.isl === isl).every(g => S.best[g.id] || S.plays[g.id]); }
