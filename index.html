@@ -39,7 +39,8 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 
 /* ---------- Avatar ---------- */
 .avatar{position:relative;display:inline-grid;place-items:center;line-height:1}
-.avatar .base{font-size:1em;position:relative;z-index:2}
+.avatar .base{font-size:1em;position:relative;z-index:2;display:inline-block;line-height:1}
+.avatar .base svg.dino{width:1.15em;height:1.15em;display:block;margin:-.08em}
 .avatar .acc{position:absolute;z-index:3;line-height:1}
 .avatar .acc.head{top:-.42em;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:.55em}
 .avatar .acc.face{top:.22em;left:50%;transform:translateX(-50%);font-size:.42em}
@@ -519,7 +520,7 @@ const CHARS = [
   { id: 'rabbit', e: '🐰', n: '아기 토끼' },
   { id: 'cat', e: '🐱', n: '고양이 탐정', gift: 'magnifier' },
   { id: 'bear', e: '🐻', n: '꼬마 곰' },
-  { id: 'dino', e: '🦖', n: '아기 공룡' },
+  { id: 'dino', e: `<svg class="dino" viewBox="0 0 100 100" aria-label="아기 공룡"><path d="M30 26 L38 8 L46 24 Z M46 22 L55 4 L63 22 Z M62 24 L72 10 L76 30 Z" fill="#ff9f1c"/><ellipse cx="50" cy="56" rx="41" ry="37" fill="#7ed957"/><ellipse cx="50" cy="56" rx="41" ry="37" fill="none" stroke="#4caf50" stroke-width="3"/><ellipse cx="50" cy="72" rx="25" ry="15" fill="#c8f7a6"/><circle cx="34" cy="47" r="7.5" fill="#2b2d42"/><circle cx="66" cy="47" r="7.5" fill="#2b2d42"/><circle cx="36.5" cy="44.5" r="2.6" fill="#fff"/><circle cx="68.5" cy="44.5" r="2.6" fill="#fff"/><ellipse cx="22" cy="62" rx="6" ry="4" fill="#ff8fb1" opacity=".7"/><ellipse cx="78" cy="62" rx="6" ry="4" fill="#ff8fb1" opacity=".7"/><circle cx="43" cy="66" r="2" fill="#4caf50"/><circle cx="57" cy="66" r="2" fill="#4caf50"/><path d="M40 76 Q50 84 60 76" stroke="#2b2d42" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`, n: '아기 공룡' },
 ];
 const ITEMS = [
   { id: 'ribbon', slot: 'head', e: '🎀', n: '리본', cost: 10 },
@@ -567,35 +568,51 @@ function openCharSelect(first) {
 }
 
 function openShop() {
-  let tab = 'head';
+  let tab = 'head', trying = null;
   const render = p => {
-    $('#shopPrev', p).innerHTML = avatarHTML(96, 'idle');
+    const eq = trying ? { ...S.equip, [trying.slot]: trying.id } : S.equip;
+    $('#shopPrev', p).innerHTML = avatarHTML(96, 'idle', S.char, eq);
     $('#shopCoin', p).textContent = S.coins;
     $$('.tab', p).forEach(t => t.classList.toggle('on', t.dataset.t === tab));
+    const cf = $('#shopConfirm', p);
+    if (trying) {
+      const it = trying, can = S.coins >= it.cost;
+      cf.style.display = '';
+      cf.innerHTML = can
+        ? `<div style="font-size:21px;margin-bottom:10px">${it.e} <b>${it.n}</b>을(를) 🪙 ${it.cost}개로 살까요?<br><small style="color:#888">사면 코인이 ${S.coins - it.cost}개 남아요</small></div><div class="row" style="margin-top:0"><button class="bigbtn" id="buyYes">네, 살래요!</button><button class="bigbtn alt" id="buyNo">아니요</button></div>`
+        : `<div style="font-size:21px;margin-bottom:10px">${it.e} <b>${it.n}</b> — 코인이 ${it.cost - S.coins}개 더 필요해요!<br><small style="color:#888">게임을 하면 코인이 모여요 🪙</small></div><div class="row" style="margin-top:0"><button class="bigbtn alt" id="buyNo">알겠어요</button></div>`;
+      const yes = $('#buyYes', p);
+      if (yes) yes.onclick = () => {
+        if (S.coins < it.cost) return;
+        S.coins -= it.cost; S.owned.push(it.id); S.equip[it.slot] = it.id; trying = null;
+        save(); refreshHUD(); SFX.coin(); SFX.magic(); confetti(); say(it.n + '을 샀어요! 잘 어울려요!'); checkBadges(); render(p);
+      };
+      $('#buyNo', p).onclick = () => { trying = null; SFX.tap(); render(p); };
+    } else { cf.style.display = 'none'; cf.innerHTML = ''; }
     const g = $('#shopGrid', p); g.innerHTML = '';
     ITEMS.filter(i => i.slot === tab).forEach(it => {
-      const own = S.owned.includes(it.id), on = S.equip[it.slot] === it.id;
-      const t = h(`<button class="tile ${on ? 'sel' : ''} ${!own && S.coins < it.cost ? 'dim' : ''}"><span class="e">${it.e}</span>${it.n}<div class="cost">${own ? (on ? '착용 중 ✓' : '갖고 있어요') : '🪙 ' + it.cost}</div></button>`);
+      const own = S.owned.includes(it.id), on = S.equip[it.slot] === it.id, sel = trying && trying.id === it.id;
+      const t = h(`<button class="tile ${on || sel ? 'sel' : ''} ${!own && S.coins < it.cost ? 'dim' : ''}"><span class="e">${it.e}</span>${it.n}<div class="cost">${own ? (on ? '착용 중 ✓' : '갖고 있어요') : '🪙 ' + it.cost}</div></button>`);
       t.onclick = () => {
-        if (own) { S.equip[it.slot] = on ? null : it.id; SFX.pop(); }
-        else if (S.coins >= it.cost) { S.coins -= it.cost; S.owned.push(it.id); S.equip[it.slot] = it.id; SFX.coin(); SFX.magic(); say(it.n + '을 샀어요!'); burst(...centerOf(t)); checkBadges(); }
-        else { SFX.no(); say(`코인이 ${it.cost - S.coins}개 더 필요해요`); }
-        save(); refreshHUD(); render(p);
+        if (own) { trying = null; S.equip[it.slot] = on ? null : it.id; SFX.pop(); save(); refreshHUD(); }
+        else { trying = it; SFX.pop(); say(S.coins >= it.cost ? `${it.n}을 코인 ${it.cost}개로 살까요?` : `코인이 ${it.cost - S.coins}개 더 필요해요`); }
+        render(p);
       };
       g.appendChild(t);
     });
   };
   modal(`<h3>✨ 캐릭터 꾸미기</h3>
-    <div style="text-align:center;margin:20px 0 26px" id="shopPrev"></div>
+    <div style="text-align:center;margin:26px 0 26px" id="shopPrev"></div>
     <div style="text-align:center;font-size:20px;margin-bottom:10px">내 코인 🪙 <b id="shopCoin"></b></div>
+    <div id="shopConfirm" style="display:none;text-align:center;background:#fff7d6;border:3px dashed #f0b400;border-radius:18px;padding:12px;margin-bottom:12px"></div>
     <div class="tabs">${SLOTS.map(([k, n]) => `<button class="tab" data-t="${k}">${n}</button>`).join('')}</div>
     <div class="grid3" id="shopGrid"></div>
     <div class="row"><button class="bigbtn alt" id="chChange">🔄 친구 바꾸기</button></div>`, p => {
-    $$('.tab', p).forEach(t => t.onclick = () => { tab = t.dataset.t; SFX.tap(); render(p); });
+    $$('.tab', p).forEach(t => t.onclick = () => { tab = t.dataset.t; trying = null; SFX.tap(); render(p); });
     $('#chChange', p).onclick = () => { closeModal(); openCharSelect(); };
     render(p);
   });
-  say('코인으로 멋지게 꾸며 보세요!');
+  say('코인으로 멋지게 꾸며 보세요! 고르면 먼저 입어 볼 수 있어요.');
 }
 
 /* ---------------- 쿠폰 ---------------- */
