@@ -249,7 +249,9 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .sp-top{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .sp-top .qprompt{margin:0}
 .sp-top .bigbtn{padding:8px 16px;font-size:20px}
-.spot .o{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none}
+.spot .o{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none;filter:drop-shadow(0 .3cqw .2cqw rgba(0,0,0,.18))}
+.spot .o.dc{opacity:.92;filter:saturate(.85) drop-shadow(0 .2cqw .15cqw rgba(0,0,0,.15))}
+.spot .sp-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .spot .ring{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid var(--red);border-radius:50%;pointer-events:none;animation:popin .3s}
 .spot .miss{position:absolute;transform:translate(-50%,-50%);font-size:30px;pointer-events:none;animation:fade 0.8s forwards}
 @keyframes fade{to{opacity:0}}
@@ -277,8 +279,8 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .shw-a{position:relative;font-size:min(36vw,150px);line-height:1;filter:brightness(0) opacity(.88);transition:filter .6s ease,transform .6s ease}
 .shw.reveal .shw-a{filter:none;transform:none!important;animation:hop .5s ease}
 .shw.tricky{background:radial-gradient(circle,#fff6d6 0 40%,#ffd98a 75%,#f0b54d 100%)}
-.shw-peek{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle,rgba(43,32,70,0) 0 14%,#2b2046 16.5%);background-size:260% 260%;animation:shPeek 4.2s ease-in-out infinite alternate;transition:opacity .5s}
-@keyframes shPeek{0%{background-position:34% 36%}25%{background-position:66% 42%}50%{background-position:42% 66%}75%{background-position:64% 62%}100%{background-position:38% 46%}}
+.shw-peek{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle,rgba(43,32,70,0) 0 4.6%,#1d1533 5.6%);background-size:300% 300%;animation:shPeek 5.5s ease-in-out infinite alternate;transition:opacity .5s}
+@keyframes shPeek{0%{background-position:36% 38%}20%{background-position:64% 36%}40%{background-position:58% 62%}60%{background-position:40% 64%}80%{background-position:50% 48%}100%{background-position:62% 52%}}
 .shw.reveal .shw-peek{opacity:0}
 
 /* ---------- ESCAPE ---------- */
@@ -2183,9 +2185,11 @@ function finishGame(right, total, opt = {}) {
     <p style="text-align:center;font-size:22px;margin:6px 0">${total ? `${total}개 중 ${right}개 맞혔어요!<br>` : ''}${gained ? `⭐ +${gained}` : '⭐ +0'} &nbsp; 🪙 +${G.coinsGot}</p>
     ${note ? `<p style="text-align:center;font-size:17px;color:#7b5cd6;margin:4px 0">${note}</p>` : ''}
     <p style="text-align:center;font-size:16px;color:#888">모은 별 ${totalStars()}개 · 쓸 수 있는 별 ${availStars()}개</p>
-    <div class="row"><button class="bigbtn" id="again">🔁 ${g.mode === 'random' ? '새 방 도전' : '다시 하기'}</button><button class="bigbtn alt" id="toIsl">🏝️ 섬으로</button></div>
+    ${opt.next ? `<div class="row"><button class="bigbtn" id="nextLv" style="background:linear-gradient(#4ade80,#22c55e);color:#fff;font-size:24px">${opt.next.label}</button></div>` : ''}
+    <div class="row"><button class="bigbtn ${opt.next ? 'alt' : ''}" id="again">🔁 ${opt.againLabel || (g.mode === 'random' ? '새 방 도전' : '다시 하기')}</button><button class="bigbtn alt" id="toIsl">🏝️ 섬으로</button></div>
     <div class="row"><button class="bigbtn pink" id="toCp" style="font-size:19px">🎟️ 쿠폰 보러 가기</button></div>`, p => {
-    $('#again', p).onclick = () => { closeModal(); startGame(g); };
+    $('#again', p).onclick = () => { closeModal(); opt.again ? opt.again() : startGame(g); };
+    if (opt.next) $('#nextLv', p).onclick = () => { closeModal(); SFX.gameIn(); opt.next.fn(); };
     $('#toIsl', p).onclick = () => { closeModal(); SFX.gameOut(); openIsland(g.isl); };
     $('#toCp', p).onclick = () => { openCoupons('pick', () => openIsland(g.isl)); };
   }, { noClose: true });
@@ -2611,11 +2615,13 @@ function balloonGame(words) {
    ========================================================= */
 
 /* ---------- 동물 카드 짝맞추기 ---------- */
+let memLevel = null; // 끝난 뒤 '다음 단계/다시'로 바로 시작할 단계
 regGame({
   id: 'memory', isl: 'exp', name: '동물 카드 짝맞추기', icon: '🃏', color: '#d6fbe7', desc: '4장부터 20장까지 5단계 · 큰 카드', need: 0,
   start() {
-    const L = [4, 8, 12, 16, 20];
-    levelPick('몇 장으로 할까?', L.map((n, i) => ({ n: `${i + 1}단계`, d: `${n}장` })), lv => {
+    const L = [4, 8, 12, 16, 20], self = this;
+    const go = lv => { memLevel = lv; startGame(self); };
+    const run = lv => {
       const my = G, n = L[lv], pairs = shuffle(ANIMALS).slice(0, n / 2), cards = shuffle([...pairs, ...pairs]);
       const cols = n <= 4 ? 2 : n === 20 ? 5 : 4; let open = [], matched = 0, miss = 0, lock = false;
       my.body.innerHTML = `<div class="qprompt">같은 동물 두 장을 찾아요!</div><div class="memgrid fit"></div>`;
@@ -2648,7 +2654,12 @@ regGame({
               setTimeout(() => {
                 c1.classList.add('done'); c2.classList.add('done'); matched++; setProg(matched, n / 2);
                 good(c2, { silent: true }); say(a1.ko + '!'); open = []; lock = false;
-                if (matched === n / 2) setTimeout(() => finishGame(n / 2, n / 2, { stars: miss <= n / 4 ? 3 : miss <= n / 2 ? 2 : 1, msg: '모든 짝을 찾았어요!' }), 900);
+                if (matched === n / 2) setTimeout(() => finishGame(n / 2, n / 2, {
+                  stars: miss <= n / 4 ? 3 : miss <= n / 2 ? 2 : 1, title: `🎉 ${lv + 1}단계 통과!`,
+                  msg: lv < L.length - 1 ? `${lv + 1}단계 통과! 다음 단계로 갈까요?` : '마지막 단계까지 모두 통과했어요!',
+                  next: lv < L.length - 1 ? { label: `▶ ${lv + 2}단계 도전 (${L[lv + 1]}장)`, fn: () => go(lv + 1) } : null,
+                  again: () => go(lv), againLabel: `${lv + 1}단계 다시`,
+                }), 900);
               }, 400);
             } else {
               miss++; setTimeout(() => { bad(null, { silent: true }); c1.classList.remove('flip'); c2.classList.remove('flip'); open = []; lock = false; }, 900);
@@ -2657,7 +2668,9 @@ regGame({
         };
         grid.appendChild(c);
       });
-    });
+    };
+    if (memLevel != null) { const lv = memLevel; memLevel = null; run(lv); }
+    else levelPick('몇 장으로 할까?', L.map((n, i) => ({ n: `${i + 1}단계`, d: `${n}장` })), run);
   }
 });
 
@@ -2749,58 +2762,118 @@ const SPOT_LOOK = { '🐠': '🐟', '🐟': '🐠', '🐳': '🐋', '🐬': '�
   '🍌': '🌽', '🧁': '🍮', '🍞': '🥐', '🥛': '🧃', '🍰': '🎂', '☕': '🍵', '🥄': '🍴', '🧀': '🧈', '🍇': '🍒', '🥚': '🥔', '🌙': '🌛', '🚀': '✈️', '🪐': '🌕', '🛸': '🛰️', '☄️': '💫',
   '🛰️': '📡', '🌍': '🌎', '✨': '💫', '🎡': '🎠', '🎢': '🚂', '🎠': '🎡', '🎪': '⛺', '🍭': '🍬', '🍦': '🍧', '🎈': '🎀', '🧸': '🐻', '🍿': '🥤', '🎁': '📦', '🎉': '🎊',
   '🌿': '🍀', '🍃': '🌿', '🌱': '🌿', '🐜': '🐞', '🍂': '🍁', '🌷': '🌹', '🍴': '🥄', '🧂': '🥫', '🥜': '🌰', '🍓': '🍒', '🍒': '🍓', '🍬': '🍭', '🎵': '🎶', '🌕': '🌑' };
-const SPOT_FILL = [['🐟', '🐠', '🌿', '⭐', '🐚', '🐡'], ['🌿', '🍃', '🌱', '🐜', '🍂', '🌷', '🍄'], ['🍴', '🧂', '🥜', '🍓', '🍒', '🥄'], ['⭐', '✨', '🌟', '☄️', '🌕', '✨'], ['🎈', '🎀', '🍬', '🎵', '⭐', '🍭']];
+// 장면마다 그림처럼 그린 배경(양쪽 똑같음) + 배경 속에 섞여 있는 작은 소품들(이것도 틀린 곳 후보)
+const SPOT_DECOR = [
+  [{ z: [4, 96, 80, 97], e: ['🌿', '🪨', '🐚', '🌿', '🦪', '🦐', '⭐'], n: 14, s: [5, 8] }, { z: [6, 94, 28, 74], e: ['🐟', '🐠', '🦐', '🦑', '🐡'], n: 8, s: [4, 6] }, { z: [6, 94, 2, 16], e: ['☁️', '🕊️'], n: 3, s: [5, 7] }],
+  [{ z: [4, 96, 56, 97], e: ['🌿', '🌱', '🍀', '🌷', '🍄', '🐜', '🍂', '🌾', '🪨', '🐌'], n: 18, s: [4.5, 7.5] }, { z: [6, 94, 14, 46], e: ['🍃', '🐦', '🍂', '🍎'], n: 6, s: [4, 6] }],
+  [{ z: [6, 94, 4, 15], e: ['🫙', '🧂', '🍯', '🥫', '🫖', '🍶'], n: 7, s: [5, 7] }, { z: [6, 94, 36, 46], e: ['🧄', '🧅', '🥔', '🍋', '🫑', '🍓', '🥜'], n: 8, s: [4.5, 6.5] }, { z: [6, 94, 62, 72], e: ['🍴', '🥄', '🧽', '🍽️', '🥣', '🍒'], n: 8, s: [4.5, 6.5] }],
+  [{ z: [4, 96, 4, 76], e: ['⭐', '✨', '🌟', '💫', '☄️', '🌑', '🪐', '🌕'], n: 18, s: [3.5, 6.5] }, { z: [6, 94, 82, 96], e: ['🪨', '🌑', '👣', '🪨'], n: 6, s: [4.5, 6.5] }],
+  [{ z: [6, 94, 4, 30], e: ['🎈', '🎈', '☁️', '🐦', '🎏'], n: 8, s: [4.5, 7] }, { z: [4, 96, 70, 97], e: ['🌷', '🌼', '🍬', '🎀', '🧃', '🎟️', '🌳', '🪁'], n: 14, s: [4.5, 7] }],
+];
+function spotSceneSVG(si, rnd) {
+  const r = (a, b) => a + rnd() * (b - a);
+  const dots = (n, x0, x1, y0, y1, col, rr) => Array.from({ length: n }, () => `<circle cx="${r(x0, x1).toFixed(1)}" cy="${r(y0, y1).toFixed(1)}" r="${r(rr[0], rr[1]).toFixed(2)}" fill="${col}"/>`).join('');
+  let g = '';
+  if (si === 0) {
+    g = `<defs><linearGradient id="sw${si}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3f7"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs>
+      <rect width="100" height="100" fill="url(#sw${si})"/><rect width="100" height="19" fill="#bdeeff"/>
+      <path d="M0 19 Q6 17 12 19 T24 19 T36 19 T48 19 T60 19 T72 19 T84 19 T96 19 T108 19 V22 H0Z" fill="#e3f8ff" opacity=".8"/>
+      ${[12, 30, 52, 74, 90].map(x => `<polygon points="${x},19 ${x + 6},19 ${x + 18},80 ${x - 4},80" fill="#fff" opacity=".07"/>`).join('')}
+      <path d="M0 70 Q14 58 28 66 T56 62 T84 68 T100 60 V100 H0Z" fill="#15508f" opacity=".7"/>
+      <ellipse cx="18" cy="74" rx="14" ry="9" fill="#3d5a73"/><ellipse cx="84" cy="72" rx="16" ry="10" fill="#3d5a73"/><ellipse cx="60" cy="77" rx="9" ry="6" fill="#4a6b86"/>
+      <path d="M0 82 Q20 76 40 81 T80 79 T100 80 V100 H0Z" fill="#f3d58a"/>
+      ${Array.from({ length: 6 }, (_, k) => `<path d="M${4 + k * 17} ${90 + (k % 2) * 4} q4 -2 8 0" stroke="#d9b65e" stroke-width=".7" fill="none"/>`).join('')}
+      ${Array.from({ length: 9 }, () => { const x = r(2, 98), hgt = r(10, 26); return `<path d="M${x.toFixed(1)} 96 q${r(-4, 4).toFixed(1)} -${(hgt / 2).toFixed(1)} ${r(-2, 2).toFixed(1)} -${hgt.toFixed(1)}" stroke="${rnd() < .5 ? '#2e9e5b' : '#43b86b'}" stroke-width="${r(1.2, 2.2).toFixed(1)}" fill="none" stroke-linecap="round"/>`; }).join('')}
+      ${dots(14, 4, 96, 24, 76, 'rgba(255,255,255,.35)', [.4, 1.2])}`;
+  } else if (si === 1) {
+    g = `<rect width="100" height="100" fill="#cdefff"/><circle cx="82" cy="12" r="9" fill="#fff3b0"/>
+      <path d="M0 40 Q20 22 40 34 T80 28 T100 34 V100 H0Z" fill="#9fd88a"/><path d="M0 50 Q25 38 50 48 T100 44 V100 H0Z" fill="#7cc46a"/>
+      ${Array.from({ length: 12 }, () => { const x = r(0, 100), y = r(30, 48), hh = r(8, 15); return `<polygon points="${x.toFixed(1)},${(y - hh).toFixed(1)} ${(x - hh / 2.6).toFixed(1)},${y.toFixed(1)} ${(x + hh / 2.6).toFixed(1)},${y.toFixed(1)}" fill="${rnd() < .5 ? '#3f8f4a' : '#4fa05a'}"/>`; }).join('')}
+      <path d="M0 56 Q30 50 60 56 T100 54 V100 H0Z" fill="#62b552"/>
+      <path d="M38 100 Q44 80 52 70 T62 56" stroke="#e8cf98" stroke-width="9" fill="none" stroke-linecap="round"/>
+      ${Array.from({ length: 7 }, () => { const x = r(2, 98), y = r(58, 96), rr = r(4, 7); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="#4a9e45"/><circle cx="${(x + rr * .6).toFixed(1)}" cy="${(y - rr * .3).toFixed(1)}" r="${(rr * .7).toFixed(1)}" fill="#5bb352"/>`; }).join('')}
+      ${Array.from({ length: 30 }, () => { const x = r(0, 100), y = r(58, 99); return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l-1 -3 M${x.toFixed(1)} ${y.toFixed(1)} l1 -3.4" stroke="#3d8f3a" stroke-width=".5"/>`; }).join('')}
+      ${dots(16, 2, 98, 60, 98, '#fff7a8', [.4, .8])}${dots(10, 2, 98, 60, 98, '#ffb3c7', [.4, .8])}`;
+  } else if (si === 2) {
+    g = `<rect width="100" height="100" fill="#fff1dc"/>
+      ${Array.from({ length: 10 }, (_, k) => `<line x1="${k * 10}" y1="16" x2="${k * 10}" y2="58" stroke="#f2dcc0" stroke-width=".5"/>`).join('')}${Array.from({ length: 5 }, (_, k) => `<line x1="0" y1="${18 + k * 10}" x2="100" y2="${18 + k * 10}" stroke="#f2dcc0" stroke-width=".5"/>`).join('')}
+      <rect x="0" y="0" width="100" height="16" fill="#c98f55"/><rect x="0" y="15" width="100" height="2" fill="#a86f3a"/>
+      ${[8, 33, 58, 83].map(x => `<rect x="${x}" y="1.5" width="18" height="12" rx="1" fill="#d9a066" stroke="#b07a42" stroke-width=".5"/><circle cx="${x + 16}" cy="8" r=".8" fill="#7a4e24"/>`).join('')}
+      <rect x="34" y="20" width="32" height="18" rx="1.5" fill="#bfe8ff" stroke="#fff" stroke-width="1.6"/><line x1="50" y1="20" x2="50" y2="38" stroke="#fff" stroke-width="1"/><circle cx="60" cy="25" r="3" fill="#fff3b0"/>
+      <rect x="0" y="46" width="100" height="2" fill="#a86f3a"/><rect x="0" y="48" width="100" height="1.2" fill="#8a5a2e" opacity=".4"/>
+      <rect x="0" y="72" width="100" height="4" fill="#b07a42"/><rect x="0" y="76" width="100" height="24" fill="#d9a066"/>
+      ${[4, 29, 54, 79].map(x => `<rect x="${x}" y="79" width="20" height="18" rx="1" fill="#e5b47c" stroke="#b07a42" stroke-width=".5"/><rect x="${x + 8}" y="81" width="4" height="1" rx=".5" fill="#7a4e24"/>`).join('')}
+      <rect x="10" y="50" width="22" height="22" rx="2" fill="#e9e9ef" opacity=".55"/><rect x="70" y="52" width="20" height="20" rx="2" fill="#e9e9ef" opacity=".55"/>`;
+  } else if (si === 3) {
+    g = `<defs><radialGradient id="nb1"><stop offset="0" stop-color="#b14fd6" stop-opacity=".65"/><stop offset="1" stop-color="#b14fd6" stop-opacity="0"/></radialGradient><radialGradient id="nb2"><stop offset="0" stop-color="#2fb5d6" stop-opacity=".5"/><stop offset="1" stop-color="#2fb5d6" stop-opacity="0"/></radialGradient></defs>
+      <rect width="100" height="100" fill="#120f2e"/><ellipse cx="30" cy="30" rx="40" ry="26" fill="url(#nb1)"/><ellipse cx="74" cy="56" rx="36" ry="24" fill="url(#nb2)"/>
+      ${dots(90, 0, 100, 0, 82, '#fff', [.15, .55])}
+      <circle cx="88" cy="16" r="11" fill="#e2735a" opacity=".8"/><ellipse cx="88" cy="16" rx="17" ry="3" fill="none" stroke="#f6c08a" stroke-width=".8" opacity=".8"/>
+      <path d="M0 82 Q25 76 50 81 T100 79 V100 H0Z" fill="#9a97b8"/>${Array.from({ length: 8 }, () => `<ellipse cx="${r(4, 96).toFixed(1)}" cy="${r(86, 97).toFixed(1)}" rx="${r(2, 5).toFixed(1)}" ry="${r(.8, 1.6).toFixed(1)}" fill="#7d7a9c"/>`).join('')}`;
+  } else {
+    g = `<rect width="100" height="100" fill="#ffe0ef"/><rect y="0" width="100" height="58" fill="#c9ecff"/>
+      ${[[18, 12], [60, 8], [86, 20]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="3.5" fill="#fff"/><ellipse cx="${x + 4}" cy="${y - 2}" rx="5" ry="3" fill="#fff"/>`).join('')}
+      <path d="M0 54 Q20 44 40 52 T80 48 T100 52 V100 H0Z" fill="#a8dd94"/><path d="M0 62 Q30 56 60 62 T100 60 V100 H0Z" fill="#8fd17a"/>
+      ${Array.from({ length: 6 }, (_, k) => { const x = 6 + k * 18 + r(-3, 3); return `<rect x="${(x - .8).toFixed(1)}" y="46" width="1.6" height="10" fill="#8a5a2e"/><circle cx="${x.toFixed(1)}" cy="44" r="${r(4, 6).toFixed(1)}" fill="#5bb352"/>`; }).join('')}
+      ${Array.from({ length: 26 }, (_, k) => `<rect x="${k * 4}" y="64" width="1" height="6" fill="#fff" opacity=".9"/>`).join('')}<rect x="0" y="65" width="100" height=".8" fill="#fff"/><rect x="0" y="68" width="100" height=".8" fill="#fff"/>
+      <path d="M0 100 Q30 80 50 76 T100 74 V82 Q70 84 52 88 T18 100Z" fill="#f5deb3"/>
+      ${dots(24, 2, 98, 70, 99, '#ff7eb3', [.4, .9])}${dots(18, 2, 98, 70, 99, '#fff176', [.4, .8])}`;
+  }
+  return `<svg class="sp-bg" viewBox="0 0 100 100" preserveAspectRatio="none">${g}</svg>`;
+}
 const SPOT_N = 7;
 function spotBuild(sc, si) {
-  // 장면 + 잡동사니(작은 그림) 배치
-  const objs = sc.o.map(([e, x, y, s]) => ({ e, x, y, s }));
-  const fill = SPOT_FILL[si] || SPOT_FILL[0];
-  for (let k = 0, tries = 0; k < 9 && tries < 400; tries++) {
-    const s = 5 + Math.random() * 3.5, x = 7 + Math.random() * 86, y = 7 + Math.random() * 86;
-    if (objs.some(o => Math.hypot(o.x - x, o.y - y) < (o.s + s) / 2 + 2.5)) continue;
-    objs.push({ e: pick(fill), x, y, s }); k++;
+  let seed = Math.floor(Math.random() * 1e6); const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const objs = sc.o.map(([e, x, y, sz]) => ({ e, x, y, s: sz * .9, main: true }));
+  // 배경 속 소품을 구역마다 촘촘히 (서로 살짝 겹쳐도 괜찮게)
+  for (const zone of SPOT_DECOR[si] || []) {
+    const [x0, x1, y0, y1] = zone.z;
+    for (let k = 0, tries = 0; k < zone.n && tries < 300; tries++) {
+      const sz = zone.s[0] + rnd() * (zone.s[1] - zone.s[0]), x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0);
+      if (objs.some(o => Math.hypot(o.x - x, o.y - y) < (o.s + sz) / 2 * .8)) continue;
+      objs.push({ e: zone.e[Math.floor(rnd() * zone.e.length)], x, y, s: sz }); k++;
+    }
   }
-  // 차이 7군데: 서로 떨어진 물건을 골라 미묘하게 바꿔요 (어느 쪽 그림이 바뀌는지도 섞어요)
-  const diffs = [], kinds = ['remove', 'swap', 'swap', 'small', 'move', 'flip', 'turn', 'color', 'big'];
+  // 차이 7군데: 눈에 띄는 큰 그림은 최대 2개, 나머지는 배경 속 소품에서 골라요
+  const diffs = []; let mains = 0;
   for (const o of shuffle(objs.map((o, i) => i))) {
     if (diffs.length >= SPOT_N) break;
-    const ob = objs[o]; if (diffs.some(d => Math.hypot(objs[d.i].x - ob.x, objs[d.i].y - ob.y) < 14)) continue;
-    let kind = pick(kinds.filter(k => !diffs.filter(d => d.kind === k).length || k === 'swap' || diffs.length > 5));
-    if (kind === 'swap' && !SPOT_LOOK[ob.e]) kind = pick(['remove', 'color', 'small', 'move']);
-    if (kind === 'flip' && ['⭐', '🌟', '✨', '🌕', '🎁', '☀️', '🍩', '🌸', '🌼'].includes(ob.e)) kind = 'color';
-    diffs.push({ i: o, kind, side: Math.random() < .5 ? 0 : 1, dx: pick([-7, 7]), dy: pick([-5, 5]) });
+    const ob = objs[o]; if (ob.main && mains >= 2) continue;
+    if (diffs.some(d => Math.hypot(objs[d.i].x - ob.x, objs[d.i].y - ob.y) < 13)) continue;
+    let kind = pick(['remove', 'swap', 'swap', 'color', 'size']);
+    if (kind === 'swap' && !SPOT_LOOK[ob.e]) kind = pick(['remove', 'color', 'size']);
+    if (ob.main) mains++;
+    diffs.push({ i: o, kind, side: Math.random() < .5 ? 0 : 1, big: Math.random() < .5 });
   }
-  return { objs, diffs };
+  return { objs, diffs, svg: spotSceneSVG(si, rnd) };
 }
 regGame({
   id: 'spot', isl: 'exp', name: '틀린 그림 찾기', icon: '🔍', color: '#ffeccc', desc: `5개 장면 · 숨은 차이 ${SPOT_N}군데!`, need: 3,
   start() {
     levelPick('어디로 갈까?', SPOTS.map((s, i) => ({ n: s.n, d: ((S.spotDone || {})[i] ? '✔ 찾았어요 · 다시 하면 새 문제' : `${i + 1}번째 그림`) })), lv => {
-      const sc = SPOTS[lv], my = G, { objs, diffs } = spotBuild(sc, lv); let found = [], miss = 0;
+      const sc = SPOTS[lv], my = G, { objs, diffs, svg } = spotBuild(sc, lv); let found = [], miss = 0;
       const panelHTML = side => objs.map((o, i) => {
-        let e = o.e, x = o.x, y = o.y, sz = o.s, tf = '', fl = '';
+        let e = o.e, sz = o.s, fl = '';
         const d = diffs.find(d => d.i === i && d.side === side);
         if (d) {
           if (d.kind === 'remove') return '';
           if (d.kind === 'swap') e = SPOT_LOOK[o.e];
-          if (d.kind === 'small') sz *= .66; if (d.kind === 'big') sz *= 1.4;
-          if (d.kind === 'move') { x += d.dx; y += d.dy; }
-          if (d.kind === 'flip') tf = ' scaleX(-1)'; if (d.kind === 'turn') tf = ` rotate(${pick([-35, 35, 180])}deg)`;
-          if (d.kind === 'color') fl = `filter:hue-rotate(${pick([90, 150, 220])}deg) saturate(1.4);`;
+          if (d.kind === 'size') sz *= d.big ? 1.55 : .55;
+          if (d.kind === 'color') fl = `filter:hue-rotate(${d.big ? 120 : 220}deg) saturate(1.5);`;
         }
-        return `<span class="o" style="left:${x}%;top:${y}%;font-size:${sz}cqw;transform:translate(-50%,-50%)${tf};${fl}">${e}</span>`;
+        return `<span class="o${o.main ? '' : ' dc'}" style="left:${o.x}%;top:${o.y}%;font-size:${sz}cqw;${fl}">${e}</span>`;
       }).join('');
       my.body.innerHTML = `<div class="sp-top"><div class="qprompt">다른 곳 ${SPOT_N}군데를 찾아요! <span id="spCnt">0/${SPOT_N}</span></div><button class="bigbtn alt" id="spHint">💡 힌트</button></div>
-        <div class="spotwrap"><div class="spot" style="background:${sc.bg};container-type:inline-size">${panelHTML(0)}</div><div class="spot" style="background:${sc.bg};container-type:inline-size">${panelHTML(1)}</div></div>`;
+        <div class="spotwrap"><div class="spot" style="container-type:inline-size">${svg}${panelHTML(0)}</div><div class="spot" style="container-type:inline-size">${svg}${panelHTML(1)}</div></div>`;
       const panels = $$('.spot', my.body); setProg(0, SPOT_N);
-      const msg = `두 그림에서 다른 곳 ${SPOT_N}군데를 찾아요! 작은 것도 잘 봐요.`; say(msg); setRepeat(() => say(msg));
-      const posOf = d => { const o = objs[d.i]; return [[o.x, o.y], ...(d.kind === 'move' ? [[o.x + d.dx, o.y + d.dy]] : [])]; };
+      const msg = `두 그림에서 다른 곳 ${SPOT_N}군데를 찾아요! 숨어 있는 작은 것도 잘 봐요.`; say(msg); setRepeat(() => say(msg));
+      const posOf = d => { const o = objs[d.i]; return [[o.x, o.y]]; };
       panels.forEach(p => p.onclick = e => {
         const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
         const hit = diffs.find(d => !found.includes(d) && posOf(d).some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(5.5, objs[d.i].s / 2 + 3.5)));
         if (hit) {
           found.push(hit); const o = objs[hit.i], [cx, cy] = posOf(hit).reduce((a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
-          panels.forEach(pp => pp.appendChild(h(`<span class="ring" style="left:${cx}%;top:${cy}%;width:${o.s + (hit.kind === 'move' ? 14 : 7)}%"></span>`)));
+          panels.forEach(pp => pp.appendChild(h(`<span class="ring" style="left:${cx}%;top:${cy}%;width:${Math.max(10, o.s + 7)}%"></span>`)));
           good(null, { silent: true }); burst(e.clientX, e.clientY); say(pick(['찾았다!', '여기다!', '눈이 좋아요!', '대단해요!']));
           $('#spCnt').textContent = `${found.length}/${SPOT_N}`; setProg(found.length, SPOT_N);
           if (found.length === SPOT_N) { S.spotDone = S.spotDone || {}; S.spotDone[lv] = 1; setTimeout(() => finishGame(SPOT_N, SPOT_N, { stars: miss <= 3 ? 3 : miss <= 7 ? 2 : 1, msg: `${SPOT_N}군데 모두 찾았어요!` }), 900); }
@@ -2866,16 +2939,15 @@ regGame({
     runQuiz({
       n: 8, time: 15, gen(i) {
         const pool = SHADOWS.filter(x => !used.has(x[1])), a = pick(pool); used.add(a[1]);
-        // 1~3번: 뒤집거나 기운 그림자 + 닮은 동물 보기 / 4~6번: 확대해서 일부만 / 7~8번: 움직이는 작은 구멍으로만
-        const stage = i < 3 ? 0 : i < 6 ? 1 : 2;
+        // 1~3번: 뒤집히거나 기운 그림자를 확대해 일부만 / 4~8번: 깜깜한 화면 속 작은 손전등 구멍으로만 (닮은 동물 보기)
+        const stage = i < 3 ? 1 : 2;
         const grp = SHADOW_GROUPS.find(g => g.includes(a[1])) || [];
         const near = shuffle(SHADOWS.filter(x => x[1] !== a[1] && grp.includes(x[1])));
         const others = [...near, ...shuffle(SHADOWS.filter(x => x[1] !== a[1] && !grp.includes(x[1])))].slice(0, 3);
         const byName = Object.fromEntries(SHADOWS.map(x => [x[1], x[0]]));
         const flip = Math.random() < .5 ? -1 : 1;
-        const tf = stage === 0 ? `transform:scaleX(${flip}) rotate(${pick([-20, -12, 12, 20])}deg);`
-          : stage === 1 ? `transform:scaleX(${flip}) scale(2.3) translate(${pick([-17, 17])}%, ${pick([-15, 15])}%);`
-            : `transform:scaleX(${flip}) scale(1.25);`;
+        const tf = stage === 1 ? `transform:scaleX(${flip}) rotate(${pick([-30, -18, 18, 30, 180])}deg) scale(2.2) translate(${pick([-16, 16])}%, ${pick([-14, 14])}%);`
+          : `transform:scaleX(${flip}) scale(1.1);`;
         const vis = h(`<div class="shw ${stage ? 'tricky' : ''}"><div class="shw-spot"></div><span class="shw-a" style="${tf}">${a[0]}</span>${stage === 2 ? '<div class="shw-peek"></div>' : ''}</div>`);
         const pr = ['이 그림자는 누구일까?', '🔍 그림자가 조금만 보여요! 누구일까?', '🔦 손전등으로 살짝! 누구일까?'][stage];
         return {
