@@ -151,7 +151,11 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .toggle.on{background:var(--green)}
 .toggle.on::after{left:32px}
 .dad input{font-family:inherit;font-size:18px;padding:8px 10px;border-radius:12px;border:2px solid #ddd;width:100%}
-.dad .cp{display:grid;grid-template-columns:48px 1fr 70px 40px;gap:6px;align-items:center;margin-bottom:6px}
+.dad .cp{display:grid;grid-template-columns:32px 42px minmax(0,1fr) 52px 34px;gap:5px;align-items:center;margin-bottom:8px;background:#fafaff;border-radius:14px;padding:5px}
+.dad .cp input{padding:8px 6px}
+.dad .mv{display:flex;flex-direction:column;gap:3px}
+.dad .mv button{height:24px;border-radius:8px;background:#e8e4ff;font-size:13px;color:#6b4fd8}
+.dad .mv button:disabled{opacity:.25}
 .toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#fff;border-radius:20px;padding:12px 22px;font-size:24px;box-shadow:0 6px 0 rgba(0,0,0,.15);z-index:300;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(-8px)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:250}
@@ -686,28 +690,48 @@ function openDad() {
     const box = $('#dadBox', p);
     box.innerHTML = `
       <h4 style="font-weight:normal;font-size:21px;margin:6px 0">🎟️ 쿠폰 목록 (아이가 별로 골라요)</h4>
-      <div id="cpEdit">${S.coupons.map((c, i) => `<div class="cp"><input data-i="${i}" data-f="e" value="${c.e}"><input data-i="${i}" data-f="t" value="${c.t.replace(/"/g, '&quot;')}"><input data-i="${i}" data-f="cost" type="number" min="1" value="${c.cost}"><button data-del="${i}" style="font-size:22px">🗑️</button></div>`).join('')}</div>
+      <p style="font-size:14px;color:#999;margin:0 0 8px">▲▼로 순서를 바꿔요. 위에 있을수록 쿠폰함에서 먼저 보여요.</p>
+      <div id="cpEdit">${S.coupons.map((c, i) => `<div class="cp">
+        <span class="mv"><button data-up="${i}" ${i === 0 ? 'disabled' : ''}>▲</button><button data-dn="${i}" ${i === S.coupons.length - 1 ? 'disabled' : ''}>▼</button></span>
+        <input data-i="${i}" data-f="e" value="${c.e}"><input data-i="${i}" data-f="t" value="${c.t.replace(/"/g, '&quot;')}"><input data-i="${i}" data-f="cost" type="number" min="1" value="${c.cost}"><button data-del="${i}" style="font-size:22px">🗑️</button></div>`).join('')}</div>
       <div class="row" style="margin-top:6px"><button class="bigbtn alt" id="cpAdd" style="font-size:18px;padding:8px 18px">+ 쿠폰 추가</button></div>
       <h4 style="font-weight:normal;font-size:21px;margin:18px 0 6px">📬 받은 쿠폰 — 사용하면 눌러 주세요</h4>
       ${S.myCoupons.length ? S.myCoupons.map((c, i) => `<div class="set-row"><span>${c.e} ${c.t} <small style="color:#999">${c.date}</small></span><button class="toggle ${c.used ? 'on' : ''}" data-used="${i}"></button></div>`).join('') : '<p style="color:#999">아직 받은 쿠폰이 없어요.</p>'}
       <h4 style="font-weight:normal;font-size:21px;margin:18px 0 6px">🔧 관리</h4>
       <div class="set-row"><span>모든 게임 바로 열기</span><button class="toggle ${S.set.unlockAll ? 'on' : ''}" id="ulk"></button></div>
       <div class="row"><button class="bigbtn" id="giveStar" style="font-size:18px">⭐ 별 5개 선물</button><button class="bigbtn" id="giveCoin" style="font-size:18px">🪙 코인 20개 선물</button></div>
-      <div class="row"><button class="bigbtn pink" id="reset" style="font-size:18px">기록 모두 지우기</button></div>
+      <h4 style="font-weight:normal;font-size:21px;margin:22px 0 6px">🧹 초기화 <small style="font-size:14px;color:#999">(두 번 눌러야 지워져요)</small></h4>
+      <div class="set-row" style="display:block"><button class="bigbtn pink" id="resetGame" style="font-size:18px;width:100%">🎮 ${S.name}의 게임 기록 초기화</button>
+        <p style="font-size:14px;color:#999;margin:6px 2px 0">별·코인·게임 별점·배지·꾸미기 아이템·도감이 지워져요. 캐릭터, 쿠폰 목록, 받은 쿠폰은 그대로 남아요.</p></div>
+      <div class="set-row" style="display:block"><button class="bigbtn pink" id="resetMine" style="font-size:18px;width:100%">📬 받은 쿠폰 기록 지우기</button>
+        <p style="font-size:14px;color:#999;margin:6px 2px 0">아이가 받은 쿠폰 목록만 비워요.</p></div>
+      <div class="set-row" style="display:block"><button class="bigbtn pink" id="resetCp" style="font-size:18px;width:100%">🎟️ 쿠폰 목록 처음 상태로</button>
+        <p style="font-size:14px;color:#999;margin:6px 2px 0">아빠가 고친 쿠폰 목록을 기본 6개로 되돌려요. 게임 기록은 그대로 남아요.</p></div>
       <p style="font-size:14px;color:#999;margin-top:14px">기록은 이 기기의 이 브라우저에만 저장돼요.</p>`;
     $$('#cpEdit input', p).forEach(inp => inp.onchange = () => { const c = S.coupons[+inp.dataset.i], f = inp.dataset.f; c[f] = f === 'cost' ? Math.max(1, +inp.value || 1) : inp.value; save(); });
-    $$('[data-del]', p).forEach(b => b.onclick = () => { S.coupons.splice(+b.dataset.del, 1); save(); render(p); });
+    const move = (i, d) => { const j = i + d; if (j < 0 || j >= S.coupons.length) return; [S.coupons[i], S.coupons[j]] = [S.coupons[j], S.coupons[i]]; save(); SFX.tap(); const y = p.scrollTop; render(p); p.scrollTop = y; };
+    $$('[data-up]', p).forEach(b => b.onclick = () => move(+b.dataset.up, -1));
+    $$('[data-dn]', p).forEach(b => b.onclick = () => move(+b.dataset.dn, 1));
+    $$('[data-del]', p).forEach(b => b.onclick = () => { S.coupons.splice(+b.dataset.del, 1); save(); const y = p.scrollTop; render(p); p.scrollTop = y; });
     $('#cpAdd', p).onclick = () => { S.coupons.push({ id: 'c' + Date.now(), e: '🎁', t: '새 쿠폰', cost: 5 }); save(); render(p); };
-    $$('[data-used]', p).forEach(b => b.onclick = () => { const c = S.myCoupons[+b.dataset.used]; c.used = !c.used; save(); render(p); });
-    $('#ulk', p).onclick = () => { S.set.unlockAll = !S.set.unlockAll; save(); render(p); };
+    $$('[data-used]', p).forEach(b => b.onclick = () => { const c = S.myCoupons[+b.dataset.used]; c.used = !c.used; save(); const y = p.scrollTop; render(p); p.scrollTop = y; });
+    $('#ulk', p).onclick = () => { S.set.unlockAll = !S.set.unlockAll; save(); const y = p.scrollTop; render(p); p.scrollTop = y; };
     $('#giveStar', p).onclick = () => { S.stars += 5; S.starsTotal += 5; save(); refreshHUD(); toast('⭐ +5'); checkBadges(); };
     $('#giveCoin', p).onclick = () => { S.coins += 20; save(); refreshHUD(); toast('🪙 +20'); };
-    $('#reset', p).onclick = () => { if (confirmTwice()) { S = freshState(); save(); closeModal(); openCharSelect(true); } };
+    $('#resetGame', p).onclick = () => {
+      if (!confirmTwice('game')) return;
+      const keep = { char: S.char, name: S.name, coupons: S.coupons, myCoupons: S.myCoupons, set: S.set };
+      S = Object.assign(freshState(), keep);
+      try { localStorage.removeItem('dexSeen'); } catch (e) { }
+      save(); refreshHUD(); SFX.whoosh(); toast('🎮 게임 기록을 초기화했어요', 2200); const y = p.scrollTop; render(p); p.scrollTop = y;
+    };
+    $('#resetMine', p).onclick = () => { if (!confirmTwice('mine')) return; S.myCoupons = []; save(); toast('📬 받은 쿠폰 기록을 지웠어요', 2200); const y = p.scrollTop; render(p); p.scrollTop = y; };
+    $('#resetCp', p).onclick = () => { if (!confirmTwice('cp')) return; S.coupons = DEFAULT_COUPONS.map(c => ({ ...c })); save(); toast('🎟️ 쿠폰 목록을 처음 상태로 되돌렸어요', 2200); const y = p.scrollTop; render(p); p.scrollTop = y; };
   };
-  modal(`<h3>👨 아빠 모드</h3><div id="dadBox" class="dad"></div>`, render, { onClose: () => { refreshHUD(); if ($('#island').classList.contains('on')) openIsland(curIsland); } });
+  modal(`<h3>👨 아빠 모드</h3><div id="dadBox" class="dad"></div>`, render, { onClose: () => { refreshHUD(); if ($('#island').classList.contains('on')) openIsland(curIsland); else if ($('#map').classList.contains('on')) openMap(); } });
 }
-let resetArm = 0;
-function confirmTwice() { if (Date.now() - resetArm < 3000) return true; resetArm = Date.now(); toast('한 번 더 누르면 모두 지워져요'); return false; }
+const resetArm = {};
+function confirmTwice(k) { if (Date.now() - (resetArm[k] || 0) < 3000) { resetArm[k] = 0; return true; } resetArm[k] = Date.now(); toast('한 번 더 누르면 지워져요'); SFX.locked(); return false; }
 
 /* ---------------- 섬 & 게임 목록 ---------------- */
 const ISLANDS = [
