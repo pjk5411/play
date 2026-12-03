@@ -1649,7 +1649,7 @@ function balloonGame(words) {
     const H = stage.clientHeight, sec = ts / 1000;
     for (const o of list) {
       o.y += o.sp * dt;
-      if (o.y > H + 90) o.y = -95 - Math.random() * 45;
+      if (o.y > H + 70) o.y = -70 - Math.random() * 40;
       o.el.style.bottom = o.y.toFixed(1) + 'px';
       o.el.style.transform = `translate(-50%,0) translateX(${(Math.sin(sec * .85 + o.seed) * 11).toFixed(1)}px)`;
     }
@@ -1690,7 +1690,7 @@ function balloonGame(words) {
       const el = h(`<button class="balloon" style="--bc:${c};background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.86),rgba(255,255,255,0) 46%),${c}">${w}</button>`);
       const half = Math.min(54, Math.max(34, W / picks.length * .42));
       const x = Math.max(half + 4, Math.min(W - half - 4, slot * (k + .5) + rand(-slot * .13, slot * .13)));
-      const o = { el, w, target: w === target, x, y: rand(Math.round(H * .1), Math.round(H * .7)), sp: rand(21, 31), seed: Math.random() * 9 };
+      const o = { el, w, target: w === target, x, y: rand(Math.round(H * .03), Math.round(H * .45)), sp: rand(21, 31), seed: Math.random() * 9 };
       el.style.left = o.x + 'px'; el.style.bottom = o.y + 'px';
       el.onclick = () => (o.target ? hitOk(o) : hitNo(o));
       list.push(o); stage.appendChild(el);
