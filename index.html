@@ -266,6 +266,12 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;width:100%;max-width:720px;padding-bottom:70px}
 .dex button{background:#fff;border-radius:18px;padding:10px 4px;box-shadow:var(--shadow);font-size:17px}
 .dex button .e{font-size:44px;display:block}
+.shw{position:relative;width:min(62vw,250px);aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle,#fffbe6 0 52%,#ffe7a8 70%,#f6c66b 100%);box-shadow:inset 0 -10px 0 rgba(0,0,0,.08),0 8px 0 rgba(0,0,0,.12)}
+.shw-spot{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%);animation:shSpot 2.4s ease-in-out infinite alternate}
+@keyframes shSpot{to{transform:translate(6%,-4%)}}
+.shw-a{position:relative;font-size:min(36vw,150px);line-height:1;filter:brightness(0) opacity(.88);transition:filter .6s ease,transform .6s ease}
+.shw.reveal .shw-a{filter:none;transform:none!important;animation:hop .5s ease}
+.shw.tricky{background:radial-gradient(circle,#fff6d6 0 40%,#ffd98a 75%,#f0b54d 100%)}
 
 /* ---------- ESCAPE ---------- */
 .esc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;width:100%;max-width:900px;padding-bottom:70px}
@@ -557,6 +563,7 @@ function migrate(d) {
     S.spent = Math.max(0, totalStars() - (d.stars || 0));
     delete S.stars; delete S.starsTotal;
   }
+  if (S.best && S.best.dex && !S.dexBonus) { S.bonus = (S.bonus || 0) + S.best.dex; S.dexBonus = true; } // 도감 → 그림자 게임 교체: 모은 별 유지
 }
 /* 별 계산: 게임마다 최고 별(최대 3개) + 랜덤·오늘의 방탈출 + 아빠 선물 */
 const isRepeatable = g => g.mode === 'random' || g.mode === 'daily';
@@ -587,6 +594,15 @@ function tone(f, dur = 0.15, type = 'sine', vol = 0.3, when = 0, slide = null) {
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
 }
+function sweep(dur = .5, vol = .2, f0 = 300, f1 = 3000, when = 0, q = 1) { // 주파수가 미끄러지는 바람 소리
+  if (!S.set.sound) return; const c = ac(); if (!c) return;
+  const t = c.currentTime + when, len = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource(); src.buffer = buf; const fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .45); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(fl); fl.connect(g); g.connect(master); src.start(t); src.stop(t + dur + .05);
+}
 function noise(dur = 0.1, vol = 0.3, freq = 1200, when = 0, q = 1, type = 'bandpass') {
   if (!S.set.sound) return; const c = ac(); if (!c) return;
   const t = c.currentTime + when, len = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
@@ -609,6 +625,25 @@ const SFX = {
   locked() { tone(176, .13, 'sine', .22, 0, 128); tone(146, .17, 'sine', .17, .1, 104); },
   creak() { tone(232, .5, 'sine', .07, 0, 152); noise(.46, .06, 460, 0, .8, 'lowpass'); },
   whoosh() { noise(.35, .25, 900, 0, .7); },
+  // 마법 워프: 섬 들어가기(슈우웅~ + 띠리링♪) / 나오기(휘리릭~ + 뿅) / 게임 시작 / 게임 나가기
+  warpIn() {
+    sweep(.62, .22, 260, 4200, 0, 1.4); tone(220, .6, 'sine', .14, 0, 990); tone(330, .6, 'triangle', .05, .02, 1480);
+    [1047, 1319, 1568, 2093].forEach((f, i) => { tone(f, .32, 'triangle', .12, .5 + i * .07); tone(f * 2, .2, 'sine', .035, .52 + i * .07); });
+    [2093, 2637].forEach((f, i) => tone(f, .5, 'sine', .05, .86 + i * .1));
+  },
+  warpOut() {
+    sweep(.55, .2, 3800, 300, 0, 1.4); tone(1180, .5, 'sine', .12, 0, 260);
+    [1568, 1319, 1047].forEach((f, i) => tone(f, .18, 'triangle', .08, .08 + i * .07));
+    tone(300, .16, 'sine', .3, .5, 720); tone(784, .35, 'triangle', .07, .6);
+  },
+  gameIn() {
+    sweep(.32, .14, 500, 3000, 0, 1.2);
+    [784, 988, 1175, 1568].forEach((f, i) => tone(f, .14, 'square', .045, i * .065)); tone(1568, .4, 'triangle', .12, .27); tone(2349, .3, 'sine', .04, .3);
+  },
+  gameOut() {
+    sweep(.4, .16, 2600, 380, 0, 1.3); tone(1047, .32, 'sine', .1, 0, 330);
+    tone(320, .14, 'sine', .26, .34, 700); tone(659, .28, 'triangle', .06, .42);
+  },
   beep() { tone(880, .12, 'triangle', .12); tone(660, .18, 'triangle', .12, .14); },
   heart() { tone(62, .22, 'sine', .5); tone(54, .26, 'sine', .34, .24); },
   magic() { [1047, 1319, 1568, 2093, 1568, 2637].forEach((f, i) => tone(f, .12, 'sine', .14, i * .06)); },
@@ -1326,7 +1361,7 @@ let mapBusy = false;
 async function mapGoIsland(id, btn) {
   if (mapBusy) return; mapBusy = true;
   const isl = ISLANDS.find(i => i.id === id);
-  SFX.whoosh(); vibrate(20);
+  SFX.warpIn(); vibrate(20);
   try {
     let z;
     if (W3.ready && W3.isMounted()) { z = W3.zoomTo(id); await sleep(620); }
@@ -1339,7 +1374,7 @@ async function mapGoIsland(id, btn) {
 }
 async function mapBack() {
   if (mapBusy) return; mapBusy = true;
-  SFX.whoosh(); closeSheet(true);
+  SFX.warpOut(); closeSheet(true);
   try {
     await Warp.cover(null, '모험 지도');
     openMap({ from: curIsland });
@@ -1406,7 +1441,7 @@ function renderStage(id, intro) {
   // 현재 위치 & 도전 노드
   const opens = games.map(isOpen);
   let chal = games.findIndex((g, i) => opens[i] && !S.plays[g.id] && !S.best[g.id]);
-  if (chal < 0) chal = games.findIndex((g, i) => opens[i] && !isRepeatable(g) && (S.best[g.id] || 0) < 3 && g.id !== 'dex');
+  if (chal < 0) chal = games.findIndex((g, i) => opens[i] && !isRepeatable(g) && (S.best[g.id] || 0) < 3);
   const saved = stagePosGet(id); let here = games.findIndex(g => g.id === saved);
   if (here < 0 || !opens[here]) here = chal >= 0 ? chal : 0;
   const reach = Math.max(here, chal, games.reduce((m, g, i) => (S.plays[g.id] || S.best[g.id]) ? i : m, 0));
@@ -1435,7 +1470,7 @@ function renderStage(id, intro) {
     </g></svg>`);
   // 발판(노드)
   games.forEach((g, i) => {
-    const open = opens[i], best = isRepeatable(g) ? 0 : (S.best[g.id] || 0), rep = isRepeatable(g) || g.id === 'dex', isNew = open && !S.plays[g.id];
+    const open = opens[i], best = isRepeatable(g) ? 0 : (S.best[g.id] || 0), rep = isRepeatable(g), isNew = open && !S.plays[g.id];
     const top = g.color || '#fff', [x, y] = pts[i];
     const n = h(`<button class="snode ${open ? '' : 'locked'} ${i === chal ? 'chal' : ''} ${i === here ? 'here' : ''}" aria-label="${g.name}"
         style="left:${x}px;top:${y}px;--d:${D}px;--th:${Math.round(D * .2)}px;--c:${top};--sd:${th.side};--glow:${th.glow};--rim:${id === 'esc' ? '#c9b3ff' : '#fff'};--dl:${intro ? (i * .07).toFixed(2) : 0}s">
@@ -1485,7 +1520,7 @@ function stageTap(g, i, node) {
 
 function openSheet(g) {
   const sh = $('#gsheet'), bg = $('#gsheetBg');
-  const rep = isRepeatable(g) || g.id === 'dex', best = rep ? 0 : (S.best[g.id] || 0);
+  const rep = isRepeatable(g), best = rep ? 0 : (S.best[g.id] || 0);
   sh.innerHTML = `<div class="grip"></div>
     <div class="hero" style="background:${g.color || '#fff'}">${g.icon}</div>
     <div class="tt">${g.name}</div>
@@ -1493,7 +1528,7 @@ function openSheet(g) {
     ${rep ? '<div class="ss rep">🔁 몇 번이든 놀 수 있어요</div>' : `<div class="ss">${starsHTML(best)}</div>`}
     <div class="btns"><button class="no-btn">닫기</button><button class="go">시작! ▶</button></div>`;
   $('.no-btn', sh).onclick = () => { SFX.tap(); closeSheet(); };
-  $('.go', sh).onclick = () => { closeSheet(true); startGame(g); };
+  $('.go', sh).onclick = () => { closeSheet(true); SFX.gameIn(); startGame(g); };
   bg.onclick = () => closeSheet();
   bg.classList.add('on'); requestAnimationFrame(() => sh.classList.add('on'));
   // 아래로 쓸어 닫기
@@ -2143,7 +2178,7 @@ function finishGame(right, total, opt = {}) {
     <div class="row"><button class="bigbtn" id="again">🔁 ${g.mode === 'random' ? '새 방 도전' : '다시 하기'}</button><button class="bigbtn alt" id="toIsl">🏝️ 섬으로</button></div>
     <div class="row"><button class="bigbtn pink" id="toCp" style="font-size:19px">🎟️ 쿠폰 보러 가기</button></div>`, p => {
     $('#again', p).onclick = () => { closeModal(); startGame(g); };
-    $('#toIsl', p).onclick = () => { closeModal(); openIsland(g.isl); };
+    $('#toIsl', p).onclick = () => { closeModal(); SFX.gameOut(); openIsland(g.isl); };
     $('#toCp', p).onclick = () => { openCoupons('pick', () => openIsland(g.isl)); };
   }, { noClose: true });
   say(msg + (gained ? '' : ' ' + note)); checkBadges();
@@ -2742,26 +2777,41 @@ regGame({
   }
 });
 
-/* ---------- 동물 도감 ---------- */
+/* ---------- 동물 그림자 맞히기 ---------- */
+const SHADOWS = [
+  ['🐕', '강아지', '냄새를 아주 잘 맡아요. 멍멍!'], ['🐈', '고양이', '수염이 길고 야옹 하고 울어요.'], ['🐓', '닭', '아침마다 꼬끼오 하고 울어요.'],
+  ['🐅', '호랑이', '줄무늬가 멋진 숲속의 왕이에요.'], ['🐘', '코끼리', '코가 아주 길어요!'], ['🦒', '기린', '목이 아주아주 길어요.'],
+  ['🐪', '낙타', '등에 혹이 있어요. 사막에 살아요.'], ['🦘', '캥거루', '배 주머니에 아기를 넣고 깡충깡충!'], ['🐒', '원숭이', '나무를 잘 타고 바나나를 좋아해요.'],
+  ['🐧', '펭귄', '날지 못하지만 헤엄을 잘 쳐요.'], ['🐢', '거북이', '등에 단단한 집을 지고 다녀요.'], ['🐇', '토끼', '귀가 길고 깡충깡충 뛰어요.'],
+  ['🦔', '고슴도치', '몸에 뾰족한 가시가 있어요.'], ['🦩', '홍학', '한 다리로 서서 잠을 자요.'], ['🐋', '고래', '바다에서 제일 큰 동물이에요.'],
+  ['🐙', '문어', '다리가 여덟 개예요!'], ['🦀', '게', '옆으로 걸어 다녀요.'], ['🐌', '달팽이', '등에 동글동글 집이 있어요.'],
+  ['🦋', '나비', '알록달록 날개로 팔랑팔랑!'], ['🦉', '부엉이', '밤에 눈을 크게 뜨고 깨어 있어요.'], ['🐄', '젖소', '음매~ 우유를 줘요.'],
+  ['🐖', '돼지', '꿀꿀! 코가 동그래요.'], ['🐎', '말', '다그닥다그닥 빨리 달려요.'], ['🦏', '코뿔소', '코 위에 뿔이 있어요.'],
+  ['🐊', '악어', '입이 크고 이빨이 뾰족해요.'], ['🦕', '공룡', '아주아주 옛날에 살았어요.'], ['🐿️', '다람쥐', '볼에 도토리를 가득 넣어요.'],
+  ['🦆', '오리', '꽥꽥! 물 위에 둥둥 떠요.'], ['🐍', '뱀', '다리 없이 스르르 기어가요.'], ['🦈', '상어', '바다의 날쌘 사냥꾼이에요.'],
+];
 regGame({
-  id: 'dex', isl: 'exp', name: '동물 친구 도감', icon: '📖', color: '#fde2ff', desc: '22마리 친구들 이야기 듣기', need: 0,
+  id: 'shadow', isl: 'exp', name: '동물 그림자 맞히기', icon: '🔦', color: '#fde2ff', desc: '까만 그림자는 누구일까?', need: 0,
   start() {
-    setProg(1, 1); const seen = new Set(JSON.parse(localStorage.getItem('dexSeen') || '[]'));
-    const render = () => {
-      G.body.innerHTML = `<div class="qprompt">친구를 누르면 이야기를 들려줘요! (${seen.size}/22)</div><div class="dex">${ANIMALS.map(a => `<button data-id="${a.id}"><span class="e">${a.e}</span>${a.ko}${seen.has(a.id) ? ' ✔' : ''}</button>`).join('')}</div>`;
-      $$('.dex button', G.body).forEach(b => b.onclick = () => {
-        const a = animal(b.dataset.id); SFX.pop(); seen.add(a.id); try { localStorage.setItem('dexSeen', JSON.stringify([...seen])); } catch (e) { }
-        modal(`<div style="text-align:center"><div style="font-size:120px;line-height:1.1">${a.e}</div><h3 style="margin:6px 0">${a.ko} <span style="color:#3a86ff;font-family:'Comic Sans MS',sans-serif">${a.en}</span></h3>
-          <p style="font-size:22px;line-height:1.5">${a.fact}</p><p style="font-size:18px;color:#888">다리: ${a.legs}개</p>
-          <div class="row"><button class="bigbtn blue" id="dxEn">🔊 ${a.en}</button><button class="bigbtn" data-close>좋아요!</button></div></div>`, p => {
-          $('#dxEn', p).onclick = () => sayEn(a.en);
-        }, { onClose: render });
-        $$('[data-close]', $('#ovp')).forEach(x => x.onclick = () => { closeModal(); render(); });
-        say(`${a.ko}. ${a.fact}`);
-        if (seen.size === 22 && !S.best.dex) { S.best.dex = 3; save(); refreshHUD(); setTimeout(() => { toast('📖 도감 완성! ⭐+3', 2500); confetti(); SFX.fanfare(); }, 600); checkBadges(); }
-      });
-    };
-    render(); say('친구를 누르면 이야기를 들려줘요!'); setRepeat(() => say('친구를 누르면 이야기를 들려줘요!'));
+    const used = new Set();
+    runQuiz({
+      n: 8, time: 20, gen(i) {
+        const pool = SHADOWS.filter(x => !used.has(x[1])), a = pick(pool); used.add(a[1]);
+        const nc = i < 3 ? 3 : 4, tricky = i >= 5; // 뒤로 갈수록 보기가 늘고, 마지막엔 그림자 일부만 보여요
+        const others = shuffle(SHADOWS.filter(x => x[1] !== a[1])).slice(0, nc - 1);
+        const byName = Object.fromEntries(SHADOWS.map(x => [x[1], x[0]]));
+        const zoom = tricky ? `transform:scale(2.1) translate(${pick([-18, 18])}%, ${pick([-14, 14])}%);` : '';
+        const vis = h(`<div class="shw ${tricky ? 'tricky' : ''}"><div class="shw-spot"></div><span class="shw-a" style="${zoom}">${a[0]}</span></div>`);
+        return {
+          prompt: tricky ? '🔍 그림자가 조금만 보여요! 누구일까?' : '이 그림자는 누구일까?',
+          visual: vis, say: tricky ? '그림자가 조금만 보여요! 누구일까요?' : '이 그림자는 누구일까요?',
+          choices: [a[1], ...others.map(x => x[1])], answer: a[1], wait: 1700,
+          label: o => `<span style="font-size:1.9em;line-height:1.05">${byName[o]}</span><br><span style="font-size:.75em">${o}</span>`,
+          onRight: () => { vis.classList.add('reveal'); SFX.magic(); say(`딩동댕! ${a[1]}! ${a[2]}`); },
+          onWrong: () => say(`힌트! ${a[2]}`),
+        };
+      }
+    });
   }
 });
 /* =========================================================
@@ -3378,7 +3428,7 @@ escapeGame(makeGenDef('random'));
   $('#btnFull').onclick = e => { e.stopPropagation(); SFX.tap(); if (isFull()) { exitFull(); S.set.full = false; } else { S.set.full = true; goFull(); } save(); };
   $('#btnSet').onclick = () => { SFX.pop(); openSettings(); };
   $('#islBack').onclick = () => mapBack();
-  $('#gBack').onclick = () => { if (G) G.alive = false; stopTimer(); bgmStop(); try { speechSynthesis.cancel(); } catch (e) { } closeModal(); SFX.whoosh(); openIsland(G ? G.game.isl : curIsland); };
+  $('#gBack').onclick = () => { if (G) G.alive = false; stopTimer(); bgmStop(); try { speechSynthesis.cancel(); } catch (e) { } closeModal(); SFX.gameOut(); openIsland(G ? G.game.isl : curIsland); };
   const unlockAudio = () => { ac(); document.removeEventListener('pointerdown', unlockAudio); };
   document.addEventListener('pointerdown', unlockAudio);
   // 화면을 누를 때마다 전체 화면이 풀려 있으면 다시 전체 화면으로
