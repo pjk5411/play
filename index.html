@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>아빠랑 팡팡 놀이섬</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{
+  --ink:#2b2d42; --sub:#6b6f8a; --sea1:#4cc9f0; --sea2:#3a86ff; --sand:#ffe8a3;
+  --pink:#ff6b9d; --yellow:#ffd23f; --green:#3ddc97; --purple:#9b5de5; --orange:#ff9f1c; --red:#ef476f;
+  --card:#ffffff; --shadow:0 6px 0 rgba(0,0,0,.12);
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:#0b6fa8}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:1000px;margin:0 auto;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;align-items:center;gap:8px;padding:10px 12px;z-index:20}
+.hud .pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 14px;font-size:20px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.hud .pill b{font-weight:normal;min-width:22px;text-align:right}
+.hud .spacer{flex:1}
+.iconbtn{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);font-size:24px;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .1s}
+.iconbtn:active{transform:translateY(3px);box-shadow:none}
+.avatar-btn{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);position:relative;display:grid;place-items:center}
+
+/* ---------- Avatar ---------- */
+.avatar{position:relative;display:inline-grid;place-items:center;line-height:1}
+.avatar .base{font-size:1em;position:relative;z-index:2}
+.avatar .acc{position:absolute;z-index:3;line-height:1}
+.avatar .acc.head{top:-.42em;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:.55em}
+.avatar .acc.face{top:.22em;left:50%;transform:translateX(-50%);font-size:.42em}
+.avatar .acc.hand{bottom:-.05em;right:-.32em;font-size:.45em;transform:rotate(15deg)}
+.avatar .acc.back{z-index:1;top:.05em;left:50%;transform:translateX(-50%);font-size:.95em;opacity:.9}
+.avatar.happy{animation:hop .5s ease 2}
+.avatar.sad{animation:shake .4s ease}
+.avatar.idle{animation:bob 2.4s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-22%) rotate(-8deg)}70%{transform:translateY(0) rotate(6deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8%) rotate(-6deg)}75%{transform:translateX(8%) rotate(6deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+
+/* ---------- MAP ---------- */
+#map{background:linear-gradient(#5ad1ff,#2f9be0 55%,#1d7cc4)}
+#map .sea{position:relative;flex:1;overflow:hidden}
+#map svg.waves{position:absolute;inset:0;width:100%;height:100%}
+.map-title{position:absolute;top:2%;left:0;right:0;text-align:center;color:#fff;font-size:clamp(26px,6vw,44px);text-shadow:0 4px 0 #1565a8,0 0 18px rgba(0,0,0,.2);pointer-events:none;z-index:3}
+.map-title small{display:block;font-size:.42em;opacity:.95;text-shadow:0 2px 0 #1565a8}
+.island{position:absolute;width:42%;aspect-ratio:1.15;transform:translate(-50%,-50%);display:grid;place-items:center;z-index:2;transition:transform .15s}
+.island:active{transform:translate(-50%,-50%) scale(.95)}
+.island svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.island .lbl{position:relative;z-index:2;text-align:center;margin-top:-6%}
+.island .lbl .ic{font-size:clamp(40px,10vw,74px);display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15));animation:bob 3s ease-in-out infinite}
+.island .lbl .nm{display:inline-block;margin-top:4px;background:#fff;border-radius:999px;padding:4px 14px;font-size:clamp(17px,4.2vw,26px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.island .lbl .pr{display:block;font-size:clamp(13px,3vw,17px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);margin-top:3px}
+.boat{position:absolute;font-size:34px;z-index:1;animation:sail 26s linear infinite}
+@keyframes sail{0%{left:-10%;top:52%}50%{left:105%;top:47%}50.01%{left:105%;top:88%}100%{left:-10%;top:84%}}
+.cloud{position:absolute;font-size:44px;opacity:.9;animation:drift linear infinite;z-index:1}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.map-char{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;font-size:60px;pointer-events:none}
+
+/* ---------- ISLAND ---------- */
+#island{background:var(--isl-bg,#fff7e0)}
+#island .top{display:flex;align-items:center;gap:10px;padding:10px 12px}
+#island h2{margin:0;font-weight:normal;font-size:clamp(24px,5.5vw,34px);flex:1}
+.glist{flex:1;overflow:auto;padding:4px 14px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-content:start}
+.gcard{position:relative;display:flex;align-items:center;gap:14px;background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--shadow);text-align:left;border:3px solid transparent;transition:transform .1s}
+.gcard:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.gcard .gi{font-size:46px;width:70px;height:70px;border-radius:18px;display:grid;place-items:center;flex:none}
+.gcard .gt{font-size:22px;line-height:1.15}
+.gcard .gd{font-size:15px;color:var(--sub);margin-top:4px}
+.gcard .gs{font-size:16px;color:#f4a100;margin-top:4px;letter-spacing:1px}
+.gcard.locked{filter:grayscale(1);opacity:.6}
+.gcard .lock{position:absolute;right:12px;top:10px;font-size:15px;background:#2b2d42;color:#fff;border-radius:999px;padding:3px 10px}
+.gcard .new{position:absolute;right:10px;top:-8px;font-size:13px;background:var(--red);color:#fff;border-radius:999px;padding:3px 9px}
+
+/* ---------- GAME ---------- */
+#game{background:var(--g-bg,#fff8ec)}
+#game .gtop{display:flex;align-items:center;gap:8px;padding:8px 10px;z-index:5}
+#game .gtitle{flex:1;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{height:12px;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden;margin:0 14px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#18c3a0);border-radius:99px;transition:width .3s}
+.timerbar{height:7px;background:rgba(0,0,0,.06);border-radius:99px;overflow:hidden;margin:6px 14px 0}
+.timerbar i{display:block;height:100%;background:var(--orange);border-radius:99px}
+#gbody{flex:1;overflow:auto;position:relative;display:flex;flex-direction:column;align-items:center;padding:10px 12px 16px}
+.combo{position:absolute;right:14px;top:6px;font-size:22px;color:var(--orange);text-shadow:0 2px 0 #fff;z-index:6;transition:transform .15s}
+.combo.pop{transform:scale(1.5)}
+#game.fever{--g-bg:#fff0f6}
+#game.fever::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px 12px rgba(255,107,157,.55);animation:pulse .8s ease-in-out infinite;z-index:4}
+@keyframes pulse{50%{opacity:.4}}
+.gchar{position:absolute;left:10px;bottom:10px;font-size:54px;z-index:6;pointer-events:none}
+.bubble{position:absolute;left:72px;bottom:50px;background:#fff;border-radius:16px;padding:6px 12px;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.1);z-index:6;opacity:0;transition:opacity .2s;pointer-events:none;max-width:60%}
+.bubble.on{opacity:1}
+
+.qprompt{font-size:clamp(22px,5.4vw,32px);text-align:center;margin:6px 0 10px;line-height:1.3}
+.qvisual{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:4px 0 14px;min-height:60px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:560px;margin-top:auto;padding-bottom:62px}
+.choice{background:#fff;border-radius:20px;padding:14px 8px;font-size:clamp(22px,6vw,34px);box-shadow:0 6px 0 #d9d2c3;border:3px solid #efe6d2;min-height:78px;transition:transform .08s}
+.choice:active{transform:translateY(5px);box-shadow:0 1px 0 #d9d2c3}
+.choice.ok{background:#d7ffe9;border-color:var(--green);box-shadow:0 6px 0 #22b37a}
+.choice.no{background:#ffe0e6;border-color:var(--red);box-shadow:0 6px 0 #c9324f;animation:shake .35s}
+.choice.en{font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;font-weight:bold;letter-spacing:.5px}
+.speak{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--yellow);font-size:32px;box-shadow:0 5px 0 #d6a800}
+.speak:active{transform:translateY(4px);box-shadow:none}
+.bigbtn{background:var(--green);color:#fff;font-size:24px;border-radius:999px;padding:14px 30px;box-shadow:0 6px 0 #1f9e6a;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.bigbtn:active{transform:translateY(5px);box-shadow:none}
+.bigbtn.alt{background:#fff;color:var(--ink);box-shadow:0 6px 0 #d7d7d7}
+.bigbtn.pink{background:var(--pink);box-shadow:0 6px 0 #d14a7a}
+.bigbtn.blue{background:var(--sea2);box-shadow:0 6px 0 #2563c9}
+.lvlrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.lvl{background:#fff;border-radius:18px;padding:14px 18px;font-size:22px;box-shadow:var(--shadow);min-width:130px}
+.lvl small{display:block;font-size:14px;color:var(--sub);margin-top:2px}
+.lvl:active{transform:translateY(4px)}
+
+/* ---------- OVERLAYS ---------- */
+.overlay{position:fixed;inset:0;background:rgba(20,24,48,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.overlay.on{display:flex}
+.panel{background:#fff;border-radius:28px;padding:20px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 10px 0 rgba(0,0,0,.18);animation:popin .25s ease;position:relative}
+@keyframes popin{from{transform:scale(.8);opacity:0}}
+.panel h3{margin:0 0 12px;font-weight:normal;font-size:28px;text-align:center}
+.panel .x{position:absolute;right:12px;top:10px;font-size:26px;width:44px;height:44px;border-radius:50%;background:#f2f2f6}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.starbig{font-size:64px;letter-spacing:6px;text-align:center}
+.starbig span{display:inline-block;animation:starpop .5s backwards}
+.starbig span.off{filter:grayscale(1);opacity:.25}
+@keyframes starpop{from{transform:scale(0) rotate(-180deg)}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.tile{background:#f7f5ff;border-radius:18px;padding:12px 8px;text-align:center;font-size:17px;border:3px solid transparent;position:relative}
+.tile .e{font-size:42px;display:block;margin-bottom:4px}
+.tile.sel{border-color:var(--purple);background:#efe5ff}
+.tile.dim{opacity:.45}
+.tile .cost{font-size:15px;color:#c98a00}
+.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:999px;background:#f0f0f5;font-size:17px}
+.tab.on{background:var(--purple);color:#fff}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:2px dashed #eee;font-size:20px}
+.toggle{width:64px;height:36px;border-radius:99px;background:#ccc;position:relative;transition:background .2s}
+.toggle::after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on{background:var(--green)}
+.toggle.on::after{left:32px}
+.dad input{font-family:inherit;font-size:18px;padding:8px 10px;border-radius:12px;border:2px solid #ddd;width:100%}
+.dad .cp{display:grid;grid-template-columns:48px 1fr 70px 40px;gap:6px;align-items:center;margin-bottom:6px}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#fff;border-radius:20px;padding:12px 22px;font-size:24px;box-shadow:0 6px 0 rgba(0,0,0,.15);z-index:300;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(-8px)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:250}
+
+/* char select */
+#charsel{background:linear-gradient(#ffe5f1,#e0f3ff);align-items:center;justify-content:center;padding:20px;text-align:center}
+#charsel h1{font-weight:normal;font-size:clamp(28px,7vw,46px);margin:0 0 6px}
+#charsel p{font-size:20px;color:var(--sub);margin:0 0 18px}
+.charrow{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;max-width:520px}
+.charbtn{background:#fff;border-radius:26px;padding:16px 8px;box-shadow:var(--shadow);border:4px solid transparent;font-size:22px}
+.charbtn .avatar{font-size:76px;margin:10px 0 6px}
+.charbtn.sel{border-color:var(--pink);background:#fff3f8}
+.namebox{margin:18px 0 10px;font-size:22px}
+.namebox input{font-family:inherit;font-size:24px;text-align:center;border-radius:16px;border:3px solid #ddd;padding:8px 12px;width:200px}
+
+/* coupons */
+.coupon{display:flex;align-items:center;gap:12px;background:repeating-linear-gradient(90deg,#fff6d6 0 14px,#fff0c2 14px 28px);border:3px dashed #f0b400;border-radius:18px;padding:12px;margin-bottom:10px;text-align:left}
+.coupon .ce{font-size:42px}
+.coupon .ct{flex:1;font-size:20px}
+.coupon .ct small{display:block;color:var(--sub);font-size:14px}
+.coupon.can{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 5px rgba(255,210,63,.6)}}
+.coupon.mine{background:#e9fff4;border-color:var(--green)}
+.coupon.used{opacity:.45;filter:grayscale(1)}
+
+/* ---------- small game parts ---------- */
+.blocks{display:flex;gap:18px;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.blk{display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap;max-width:240px}
+.ten{width:16px;height:100px;background:repeating-linear-gradient(#4cc9f0 0 9px,#2a9bc6 9px 10px);border-radius:3px;border:1px solid #2a9bc6}
+.one{width:16px;height:16px;background:#ffd23f;border:1px solid #d6a800;border-radius:3px}
+.op{font-size:44px;color:var(--purple)}
+.coin{display:inline-grid;place-items:center;border-radius:50%;font-size:13px;color:#555;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 2px 0 rgba(0,0,0,.2)}
+.c10{width:46px;height:46px;background:radial-gradient(#e7a46b,#b86e35);color:#5b2f0d}
+.c50{width:52px;height:52px;background:radial-gradient(#f2f2f2,#bdbdbd)}
+.c100{width:58px;height:58px;background:radial-gradient(#f5f5f5,#b0b0b0)}
+.c500{width:66px;height:66px;background:radial-gradient(#fafafa,#a5a5a5)}
+.bill{display:inline-grid;place-items:center;width:120px;height:58px;border-radius:8px;font-size:19px;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2);border:3px solid rgba(255,255,255,.5);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.b1000{background:linear-gradient(135deg,#6aa9e9,#2f6db5)}
+.b5000{background:linear-gradient(135deg,#f6a26b,#c8552a)}
+.b10000{background:linear-gradient(135deg,#7bcf86,#2f8a46)}
+
+.memgrid{display:grid;gap:10px;width:100%;max-width:560px;margin:6px auto 70px}
+.mcard{aspect-ratio:3/4;perspective:600px}
+.mcard .in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.mcard.flip .in,.mcard.done .in{transform:rotateY(180deg)}
+.mcard .f,.mcard .b{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mcard .f{background:linear-gradient(135deg,var(--purple),var(--pink));font-size:28px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.mcard .b{background:#fff;transform:rotateY(180deg);font-size:clamp(30px,8vw,48px);box-shadow:0 4px 0 #ddd}
+.mcard.done .b{background:#e3ffef}
+
+.spotwrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.spot{position:relative;width:min(46%,420px);aspect-ratio:1;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.15);border:4px solid #fff}
+@media (max-aspect-ratio:3/4){.spot{width:min(92vw,330px)}}
+.spot .o{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none}
+.spot .ring{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid var(--red);border-radius:50%;pointer-events:none;animation:popin .3s}
+.spot .miss{position:absolute;transform:translate(-50%,-50%);font-size:30px;pointer-events:none;animation:fade 0.8s forwards}
+@keyframes fade{to{opacity:0}}
+
+.store{width:100%;max-width:640px;display:flex;flex-direction:column;gap:10px}
+.counter{display:flex;gap:12px;align-items:flex-end;justify-content:center;min-height:120px}
+.cust{font-size:76px;line-height:1;animation:walkin .7s ease-out}
+@keyframes walkin{from{transform:translateX(120%)}}
+.say{background:#fff;border-radius:18px;padding:10px 14px;font-size:20px;box-shadow:0 3px 0 rgba(0,0,0,.1);position:relative;max-width:70%;margin-bottom:40px}
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#b07a4a;padding:10px;border-radius:16px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2)}
+.item{background:#fff8ee;border-radius:12px;padding:6px 2px;text-align:center;font-size:15px}
+.item .e{font-size:36px;display:block}
+.item.got{outline:4px solid var(--green)}
+.receipt{background:#fff;border-radius:6px;padding:10px 14px;font-family:'Courier New',monospace;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,.15);min-width:200px;align-self:center;border-top:6px dashed #ddd}
+.receipt div{display:flex;justify-content:space-between;gap:14px;animation:popin .25s}
+
+.clockwrap svg{width:min(62vw,260px);height:min(62vw,260px)}
+
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;width:100%;max-width:720px;padding-bottom:70px}
+.dex button{background:#fff;border-radius:18px;padding:10px 4px;box-shadow:var(--shadow);font-size:17px}
+.dex button .e{font-size:44px;display:block}
+
+/* ---------- ESCAPE ---------- */
+.esc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;width:100%;max-width:900px;padding-bottom:70px}
+.esc-card{border-radius:24px;padding:16px;color:#fff;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.25);position:relative;overflow:hidden;min-height:150px}
+.esc-card .ee{font-size:56px;position:absolute;right:12px;bottom:6px;opacity:.9}
+.esc-card .et{font-size:24px}
+.esc-card .ed{font-size:15px;opacity:.92;margin-top:6px;max-width:75%}
+.esc-card .ek{display:inline-block;margin-top:8px;background:rgba(255,255,255,.25);border-radius:99px;padding:3px 10px;font-size:14px}
+.esc-card.locked{filter:grayscale(.9) brightness(.7)}
+.stage{position:relative;width:100%;max-width:820px;aspect-ratio:4/3;border-radius:20px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.3);touch-action:none}
+@media (max-aspect-ratio:3/4){.stage{aspect-ratio:3/4}}
+.stage .bgl{position:absolute;inset:0}
+.hs{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;line-height:1;transition:transform .12s;z-index:2}
+.hs:active{transform:translate(-50%,-50%) scale(.9)}
+.hs .hl{position:absolute;bottom:-1.25em;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:#fff;background:rgba(0,0,0,.45);border-radius:99px;padding:1px 8px}
+.hs.hint::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:4px solid #ffe14d;animation:ring 1s ease-out infinite}
+@keyframes ring{from{transform:scale(.7);opacity:1}to{transform:scale(1.4);opacity:0}}
+.hs.solved{filter:saturate(.4) brightness(.9)}
+.dark{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),rgba(0,0,0,0) 0,rgba(0,0,0,0) var(--lr,70px),rgba(5,5,20,.96) calc(var(--lr,70px) + 50px));transition:background .05s}
+.inv{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 6px;min-height:70px;flex-wrap:wrap}
+.inv .slot{width:62px;height:62px;border-radius:16px;background:rgba(255,255,255,.15);border:3px dashed rgba(255,255,255,.4);display:grid;place-items:center;font-size:34px;position:relative}
+.inv .slot.has{background:#fff8e1;border:3px solid #ffcd3c}
+.inv .slot.sel{background:#fff;border-color:var(--pink);transform:translateY(-6px);box-shadow:0 6px 0 var(--pink)}
+.esc-bar{display:flex;gap:8px;width:100%;max-width:820px;align-items:center;margin-bottom:8px;color:#fff}
+.esc-bar .msg{flex:1;font-size:18px;background:rgba(0,0,0,.35);border-radius:14px;padding:8px 12px;min-height:44px}
+.lock-ui{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wheel .sym{font-size:30px;height:36px}
+.wheel button{width:62px;height:44px;border-radius:12px;background:#eee;font-size:22px}
+.wheel .val{width:62px;height:70px;border-radius:14px;background:#2b2d42;color:#fff;display:grid;place-items:center;font-size:40px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.4)}
+.simon{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:240px;margin:10px auto}
+.simon button{aspect-ratio:1;border-radius:22px;font-size:40px;opacity:.55;transition:opacity .1s,transform .1s}
+.simon button.lit{opacity:1;transform:scale(1.06);box-shadow:0 0 24px currentColor}
+.wires{position:relative;width:280px;height:260px;margin:8px auto}
+.wires svg{position:absolute;inset:0}
+.wires .pt{position:absolute;width:50px;height:50px;border-radius:50%;border:5px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.wires .pt.sel{transform:scale(1.2);box-shadow:0 0 0 5px #fff,0 0 20px #fff}
+.dots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:230px;margin:12px auto}
+.dots button{aspect-ratio:1;border-radius:50%;background:#444a6b;border:4px solid #7a80a8}
+.dots button.on{background:#3ddc97;border-color:#c6ffe5;box-shadow:0 0 16px #3ddc97}
+.dots.show button{pointer-events:none}
+.potions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.potions button{font-size:46px;width:76px;height:96px;border-radius:18px 18px 30px 30px;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.potions button.sel{transform:translateY(-10px)}
+.cauldron{width:130px;height:90px;margin:8px auto;border-radius:0 0 70px 70px;background:#333;position:relative;border-top:14px solid #555}
+.cauldron i{position:absolute;left:10px;right:10px;top:4px;height:28px;border-radius:50%;transition:background .5s}
+.paper{background:#fffbe9;border-radius:12px;padding:14px;font-size:20px;box-shadow:inset 0 0 0 3px #f0dca0;text-align:center;line-height:1.5}
+.xray{background:#061a2b;border-radius:16px;padding:14px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;border:4px solid #3ff;box-shadow:0 0 20px #3ff6 inset}
+.xray svg{width:110px;height:110px}
+.win-escape{text-align:center}
+.win-escape .door{font-size:90px;animation:hop 0.6s 3}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- character select -->
+  <section class="screen" id="charsel">
+    <h1>🎉 아빠랑 팡팡 놀이섬</h1>
+    <p>함께 모험할 친구를 골라 주세요!</p>
+    <div class="charrow" id="charrow"></div>
+    <div class="namebox">이름: <input id="kidname" maxlength="6" value="로희"></div>
+    <button class="bigbtn pink" id="charok">모험 시작! 🚀</button>
+  </section>
+
+  <!-- map -->
+  <section class="screen" id="map">
+    <div class="hud">
+      <button class="avatar-btn" id="hudAvatar" aria-label="꾸미기"></button>
+      <div class="pill">⭐ <b id="hStar">0</b></div>
+      <div class="pill">🪙 <b id="hCoin">0</b></div>
+      <div class="spacer"></div>
+      <button class="iconbtn" id="btnCoupon" aria-label="쿠폰">🎟️</button>
+      <button class="iconbtn" id="btnBadge" aria-label="배지">🏅</button>
+      <button class="iconbtn" id="btnSet" aria-label="설정">⚙️</button>
+    </div>
+    <div class="sea" id="sea"></div>
+  </section>
+
+  <!-- island -->
+  <section class="screen" id="island">
+    <div class="top">
+      <button class="iconbtn" id="islBack">🗺️</button>
+      <h2 id="islTitle"></h2>
+      <div class="pill" style="background:#fff;border-radius:99px;padding:6px 12px;font-size:19px">⭐ <span id="iStar">0</span></div>
+    </div>
+    <div class="glist" id="glist"></div>
+  </section>
+
+  <!-- game -->
+  <section class="screen" id="game">
+    <div class="gtop">
+      <button class="iconbtn" id="gBack">🏝️</button>
+      <div class="gtitle" id="gTitle"></div>
+      <button class="iconbtn" id="gSay" aria-label="다시 듣기">🔊</button>
+    </div>
+    <div class="progress" id="gProg"><i></i></div>
+    <div class="timerbar" id="gTimer" style="display:none"><i></i></div>
+    <div id="gbody"></div>
+    <div class="combo" id="combo"></div>
+    <div class="gchar" id="gchar"></div>
+    <div class="bubble" id="bubble"></div>
+  </section>
+</div>
+
+<div class="overlay" id="ov"><div class="panel" id="ovp"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+<script>
+"use strict";
+/* =========================================================
+   아빠랑 팡팡 놀이섬 — core
+   ========================================================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const won = n => n.toLocaleString('ko-KR') + '원';
+
+/* ---------------- 저장 ---------------- */
+const SAVE_KEY = 'papa-play-island-v1';
+const DEFAULT_COUPONS = [
+  { id: 'c1', e: '📚', t: '아빠가 책 3권 읽어주기', cost: 3 },
+  { id: 'c2', e: '🛁', t: '거품 목욕 놀이', cost: 4 },
+  { id: 'c3', e: '🍦', t: '아이스크림 하나', cost: 5 },
+  { id: 'c4', e: '🎠', t: '놀이터에서 아빠랑 30분', cost: 6 },
+  { id: 'c5', e: '🍕', t: '먹고 싶은 간식 고르기', cost: 8 },
+  { id: 'c6', e: '🎡', t: '아빠 자유이용권 (하루 소원)', cost: 15 },
+];
+function freshState() {
+  return {
+    v: 1, char: null, name: '로희', stars: 0, starsTotal: 0, coins: 0,
+    best: {}, plays: {}, owned: [], equip: {}, coupons: DEFAULT_COUPONS.map(c => ({ ...c })),
+    myCoupons: [], badges: [], maxCombo: 0,
+    set: { sound: true, voice: true, timer: false, unlockAll: false },
+  };
+}
+let S = freshState();
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) { const d = JSON.parse(raw); S = Object.assign(freshState(), d); S.set = Object.assign(freshState().set, d.set || {}); }
+  } catch (e) { /* 저장 불가 환경 */ }
+}
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+
+/* ---------------- 소리 (Web Audio) ---------------- */
+let AC = null, master = null;
+function ac() {
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); } catch (e) { return null; }
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, dur = 0.15, type = 'sine', vol = 0.3, when = 0, slide = null) {
+  if (!S.set.sound) return; const c = ac(); if (!c) return;
+  const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur = 0.1, vol = 0.3, freq = 1200, when = 0, q = 1, type = 'bandpass') {
+  if (!S.set.sound) return; const c = ac(); if (!c) return;
+  const t = c.currentTime + when, len = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const s = c.createBufferSource(); s.buffer = buf; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = freq; fl.Q.value = q;
+  const g = c.createGain(); g.gain.value = vol; s.connect(fl); fl.connect(g); g.connect(master); s.start(t);
+}
+const SFX = {
+  tap() { tone(660, .06, 'triangle', .2); },
+  pop() { tone(500, .09, 'sine', .35, 0, 1100); noise(.05, .15, 3000); },
+  ok() { [523, 659, 784].forEach((f, i) => tone(f, .16, 'triangle', .3, i * .07)); },
+  no() { tone(240, .13, 'square', .14); tone(200, .2, 'square', .14, .14); },
+  coin() { tone(988, .07, 'square', .12); tone(1319, .22, 'square', .12, .07); },
+  combo(n) { const b = 523 * Math.pow(1.06, Math.min(n, 12)); [0, 4, 7, 12].forEach((s, i) => tone(b * Math.pow(2, s / 12), .1, 'square', .1, i * .05)); },
+  fanfare() { [523, 523, 523, 698, 880, 784, 1047].forEach((f, i) => tone(f, i === 6 ? .5 : .14, 'triangle', .3, [0, .12, .24, .38, .6, .74, .9][i])); },
+  scan() { tone(1760, .09, 'square', .1); },
+  pickup() { [784, 1047, 1319, 1568].forEach((f, i) => tone(f, .1, 'sine', .25, i * .05)); },
+  unlock() { noise(.04, .5, 2500, 0, 3); noise(.05, .6, 1500, .12, 3); tone(1200, .08, 'square', .08, .12); },
+  locked() { noise(.06, .4, 600, 0, 2); noise(.06, .4, 600, .1, 2); },
+  creak() { tone(180, .7, 'sawtooth', .07, 0, 90); noise(.6, .12, 400, 0, 6); },
+  whoosh() { noise(.35, .25, 900, 0, .7); },
+  beep() { tone(880, .12, 'square', .12); tone(660, .18, 'square', .12, .14); },
+  heart() { tone(70, .12, 'sine', .7); tone(62, .14, 'sine', .55, .2); },
+  magic() { [1047, 1319, 1568, 2093, 1568, 2637].forEach((f, i) => tone(f, .12, 'sine', .14, i * .06)); },
+  flip() { noise(.07, .25, 2200, 0, 1.2); },
+};
+const NOTE = { red: 392, blue: 523, green: 659, yellow: 784, purple: 880, orange: 330 };
+
+/* 방탈출 배경음: 낮은 드론 + 두근두근 */
+let bgm = null;
+function bgmStart(kind = 'mystery') {
+  bgmStop(); if (!S.set.sound) return; const c = ac(); if (!c) return;
+  const g = c.createGain(); g.gain.value = 0.05; g.connect(master);
+  const base = { mystery: 110, space: 82, sea: 98, magic: 131, dark: 73 }[kind] || 110;
+  const o1 = c.createOscillator(), o2 = c.createOscillator(); o1.type = 'sine'; o2.type = 'triangle';
+  o1.frequency.value = base; o2.frequency.value = base * 1.5 + 0.7; o1.connect(g); o2.connect(g); o1.start(); o2.start();
+  const iv = setInterval(() => { if (S.set.sound) SFX.heart(); }, 1600);
+  bgm = { stop() { try { o1.stop(); o2.stop(); } catch (e) { } clearInterval(iv); g.disconnect(); } };
+}
+function bgmStop() { if (bgm) { bgm.stop(); bgm = null; } }
+
+/* ---------------- 음성 안내 (TTS) ---------------- */
+let voices = [];
+function loadVoices() { try { voices = speechSynthesis.getVoices(); } catch (e) { } }
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function say(text, lang = 'ko-KR', force = false) {
+  if (!('speechSynthesis' in window)) return;
+  if (!S.set.voice && !force) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[⭐🪙🎉🔥]/gu, ''));
+    u.lang = lang; u.rate = lang.startsWith('en') ? 0.8 : 1.0; u.pitch = 1.1;
+    const v = voices.find(v => v.lang === lang) || voices.find(v => v.lang && v.lang.startsWith(lang.slice(0, 2)));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) { }
+}
+const sayEn = (t, force = true) => say(t, 'en-US', force);
+
+/* ---------------- 효과 (파티클) ---------------- */
+const fx = { cv: null, ctx: null, ps: [], run: false };
+function fxInit() { fx.cv = $('#fx'); fx.ctx = fx.cv.getContext('2d'); const r = () => { fx.cv.width = innerWidth * devicePixelRatio; fx.cv.height = innerHeight * devicePixelRatio; }; r(); addEventListener('resize', r); }
+function burst(x, y, opts = {}) {
+  const n = opts.n || 18, chars = opts.chars || ['⭐', '✨', '💖', '🌟'], colors = opts.colors || ['#ffd23f', '#ff6b9d', '#3ddc97', '#4cc9f0', '#9b5de5'];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = (opts.speed || 6) * (0.4 + Math.random());
+    fx.ps.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (opts.up || 3), life: 1, ch: Math.random() < (opts.emojiRate ?? 0.5) ? pick(chars) : null, c: pick(colors), s: 10 + Math.random() * 16, r: Math.random() * 6 });
+  }
+  if (!fx.run) { fx.run = true; requestAnimationFrame(fxTick); }
+}
+function confetti() { for (let i = 0; i < 6; i++) setTimeout(() => burst(Math.random() * innerWidth, innerHeight * 0.25, { n: 26, speed: 8, emojiRate: .25 }), i * 140); }
+function fxTick() {
+  const { ctx, cv } = fx, d = devicePixelRatio; ctx.clearRect(0, 0, cv.width, cv.height);
+  fx.ps = fx.ps.filter(p => p.life > 0);
+  for (const p of fx.ps) {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.vx *= 0.98; p.life -= 0.017; p.r += 0.1;
+    ctx.globalAlpha = Math.max(0, p.life);
+    if (p.ch) { ctx.font = `${p.s * 1.6 * d}px serif`; ctx.fillText(p.ch, p.x * d, p.y * d); }
+    else { ctx.save(); ctx.translate(p.x * d, p.y * d); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s * d / 2, -p.s * d / 4, p.s * d, p.s * d / 2); ctx.restore(); }
+  }
+  ctx.globalAlpha = 1;
+  if (fx.ps.length) requestAnimationFrame(fxTick); else fx.run = false;
+}
+function centerOf(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } }
+
+/* ---------------- UI 공통 ---------------- */
+function show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+let toastT;
+function toast(msg, ms = 1600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+function modal(html, onMount, opts = {}) {
+  const ov = $('#ov'), p = $('#ovp'); p.innerHTML = (opts.noClose ? '' : '<button class="x" data-close>✕</button>') + html;
+  ov.classList.add('on'); p.scrollTop = 0;
+  $$('[data-close]', p).forEach(b => b.onclick = () => { SFX.tap(); closeModal(); opts.onClose && opts.onClose(); });
+  onMount && onMount(p); return p;
+}
+function closeModal() { $('#ov').classList.remove('on'); $('#ovp').innerHTML = ''; }
+
+/* ---------------- 캐릭터 & 꾸미기 ---------------- */
+const CHARS = [
+  { id: 'rabbit', e: '🐰', n: '아기 토끼' },
+  { id: 'cat', e: '🐱', n: '고양이 탐정', gift: 'magnifier' },
+  { id: 'bear', e: '🐻', n: '꼬마 곰' },
+  { id: 'dino', e: '🦖', n: '아기 공룡' },
+];
+const ITEMS = [
+  { id: 'ribbon', slot: 'head', e: '🎀', n: '리본', cost: 10 },
+  { id: 'flower', slot: 'head', e: '🌸', n: '꽃핀', cost: 10 },
+  { id: 'cap', slot: 'head', e: '🧢', n: '탐험 모자', cost: 15 },
+  { id: 'tophat', slot: 'head', e: '🎩', n: '탐정 모자', cost: 20 },
+  { id: 'crown', slot: 'head', e: '👑', n: '왕관', cost: 35 },
+  { id: 'glasses', slot: 'face', e: '👓', n: '동그란 안경', cost: 10 },
+  { id: 'sun', slot: 'face', e: '🕶️', n: '선글라스', cost: 15 },
+  { id: 'balloon', slot: 'hand', e: '🎈', n: '풍선', cost: 10 },
+  { id: 'magnifier', slot: 'hand', e: '🔍', n: '돋보기', cost: 15 },
+  { id: 'star', slot: 'hand', e: '🌟', n: '반짝별', cost: 20 },
+  { id: 'wand', slot: 'hand', e: '🪄', n: '요술봉', cost: 25 },
+  { id: 'wings', slot: 'back', e: '🦋', n: '나비 날개', cost: 30 },
+  { id: 'rainbow', slot: 'back', e: '🌈', n: '무지개', cost: 40 },
+];
+const SLOTS = [['head', '머리'], ['face', '얼굴'], ['hand', '손'], ['back', '등']];
+function avatarHTML(size = 56, cls = '', charId = S.char, equip = S.equip) {
+  const c = CHARS.find(c => c.id === charId) || CHARS[0];
+  let acc = '';
+  for (const [slot] of SLOTS) { const it = ITEMS.find(i => i.id === equip[slot]); if (it) acc += `<span class="acc ${slot}">${it.e}</span>`; }
+  return `<span class="avatar ${cls}" style="font-size:${size}px"><span class="base">${c.e}</span>${acc}</span>`;
+}
+function refreshHUD() {
+  $('#hStar').textContent = S.stars; $('#hCoin').textContent = S.coins;
+  $('#hudAvatar').innerHTML = avatarHTML(36);
+}
+
+function openCharSelect(first) {
+  show('charsel'); let sel = S.char || 'rabbit';
+  const row = $('#charrow'); row.innerHTML = '';
+  CHARS.forEach(c => {
+    const b = h(`<button class="charbtn ${c.id === sel ? 'sel' : ''}">${avatarHTML(76, 'idle', c.id, {})}<div>${c.n}</div></button>`);
+    b.onclick = () => { sel = c.id; SFX.pop(); say(c.n + '!'); $$('.charbtn', row).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
+    row.appendChild(b);
+  });
+  $('#kidname').value = S.name || '로희';
+  $('#charok').onclick = () => {
+    SFX.fanfare(); S.char = sel; S.name = ($('#kidname').value || '로희').trim();
+    const c = CHARS.find(x => x.id === sel);
+    if (c.gift && !S.owned.includes(c.gift)) { S.owned.push(c.gift); S.equip.hand = c.gift; }
+    save(); confetti(); say(`${S.name}, ${c.n}랑 함께 놀이섬으로 출발!`); openMap();
+  };
+  if (first) setTimeout(() => say('함께 모험할 친구를 골라 주세요!'), 400);
+}
+
+function openShop() {
+  let tab = 'head';
+  const render = p => {
+    $('#shopPrev', p).innerHTML = avatarHTML(96, 'idle');
+    $('#shopCoin', p).textContent = S.coins;
+    $$('.tab', p).forEach(t => t.classList.toggle('on', t.dataset.t === tab));
+    const g = $('#shopGrid', p); g.innerHTML = '';
+    ITEMS.filter(i => i.slot === tab).forEach(it => {
+      const own = S.owned.includes(it.id), on = S.equip[it.slot] === it.id;
+      const t = h(`<button class="tile ${on ? 'sel' : ''} ${!own && S.coins < it.cost ? 'dim' : ''}"><span class="e">${it.e}</span>${it.n}<div class="cost">${own ? (on ? '착용 중 ✓' : '갖고 있어요') : '🪙 ' + it.cost}</div></button>`);
+      t.onclick = () => {
+        if (own) { S.equip[it.slot] = on ? null : it.id; SFX.pop(); }
+        else if (S.coins >= it.cost) { S.coins -= it.cost; S.owned.push(it.id); S.equip[it.slot] = it.id; SFX.coin(); SFX.magic(); say(it.n + '을 샀어요!'); burst(...centerOf(t)); checkBadges(); }
+        else { SFX.no(); say(`코인이 ${it.cost - S.coins}개 더 필요해요`); }
+        save(); refreshHUD(); render(p);
+      };
+      g.appendChild(t);
+    });
+  };
+  modal(`<h3>✨ 캐릭터 꾸미기</h3>
+    <div style="text-align:center;margin:20px 0 26px" id="shopPrev"></div>
+    <div style="text-align:center;font-size:20px;margin-bottom:10px">내 코인 🪙 <b id="shopCoin"></b></div>
+    <div class="tabs">${SLOTS.map(([k, n]) => `<button class="tab" data-t="${k}">${n}</button>`).join('')}</div>
+    <div class="grid3" id="shopGrid"></div>
+    <div class="row"><button class="bigbtn alt" id="chChange">🔄 친구 바꾸기</button></div>`, p => {
+    $$('.tab', p).forEach(t => t.onclick = () => { tab = t.dataset.t; SFX.tap(); render(p); });
+    $('#chChange', p).onclick = () => { closeModal(); openCharSelect(); };
+    render(p);
+  });
+  say('코인으로 멋지게 꾸며 보세요!');
+}
+
+/* ---------------- 쿠폰 ---------------- */
+function openCoupons(tab = 'pick') {
+  const render = p => {
+    $$('.tab', p).forEach(t => t.classList.toggle('on', t.dataset.t === tab));
+    const box = $('#cpBox', p); box.innerHTML = '';
+    if (tab === 'pick') {
+      box.appendChild(h(`<div style="text-align:center;font-size:20px;margin-bottom:10px">내 별 ⭐ <b>${S.stars}</b>개 — 원하는 쿠폰을 골라요!</div>`));
+      S.coupons.forEach(c => {
+        const can = S.stars >= c.cost;
+        const el = h(`<button class="coupon ${can ? 'can' : ''}" style="width:100%"><span class="ce">${c.e}</span><span class="ct">${c.t}<small>${can ? '지금 받을 수 있어요!' : `별이 ${c.cost - S.stars}개 더 필요해요`}</small></span><span style="font-size:22px">⭐${c.cost}</span></button>`);
+        el.onclick = () => {
+          if (!can) { SFX.no(); say(`별이 ${c.cost - S.stars}개 더 필요해요`); return; }
+          modal(`<h3>${c.e} 이 쿠폰 받을까요?</h3><p style="text-align:center;font-size:22px">${c.t}<br>⭐ ${c.cost}개를 써요</p>
+            <div class="row"><button class="bigbtn" id="yes">네! 받을래요</button><button class="bigbtn alt" id="no">아니요</button></div>`, q => {
+            $('#yes', q).onclick = () => {
+              S.stars -= c.cost; S.myCoupons.unshift({ id: c.id + '-' + Date.now(), e: c.e, t: c.t, date: new Date().toLocaleDateString('ko-KR'), used: false });
+              save(); refreshHUD(); SFX.fanfare(); confetti(); say(`우와! ${c.t} 쿠폰을 받았어요! 아빠한테 보여 주세요!`); checkBadges();
+              openCoupons('mine');
+            };
+            $('#no', q).onclick = () => openCoupons('pick');
+          });
+          say(c.t + ' 쿠폰을 받을까요?');
+        };
+        box.appendChild(el);
+      });
+    } else {
+      if (!S.myCoupons.length) box.appendChild(h(`<p style="text-align:center;font-size:20px;color:#888">아직 받은 쿠폰이 없어요.<br>별을 모아서 쿠폰을 골라 보세요!</p>`));
+      S.myCoupons.forEach(c => box.appendChild(h(`<div class="coupon mine ${c.used ? 'used' : ''}"><span class="ce">${c.e}</span><span class="ct">${c.t}<small>${c.date} 받음 ${c.used ? '· 사용 완료 ✔' : '· 아빠한테 보여 주세요!'}</small></span></div>`)));
+    }
+  };
+  modal(`<h3>🎟️ 아빠 쿠폰함</h3><div class="tabs"><button class="tab" data-t="pick">쿠폰 고르기</button><button class="tab" data-t="mine">내 쿠폰 (${S.myCoupons.filter(c => !c.used).length})</button></div><div id="cpBox"></div>`, p => {
+    $$('.tab', p).forEach(t => t.onclick = () => { tab = t.dataset.t; SFX.tap(); render(p); });
+    render(p);
+  });
+}
+
+/* ---------------- 배지 ---------------- */
+const BADGES = [
+  { id: 'first', e: '🌱', n: '첫 모험', d: '게임을 처음 끝냈어요', test: () => Object.keys(S.best).length >= 1 },
+  { id: 'num', e: '🔢', n: '숫자 박사', d: '숫자섬 게임을 모두 해봤어요', test: () => islandAllPlayed('num') },
+  { id: 'eng', e: '🔤', n: '영어 박사', d: '영어섬 게임을 모두 해봤어요', test: () => islandAllPlayed('eng') },
+  { id: 'exp', e: '🦁', n: '탐험왕', d: '탐험섬 게임을 모두 해봤어요', test: () => islandAllPlayed('exp') },
+  { id: 'esc1', e: '🗝️', n: '탈출 성공', d: '방탈출을 처음 성공했어요', test: () => escCount() >= 1 },
+  { id: 'esc3', e: '🕵️', n: '명탐정', d: '방탈출 3개 성공', test: () => escCount() >= 3 },
+  { id: 'escAll', e: '🏆', n: '탈출 마스터', d: '방탈출 5개 모두 성공', test: () => escCount() >= 5 },
+  { id: 'combo10', e: '🔥', n: '콤보왕', d: '10콤보 달성', test: () => S.maxCombo >= 10 },
+  { id: 'star30', e: '💫', n: '별 부자', d: '별을 모두 30개 모았어요', test: () => S.starsTotal >= 30 },
+  { id: 'star100', e: '🌌', n: '별 대왕', d: '별을 모두 100개 모았어요', test: () => S.starsTotal >= 100 },
+  { id: 'coupon', e: '🎟️', n: '첫 쿠폰', d: '아빠 쿠폰을 처음 받았어요', test: () => S.myCoupons.length >= 1 },
+  { id: 'fashion', e: '👗', n: '멋쟁이', d: '꾸미기 아이템 5개', test: () => S.owned.length >= 5 },
+];
+function escCount() { return GAMES.filter(g => g.isl === 'esc' && S.best[g.id]).length; }
+function islandAllPlayed(isl) { return GAMES.filter(g => g.isl === isl).every(g => S.best[g.id] || S.plays[g.id]); }
+function checkBadges() {
+  const got = [];
+  for (const b of BADGES) if (!S.badges.includes(b.id) && b.test()) { S.badges.push(b.id); got.push(b); }
+  if (got.length) { save(); setTimeout(() => { got.forEach((b, i) => setTimeout(() => { toast(`🏅 새 배지! ${b.e} ${b.n}`, 2200); SFX.magic(); }, i * 2400)); say('새 배지를 받았어요! ' + got.map(b => b.n).join(', ')); }, 900); }
+}
+function openBadges() {
+  modal(`<h3>🏅 배지 도감 (${S.badges.length}/${BADGES.length})</h3><div class="grid3">${BADGES.map(b => {
+    const on = S.badges.includes(b.id);
+    return `<div class="tile ${on ? '' : 'dim'}"><span class="e">${on ? b.e : '❔'}</span>${b.n}<div style="font-size:13px;color:#888;margin-top:4px">${b.d}</div></div>`;
+  }).join('')}</div>`);
+  say(`배지를 ${S.badges.length}개 모았어요!`);
+}
+
+/* ---------------- 설정 & 아빠 모드 ---------------- */
+function openSettings() {
+  const row = (k, n) => `<div class="set-row"><span>${n}</span><button class="toggle ${S.set[k] ? 'on' : ''}" data-k="${k}"></button></div>`;
+  modal(`<h3>⚙️ 설정</h3>
+    ${row('sound', '🔔 효과음')}${row('voice', '🗣️ 음성 안내')}${row('timer', '⏱️ 제한 시간')}
+    <p style="font-size:15px;color:#888;margin:8px 4px">제한 시간을 켜면 문제마다 시간이 흘러요. 꺼 두면 천천히 풀 수 있어요.</p>
+    <div class="row"><button class="bigbtn blue" id="dadBtn">👨 아빠 모드</button></div>`, p => {
+    $$('.toggle', p).forEach(t => t.onclick = () => { const k = t.dataset.k; S.set[k] = !S.set[k]; t.classList.toggle('on', S.set[k]); save(); SFX.tap(); if (k === 'voice' && S.set.voice) say('음성 안내를 켰어요'); });
+    $('#dadBtn', p).onclick = dadGate;
+  });
+}
+function dadGate() {
+  const a = rand(6, 9), b = rand(6, 9);
+  modal(`<h3>👨 아빠 확인</h3><p style="text-align:center;font-size:24px">${a} × ${b} = ?</p>
+    <div class="dad" style="max-width:200px;margin:0 auto"><input id="dadAns" type="number" inputmode="numeric"></div>
+    <div class="row"><button class="bigbtn blue" id="dadGo">확인</button></div>`, p => {
+    const inp = $('#dadAns', p); setTimeout(() => inp.focus(), 100);
+    const go = () => { if (+inp.value === a * b) { SFX.ok(); openDad(); } else { SFX.no(); inp.value = ''; toast('아빠만 들어갈 수 있어요 🙂'); } };
+    $('#dadGo', p).onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  });
+}
+function openDad() {
+  const render = p => {
+    const box = $('#dadBox', p);
+    box.innerHTML = `
+      <h4 style="font-weight:normal;font-size:21px;margin:6px 0">🎟️ 쿠폰 목록 (아이가 별로 골라요)</h4>
+      <div id="cpEdit">${S.coupons.map((c, i) => `<div class="cp"><input data-i="${i}" data-f="e" value="${c.e}"><input data-i="${i}" data-f="t" value="${c.t.replace(/"/g, '&quot;')}"><input data-i="${i}" data-f="cost" type="number" min="1" value="${c.cost}"><button data-del="${i}" style="font-size:22px">🗑️</button></div>`).join('')}</div>
+      <div class="row" style="margin-top:6px"><button class="bigbtn alt" id="cpAdd" style="font-size:18px;padding:8px 18px">+ 쿠폰 추가</button></div>
+      <h4 style="font-weight:normal;font-size:21px;margin:18px 0 6px">📬 받은 쿠폰 — 사용하면 눌러 주세요</h4>
+      ${S.myCoupons.length ? S.myCoupons.map((c, i) => `<div class="set-row"><span>${c.e} ${c.t} <small style="color:#999">${c.date}</small></span><button class="toggle ${c.used ? 'on' : ''}" data-used="${i}"></button></div>`).join('') : '<p style="color:#999">아직 받은 쿠폰이 없어요.</p>'}
+      <h4 style="font-weight:normal;font-size:21px;margin:18px 0 6px">🔧 관리</h4>
+      <div class="set-row"><span>모든 게임 바로 열기</span><button class="toggle ${S.set.unlockAll ? 'on' : ''}" id="ulk"></button></div>
+      <div class="row"><button class="bigbtn" id="giveStar" style="font-size:18px">⭐ 별 5개 선물</button><button class="bigbtn" id="giveCoin" style="font-size:18px">🪙 코인 20개 선물</button></div>
+      <div class="row"><button class="bigbtn pink" id="reset" style="font-size:18px">기록 모두 지우기</button></div>
+      <p style="font-size:14px;color:#999;margin-top:14px">기록은 이 기기의 이 브라우저에만 저장돼요.</p>`;
+    $$('#cpEdit input', p).forEach(inp => inp.onchange = () => { const c = S.coupons[+inp.dataset.i], f = inp.dataset.f; c[f] = f === 'cost' ? Math.max(1, +inp.value || 1) : inp.value; save(); });
+    $$('[data-del]', p).forEach(b => b.onclick = () => { S.coupons.splice(+b.dataset.del, 1); save(); render(p); });
+    $('#cpAdd', p).onclick = () => { S.coupons.push({ id: 'c' + Date.now(), e: '🎁', t: '새 쿠폰', cost: 5 }); save(); render(p); };
+    $$('[data-used]', p).forEach(b => b.onclick = () => { const c = S.myCoupons[+b.dataset.used]; c.used = !c.used; save(); render(p); });
+    $('#ulk', p).onclick = () => { S.set.unlockAll = !S.set.unlockAll; save(); render(p); };
+    $('#giveStar', p).onclick = () => { S.stars += 5; S.starsTotal += 5; save(); refreshHUD(); toast('⭐ +5'); checkBadges(); };
+    $('#giveCoin', p).onclick = () => { S.coins += 20; save(); refreshHUD(); toast('🪙 +20'); };
+    $('#reset', p).onclick = () => { if (confirmTwice()) { S = freshState(); save(); closeModal(); openCharSelect(true); } };
+  };
+  modal(`<h3>👨 아빠 모드</h3><div id="dadBox" class="dad"></div>`, render, { onClose: () => { refreshHUD(); if ($('#island').classList.contains('on')) openIsland(curIsland); } });
+}
+let resetArm = 0;
+function confirmTwice() { if (Date.now() - resetArm < 3000) return true; resetArm = Date.now(); toast('한 번 더 누르면 모두 지워져요'); return false; }
+
+/* ---------------- 섬 & 게임 목록 ---------------- */
+const ISLANDS = [
+  { id: 'num', n: '숫자섬', ic: '🔢', x: 27, y: 37, grass: '#7ed957', bg: '#fff6df', say: '숫자섬이에요! 계산하고 돈 세고 시계도 읽어요.' },
+  { id: 'eng', n: '영어섬', ic: '🔤', x: 74, y: 35, grass: '#ffb3d1', bg: '#fff0f7', say: '영어섬이에요! 영어 단어를 듣고 맞혀 봐요.' },
+  { id: 'exp', n: '탐험섬', ic: '🦁', x: 28, y: 73, grass: '#5ccf8e', bg: '#eafff2', say: '탐험섬이에요! 동물 친구들과 세계를 탐험해요.' },
+  { id: 'esc', n: '탈출섬', ic: '🔐', x: 73, y: 72, grass: '#8f7bd6', bg: '#1d1b3a', say: '탈출섬이에요! 단서를 찾아서 방을 탈출해요!' },
+];
+const GAMES = []; // 각 게임 파일에서 등록
+function regGame(g) { GAMES.push(g); }
+function isOpen(g) { return S.set.unlockAll || (g.need || 0) <= S.starsTotal; }
+function stars3(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
+
+function islandSVG(grass, seed) {
+  return `<svg viewBox="0 0 200 170" preserveAspectRatio="none">
+    <ellipse cx="100" cy="112" rx="98" ry="50" fill="#ffffff" opacity=".35"><animate attributeName="rx" values="98;104;98" dur="3s" repeatCount="indefinite"/></ellipse>
+    <path d="M10 110 C 12 70, 60 52, 100 54 C 150 52, 192 74, 190 110 C 186 138, 140 150, 100 150 C 54 150, 12 140, 10 110 Z" fill="#ffe29a"/>
+    <path d="M26 100 C 30 70, 66 60, 100 62 C 140 60, 176 76, 174 100 C 170 120, 136 130, 100 130 C 62 130, 26 122, 26 100 Z" fill="${grass}"/>
+    <g transform="translate(${seed % 2 ? 158 : 36},${seed % 2 ? 84 : 86})"><rect x="-3" y="-30" width="6" height="32" fill="#8b5a2b" rx="3"/><path d="M0 -30 q -20 -6 -26 6 M0 -30 q 20 -6 26 6 M0 -30 q -12 -16 -22 -12 M0 -30 q 12 -16 22 -12" stroke="#2f9e44" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+  </svg>`;
+}
+function openMap() {
+  show('map'); refreshHUD(); bgmStop();
+  const sea = $('#sea');
+  sea.innerHTML = `<svg class="waves" viewBox="0 0 100 100" preserveAspectRatio="none">
+      ${[18, 30, 46, 58, 86, 94].map((y, i) => `<path d="M-10 ${y} q 5 -2 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0" stroke="#fff" stroke-opacity=".25" stroke-width=".5" fill="none"><animateTransform attributeName="transform" type="translate" values="0 0;10 0;0 0" dur="${5 + i}s" repeatCount="indefinite"/></path>`).join('')}
+    </svg>
+    <div class="map-title">아빠랑 팡팡 놀이섬<small>${S.name}의 모험 지도</small></div>
+    <div class="cloud" style="top:12%;animation-duration:48s">☁️</div><div class="cloud" style="top:24%;animation-duration:66s;animation-delay:-30s">☁️</div>
+    <div class="boat">⛵</div>
+    <div class="map-char">${avatarHTML(58, 'idle')}</div>`;
+  ISLANDS.forEach((isl, i) => {
+    const gs = GAMES.filter(g => g.isl === isl.id), st = gs.reduce((a, g) => a + (S.best[g.id] || 0), 0);
+    const b = h(`<button class="island" style="left:${isl.x}%;top:${isl.y}%">${islandSVG(isl.grass, i)}<div class="lbl"><span class="ic">${isl.ic}</span><span class="nm">${isl.n}</span><span class="pr">게임 ${gs.length}개 · ★${st}</span></div></button>`);
+    b.onclick = () => { SFX.whoosh(); openIsland(isl.id); };
+    sea.appendChild(b);
+  });
+}
+let curIsland = 'num';
+function openIsland(id) {
+  curIsland = id; const isl = ISLANDS.find(i => i.id === id);
+  show('island'); bgmStop();
+  const scr = $('#island'); scr.style.setProperty('--isl-bg', isl.bg); scr.style.color = id === 'esc' ? '#fff' : '';
+  $('#islTitle').textContent = `${isl.ic} ${isl.n}`; $('#iStar').textContent = S.starsTotal;
+  $('#iStar').parentElement.style.color = 'var(--ink)';
+  const list = $('#glist'); list.innerHTML = '';
+  GAMES.filter(g => g.isl === id).forEach(g => {
+    const open = isOpen(g), best = S.best[g.id] || 0, isNew = open && !S.plays[g.id];
+    const dark = id === 'esc';
+    const c = h(`<button class="gcard ${open ? '' : 'locked'}" style="${dark ? `background:${g.color};color:#fff` : ''}">
+      <span class="gi" style="background:${dark ? 'rgba(255,255,255,.18)' : g.color}">${g.icon}</span>
+      <span><div class="gt">${g.name}</div><div class="gd" style="${dark ? 'color:rgba(255,255,255,.85)' : ''}">${g.desc}</div>${best ? `<div class="gs">${stars3(best)}</div>` : ''}</span>
+      ${open ? '' : `<span class="lock">🔒 ⭐${g.need}</span>`}${isNew ? '<span class="new">NEW</span>' : ''}</button>`);
+    c.onclick = () => {
+      if (!open) { SFX.locked(); say(`별을 모두 ${g.need}개 모으면 열려요! 지금은 ${S.starsTotal}개예요.`); toast(`🔒 별 ${g.need}개 모으면 열려요`); return; }
+      SFX.pop(); startGame(g);
+    };
+    list.appendChild(c);
+  });
+  say(isl.say);
+}
+
+/* ---------------- 게임 진행 공통 ---------------- */
+let G = null; // 현재 게임 컨텍스트
+function startGame(g) {
+  if (G) G.alive = false;
+  clearInterval(timerIv); bgmStop();
+  show('game');
+  const scr = $('#game'); scr.classList.remove('fever'); scr.style.setProperty('--g-bg', g.bg || '#fff8ec');
+  scr.style.color = g.dark ? '#fff' : '';
+  $('#gTitle').textContent = `${g.icon} ${g.name}`;
+  $('#gbody').innerHTML = ''; $('#combo').textContent = ''; $('#gTimer').style.display = 'none';
+  $('#gProg').style.display = 'block'; setProg(0, 1);
+  $('#gchar').innerHTML = avatarHTML(54, 'idle'); $('#gchar').style.display = g.noChar ? 'none' : '';
+  const ctx = {
+    game: g, alive: true, combo: 0, right: 0, total: 0, coinsGot: 0, repeat: null,
+    body: $('#gbody'),
+  };
+  G = ctx;
+  S.plays[g.id] = (S.plays[g.id] || 0) + 1; save();
+  g.start(ctx);
+}
+function setProg(i, n) { $('#gProg i').style.width = Math.round(i / n * 100) + '%'; }
+function charReact(kind, msg) {
+  const a = $('#gchar .avatar'); if (!a) return;
+  a.classList.remove('happy', 'sad', 'idle'); void a.offsetWidth; a.classList.add(kind);
+  setTimeout(() => { a.classList.remove(kind); a.classList.add('idle'); }, 1100);
+  if (msg) { const b = $('#bubble'); b.textContent = msg; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 1400); }
+}
+const PRAISE = ['최고야!', '딩동댕!', '멋져요!', '천재인걸?', '우와!', '정답!', '짱이야!'];
+const CHEER = ['괜찮아, 다시!', '아깝다!', '한 번 더!', '할 수 있어!'];
+function good(el, opt = {}) {
+  if (!G) return; G.combo++; G.right++;
+  S.maxCombo = Math.max(S.maxCombo, G.combo);
+  const fever = G.combo >= 3, gain = fever ? 2 : 1;
+  S.coins += gain; G.coinsGot += gain; save();
+  SFX.ok(); setTimeout(() => SFX.coin(), 180); if (G.combo >= 2) setTimeout(() => SFX.combo(G.combo), 320);
+  vibrate(30);
+  const cb = $('#combo'); if (G.combo >= 2) { cb.textContent = `🔥 ${G.combo}콤보${fever ? ' · 피버!' : ''}`; cb.classList.add('pop'); setTimeout(() => cb.classList.remove('pop'), 160); } else cb.textContent = '';
+  $('#game').classList.toggle('fever', fever);
+  if (el) { burst(...centerOf(el), { n: fever ? 30 : 18 }); el.classList && el.classList.add('ok'); }
+  const m = opt.msg || pick(PRAISE); charReact('happy', m); if (!opt.silent) say(m);
+}
+function bad(el, opt = {}) {
+  if (!G) return; G.combo = 0; $('#combo').textContent = ''; $('#game').classList.remove('fever');
+  SFX.no(); vibrate([40, 40, 40]);
+  if (el && el.classList) el.classList.add('no');
+  const m = opt.msg || pick(CHEER); charReact('sad', m); if (!opt.silent) say(m);
+}
+let timerIv = null;
+function startTimer(sec, onOut) {
+  clearInterval(timerIv); const bar = $('#gTimer');
+  if (!S.set.timer) { bar.style.display = 'none'; return; }
+  bar.style.display = 'block'; const i = $('i', bar); const t0 = Date.now(); const my = G;
+  timerIv = setInterval(() => {
+    if (!my.alive) { clearInterval(timerIv); return; }
+    const p = 1 - (Date.now() - t0) / (sec * 1000); i.style.width = Math.max(0, p * 100) + '%';
+    if (p <= 0) { clearInterval(timerIv); onOut(); }
+  }, 100);
+}
+function stopTimer() { clearInterval(timerIv); }
+function setRepeat(fn) { G.repeat = fn; }
+$('#gSay') && ($('#gSay').onclick = () => { SFX.tap(); G && G.repeat && G.repeat(); });
+
+function finishGame(right, total, opt = {}) {
+  if (!G) return; const g = G.game; G.alive = false; stopTimer(); bgmStop();
+  const ratio = total ? right / total : 1;
+  const st = opt.stars ?? (ratio >= .9 ? 3 : ratio >= .6 ? 2 : 1);
+  const prev = S.best[g.id] || 0;
+  S.best[g.id] = Math.max(prev, st); S.stars += st; S.starsTotal += st; save(); refreshHUD();
+  SFX.fanfare(); confetti();
+  const msg = opt.msg || (st === 3 ? '완벽해요! 별 세 개!' : st === 2 ? '잘했어요! 별 두 개!' : '끝까지 했어요! 별 하나!');
+  modal(`<h3>${opt.title || '🎉 게임 끝!'}</h3>
+    <div class="starbig">${[0, 1, 2].map(i => `<span class="${i < st ? '' : 'off'}" style="animation-delay:${i * .25}s">⭐</span>`).join('')}</div>
+    <p style="text-align:center;font-size:22px;margin:6px 0">${total ? `${total}개 중 ${right}개 맞혔어요!<br>` : ''}⭐ +${st} &nbsp; 🪙 +${G.coinsGot}</p>
+    <p style="text-align:center;font-size:18px;color:#888">지금 별 ${S.stars}개 · 쿠폰함에서 쿠폰을 고를 수 있어요</p>
+    <div class="row"><button class="bigbtn" id="again">🔁 다시 하기</button><button class="bigbtn alt" id="toIsl">🏝️ 섬으로</button></div>
+    <div class="row"><button class="bigbtn pink" id="toCp" style="font-size:19px">🎟️ 쿠폰 보러 가기</button></div>`, p => {
+    $('#again', p).onclick = () => { closeModal(); startGame(g); };
+    $('#toIsl', p).onclick = () => { closeModal(); openIsland(g.isl); };
+    $('#toCp', p).onclick = () => { openCoupons('pick'); };
+  }, { noClose: true });
+  say(msg); checkBadges();
+}
+
+/* 객관식 문제 진행기 */
+function runQuiz(cfg) {
+  const my = G; let i = 0; const n = cfg.n || 8; G.total = n;
+  const next = () => {
+    if (!my.alive) return;
+    if (i >= n) { finishGame(my.right, n); return; }
+    setProg(i, n);
+    const q = cfg.gen(i); const body = my.body; body.innerHTML = '';
+    const pr = h(`<div class="qprompt">${q.prompt}</div>`); body.appendChild(pr);
+    const vis = h(`<div class="qvisual"></div>`); if (q.visual) { typeof q.visual === 'string' ? vis.innerHTML = q.visual : vis.appendChild(q.visual); } body.appendChild(vis);
+    const ch = h(`<div class="choices"></div>`); body.appendChild(ch);
+    let done = false; const opts = shuffle(q.choices.map(String));
+    if (!opts.includes(String(q.answer))) opts[0] = String(q.answer);
+    shuffle(opts).forEach(o => {
+      const b = h(`<button class="choice ${q.en ? 'en' : ''}">${q.label ? q.label(o) : o}</button>`); b.dataset.v = o;
+      b.onclick = () => {
+        if (done) return;
+        if (String(o) === String(q.answer)) {
+          done = true; stopTimer(); good(b, { silent: !!q.onRight });
+          q.onRight && q.onRight(); i++; setTimeout(next, q.wait || 1100);
+        } else {
+          bad(b); q.onWrong && q.onWrong();
+          if (cfg.oneTry) { done = true; stopTimer(); $$('.choice', ch).forEach(x => { if (x.dataset.v === String(q.answer)) x.classList.add('ok'); }); i++; setTimeout(next, 1500); }
+        }
+      };
+      ch.appendChild(b);
+    });
+    const speak = () => q.say && (q.sayLang ? say(q.say, q.sayLang, true) : say(q.say));
+    setRepeat(speak); speak();
+    startTimer(cfg.time || 15, () => { if (done) return; done = true; bad(null, { msg: '시간이 다 됐어요!' }); $$('.choice', ch).forEach(x => { if (x.dataset.v === String(q.answer)) x.classList.add('ok'); }); i++; setTimeout(next, 1500); });
+  };
+  next();
+}
+function nearChoices(ans, n = 4, spread = 3, min = 0, step = 1) {
+  const s = new Set([ans]); let guard = 0;
+  while (s.size < n && guard++ < 200) { const v = ans + rand(-spread, spread) * step; if (v >= min && v !== ans) s.add(v); }
+  return [...s];
+}
+/* 단계 선택 화면 */
+function levelPick(title, levels, onPick) {
+  const body = G.body; body.innerHTML = `<div class="qprompt">${title}</div><div class="lvlrow"></div>`;
+  const row = $('.lvlrow', body);
+  levels.forEach((l, i) => { const b = h(`<button class="lvl">${l.n}<small>${l.d || ''}</small></button>`); b.onclick = () => { SFX.pop(); onPick(i, l); }; row.appendChild(b); });
+  say(title); setRepeat(() => say(title));
+}
+/* =========================================================
+   숫자섬
+   ========================================================= */
+const ANIMALS = [
+  { id: 'dog', e: '🐶', ko: '개', en: 'dog', legs: 4, fact: '냄새를 아주 잘 맡아요. 사람보다 만 배나 잘 맡는대요!' },
+  { id: 'cat', e: '🐱', ko: '고양이', en: 'cat', legs: 4, fact: '수염으로 길이 좁은지 넓은지 알아내요.' },
+  { id: 'chicken', e: '🐔', ko: '닭', en: 'chicken', legs: 2, fact: '날개가 있지만 높이 날지는 못해요. 아침에 꼬끼오 하고 울어요.' },
+  { id: 'tiger', e: '🐯', ko: '호랑이', en: 'tiger', legs: 4, fact: '줄무늬가 사람 지문처럼 모두 달라요. 수영도 잘해요!' },
+  { id: 'lion', e: '🦁', ko: '사자', en: 'lion', legs: 4, fact: '무리를 지어 살아요. 수컷은 멋진 갈기가 있어요.' },
+  { id: 'croc', e: '🐊', ko: '악어', en: 'crocodile', legs: 4, fact: '이빨이 빠져도 새 이빨이 계속 나요.' },
+  { id: 'turtle', e: '🐢', ko: '거북이', en: 'turtle', legs: 4, fact: '등딱지가 집이에요. 백 년 넘게 사는 거북이도 있어요.' },
+  { id: 'hippo', e: '🦛', ko: '하마', en: 'hippo', legs: 4, fact: '하루 대부분을 물속에서 보내요. 피부가 마르면 안 되거든요.' },
+  { id: 'elephant', e: '🐘', ko: '코끼리', en: 'elephant', legs: 4, fact: '코로 물도 마시고 물건도 집어요. 땅에서 가장 큰 동물이에요.' },
+  { id: 'giraffe', e: '🦒', ko: '기린', en: 'giraffe', legs: 4, fact: '목이 아주 길어서 높은 나뭇잎을 먹어요. 혀는 보라색이에요!' },
+  { id: 'monkey', e: '🐵', ko: '원숭이', en: 'monkey', legs: 4, fact: '꼬리로 나뭇가지를 잡고 매달릴 수 있어요.' },
+  { id: 'rabbit', e: '🐰', ko: '토끼', en: 'rabbit', legs: 4, fact: '긴 귀로 먼 소리도 잘 들어요. 깡충깡충 뛰어요.' },
+  { id: 'bear', e: '🐻', ko: '곰', en: 'bear', legs: 4, fact: '겨울에는 굴에서 긴 잠을 자요. 꿀을 좋아해요.' },
+  { id: 'penguin', e: '🐧', ko: '펭귄', en: 'penguin', legs: 2, fact: '새지만 날지 못해요. 대신 물속에서 아주 빨리 헤엄쳐요.' },
+  { id: 'pig', e: '🐷', ko: '돼지', en: 'pig', legs: 4, fact: '생각보다 아주 똑똑해요. 진흙 목욕으로 몸을 식혀요.' },
+  { id: 'cow', e: '🐮', ko: '소', en: 'cow', legs: 4, fact: '우리가 마시는 우유를 줘요. 위가 네 칸이에요!' },
+  { id: 'horse', e: '🐴', ko: '말', en: 'horse', legs: 4, fact: '서서 잠을 잘 수 있어요. 아주 빨리 달려요.' },
+  { id: 'sheep', e: '🐑', ko: '양', en: 'sheep', legs: 4, fact: '복슬복슬한 털로 따뜻한 옷을 만들어요.' },
+  { id: 'duck', e: '🦆', ko: '오리', en: 'duck', legs: 2, fact: '발에 물갈퀴가 있어서 헤엄을 잘 쳐요. 꽥꽥!' },
+  { id: 'snake', e: '🐍', ko: '뱀', en: 'snake', legs: 0, fact: '다리가 없어도 몸을 구불구불 움직여서 기어가요.' },
+  { id: 'frog', e: '🐸', ko: '개구리', en: 'frog', legs: 4, fact: '어릴 때는 올챙이예요. 꼬리가 없어지고 다리가 생겨요.' },
+  { id: 'koala', e: '🐨', ko: '코알라', en: 'koala', legs: 4, fact: '하루에 20시간 가까이 잠을 자요. 유칼립투스 잎만 먹어요.' },
+];
+const animal = id => ANIMALS.find(a => a.id === id);
+
+/* ---------- 1. 십의 자리 더하기·빼기 ---------- */
+function blocksHTML(n) {
+  const t = Math.floor(n / 10), o = n % 10;
+  return `<div class="blk">${'<i class="ten"></i>'.repeat(t)}<span style="display:flex;flex-wrap:wrap;gap:3px;width:${o > 5 ? 60 : 40}px;align-content:flex-end">${'<i class="one"></i>'.repeat(o)}</span></div>`;
+}
+regGame({
+  id: 'tens', isl: 'num', name: '십의 자리 더하기·빼기', icon: '🧮', color: '#d7f8e6', desc: '수 모형을 보며 척척 계산', need: 0,
+  start(g) {
+    levelPick('어떤 걸 해볼까?', [{ n: '🌱 쉬워요', d: '받아올림 없음' }, { n: '🔥 도전!', d: '받아올림 있음' }], lv => {
+      runQuiz({
+        n: 8, gen() {
+          const add = Math.random() < .5; let a, b;
+          if (lv === 0) {
+            if (add) { const at = rand(1, 7), ao = rand(0, 8), bt = rand(1, 8 - at), bo = rand(0, 9 - ao); a = at * 10 + ao; b = bt * 10 + bo; }
+            else { const at = rand(2, 9), ao = rand(1, 9), bt = rand(1, at - 1), bo = rand(0, ao); a = at * 10 + ao; b = bt * 10 + bo; }
+          } else {
+            if (add) { const ao = rand(2, 9), bo = rand(10 - ao, 9); a = rand(1, 6) * 10 + ao; b = rand(1, 8 - Math.floor(a / 10)) * 10 + bo; }
+            else { const ao = rand(0, 7), bo = rand(ao + 1, 9); a = rand(3, 9) * 10 + ao; b = rand(1, Math.floor(a / 10) - 1) * 10 + bo; }
+          }
+          const ans = add ? a + b : a - b, op = add ? '+' : '−';
+          const ch = new Set([ans, ans + 10, ans - 10 > 0 ? ans - 10 : ans + 20, ans + (Math.random() < .5 ? 1 : -1)]);
+          return {
+            prompt: `${a} ${op} ${b} = ?`,
+            visual: `<div class="blocks">${blocksHTML(a)}<span class="op">${op}</span>${blocksHTML(b)}</div>`,
+            say: `${a} ${add ? '더하기' : '빼기'} ${b}는 얼마일까요?`, choices: [...ch], answer: ans,
+          };
+        }
+      });
+    });
+  }
+});
+
+/* ---------- 2. 시계 ---------- */
+function clockSVG(hh, mm) {
+  const ha = ((hh % 12) + mm / 60) * 30, ma = mm * 6;
+  let nums = ''; for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180; nums += `<text x="${100 + 72 * Math.sin(a)}" y="${100 - 72 * Math.cos(a) + 8}" font-size="22" text-anchor="middle" fill="#2b2d42" font-family="Jua,sans-serif">${i}</text>`; }
+  let ticks = ''; for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 88 : 84; ticks += `<line x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + 92 * Math.sin(a)}" y2="${100 - 92 * Math.cos(a)}" stroke="#999" stroke-width="${i % 5 ? 1 : 3}"/>`; }
+  return `<div class="clockwrap"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" fill="#ff8fb1"/><circle cx="100" cy="100" r="92" fill="#fff"/>${ticks}${nums}
+    <line x1="100" y1="100" x2="100" y2="52" stroke="#3a86ff" stroke-width="9" stroke-linecap="round" transform="rotate(${ha} 100 100)"/>
+    <line x1="100" y1="100" x2="100" y2="26" stroke="#ef476f" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/>
+    <circle cx="100" cy="100" r="7" fill="#2b2d42"/></svg></div>
+    <div style="font-size:16px;color:#888;width:100%;text-align:center"><span style="color:#3a86ff">● 짧은 바늘 = 시</span> &nbsp; <span style="color:#ef476f">● 긴 바늘 = 분</span></div>`;
+}
+const tLabel = (hh, mm) => mm ? `${hh}시 ${mm}분` : `${hh}시`;
+regGame({
+  id: 'clock', isl: 'num', name: '지금 몇 시 몇 분?', icon: '⏰', color: '#efe3ff', desc: '짧은 바늘, 긴 바늘 읽기', need: 0,
+  start() {
+    levelPick('몇 단계로 할까?', [{ n: '🕐 정각', d: '3시, 7시' }, { n: '🕧 30분', d: '3시 30분' }, { n: '🕔 5분 단위', d: '3시 25분' }], lv => {
+      runQuiz({
+        n: 8, gen() {
+          const hh = rand(1, 12); const mm = lv === 0 ? 0 : lv === 1 ? pick([0, 30]) : rand(0, 11) * 5;
+          const ans = tLabel(hh, mm); const s = new Set([ans]);
+          const alt = [[hh % 12 + 1, mm], [(hh + 10) % 12 + 1, mm], [hh, lv ? (mm + 30) % 60 : mm], [hh, (mm + 15) % 60], [(mm / 5) || 12, hh * 5 % 60]];
+          for (const [a, b] of shuffle(alt)) { if (s.size >= 4) break; if (lv === 0 && b) continue; s.add(tLabel(a, b)); }
+          while (s.size < 4) s.add(tLabel(rand(1, 12), lv ? rand(0, 11) * 5 : 0));
+          return { prompt: '몇 시 몇 분일까요?', visual: clockSVG(hh, mm), say: '시계를 잘 보세요. 몇 시 몇 분일까요?', choices: [...s], answer: ans };
+        }
+      });
+    });
+  }
+});
+
+/* ---------- 3. 지폐와 동전 ---------- */
+function moneyHTML(list) { return list.map(v => v >= 1000 ? `<span class="bill b${v}">${v.toLocaleString()}원</span>` : `<span class="coin c${v}">${v}</span>`).join(''); }
+regGame({
+  id: 'money', isl: 'num', name: '지폐와 동전 세기', icon: '💵', color: '#d8fff3', desc: '지갑 속에 모두 얼마?', need: 0,
+  start() {
+    levelPick('어떤 돈을 셀까?', [{ n: '🪙 동전만', d: '10원~500원' }, { n: '💵 지폐도', d: '1000원, 5000원' }], lv => {
+      runQuiz({
+        n: 8, gen() {
+          const kinds = lv ? [100, 500, 1000, 1000, 5000] : [10, 50, 100, 100, 500];
+          const k = rand(3, lv ? 5 : 6); let list = []; for (let i = 0; i < k; i++) list.push(pick(kinds));
+          list.sort((a, b) => b - a); const ans = list.reduce((a, b) => a + b, 0);
+          const step = lv ? 100 : 10;
+          const ch = new Set([ans]); [step * 5, -step * 5, step * 10, -step * 10, 100, -100].forEach(d => { if (ch.size < 4 && ans + d > 0) ch.add(ans + d); });
+          return { prompt: '지갑 속 돈은 모두 얼마일까요?', visual: moneyHTML(list), say: '지갑 속 돈은 모두 얼마일까요? 큰 돈부터 세어 봐요.', choices: [...ch], answer: ans, label: v => won(+v) };
+        }
+      });
+    });
+  }
+});
+
+/* ---------- 4. 아빠 편의점 ---------- */
+const PRODUCTS = [
+  { e: '🥛', n: '우유', p: 800 }, { e: '🍞', n: '빵', p: 1200 }, { e: '🍫', n: '초콜릿', p: 500 }, { e: '🍪', n: '과자', p: 1000 },
+  { e: '🧃', n: '주스', p: 700 }, { e: '🍙', n: '삼각김밥', p: 1100 }, { e: '🍦', n: '아이스크림', p: 900 }, { e: '🍌', n: '바나나', p: 600 },
+  { e: '🍬', n: '사탕', p: 300 }, { e: '🥤', n: '음료수', p: 1500 },
+];
+regGame({
+  id: 'store', isl: 'num', name: '아빠 편의점 계산놀이', icon: '🏪', color: '#ffe0e8', desc: '손님 주문 → 삑! → 거스름돈', need: 3,
+  start(g) {
+    levelPick('편의점 문을 열어요!', [{ n: '🌱 물건 1개', d: '1000원을 받아요' }, { n: '🔥 물건 2개', d: '5000원을 받아요' }], lv => {
+      const my = G; const shelf = shuffle(PRODUCTS).slice(0, 8); let cust = 0; const N = 3; let right = 0, total = 0;
+      const next = () => {
+        if (!my.alive) return;
+        if (cust >= N) { finishGame(right, total, { msg: '오늘 장사 끝! 사장님 최고예요!' }); return; }
+        setProg(cust, N);
+        const c = pick(ANIMALS.filter(a => !['snake', 'croc'].includes(a.id)));
+        const pool = lv ? shelf : shelf.filter(p => p.p <= 1000);
+        const want = shuffle(pool).slice(0, lv ? 2 : 1); const sum = want.reduce((a, p) => a + p.p, 0); const pay = lv ? 5000 : 1000;
+        const body = my.body; body.innerHTML = `<div class="store">
+          <div class="counter"><div class="cust">${c.e}</div><div class="say" id="sayB">${want.map(w => w.e + ' ' + w.n).join(', ')} 주세요!</div></div>
+          <div class="shelf">${shelf.map((p, i) => `<button class="item" data-i="${i}"><span class="e">${p.e}</span>${p.n}<br>${won(p.p)}</button>`).join('')}</div>
+          <div class="receipt" id="rcpt"><div><b>🧾 영수증</b><span></span></div></div>
+          <div class="choices" id="stCh" style="padding-bottom:62px"></div></div>`;
+        const orderSay = `${c.ko} 손님이 왔어요! ${want.map(w => w.n).join('하고 ')} 주세요!`;
+        say(orderSay); setRepeat(() => say(orderSay)); SFX.creak();
+        let got = [];
+        $$('.item', body).forEach(b => b.onclick = () => {
+          const p = shelf[+b.dataset.i]; if (got.includes(p)) return;
+          if (want.includes(p)) {
+            got.push(p); b.classList.add('got'); SFX.scan(); burst(...centerOf(b), { n: 8 });
+            $('#rcpt').appendChild(h(`<div><span>${p.e} ${p.n}</span><span>${won(p.p)}</span></div>`));
+            if (got.length === want.length) setTimeout(askTotal, 600);
+          } else { SFX.no(); charReact('sad', '그건 안 시켰어요!'); say('그건 손님이 안 시켰어요!'); }
+        });
+        const ask = (q, ans, chs, after) => {
+          const box = $('#stCh'); box.innerHTML = ''; $('#sayB').textContent = q; say(q); setRepeat(() => say(q)); total++; let first = true, done = false;
+          shuffle(chs).forEach(v => {
+            const b = h(`<button class="choice">${won(v)}</button>`);
+            b.onclick = () => { if (done) return; if (v === ans) { done = true; if (first) right++; good(b, { silent: true }); after(); } else { first = false; bad(b); } };
+            box.appendChild(b);
+          });
+        };
+        const askTotal = () => {
+          if (lv) { $('#rcpt').appendChild(h(`<div style="border-top:2px dashed #ccc;margin-top:4px"><span>합계</span><span>?</span></div>`)); }
+          const chs = [...new Set([sum, sum + 100, Math.max(100, sum - 100), sum + 500])];
+          ask(lv ? '모두 얼마예요?' : '얼마예요?', sum, chs, () => {
+            SFX.coin(); $('#rcpt').appendChild(h(`<div><b>합계</b><b>${won(sum)}</b></div>`));
+            setTimeout(() => {
+              $('#rcpt').appendChild(h(`<div><span>받은 돈</span><span>${won(pay)}</span></div>`));
+              const ch = pay - sum; const chs2 = [...new Set([ch, ch + 100, Math.max(100, ch - 100), ch + 1000 <= pay ? ch + 1000 : ch + 200])];
+              ask(`${won(pay)}을 냈어요. 거스름돈은 얼마예요?`, ch, chs2, () => {
+                $('#rcpt').appendChild(h(`<div><b>거스름돈</b><b>${won(ch)}</b></div>`)); SFX.coin();
+                $('#sayB').textContent = '고맙습니다! 또 올게요~ 👋'; say('고맙습니다! 또 올게요!');
+                cust++; setTimeout(next, 1800);
+              });
+            }, 700);
+          });
+        };
+      };
+      next();
+    });
+  }
+});
+
+/* ---------- 5. 동물 농장 수학 ---------- */
+const FARM = ['chicken', 'duck', 'pig', 'cow', 'horse', 'sheep', 'dog', 'cat'].map(animal);
+regGame({
+  id: 'farm', isl: 'num', name: '동물 농장 수학', icon: '🐔', color: '#fff0d4', desc: '마리 수·다리 수 세기', need: 6,
+  start() {
+    levelPick('농장에 온 걸 환영해요!', [{ n: '🐣 몇 마리?', d: '모두 세기' }, { n: '🦵 다리는 몇 개?', d: '다리 세기' }, { n: '🔥 큰 수 농장', d: '두 자리 덧셈·뺄셈' }], lv => {
+      runQuiz({
+        n: 8, gen() {
+          const [A, B] = shuffle(FARM).slice(0, 2);
+          if (lv === 0) {
+            const a = rand(1, 6), b = rand(1, 5), ans = a + b;
+            return { prompt: `${A.ko}랑 ${B.ko}, 모두 몇 마리?`, visual: `<div style="font-size:40px;line-height:1.2;text-align:center">${A.e.repeat(a)}<br>${B.e.repeat(b)}</div>`, say: `${A.ko}랑 ${B.ko}는 모두 몇 마리일까요?`, choices: nearChoices(ans, 4, 2, 1), answer: ans };
+          }
+          if (lv === 1) {
+            const a = rand(1, 3), b = rand(0, 2), ans = a * A.legs + b * B.legs;
+            const vis = `<div style="font-size:46px;line-height:1.2;text-align:center">${A.e.repeat(a)}${b ? '<br>' + B.e.repeat(b) : ''}</div><div style="width:100%;text-align:center;font-size:17px;color:#888">${A.ko} 다리 ${A.legs}개${b ? ` · ${B.ko} 다리 ${B.legs}개` : ''}</div>`;
+            return { prompt: '다리는 모두 몇 개일까요?', visual: vis, say: `${A.ko}는 다리가 ${A.legs}개예요. 다리는 모두 몇 개일까요?`, choices: nearChoices(ans, 4, 2, 1, 2), answer: ans };
+          }
+          const add = Math.random() < .6; const a = rand(12, 48), b = add ? rand(11, 40) : rand(10, a - 2), ans = add ? a + b : a - b;
+          return {
+            prompt: add ? `${A.e} ${a}마리 + ${B.e} ${b}마리 = ?` : `${A.e} ${a}마리 중 ${b}마리가 산책! 남은 건?`,
+            visual: `<div style="font-size:70px">${A.e}${add ? B.e : '🚶'}</div>`,
+            say: add ? `${A.ko} ${a}마리와 ${B.ko} ${b}마리, 모두 몇 마리일까요?` : `${A.ko} ${a}마리 중에서 ${b}마리가 산책을 갔어요. 남은 건 몇 마리일까요?`,
+            choices: [ans, ans + 10, Math.max(1, ans - 10), ans + 1], answer: ans,
+          };
+        }
+      });
+    });
+  }
+});
+/* =========================================================
+   영어섬
+   ========================================================= */
+const DOLCH = [
+  { n: '🌱 1단계', d: 'Pre-primer 40개', w: 'a and away big blue can come down find for funny go help here I in is it jump little look make me my not one play red run said see the three to two up we where yellow you'.split(' ') },
+  { n: '🌿 2단계', d: 'Primer 52개', w: 'all am are at ate be black brown but came did do eat four get good have he into like must new no now on our out please pretty ran ride saw say she so soon that there they this too under want was well went what white who will with yes'.split(' ') },
+  { n: '🌳 3단계', d: '1학년 41개', w: 'after again an any as ask by could every fly from give going had has her him his how just know let live may of old once open over put round some stop take thank them then think walk were when'.split(' ') },
+];
+const LEARNED_KEY = w => 'sw:' + w;
+
+regGame({
+  id: 'sight', isl: 'eng', name: '사이트 워드', icon: '🔤', color: '#dceeff', desc: '133단어 · 듣고 고르기 & 단어 카드', need: 0,
+  start() {
+    const body = G.body;
+    body.innerHTML = `<div class="qprompt">무엇을 할까?</div><div class="lvlrow"><button class="lvl" id="mQuiz">🎧 듣고 고르기<small>소리 듣고 단어 찾기</small></button><button class="lvl" id="mCard">📇 단어 카드<small>아빠랑 같이 읽기</small></button></div>`;
+    say('듣고 고르기, 아니면 단어 카드?'); setRepeat(() => say('듣고 고르기, 아니면 단어 카드?'));
+    $('#mQuiz').onclick = () => { SFX.pop(); levelPick('몇 단계?', DOLCH, lv => sightQuiz(DOLCH[lv].w)); };
+    $('#mCard').onclick = () => { SFX.pop(); levelPick('몇 단계?', DOLCH, lv => sightCards(DOLCH[lv].w)); };
+  }
+});
+function sightQuiz(words) {
+  const order = shuffle(words);
+  runQuiz({
+    n: 10, time: 12, gen(i) {
+      const w = order[i % order.length]; const others = shuffle(words.filter(x => x !== w && x.toLowerCase() !== w.toLowerCase())).slice(0, 3);
+      return {
+        prompt: '잘 듣고 맞는 단어를 골라요!', visual: `<button class="speak" onclick="sayEn('${w}')">🔊</button>`,
+        say: w, sayLang: 'en-US', choices: [w, ...others], answer: w, en: true,
+        onRight: () => { setTimeout(() => sayEn(w), 350); charReact('happy', `${w}!`); },
+      };
+    }
+  });
+}
+function sightCards(words) {
+  const my = G; const list = shuffle(words).slice(0, 10); let i = 0, ok = 0;
+  const show1 = () => {
+    if (!my.alive) return;
+    if (i >= list.length) { finishGame(ok, list.length, { stars: ok >= 8 ? 3 : ok >= 5 ? 2 : 1, msg: '단어 카드를 다 읽었어요!' }); return; }
+    setProg(i, list.length); const w = list[i];
+    my.body.innerHTML = `<div class="qprompt">소리 내서 읽어 볼까?</div>
+      <div style="background:#fff;border-radius:28px;padding:30px 50px;font-size:clamp(60px,16vw,110px);box-shadow:0 8px 0 #cfe1f5;margin:10px 0 18px;font-family:'Comic Sans MS','Chalkboard SE',sans-serif;font-weight:bold;color:#3a86ff">${w}</div>
+      <button class="speak" id="cs">🔊</button>
+      <div class="row" style="margin-top:22px;padding-bottom:70px"><button class="bigbtn" id="cOk">😀 읽었어요!</button><button class="bigbtn alt" id="cHard">🤔 어려워요</button></div>`;
+    $('#cs').onclick = () => sayEn(w); setRepeat(() => sayEn(w));
+    $('#cOk').onclick = e => { ok++; good(e.currentTarget, { silent: true }); sayEn(w); i++; setTimeout(show1, 900); };
+    $('#cHard').onclick = () => { SFX.tap(); sayEn(w); say('같이 읽어 봐요!', 'ko-KR'); i++; setTimeout(show1, 1600); };
+  };
+  show1();
+}
+
+regGame({
+  id: 'aneng', isl: 'eng', name: '동물 영어 카드', icon: '🦒', color: '#ffe3f0', desc: '그림 보고 영어로! 듣고 동물 찾기!', need: 0,
+  start() {
+    runQuiz({
+      n: 10, time: 12, gen(i) {
+        const a = pick(ANIMALS); const others = shuffle(ANIMALS.filter(x => x !== a)).slice(0, 3);
+        if (i % 2 === 0) {
+          return {
+            prompt: `이 동물은 영어로?`, visual: `<div style="font-size:110px;line-height:1">${a.e}</div>`, say: `${a.ko}는 영어로 뭘까요?`,
+            choices: [a.en, ...others.map(o => o.en)], answer: a.en, en: true, onRight: () => setTimeout(() => sayEn(a.en), 300),
+          };
+        }
+        return {
+          prompt: '잘 듣고 동물을 찾아요!', visual: `<button class="speak" onclick="sayEn('${a.en}')">🔊</button>`, say: a.en, sayLang: 'en-US',
+          choices: [a.e, ...others.map(o => o.e)], answer: a.e, label: v => `<span style="font-size:52px">${v}</span>`,
+          onRight: () => setTimeout(() => say(`${a.en}, ${a.ko}!`, 'ko-KR'), 300),
+        };
+      }
+    });
+  }
+});
+/* =========================================================
+   탐험섬
+   ========================================================= */
+
+/* ---------- 동물 카드 짝맞추기 ---------- */
+regGame({
+  id: 'memory', isl: 'exp', name: '동물 카드 짝맞추기', icon: '🃏', color: '#d6fbe7', desc: '4장부터 20장까지 5단계', need: 0,
+  start() {
+    const L = [4, 8, 12, 16, 20];
+    levelPick('몇 장으로 할까?', L.map((n, i) => ({ n: `${i + 1}단계`, d: `${n}장` })), lv => {
+      const my = G, n = L[lv], pairs = shuffle(ANIMALS).slice(0, n / 2), cards = shuffle([...pairs, ...pairs]);
+      const cols = n <= 4 ? 2 : n === 20 ? 5 : 4; let open = [], matched = 0, miss = 0, lock = false;
+      my.body.innerHTML = `<div class="qprompt">같은 동물 두 장을 찾아요!</div><div class="memgrid" style="grid-template-columns:repeat(${cols},1fr);max-width:${cols * 110}px"></div>`;
+      const grid = $('.memgrid', my.body); say('같은 동물 두 장을 찾아요!'); setRepeat(() => say('같은 동물 두 장을 찾아요!'));
+      setProg(0, n / 2);
+      cards.forEach((a, i) => {
+        const c = h(`<button class="mcard"><div class="in"><div class="f">❓</div><div class="b">${a.e}</div></div></button>`);
+        c.onclick = () => {
+          if (lock || c.classList.contains('flip') || c.classList.contains('done')) return;
+          SFX.flip(); c.classList.add('flip'); open.push([c, a]);
+          if (open.length === 2) {
+            lock = true; const [[c1, a1], [c2, a2]] = open;
+            if (a1 === a2) {
+              setTimeout(() => {
+                c1.classList.add('done'); c2.classList.add('done'); matched++; setProg(matched, n / 2);
+                good(c2, { silent: true }); say(a1.ko + '!'); open = []; lock = false;
+                if (matched === n / 2) setTimeout(() => finishGame(n / 2, n / 2, { stars: miss <= n / 4 ? 3 : miss <= n / 2 ? 2 : 1, msg: '모든 짝을 찾았어요!' }), 900);
+              }, 400);
+            } else {
+              miss++; setTimeout(() => { bad(null, { silent: true }); c1.classList.remove('flip'); c2.classList.remove('flip'); open = []; lock = false; }, 900);
+            }
+          }
+        };
+        grid.appendChild(c);
+      });
+    });
+  }
+});
+
+/* ---------- 찰나의 순간 퀴즈 ---------- */
+regGame({
+  id: 'flash', isl: 'exp', name: '찰나의 순간 퀴즈', icon: '⚡', color: '#fff1c9', desc: '눈 깜짝할 새 지나간 동물은?', need: 0,
+  start() {
+    levelPick('얼마나 빨리?', [{ n: '🐢 1초', d: '천천히' }, { n: '🐇 0.5초', d: '빠르게' }, { n: '⚡ 0.2초', d: '번개처럼!' }], lv => {
+      const ms = [1000, 500, 200][lv];
+      runQuiz({
+        n: 8, time: 14, gen() {
+          const a = pick(ANIMALS), others = shuffle(ANIMALS.filter(x => x !== a)).slice(0, 3);
+          const box = h(`<div style="width:200px;height:200px;border-radius:30px;background:#2b2d42;display:grid;place-items:center;font-size:120px;box-shadow:0 8px 0 rgba(0,0,0,.2);color:#fff">👀</div>`);
+          const flash = async () => {
+            const my = G; for (const t of ['3', '2', '1']) { if (!my.alive) return; box.textContent = t; box.style.fontSize = '90px'; SFX.tap(); await sleep(450); }
+            box.style.fontSize = '130px'; box.style.background = '#fff'; box.textContent = a.e; SFX.whoosh(); await sleep(ms);
+            box.style.background = 'repeating-linear-gradient(45deg,#ffcad4 0 14px,#ffe5ec 14px 28px)'; box.textContent = '❓';
+          };
+          setTimeout(flash, 500);
+          return {
+            prompt: '잘 보세요! 누가 지나갔을까?', visual: box, say: '잘 보세요!', choices: [a.e, ...others.map(o => o.e)], answer: a.e,
+            label: v => `<span style="font-size:52px">${v}</span>`, onRight: () => say(a.ko + '였어요! 눈이 정말 빨라요!'),
+          };
+        }
+      });
+    });
+  }
+});
+
+/* ---------- 틀린 그림 찾기 ---------- */
+const SPOTS = [
+  { n: '🌊 바닷속', bg: 'linear-gradient(#9be2ff 0 22%,#3aa0e6 22%,#1f6fbf 80%,#f5d98b 80%)',
+    o: [['⛵', 20, 14, 12], ['☀️', 86, 10, 11], ['🐳', 70, 36, 17], ['🐠', 24, 42, 10], ['🐟', 46, 56, 9], ['🐙', 20, 70, 13], ['🦀', 55, 88, 10], ['🐚', 82, 90, 8], ['🐬', 42, 30, 12], ['🐡', 80, 62, 10], ['🌟', 34, 90, 8], ['🐢', 60, 70, 11], ['☁️', 55, 9, 10]],
+    d: [[0, 'remove'], [3, 'swap', '🦈'], [5, 'swap', '🦑'], [7, 'remove'], [11, 'big']] },
+  { n: '🌳 숲속', bg: 'linear-gradient(#c8f1ff 0 35%,#8fd16a 35%,#5fb548)',
+    o: [['🌳', 15, 32, 22], ['🌲', 86, 30, 22], ['🍄', 26, 82, 10], ['🐿️', 46, 62, 11], ['🦉', 50, 20, 11], ['🐻', 72, 64, 16], ['🌸', 88, 86, 9], ['🦋', 34, 40, 9], ['🐝', 66, 34, 8], ['🍎', 12, 50, 8], ['🐞', 50, 88, 7], ['🌼', 74, 88, 9], ['🐇', 20, 64, 11], ['☀️', 32, 8, 10]],
+    d: [[4, 'remove'], [9, 'swap', '🍐'], [5, 'swap', '🐼'], [7, 'remove'], [11, 'swap', '🌻']] },
+  { n: '🍳 부엌', bg: 'linear-gradient(#fff4e3 0 64%,#d9a066 64% 68%,#f2d3a8 68%)',
+    o: [['🍳', 20, 26, 13], ['🥕', 45, 22, 10], ['🍎', 70, 22, 10], ['🍌', 86, 42, 11], ['🧁', 20, 54, 11], ['🍞', 46, 50, 12], ['🥛', 70, 54, 11], ['🍰', 24, 84, 12], ['☕', 50, 82, 10], ['🥄', 68, 86, 8], ['🧀', 86, 76, 10], ['🍇', 88, 14, 9], ['🥚', 9, 72, 8]],
+    d: [[1, 'swap', '🌽'], [6, 'remove'], [7, 'swap', '🍩'], [11, 'remove'], [12, 'big']] },
+  { n: '🚀 우주', bg: 'radial-gradient(circle at 30% 30%,#3b2b7a,#120f2e 70%)',
+    o: [['🌙', 15, 15, 13], ['⭐', 40, 12, 7], ['🚀', 70, 30, 15], ['🪐', 30, 45, 16], ['🛸', 80, 60, 13], ['☄️', 55, 56, 10], ['🌟', 15, 72, 8], ['🛰️', 45, 82, 11], ['⭐', 86, 12, 6], ['🌍', 76, 86, 14], ['✨', 24, 90, 8], ['🌟', 60, 18, 6]],
+    d: [[0, 'swap', '🌕'], [2, 'remove'], [4, 'swap', '👽'], [8, 'remove'], [7, 'big']] },
+  { n: '🎡 놀이공원', bg: 'linear-gradient(#ffd6ea,#c9ecff 60%,#bfeab0 60%)',
+    o: [['🎡', 22, 30, 22], ['🎢', 72, 28, 20], ['🎠', 45, 62, 16], ['🎪', 80, 64, 15], ['🍭', 14, 76, 10], ['🍦', 30, 88, 9], ['🎈', 50, 15, 9], ['🎈', 58, 9, 8], ['🧸', 65, 86, 11], ['🍿', 88, 88, 9], ['🎁', 46, 88, 9], ['🎉', 90, 10, 8]],
+    d: [[3, 'swap', '⛺'], [6, 'remove'], [8, 'swap', '🐻'], [9, 'remove'], [4, 'big']] },
+];
+regGame({
+  id: 'spot', isl: 'exp', name: '틀린 그림 찾기', icon: '🔍', color: '#ffeccc', desc: '5개 장면 · 다른 곳 5군데!', need: 3,
+  start() {
+    levelPick('어디로 갈까?', SPOTS.map((s, i) => ({ n: s.n, d: (S.best['spot' + i] ? '✔ 찾았어요' : `${i + 1}번째 그림`) })), lv => {
+      const sc = SPOTS[lv], my = G; let found = [], miss = 0;
+      const objHTML = (alt) => sc.o.map((o, i) => {
+        let [e, x, y, s] = o; const d = alt && sc.d.find(d => d[0] === i);
+        if (d) { if (d[1] === 'remove') return ''; if (d[1] === 'swap') e = d[2]; if (d[1] === 'big') s *= 1.6; }
+        return `<span class="o" style="left:${x}%;top:${y}%;font-size:${s}cqw">${e}</span>`;
+      }).join('');
+      my.body.innerHTML = `<div class="qprompt">두 그림에서 다른 곳 5군데를 찾아요! <span id="spCnt">0/5</span></div>
+        <div class="spotwrap"><div class="spot" style="background:${sc.bg};container-type:inline-size">${objHTML(false)}</div><div class="spot" style="background:${sc.bg};container-type:inline-size">${objHTML(true)}</div></div>
+        <div class="row" style="padding-bottom:70px"><button class="bigbtn alt" id="spHint">💡 힌트</button></div>`;
+      const panels = $$('.spot', my.body); setProg(0, 5);
+      const msg = '두 그림에서 다른 곳 다섯 군데를 찾아요!'; say(msg); setRepeat(() => say(msg));
+      panels.forEach(p => p.onclick = e => {
+        const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+        const hit = sc.d.find(d => { if (found.includes(d)) return false; const o = sc.o[d[0]]; return Math.hypot(o[1] - x, o[2] - y) < o[3] / 2 + 7; });
+        if (hit) {
+          found.push(hit); const o = sc.o[hit[0]];
+          panels.forEach(pp => pp.appendChild(h(`<span class="ring" style="left:${o[1]}%;top:${o[2]}%;width:${o[3] + 8}%"></span>`)));
+          good(null, { silent: true }); burst(e.clientX, e.clientY); say(pick(['찾았다!', '여기다!', '눈이 좋아요!']));
+          $('#spCnt').textContent = `${found.length}/5`; setProg(found.length, 5);
+          if (found.length === 5) { S.best['spot' + lv] = 1; setTimeout(() => finishGame(5, 5, { stars: miss <= 2 ? 3 : miss <= 5 ? 2 : 1, msg: '다섯 군데 모두 찾았어요!' }), 900); }
+        } else { miss++; SFX.no(); p.appendChild(h(`<span class="miss" style="left:${x}%;top:${y}%">❌</span>`)); G.combo = 0; }
+      });
+      $('#spHint').onclick = () => {
+        const d = sc.d.find(d => !found.includes(d)); if (!d) return; const o = sc.o[d[0]]; SFX.magic(); miss += 1;
+        panels.forEach(pp => { const r = h(`<span class="ring" style="left:${o[1]}%;top:${o[2]}%;width:${o[3] + 14}%;border-color:#ffd23f;border-style:dashed"></span>`); pp.appendChild(r); setTimeout(() => r.remove(), 1500); });
+        say('반짝이는 곳을 잘 봐요!');
+      };
+    });
+  }
+});
+
+/* ---------- 나라와 수도 ---------- */
+const NATIONS = [
+  ['🇰🇷', '대한민국', '서울'], ['🇯🇵', '일본', '도쿄'], ['🇨🇳', '중국', '베이징'], ['🇺🇸', '미국', '워싱턴 D.C.'], ['🇬🇧', '영국', '런던'],
+  ['🇫🇷', '프랑스', '파리'], ['🇩🇪', '독일', '베를린'], ['🇮🇹', '이탈리아', '로마'], ['🇪🇸', '스페인', '마드리드'], ['🇨🇦', '캐나다', '오타와'],
+  ['🇦🇺', '호주', '캔버라'], ['🇷🇺', '러시아', '모스크바'], ['🇧🇷', '브라질', '브라질리아'], ['🇪🇬', '이집트', '카이로'], ['🇮🇳', '인도', '뉴델리'],
+  ['🇻🇳', '베트남', '하노이'], ['🇹🇭', '태국', '방콕'], ['🇲🇳', '몽골', '울란바토르'],
+];
+regGame({
+  id: 'capital', isl: 'exp', name: '나라와 수도', icon: '🌏', color: '#e1e8ff', desc: '세계 여러 나라의 수도는?', need: 6,
+  start() {
+    runQuiz({
+      n: 8, gen() {
+        const [f, c, cap] = pick(NATIONS), others = shuffle(NATIONS.filter(x => x[1] !== c)).slice(0, 3).map(x => x[2]);
+        return {
+          prompt: `${c}의 수도는 어디일까?`, visual: `<div style="text-align:center"><div style="font-size:96px;line-height:1">${f}</div><div style="font-size:28px">${c}</div></div>`,
+          say: `${c}의 수도는 어디일까요?`, choices: [cap, ...others], answer: cap, onRight: () => say(`딩동댕! ${c}의 수도는 ${cap}!`),
+        };
+      }
+    });
+  }
+});
+
+/* ---------- 동물 도감 ---------- */
+regGame({
+  id: 'dex', isl: 'exp', name: '동물 친구 도감', icon: '📖', color: '#fde2ff', desc: '22마리 친구들 이야기 듣기', need: 0,
+  start() {
+    setProg(1, 1); const seen = new Set(JSON.parse(localStorage.getItem('dexSeen') || '[]'));
+    const render = () => {
+      G.body.innerHTML = `<div class="qprompt">친구를 누르면 이야기를 들려줘요! (${seen.size}/22)</div><div class="dex">${ANIMALS.map(a => `<button data-id="${a.id}"><span class="e">${a.e}</span>${a.ko}${seen.has(a.id) ? ' ✔' : ''}</button>`).join('')}</div>`;
+      $$('.dex button', G.body).forEach(b => b.onclick = () => {
+        const a = animal(b.dataset.id); SFX.pop(); seen.add(a.id); try { localStorage.setItem('dexSeen', JSON.stringify([...seen])); } catch (e) { }
+        modal(`<div style="text-align:center"><div style="font-size:120px;line-height:1.1">${a.e}</div><h3 style="margin:6px 0">${a.ko} <span style="color:#3a86ff;font-family:'Comic Sans MS',sans-serif">${a.en}</span></h3>
+          <p style="font-size:22px;line-height:1.5">${a.fact}</p><p style="font-size:18px;color:#888">다리: ${a.legs}개</p>
+          <div class="row"><button class="bigbtn blue" id="dxEn">🔊 ${a.en}</button><button class="bigbtn" data-close>좋아요!</button></div></div>`, p => {
+          $('#dxEn', p).onclick = () => sayEn(a.en);
+        }, { onClose: render });
+        $$('[data-close]', $('#ovp')).forEach(x => x.onclick = () => { closeModal(); render(); });
+        say(`${a.ko}. ${a.fact}`);
+        if (seen.size === 22 && !S.best.dex) { S.best.dex = 3; S.stars += 3; S.starsTotal += 3; save(); refreshHUD(); setTimeout(() => { toast('📖 도감 완성! ⭐+3', 2500); confetti(); SFX.fanfare(); }, 600); checkBadges(); }
+      });
+    };
+    render(); say('친구를 누르면 이야기를 들려줘요!'); setRepeat(() => say('친구를 누르면 이야기를 들려줘요!'));
+  }
+});
+/* =========================================================
+   탈출섬 — 방탈출 엔진 + 방 5개
+   ========================================================= */
+const EITEMS = {
+  key: { e: '🔑', n: '작은 열쇠' }, magnifier: { e: '🔍', n: '돋보기' }, goldkey: { e: '🗝️', n: '황금 열쇠' },
+  torch_off: { e: '🔦', n: '손전등 (배터리 없음)' }, battery: { e: '🔋', n: '건전지' }, torch: { e: '🔦', n: '켜진 손전등' },
+  map: { e: '🗺️', n: '보물 지도' }, cabinkey: { e: '🔑', n: '선실 열쇠' }, gem: { e: '💎', n: '보석' },
+  potion: { e: '🧪', n: '보라 물약' }, wand: { e: '🪄', n: '요술봉' },
+  card: { e: '💳', n: '카드키' },
+};
+
+function escapeGame(def) {
+  regGame({
+    id: def.id, isl: 'esc', name: def.name, icon: def.icon, color: def.color, desc: def.desc, need: def.need,
+    bg: '#14122b', dark: true, noChar: true,
+    start(g) { runEscape(def); },
+  });
+}
+
+function runEscape(def) {
+  const my = G; $('#gProg').style.display = 'none';
+  const R = { f: {}, inv: [], sel: null, hints: 0, done: false };
+  bgmStart(def.bgm);
+  my.body.innerHTML = `
+    <div class="esc-bar"><div class="msg" id="eMsg"></div><button class="iconbtn" id="eHint" style="background:#ffe14d">💡</button></div>
+    <div class="stage" id="stage" style="container-type:inline-size"><div class="bgl">${def.bg}</div><div id="spots"></div><div class="dark" id="dark" style="display:none"></div><div id="stFx"></div></div>
+    <div class="inv" id="inv"></div>`;
+  const stage = $('#stage'), dark = $('#dark');
+  const setLight = (x, y) => { const r = stage.getBoundingClientRect(); dark.style.setProperty('--lx', (x - r.left) + 'px'); dark.style.setProperty('--ly', (y - r.top) + 'px'); };
+  stage.addEventListener('pointermove', e => setLight(e.clientX, e.clientY));
+  stage.addEventListener('pointerdown', e => setLight(e.clientX, e.clientY));
+
+  R.msg = (t, speak = true) => { $('#eMsg').textContent = t; if (speak) say(t); };
+  R.has = id => R.inv.includes(id);
+  R.give = id => { if (!R.has(id)) R.inv.push(id); SFX.pickup(); R.render(); const s = $$('#inv .slot')[R.inv.indexOf(id)]; s && burst(...centerOf(s), { n: 14 }); };
+  R.take = id => { R.inv = R.inv.filter(x => x !== id); if (R.sel === id) R.sel = null; R.render(); };
+  R.modal = (html, mount) => modal(html, mount);
+  R.close = closeModal;
+  R.render = () => {
+    const box = $('#spots'); if (!box) return; box.innerHTML = '';
+    def.spots(R).filter(s => !s.hide).forEach(s => {
+      const el = h(`<button class="hs ${s.done ? 'solved' : ''}" data-id="${s.id}" style="left:${s.x}%;top:${s.y}%;font-size:${s.s || 11}cqw;${s.style || ''}">${s.e}${s.label ? `<span class="hl">${s.label}</span>` : ''}</button>`);
+      if (s.deco) { el.style.pointerEvents = 'none'; }
+      el.onclick = ev => {
+        ev.stopPropagation(); if (R.done) return;
+        if (R.sel) {
+          const fn = s.use && s.use[R.sel];
+          if (fn) { const it = R.sel; R.sel = null; fn(R, it); R.render(); }
+          else { SFX.no(); R.msg(`${EITEMS[R.sel].n}은(는) 여기에 쓸 수 없어요.`); R.sel = null; R.render(); }
+          return;
+        }
+        SFX.tap(); s.tap ? s.tap(R) : R.msg(s.say || '별다른 건 없어요.');
+        R.render();
+      };
+      box.appendChild(el);
+    });
+    // 어둠
+    const dk = def.darkness ? def.darkness(R) : 0;
+    dark.style.display = dk ? 'block' : 'none'; if (dk) dark.style.setProperty('--lr', dk + 'px');
+    // 가방
+    const inv = $('#inv'); inv.innerHTML = '';
+    const n = Math.max(4, R.inv.length);
+    for (let i = 0; i < n; i++) {
+      const id = R.inv[i]; const it = id && EITEMS[id];
+      const sl = h(`<button class="slot ${id ? 'has' : ''} ${R.sel === id && id ? 'sel' : ''}">${it ? it.e : ''}</button>`);
+      if (id) sl.onclick = () => {
+        if (R.sel && R.sel !== id && def.combine) { const ok = def.combine(R, R.sel, id); R.sel = null; if (!ok) { SFX.no(); R.msg('그 둘은 함께 쓸 수 없어요.'); } R.render(); return; }
+        if (R.sel === id) { R.sel = null; if (def.view && def.view[id]) def.view[id](R); R.render(); return; }
+        R.sel = id; SFX.tap(); R.msg(`${it.n}을(를) 골랐어요. 쓰고 싶은 곳을 눌러요!${def.view && def.view[id] ? ' (한 번 더 누르면 자세히 봐요)' : ''}`); R.render();
+      };
+      inv.appendChild(sl);
+    }
+  };
+  R.win = (text = '탈출 성공!') => {
+    if (R.done) return; R.done = true; bgmStop(); SFX.creak(); setTimeout(() => SFX.fanfare(), 500);
+    S.coins += 10; G.coinsGot += 10; save(); const fxEl = h(`<div style="position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,240,150,.95),rgba(255,200,50,.6) 50%,rgba(0,0,0,.3));animation:popin .5s"><div class="win-escape"><div class="door">${def.winIcon || '🚪'}</div><div style="font-size:9cqw;color:#5a3c00">${text}</div></div></div>`);
+    $('#stFx').appendChild(fxEl); confetti(); say(text);
+    const st = R.hints <= 1 ? 3 : R.hints <= 3 ? 2 : 1;
+    setTimeout(() => finishGame(0, 0, { stars: st, title: '🔓 탈출 성공!', msg: `${def.name} 탈출 성공! ${R.hints ? '힌트 ' + R.hints + '번 썼어요.' : '힌트 없이 해냈어요! 진짜 명탐정!'}` }), 2600);
+  };
+  $('#eHint').onclick = () => {
+    if (R.done) return; const hnt = def.hint(R); if (!hnt) return; R.hints++; SFX.magic();
+    const [target, text] = hnt; R.msg('💡 ' + text);
+    if (target && target.startsWith('inv:')) { const i = R.inv.indexOf(target.slice(4)); const s = $$('#inv .slot')[i]; if (s) { s.style.boxShadow = '0 0 0 5px #ffe14d'; setTimeout(() => s.style.boxShadow = '', 2500); } return; }
+    const el = $(`.hs[data-id="${target}"]`); if (el) { el.classList.add('hint'); const c = centerOf(el); setLight(c[0], c[1]); setTimeout(() => el.classList.remove('hint'), 3000); }
+  };
+  R.render(); setRepeat(() => say($('#eMsg').textContent));
+  modal(`<div style="text-align:center"><div style="font-size:90px">${def.icon}</div><h3>${def.name}</h3><p style="font-size:21px;line-height:1.5">${def.intro}</p>
+    <p style="font-size:16px;color:#888">물건을 눌러서 조사해요. 주운 물건은 아래 가방에 들어가요.<br>가방 속 물건을 고르고 → 쓸 곳을 누르면 써져요!</p>
+    <div class="row"><button class="bigbtn pink" data-close>탈출 시작! 🔦</button></div></div>`, null, { onClose: () => R.msg(def.start) });
+  $$('[data-close]', $('#ovp')).forEach(b => b.onclick = () => { closeModal(); SFX.creak(); R.msg(def.start); });
+  say(def.intro);
+}
+
+/* ---------- 퍼즐 도구 ---------- */
+function lockPuzzle({ title, syms, values, answer, onOpen, start }) {
+  const cur = syms.map((_, i) => start ? start[i] : 0);
+  modal(`<h3>🔐 ${title}</h3><div class="lock-ui">${syms.map((s, i) => `<div class="wheel"><div class="sym">${s}</div><button data-u="${i}">▲</button><div class="val" data-v="${i}"></div><button data-d="${i}">▼</button></div>`).join('')}</div>
+    <div class="row"><button class="bigbtn" id="lkGo">🔓 열어 보기</button></div>`, p => {
+    const draw = () => syms.forEach((_, i) => $(`[data-v="${i}"]`, p).textContent = values[cur[i]]);
+    $$('[data-u]', p).forEach(b => b.onclick = () => { const i = +b.dataset.u; cur[i] = (cur[i] + 1) % values.length; SFX.tap(); draw(); });
+    $$('[data-d]', p).forEach(b => b.onclick = () => { const i = +b.dataset.d; cur[i] = (cur[i] - 1 + values.length) % values.length; SFX.tap(); draw(); });
+    $('#lkGo', p).onclick = () => {
+      if (cur.every((v, i) => values[v] === String(answer[i]))) { SFX.unlock(); vibrate(60); closeModal(); onOpen(); }
+      else { SFX.locked(); const lu = $('.lock-ui', p); lu.style.animation = 'none'; void lu.offsetWidth; lu.style.animation = 'shake .4s'; say('철컥! 안 열려요. 단서를 다시 봐요.'); }
+    };
+    draw();
+  });
+  say(title);
+}
+const DIG = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+function simonPuzzle({ title, len = 4, onWin }) {
+  const cols = [['red', '#ef476f', '🍎'], ['blue', '#3a86ff', '🫐'], ['green', '#3ddc97', '🍏'], ['yellow', '#ffd23f', '🍋']];
+  const seq = Array.from({ length: len }, () => rand(0, 3)); let step = 2, pos = 0, busy = true;
+  modal(`<h3>${title}</h3><p style="text-align:center;font-size:19px" id="smMsg">잘 보고 똑같이 눌러요!</p><div class="simon">${cols.map((c, i) => `<button data-i="${i}" style="background:${c[1]};color:${c[1]}">${c[2]}</button>`).join('')}</div><p style="text-align:center;font-size:18px" id="smLv"></p>`, p => {
+    const btns = $$('.simon button', p);
+    const flash = async (i, d = 420) => { btns[i].classList.add('lit'); tone(NOTE[cols[i][0]], d / 1000, 'triangle', .3); await sleep(d); btns[i].classList.remove('lit'); await sleep(140); };
+    const play = async () => { if (!$('#smLv', p)) return; busy = true; pos = 0; $('#smLv', p).textContent = `${step - 1} / ${len - 1} 단계`; $('#smMsg', p).textContent = '잘 봐요… 👀'; await sleep(600); for (let k = 0; k < step; k++) { if (!$('.simon', p)) return; await flash(seq[k]); } if (!$('#smMsg', p)) return; $('#smMsg', p).textContent = '이제 똑같이 눌러요!'; busy = false; };
+    btns.forEach((b, i) => b.onclick = async () => {
+      if (busy) return; flash(i, 250);
+      if (i === seq[pos]) { pos++; if (pos === step) { busy = true; if (step === len) { await sleep(400); SFX.magic(); closeModal(); onWin(); return; } step++; SFX.ok(); await sleep(500); play(); } }
+      else { busy = true; SFX.no(); $('#smMsg', p).textContent = '앗! 다시 보여 줄게요'; say('앗! 다시 보여 줄게요'); await sleep(900); play(); }
+    });
+    play();
+  });
+  say(title + '. 잘 보고 똑같이 눌러요!');
+}
+
+function wiresPuzzle({ title, colors = ['#ef476f', '#3a86ff', '#ffd23f', '#3ddc97'], onWin }) {
+  const right = shuffle(colors.map((_, i) => i)); let selL = null, linked = [];
+  modal(`<h3>${title}</h3><p style="text-align:center;font-size:19px">왼쪽 점을 누르고 → 같은 색 오른쪽 점을 눌러요!</p>
+    <div class="wires"><svg viewBox="0 0 280 260"></svg>${colors.map((c, i) => `<button class="pt" data-l="${i}" style="left:0;top:${i * 66}px;background:${c}"></button>`).join('')}${right.map((ci, j) => `<button class="pt" data-r="${j}" style="right:0;top:${j * 66}px;background:${colors[ci]}"></button>`).join('')}</div>`, p => {
+    const svg = $('svg', p);
+    $$('[data-l]', p).forEach(b => b.onclick = () => { const i = +b.dataset.l; if (linked.includes(i)) return; selL = i; SFX.tap(); $$('[data-l]', p).forEach(x => x.classList.toggle('sel', x === b)); });
+    $$('[data-r]', p).forEach(b => b.onclick = () => {
+      if (selL == null) { SFX.no(); return; } const j = +b.dataset.r;
+      if (right[j] === selL) {
+        linked.push(selL); SFX.ok(); svg.insertAdjacentHTML('beforeend', `<line x1="25" y1="${selL * 66 + 25}" x2="255" y2="${j * 66 + 25}" stroke="${colors[selL]}" stroke-width="10" stroke-linecap="round"/>`);
+        $$('[data-l]', p)[selL].classList.remove('sel'); selL = null;
+        if (linked.length === colors.length) { setTimeout(() => { SFX.magic(); closeModal(); onWin(); }, 500); }
+      } else { SFX.no(); say('색깔이 달라요!'); }
+    });
+  });
+  say(title + '. 같은 색깔끼리 이어 줘요!');
+}
+
+function dotsPuzzle({ title, k = 4, onWin }) {
+  const target = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, k); let mine = new Set();
+  modal(`<h3>${title}</h3><p style="text-align:center;font-size:19px" id="dtMsg"></p><div class="dots show">${Array.from({ length: 9 }, (_, i) => `<button data-i="${i}"></button>`).join('')}</div>
+    <div class="row"><button class="bigbtn" id="dtGo" style="display:none">✔ 확인</button><button class="bigbtn alt" id="dtAgain" style="display:none">👀 다시 보기</button></div>`, p => {
+    const grid = $('.dots', p), btns = $$('.dots button', p);
+    const showT = async () => {
+      grid.classList.add('show'); mine.clear(); btns.forEach((b, i) => b.classList.toggle('on', target.includes(i)));
+      $('#dtMsg', p).textContent = '반짝이는 별 자리를 기억해요! ✨'; $('#dtGo', p).style.display = 'none'; $('#dtAgain', p).style.display = 'none'; SFX.magic();
+      await sleep(2600); if (!$('#dtMsg', p)) return; btns.forEach(b => b.classList.remove('on')); grid.classList.remove('show');
+      $('#dtMsg', p).textContent = '똑같은 자리를 눌러요!'; $('#dtGo', p).style.display = ''; $('#dtAgain', p).style.display = '';
+    };
+    btns.forEach((b, i) => b.onclick = () => { mine.has(i) ? mine.delete(i) : mine.add(i); b.classList.toggle('on', mine.has(i)); SFX.tap(); });
+    $('#dtGo', p).onclick = () => { if (mine.size === target.length && target.every(i => mine.has(i))) { SFX.magic(); closeModal(); onWin(); } else { SFX.no(); say('조금 달라요. 다시 볼까요?'); showT(); } };
+    $('#dtAgain', p).onclick = showT;
+    showT();
+  });
+  say(title + '. 반짝이는 자리를 기억해요!');
+}
+
+function potionPuzzle({ target = 'purple', onWin }) {
+  const P = { red: ['#ef476f', '빨강'], blue: ['#3a86ff', '파랑'], yellow: ['#ffd23f', '노랑'] };
+  const MIX = { 'blue+red': ['purple', '#9b5de5', '보라'], 'red+yellow': ['orange', '#ff9f1c', '주황'], 'blue+yellow': ['green', '#3ddc97', '초록'] };
+  let sel = [];
+  modal(`<h3>🧪 물약 만들기</h3><p style="text-align:center;font-size:19px">물약 두 개를 골라 솥에 넣어요!</p>
+    <div class="potions">${Object.entries(P).map(([k, v]) => `<button data-k="${k}" style="background:${v[0]}">🧪</button>`).join('')}</div>
+    <div class="cauldron"><i id="cdr" style="background:#555"></i></div><p style="text-align:center;font-size:22px" id="ptMsg">&nbsp;</p>`, p => {
+    $$('.potions button', p).forEach(b => b.onclick = async () => {
+      const k = b.dataset.k; if (sel.includes(k) || sel.length >= 2) return; sel.push(k); b.classList.add('sel'); SFX.pop();
+      $('#cdr', p).style.background = P[k][0];
+      if (sel.length === 2) {
+        const key = sel.slice().sort().join('+'), m = MIX[key]; await sleep(300); noise(.5, .2, 500, 0, 2); $('#cdr', p).style.background = m[1];
+        if (m[0] === target) { $('#ptMsg', p).textContent = `✨ ${m[2]} 물약 완성! ✨`; SFX.magic(); say(m[2] + ' 물약 완성!'); await sleep(1300); closeModal(); onWin(); }
+        else { $('#ptMsg', p).textContent = `앗, ${m[2]}색이 됐어요!`; SFX.no(); say(`앗, ${m[2]}색이 됐어요! 마법책을 다시 볼까요?`); await sleep(1500); sel = []; $$('.potions button', p).forEach(x => x.classList.remove('sel')); $('#cdr', p).style.background = '#555'; $('#ptMsg', p).innerHTML = '&nbsp;'; }
+      }
+    });
+  });
+  say('물약 두 개를 골라 솥에 넣어요!');
+}
+
+function boneSVG(kind) {
+  const c = '#7ff6ff';
+  if (kind === 'snake') return `<svg viewBox="0 0 110 110"><path d="M10 70 Q 30 40 50 65 T 95 55" stroke="${c}" stroke-width="5" fill="none"/>${[18, 28, 38, 48, 58, 68, 78, 88].map((x, i) => `<line x1="${x}" y1="${60 + (i % 2 ? 4 : -4)}" x2="${x}" y2="${72 + (i % 2 ? 4 : -4)}" stroke="${c}" stroke-width="3"/>`).join('')}<circle cx="97" cy="54" r="7" fill="none" stroke="${c}" stroke-width="4"/></svg>`;
+  const legs = kind === 'chicken' ? [[48, 58], [62, 72]] : [[30, 36], [44, 50], [66, 72], [80, 86]];
+  const body = kind === 'chicken' ? `<ellipse cx="55" cy="48" rx="22" ry="16" fill="none" stroke="${c}" stroke-width="4"/><circle cx="80" cy="30" r="9" fill="none" stroke="${c}" stroke-width="4"/>` : `<ellipse cx="57" cy="45" rx="34" ry="13" fill="none" stroke="${c}" stroke-width="4"/><circle cx="96" cy="32" r="10" fill="none" stroke="${c}" stroke-width="4"/>`;
+  return `<svg viewBox="0 0 110 110">${body}${legs.map(([a, b]) => `<polyline points="${a},${kind === 'chicken' ? 60 : 55} ${(a + b) / 2},80 ${b},100" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${b}" cy="100" r="4" fill="${c}"/>`).join('')}</svg>`;
+}
+
+/* =========================================================
+   방 1. 동물 박사님의 연구실
+   ========================================================= */
+escapeGame({
+  id: 'esc_lab', name: '동물 박사님의 연구실', icon: '🧪', color: 'linear-gradient(135deg,#1f8a70,#0b4f6c)', need: 0, bgm: 'mystery',
+  desc: '난이도 ★☆☆ · 돋보기로 일지를 읽고 금고를 열어요',
+  intro: '동물 박사님 연구실에 갇혔어요! 금고 속 황금 열쇠를 찾아서 문을 열어야 해요.',
+  start: '연구실을 둘러봐요. 수상한 물건을 눌러 봐요!',
+  bg: `<div style="position:absolute;inset:0;background:linear-gradient(#2c5d63 0 62%,#6b4f3a 62%)"></div>
+       <div style="position:absolute;left:4%;top:8%;width:24%;height:30%;background:#cdeaf7;border:6px solid #8a6b4f;border-radius:8px;box-shadow:inset 0 0 0 4px #fff3"></div>
+       <div style="position:absolute;left:30%;right:28%;top:70%;height:5%;background:#a0703f;border-radius:4px"></div>`,
+  spots: R => [
+    { id: 'plant', x: 12, y: 74, s: 13, e: '🪴', label: '화분', tap: R => { if (!R.f.key) { R.f.key = 1; R.give('key'); R.msg('화분 흙 속에서 작은 열쇠를 찾았어요! 🔑'); } else R.msg('흙만 있어요.'); } },
+    { id: 'xray', x: 44, y: 30, s: 14, e: '🩻', label: 'X-선 기계', tap: R => { R.f.xray = 1; R.modal(`<h3>🩻 X-선 사진</h3><div class="xray">${['chicken', 'dog', 'snake'].map(k => `<div style="text-align:center;color:#7ff6ff;font-size:30px">${boneSVG(k)}<br>${animal(k).e}</div>`).join('')}</div><p style="text-align:center;font-size:20px">다리뼈를 세어 볼까요? 🦴</p>`); say('X-선 사진이에요. 닭, 개, 뱀의 다리뼈를 세어 봐요!'); } },
+    { id: 'drawer', x: 40, y: 62, s: 12, e: R.f.drawer ? '📂' : '🗄️', label: '서랍', done: R.f.drawer,
+      tap: R => { if (R.f.drawer) R.msg('빈 서랍이에요.'); else { SFX.locked(); R.msg('잠겨 있어요. 열쇠가 필요해요!'); } },
+      use: { key: R => { R.f.drawer = 1; R.take('key'); SFX.unlock(); setTimeout(() => R.give('magnifier'), 300); R.msg('철컥! 서랍에서 돋보기가 나왔어요! 🔍'); } } },
+    { id: 'book', x: 60, y: 62, s: 11, e: '📖', label: '관찰 일지',
+      tap: R => { if (!R.f.read) R.msg('글씨가 개미만큼 작아요… 돋보기가 있으면 읽을 수 있을 텐데!'); else showNote(); },
+      use: { magnifier: R => { R.f.read = 1; showNote(); } } },
+    { id: 'safe', x: 82, y: 48, s: 15, e: R.f.safe ? '📦' : '🔐', label: '금고', done: R.f.safe,
+      tap: R => { if (R.f.safe) { R.msg('금고는 비었어요.'); return; } lockPuzzle({ title: '금고 비밀번호', syms: ['🐔', '🐶', '🐍'], values: DIG, answer: [2, 4, 0], onOpen: () => { R.f.safe = 1; R.give('goldkey'); R.msg('금고가 열렸어요! 황금 열쇠 🗝️'); R.render(); } }); } },
+    { id: 'door', x: 86, y: 80, s: 15, e: '🚪', label: '나가는 문',
+      tap: R => { SFX.locked(); R.msg('문이 잠겨 있어요. 황금 열쇠가 필요해요.'); },
+      use: { goldkey: R => R.win('연구실 탈출 성공!'), key: R => { SFX.locked(); R.msg('이 열쇠는 너무 작아요!'); } } },
+    { id: 'flask', x: 70, y: 22, s: 9, e: '⚗️', say: '보글보글… 박사님의 실험 중이에요.' },
+    { id: 'micro', x: 24, y: 62, s: 9, e: '🔬', say: '현미경이에요. 작은 것을 크게 봐요.' },
+  ],
+  hint: R => !R.f.key ? ['plant', '초록 화분을 눌러 봐요!'] : !R.f.drawer ? ['drawer', '열쇠를 고르고 → 서랍을 눌러요!'] : !R.f.read ? ['book', '돋보기를 고르고 → 관찰 일지를 눌러요!'] : !R.f.xray ? ['xray', 'X-선 사진으로 다리뼈를 세어 봐요!'] : !R.f.safe ? ['safe', '닭 다리 2개, 개 다리 4개, 뱀 다리 0개! 금고에 넣어 봐요.'] : ['door', '황금 열쇠를 고르고 → 문을 눌러요!'],
+});
+function showNote() {
+  modal(`<h3>📖 박사님의 관찰 일지</h3><div class="paper">금고 비밀번호는<br><span style="font-size:44px">🐔 🐶 🐍</span><br>이 친구들의 <b style="color:#ef476f">다리 개수</b>야!<br><small>(모르겠으면 X-선 기계를 봐!)</small></div>`);
+  say('금고 비밀번호는 닭, 개, 뱀의 다리 개수야! 모르겠으면 X-선 기계를 봐!');
+}
+
+/* =========================================================
+   방 2. 깜깜한 지하 창고
+   ========================================================= */
+escapeGame({
+  id: 'esc_dark', name: '깜깜한 지하 창고', icon: '🔦', color: 'linear-gradient(135deg,#3d3d5c,#121225)', need: 0, bgm: 'dark',
+  desc: '난이도 ★☆☆ · 손전등으로 벽에 숨은 숫자 찾기',
+  intro: '불이 꺼진 지하 창고에 들어왔어요! 손전등을 켜고 벽에 숨은 숫자를 찾아 자물쇠를 풀어요.',
+  start: '깜깜해요… 손가락으로 여기저기 비춰 봐요!',
+  bg: `<div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,#5b4b44 0 9%,#4a3c36 9% 10%),#5b4b44"></div>
+       <div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:#3a2f2a"></div>`,
+  darkness: R => R.f.light ? 120 : 45,
+  spots: R => [
+    { id: 'box', x: 16, y: 80, s: 13, e: '🧰', label: '공구함', tap: R => { if (!R.f.t) { R.f.t = 1; R.give('torch_off'); R.msg('손전등을 찾았어요! 그런데 켜지지 않아요… 배터리가 없나 봐요.'); } else R.msg('망치랑 드라이버뿐이에요.'); } },
+    { id: 'bucket', x: 48, y: 84, s: 11, e: '🪣', label: '양동이', tap: R => { if (!R.f.b) { R.f.b = 1; R.give('battery'); R.msg('양동이 속에 건전지가 있어요! 🔋 가방에서 건전지를 고르고 손전등을 눌러 봐요.'); } else R.msg('텅 비었어요.'); } },
+    { id: 'n1', x: 14, y: 26, s: 13, e: '<b style="color:#ff4d6d;font-family:Jua">3</b>', hide: !R.f.light, deco: true },
+    { id: 'n2', x: 52, y: 16, s: 13, e: '<b style="color:#4ea8ff;font-family:Jua">7</b>', hide: !R.f.light, deco: true },
+    { id: 'n3', x: 86, y: 30, s: 13, e: '<b style="color:#ffd23f;font-family:Jua">1</b>', hide: !R.f.light, deco: true },
+    { id: 'web', x: 32, y: 10, s: 10, e: '🕸️', say: '거미줄이에요. 으스스…' },
+    { id: 'bat', x: 70, y: 12, s: 8, e: '🦇', tap: R => { SFX.whoosh(); R.msg('파닥파닥! 박쥐가 놀랐어요.'); } },
+    { id: 'note', x: 66, y: 52, s: 9, e: '📜', label: '쪽지', tap: R => { R.f.note = 1; R.modal(`<h3>📜 쪽지</h3><div class="paper">벽에 숨은 숫자를<br><span style="font-size:40px">🔴 → 🔵 → 🟡</span><br>순서대로 맞춰!</div>`); say('벽에 숨은 숫자를 빨강, 파랑, 노랑 순서대로 맞춰!'); } },
+    { id: 'door', x: 84, y: 66, s: 16, e: '🚪', label: '자물쇠 문',
+      tap: R => lockPuzzle({ title: '색깔 자물쇠', syms: ['🔴', '🔵', '🟡'], values: DIG, answer: [3, 7, 1], onOpen: () => R.win('지하 창고 탈출 성공!') }) },
+    { id: 'rat', x: 30, y: 88, s: 7, e: '🐭', tap: R => R.msg('찍찍! 생쥐가 "벽을 잘 비춰 봐!" 하고 말하는 것 같아요.') },
+  ],
+  combine: (R, a, b) => { const s = new Set([a, b]); if (s.has('battery') && s.has('torch_off')) { R.take('battery'); R.take('torch_off'); R.give('torch'); R.f.light = 1; SFX.magic(); R.msg('딸깍! 손전등이 켜졌어요! 벽을 구석구석 비춰 봐요. 숫자가 숨어 있어요!'); return true; } return false; },
+  hint: R => !R.f.t ? ['box', '아래쪽 공구함을 눌러 봐요!'] : !R.f.b ? ['bucket', '양동이 속을 봐요!'] : !R.f.light ? ['inv:battery', '가방에서 건전지를 누르고 → 손전등을 눌러요!'] : !R.f.note ? ['note', '쪽지를 읽어 봐요!'] : ['door', '빨강 3, 파랑 7, 노랑 1! 문 자물쇠에 넣어요.'],
+});
+
+/* =========================================================
+   방 3. 해적선 보물 탈출
+   ========================================================= */
+const MAPDIR = ['⬆️', '➡️', '⬇️', '⬅️'];
+escapeGame({
+  id: 'esc_pirate', name: '해적선 보물 탈출', icon: '🏴‍☠️', color: 'linear-gradient(135deg,#c77d2e,#5c2f0e)', need: 5, bgm: 'sea',
+  desc: '난이도 ★★☆ · 앵무새 노래 따라 하기 + 보물 지도 읽기',
+  intro: '해적선 선실에 갇혔어요! 앵무새의 노래를 따라 하고, 보물 지도를 읽어서 상자를 열어요. 그리고 밧줄을 풀고 탈출!',
+  start: '선실을 둘러봐요. 앵무새가 뭔가 말하고 싶은 것 같아요!',
+  bg: `<div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,#8b5a2b 0 12%,#7a4d24 12% 12.6%)"></div>
+       <div style="position:absolute;left:38%;top:10%;width:20%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#7fd3ff,#2b8bd6);border:10px solid #c9a14a"></div>
+       <div style="position:absolute;left:0;right:0;bottom:0;height:20%;background:#5e3a18"></div>`,
+  spots: R => [
+    { id: 'parrot', x: 18, y: 28, s: 14, e: '🦜', label: '앵무새', done: R.f.map,
+      tap: R => { if (R.f.map) { R.msg('앵무새: 보물 지도! 보물 지도! 🗺️'); return; } simonPuzzle({ title: '🦜 앵무새 노래 따라 하기', len: 5, onWin: () => { R.f.map = 1; R.give('map'); R.msg('앵무새가 보물 지도를 떨어뜨렸어요! 가방의 지도를 두 번 눌러서 봐요.'); R.render(); } }); } },
+    { id: 'chest', x: 50, y: 74, s: 16, e: R.f.chest ? '💰' : '🧰', label: '보물 상자', done: R.f.chest,
+      tap: R => { if (R.f.chest) { R.msg('반짝반짝 금화가 가득!'); return; } lockPuzzle({ title: '화살표 자물쇠', syms: ['1', '2', '3', '4'], values: MAPDIR, answer: ['⬆️', '➡️', '➡️', '⬇️'], onOpen: () => { R.f.chest = 1; R.give('cabinkey'); R.give('gem'); R.msg('보물 상자가 열렸어요! 보석이랑 선실 열쇠! 🔑'); R.render(); } }); } },
+    { id: 'barrel', x: 82, y: 74, s: 14, e: '🛢️', label: '나무통', say: '통 안에서 사과 주스 냄새가 나요. 🍎' },
+    { id: 'scope', x: 60, y: 30, s: 9, e: '🔭', tap: R => R.msg('망원경으로 보니… 멀리 무인도가 보여요! 🏝️') },
+    { id: 'anchor', x: 30, y: 60, s: 9, e: '⚓', say: '무거운 닻이에요.' },
+    { id: 'door', x: 85, y: 34, s: 16, e: R.f.rope ? '🚪' : '🪢', label: R.f.rope ? '선실 문' : '밧줄로 묶인 문',
+      tap: R => { if (!R.f.unlocked) { SFX.locked(); R.msg('문이 잠겼어요. 열쇠가 필요해요.'); } else ropes(R); },
+      use: { cabinkey: R => { R.f.unlocked = 1; R.take('cabinkey'); SFX.unlock(); R.msg('철컥! 열렸는데… 밧줄이 꽁꽁 묶여 있어요! 문을 눌러서 밧줄을 풀어요.'); } } },
+  ],
+  view: {
+    map: R => { R.f.seen = 1; R.modal(`<h3>🗺️ 보물 지도</h3><div class="paper" style="background:#f6e3b4"><div style="font-size:24px;margin-bottom:6px">⛵ 배에서 출발!</div><div style="font-size:46px;letter-spacing:6px">⬆️ ➡️ ➡️ ⬇️</div><div style="font-size:24px;margin-top:6px">❌ 여기에 보물!</div><small>화살표 순서가 상자 비밀번호래요</small></div>`); say('배에서 출발! 위, 오른쪽, 오른쪽, 아래! 화살표 순서가 상자 비밀번호래요.'); },
+  },
+  hint: R => !R.f.map ? ['parrot', '앵무새를 눌러서 노래를 따라 해요!'] : !R.f.seen ? ['inv:map', '가방의 보물 지도를 두 번 눌러서 봐요!'] : !R.f.chest ? ['chest', '지도의 화살표 순서대로 상자 자물쇠를 맞춰요! 위, 오른쪽, 오른쪽, 아래.'] : !R.f.unlocked ? ['door', '선실 열쇠를 고르고 → 문을 눌러요!'] : ['door', '문을 눌러서 같은 색 밧줄끼리 이어 풀어요!'],
+});
+function ropes(R) { wiresPuzzle({ title: '🪢 밧줄 풀기', colors: ['#ef476f', '#3a86ff', '#ffd23f'], onWin: () => { R.f.rope = 1; R.win('해적선 탈출 성공! 보물도 찾았어요!'); } }); }
+
+/* =========================================================
+   방 4. 마법사의 탑
+   ========================================================= */
+const MAGIC = ['☀️', '🌙', '⭐', '💧'];
+escapeGame({
+  id: 'esc_wizard', name: '마법사의 탑', icon: '🧙', color: 'linear-gradient(135deg,#7b2cbf,#240046)', need: 10, bgm: 'magic', winIcon: '✨🚪✨',
+  desc: '난이도 ★★☆ · 물약 만들기 + 수정 구슬 기억 놀이',
+  intro: '마법사의 탑 꼭대기에 갇혔어요! 마법책을 읽고 물약을 만들고, 수정 구슬에서 요술봉을 얻어 마법의 문을 열어요!',
+  start: '신비한 탑이에요. 마법책부터 읽어 볼까요?',
+  bg: `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#5a3d8a,#24123f 75%)"></div>
+       <div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#3b2a55 0 10%,#33244a 10% 20%)"></div>
+       <div style="position:absolute;left:8%;top:6%;font-size:5cqw;opacity:.7">✨</div><div style="position:absolute;right:12%;top:14%;font-size:4cqw;opacity:.7">⭐</div>`,
+  spots: R => [
+    { id: 'book', x: 16, y: 44, s: 12, e: '📕', label: '마법책', tap: R => { R.f.book = 1; R.modal(`<h3>📕 마법책</h3><div class="paper" style="background:#f3e8ff">시든 꽃을 살리는 <b>보라 물약</b><br><span style="font-size:42px">🔴 + 🔵 = 🟣</span><br>빨강이랑 파랑을 섞어요!</div>`); say('시든 꽃을 살리는 보라 물약! 빨강이랑 파랑을 섞어요!'); } },
+    { id: 'shelf', x: 46, y: 26, s: 13, e: '⚗️', label: '물약 선반', done: R.f.potion,
+      tap: R => { if (R.f.potion) { R.msg('물약은 이미 만들었어요.'); return; } potionPuzzle({ target: 'purple', onWin: () => { R.f.potion = 1; R.give('potion'); R.msg('보라 물약 완성! 🧪 어디에 뿌려 볼까?'); R.render(); } }); } },
+    { id: 'flower', x: 74, y: 72, s: 13, e: R.f.bloom ? '🌻' : '🥀', label: R.f.bloom ? '마법 꽃' : '시든 꽃', done: R.f.bloom,
+      tap: R => { if (!R.f.bloom) R.msg('꽃이 시들었어요. 물약이 있으면 살릴 수 있을 텐데…'); else showLeaves(); },
+      use: { potion: R => { R.f.bloom = 1; R.take('potion'); SFX.magic(); confetti(); setTimeout(showLeaves, 600); } } },
+    { id: 'orb', x: 44, y: 66, s: 13, e: '🔮', label: '수정 구슬', done: R.f.wand,
+      tap: R => { if (R.f.wand) { R.msg('수정 구슬이 반짝여요.'); return; } dotsPuzzle({ title: '🔮 별자리 기억하기', k: 4, onWin: () => { R.f.wand = 1; R.give('wand'); R.msg('수정 구슬 속에서 요술봉이 나왔어요! 🪄'); R.render(); } }); } },
+    { id: 'cat', x: 20, y: 80, s: 10, e: '🐈', tap: R => R.msg('야옹~ 마법사의 고양이가 "꽃이 비밀을 알아" 하는 것 같아요.') },
+    { id: 'candle', x: 86, y: 22, s: 8, e: '🕯️', say: '촛불이 흔들려요.' },
+    { id: 'door', x: 86, y: 50, s: 16, e: R.f.spell ? '🚪' : '🌀', label: '마법의 문',
+      tap: R => { if (!R.f.spell) { SFX.locked(); R.msg('소용돌이가 문을 막고 있어요! 요술봉이 필요해요.'); return; } lockPuzzle({ title: '마법 기호 자물쇠', syms: ['1', '2', '3'], values: MAGIC, answer: ['🌙', '⭐', '☀️'], onOpen: () => R.win('마법사의 탑 탈출 성공!') }); },
+      use: { wand: R => { R.f.spell = 1; R.take('wand'); SFX.magic(); confetti(); R.msg('수리수리 마수리! 소용돌이가 사라졌어요. 문에 마법 기호 자물쇠가 있어요!'); } } },
+  ],
+  hint: R => !R.f.book ? ['book', '마법책을 읽어 봐요!'] : !R.f.potion ? ['shelf', '물약 선반에서 빨강 + 파랑을 섞어요!'] : !R.f.bloom ? ['flower', '보라 물약을 고르고 → 시든 꽃을 눌러요!'] : !R.f.wand ? ['orb', '수정 구슬을 눌러 반짝이는 자리를 기억해요!'] : !R.f.spell ? ['door', '요술봉을 고르고 → 마법의 문을 눌러요!'] : ['door', '꽃잎에 있던 순서! 달, 별, 해!'],
+});
+function showLeaves() { modal(`<h3>🌻 꽃이 피었어요!</h3><div class="paper" style="background:#fffbe0">꽃잎에 글자가 나타났어요<br><span style="font-size:48px">🌙 → ⭐ → ☀️</span><br>마법의 문 순서!</div>`); say('꽃이 피었어요! 꽃잎에 달, 별, 해 순서가 나타났어요!'); }
+
+/* =========================================================
+   방 5. 우주선 탈출
+   ========================================================= */
+escapeGame({
+  id: 'esc_space', name: '고장 난 우주선', icon: '🚀', color: 'linear-gradient(135deg,#0f4c75,#0b0b2b)', need: 15, bgm: 'space', winIcon: '🚀',
+  desc: '난이도 ★★★ · 전선 고치기 + 암호 계산 + 외계인 별자리',
+  intro: '우주선 전기가 나갔어요! 전선을 고쳐 불을 켜고, 컴퓨터 암호를 계산하고, 외계인 친구의 카드키를 받아 탈출 캡슐로 가요!',
+  start: '어두워요… 빨간 불이 깜빡이는 전기 상자를 찾아봐요!',
+  bg: `<div style="position:absolute;inset:0;background:linear-gradient(#1b2a4a,#0e1730)"></div>
+       <div style="position:absolute;left:30%;top:6%;width:40%;height:22%;border-radius:30px;background:radial-gradient(#0b0b2b,#000);border:8px solid #6c7a99;overflow:hidden"><span style="position:absolute;left:20%;top:20%;color:#fff">·</span><span style="position:absolute;left:70%;top:50%;color:#fff">✦</span><span style="position:absolute;left:40%;top:70%;font-size:4cqw">🪐</span></div>
+       <div style="position:absolute;left:0;right:0;bottom:0;height:20%;background:repeating-linear-gradient(90deg,#2d3c5e 0 8%,#25324f 8% 16%)"></div>`,
+  darkness: R => R.f.power ? 0 : 140,
+  spots: R => [
+    { id: 'box', x: 14, y: 58, s: 13, e: R.f.power ? '🔌' : '⚡', label: '전기 상자', done: R.f.power,
+      tap: R => { if (R.f.power) { R.msg('전기가 잘 들어와요!'); return; } wiresPuzzle({ title: '⚡ 전선 고치기', onWin: () => { R.f.power = 1; SFX.magic(); R.msg('위이잉! 불이 켜졌어요! 컴퓨터가 깨어났어요.'); R.render(); } }); } },
+    { id: 'pc', x: 50, y: 44, s: 14, e: '💻', label: '컴퓨터',
+      tap: R => { if (!R.f.power) { SFX.no(); R.msg('전원이 꺼져 있어요.'); return; } R.f.pc = 1; SFX.beep();
+        R.modal(`<h3>💻 탈출 캡슐 암호</h3><div class="paper" style="background:#e6f7ff;text-align:left;font-size:24px;line-height:1.9">🟦 = 🍎🍎🍎 + 🍎🍎<br>🟥 = 10 − 3<br>🟨 = 4 + 4</div><p style="text-align:center;font-size:18px">계산한 숫자가 캡슐 암호예요!</p>`);
+        say('캡슐 암호! 파랑은 사과 세 개 더하기 두 개, 빨강은 10 빼기 3, 노랑은 4 더하기 4!'); } },
+    { id: 'alien', x: 74, y: 70, s: 14, e: '👽', label: '외계인 친구', done: R.f.card,
+      tap: R => { if (!R.f.power) { R.msg('누군가 있는 것 같은데 어두워서 안 보여요…'); return; } if (R.f.card) { R.msg('외계인: 삐리리~ 잘 가, 지구 친구!'); return; } dotsPuzzle({ title: '👽 외계인의 별자리', k: 5, onWin: () => { R.f.card = 1; R.give('card'); R.msg('외계인이 카드키를 줬어요! 💳 삐리리~'); R.render(); } }); } },
+    { id: 'robot', x: 30, y: 80, s: 10, e: '🤖', tap: R => { SFX.beep(); R.msg(R.f.power ? '로봇: 삐빅! 외계인과 별자리 놀이를 해 봐!' : '로봇: 삐…빅… 전기가… 필요해…'); } },
+    { id: 'pod', x: 86, y: 38, s: 16, e: '🛸', label: '탈출 캡슐',
+      tap: R => { if (!R.f.cardok) { SFX.locked(); R.msg('카드키를 대야 열려요.'); return; } lockPuzzle({ title: '캡슐 암호', syms: ['🟦', '🟥', '🟨'], values: DIG, answer: [5, 7, 8], onOpen: () => R.win('우주선 탈출 성공! 지구로 출발!') }); },
+      use: { card: R => { R.f.cardok = 1; R.take('card'); SFX.beep(); R.msg('삐빅! 카드키 확인. 이제 암호를 넣어요!'); } } },
+  ],
+  hint: R => !R.f.power ? ['box', '전기 상자에서 같은 색 전선끼리 이어요!'] : !R.f.pc ? ['pc', '컴퓨터 화면을 봐요!'] : !R.f.card ? ['alien', '외계인 친구랑 별자리 놀이를 해요!'] : !R.f.cardok ? ['pod', '카드키를 고르고 → 탈출 캡슐을 눌러요!'] : ['pod', '파랑 5, 빨강 7, 노랑 8!'],
+});
+/* =========================================================
+   시작
+   ========================================================= */
+(function init() {
+  load(); fxInit();
+  $('#hudAvatar').onclick = () => { SFX.pop(); openShop(); };
+  $('#btnCoupon').onclick = () => { SFX.pop(); openCoupons('pick'); say('별로 아빠 쿠폰을 골라요!'); };
+  $('#btnBadge').onclick = () => { SFX.pop(); openBadges(); };
+  $('#btnSet').onclick = () => { SFX.pop(); openSettings(); };
+  $('#islBack').onclick = () => { SFX.whoosh(); openMap(); };
+  $('#gBack').onclick = () => { if (G) G.alive = false; stopTimer(); bgmStop(); try { speechSynthesis.cancel(); } catch (e) { } closeModal(); SFX.whoosh(); openIsland(G ? G.game.isl : curIsland); };
+  const unlockAudio = () => { ac(); document.removeEventListener('pointerdown', unlockAudio); };
+  document.addEventListener('pointerdown', unlockAudio);
+  if (!S.char) openCharSelect(true); else openMap();
+})();
+</script>
+</body></html>
