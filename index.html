@@ -1371,23 +1371,62 @@ regGame({
 });
 
 /* ---------- 찰나의 순간 퀴즈 ---------- */
+const LOOKALIKE = [['tiger', 'lion', 'cat', 'dog', 'bear'], ['pig', 'cow', 'horse', 'sheep'], ['chicken', 'duck', 'penguin'], ['turtle', 'frog', 'croc', 'snake', 'hippo'], ['rabbit', 'koala', 'monkey', 'bear', 'dog'], ['elephant', 'giraffe', 'hippo', 'horse']];
+function lookalikes(a, n = 3) {
+  const grp = shuffle(LOOKALIKE.filter(g => g.includes(a.id)).flat().filter(id => id !== a.id));
+  const out = [...new Set(grp)].map(animal).slice(0, n);
+  for (const x of shuffle(ANIMALS)) { if (out.length >= n) break; if (x !== a && !out.includes(x)) out.push(x); }
+  return out;
+}
+const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+async function holdFrames(n) { for (let i = 0; i < n; i++) await nextFrame(); }
+function maskHTML() {
+  const cols = ['#ef476f', '#ffd23f', '#3ddc97', '#3a86ff', '#9b5de5', '#ff9f1c', '#8d6e63', '#2b2d42'];
+  const bits = ['🐾', '👁️', '👂', '🦴', '🌿', '⭐'];
+  let cells = ''; for (let i = 0; i < 48; i++) cells += `<span style="background:${pick(cols)};display:grid;place-items:center;font-size:18px">${Math.random() < .35 ? pick(bits) : ''}</span>`;
+  return `<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(6,1fr)">${cells}</div>`;
+}
 regGame({
   id: 'flash', isl: 'exp', name: '찰나의 순간 퀴즈', icon: '⚡', color: '#fff1c9', desc: '눈 깜짝할 새 지나간 동물은?', need: 0,
   start() {
-    levelPick('얼마나 빨리?', [{ n: '🐢 1초', d: '천천히' }, { n: '🐇 0.5초', d: '빠르게' }, { n: '⚡ 0.2초', d: '번개처럼!' }], lv => {
-      const ms = [1000, 500, 200][lv];
+    const LV = [
+      { n: '🐢 쉬움', d: '0.25초', f: 15 }, { n: '🐇 보통', d: '0.12초', f: 7 },
+      { n: '⚡ 번개', d: '0.05초', f: 3 }, { n: '🔥 연속', d: '여러 마리가 휙휙!', f: 9, multi: true },
+    ];
+    levelPick('얼마나 빨리?', LV, lv => {
+      const L = LV[lv];
       runQuiz({
-        n: 8, time: 14, gen() {
-          const a = pick(ANIMALS), others = shuffle(ANIMALS.filter(x => x !== a)).slice(0, 3);
-          const box = h(`<div style="width:200px;height:200px;border-radius:30px;background:#2b2d42;display:grid;place-items:center;font-size:120px;box-shadow:0 8px 0 rgba(0,0,0,.2);color:#fff">👀</div>`);
-          const flash = async () => {
-            const my = G; for (const t of ['3', '2', '1']) { if (!my.alive) return; box.textContent = t; box.style.fontSize = '90px'; SFX.tap(); await sleep(450); }
-            box.style.fontSize = '130px'; box.style.background = '#fff'; box.textContent = a.e; SFX.whoosh(); await sleep(ms);
-            box.style.background = 'repeating-linear-gradient(45deg,#ffcad4 0 14px,#ffe5ec 14px 28px)'; box.textContent = '❓';
+        n: 8, time: 16, gen(i) {
+          const count = L.multi ? (i < 4 ? 2 : 3) : 1;
+          const seq = shuffle(ANIMALS).slice(0, count);
+          const askIdx = L.multi ? rand(0, count - 1) : 0, a = seq[askIdx];
+          const others = L.multi ? [...seq.filter(x => x !== a), ...lookalikes(a, 3)].filter((x, k, arr) => arr.indexOf(x) === k).slice(0, 3) : lookalikes(a, 3);
+          const box = h(`<div style="position:relative;width:min(86vw,300px);height:220px;border-radius:26px;background:#2b2d42;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.2);color:#fff"><div class="fl-c" style="position:absolute;inset:0;display:grid;place-items:center;font-size:84px">👀</div></div>`);
+          const center = $('.fl-c', box); const ord = ['첫 번째', '두 번째', '세 번째'][askIdx];
+          const run = async () => {
+            const my = G; const ch = $('#gbody .choices'), pr = $('#gbody .qprompt');
+            if (ch) ch.style.visibility = 'hidden';
+            if (pr) pr.innerHTML = L.multi ? `동물이 ${count}마리 지나가요! 순서를 잘 기억해요` : '잘 보세요! 👀';
+            for (const t of ['3', '2', '1']) { if (!my.alive) return; center.textContent = t; SFX.tap(); await sleep(430); }
+            center.textContent = ''; box.style.background = '#fffdf5'; await holdFrames(6);
+            for (let k = 0; k < seq.length; k++) {
+              if (!my.alive) return;
+              const sz = rand(56, 104), x = rand(14, 86), y = rand(18, 82);
+              const el = h(`<span style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);font-size:${sz}px;line-height:1">${seq[k].e}</span>`);
+              box.appendChild(el); SFX.whoosh(); await holdFrames(L.f); el.remove();
+              const m = h(maskHTML()); box.appendChild(m); await holdFrames(18); m.remove();
+              if (k < seq.length - 1) await holdFrames(6);
+            }
+            box.style.background = 'repeating-linear-gradient(45deg,#ffcad4 0 14px,#ffe5ec 14px 28px)'; center.textContent = '❓';
+            if (pr) pr.innerHTML = L.multi ? `<b style="color:#ef476f">${ord}</b>로 지나간 동물은?` : '누가 지나갔을까?';
+            if (ch) ch.style.visibility = '';
+            say(L.multi ? `${ord}로 지나간 동물은 누구일까요?` : '누가 지나갔을까요?');
           };
-          setTimeout(flash, 500);
+          setTimeout(run, 500);
           return {
-            prompt: '잘 보세요! 누가 지나갔을까?', visual: box, say: '잘 보세요!', choices: [a.e, ...others.map(o => o.e)], answer: a.e,
+            prompt: L.multi ? `<b style="color:#ef476f">${ord}</b>로 지나간 동물은?` : '잘 보세요! 누가 지나갔을까?',
+            visual: box, say: L.multi ? `잘 보세요! 동물이 ${count}마리 지나가요!` : '잘 보세요!',
+            choices: [a.e, ...others.map(o => o.e)], answer: a.e,
             label: v => `<span style="font-size:52px">${v}</span>`, onRight: () => say(a.ko + '였어요! 눈이 정말 빨라요!'),
           };
         }
