@@ -70,6 +70,10 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 @keyframes sail{0%{left:-10%;top:52%}50%{left:105%;top:47%}50.01%{left:105%;top:88%}100%{left:-10%;top:84%}}
 .cloud{position:absolute;font-size:44px;opacity:.9;animation:drift linear infinite;z-index:1}
 @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.map-sum{position:absolute;top:calc(2% + clamp(70px,16vw,100px));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);border-radius:999px;padding:4px 14px;font-size:clamp(13px,3.4vw,17px);white-space:nowrap;z-index:3;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+#btnCoupon{position:relative}
+#btnCoupon::after{content:attr(data-n);position:absolute;right:-4px;top:-4px;background:var(--red);color:#fff;font-size:12px;border-radius:99px;padding:1px 6px;min-width:18px}
+#btnCoupon[data-n="0"]::after{display:none}
 .map-char{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;font-size:60px;pointer-events:none}
 
 /* ---------- ISLAND ---------- */
@@ -96,7 +100,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .timerbar{height:7px;background:rgba(0,0,0,.06);border-radius:99px;overflow:hidden;margin:6px 14px 0}
 .timerbar i{display:block;height:100%;background:var(--orange);border-radius:99px}
 #gbody{flex:1;overflow:auto;position:relative;display:flex;flex-direction:column;align-items:center;padding:10px 12px 16px}
-.combo{position:absolute;right:14px;top:6px;font-size:22px;color:var(--orange);text-shadow:0 2px 0 #fff;z-index:6;transition:transform .15s}
+.combo{position:absolute;right:14px;bottom:16px;font-size:22px;color:var(--orange);text-shadow:0 2px 0 #fff;z-index:6;transition:transform .15s}
 .combo.pop{transform:scale(1.5)}
 #game.fever{--g-bg:#fff0f6}
 #game.fever::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px 12px rgba(255,107,157,.55);animation:pulse .8s ease-in-out infinite;z-index:4}
@@ -366,7 +370,7 @@ const DEFAULT_COUPONS = [
 ];
 function freshState() {
   return {
-    v: 1, char: null, name: '로희', stars: 0, starsTotal: 0, coins: 0,
+    v: 2, char: null, name: '로희', spent: 0, bonus: 0, randStars: 0, randClears: 0, daily: {}, coins: 0,
     best: {}, plays: {}, owned: [], equip: {}, coupons: DEFAULT_COUPONS.map(c => ({ ...c })),
     myCoupons: [], badges: [], maxCombo: 0,
     set: { sound: true, voice: true, timer: false, unlockAll: false, full: true },
@@ -376,9 +380,27 @@ let S = freshState();
 function load() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) { const d = JSON.parse(raw); S = Object.assign(freshState(), d); S.set = Object.assign(freshState().set, d.set || {}); }
+    if (raw) { const d = JSON.parse(raw); S = Object.assign(freshState(), d); S.set = Object.assign(freshState().set, d.set || {}); migrate(d); }
   } catch (e) { /* 저장 불가 환경 */ }
 }
+function migrate(d) {
+  if ((d.v || 1) < 2) { // 예전: 같은 게임을 반복해도 별이 쌓이던 방식 → 최고 기록 방식
+    S.v = 2; S.spent = 0; S.bonus = 0;
+    for (const k of Object.keys(S.best)) if (k.startsWith('spot') && k.length <= 5) delete S.best[k];
+    S.spent = Math.max(0, totalStars() - (d.stars || 0));
+    delete S.stars; delete S.starsTotal;
+  }
+}
+/* 별 계산: 게임마다 최고 별(최대 3개) + 랜덤·오늘의 방탈출 + 아빠 선물 */
+const isRepeatable = g => g.mode === 'random' || g.mode === 'daily';
+function islandStars(isl) {
+  let n = 0;
+  for (const g of GAMES) if (g.isl === isl && !isRepeatable(g)) n += S.best[g.id] || 0;
+  if (isl === 'esc') n += (S.randStars || 0) + Object.values(S.daily || {}).reduce((a, b) => a + b, 0);
+  return n;
+}
+function totalStars() { return ['num', 'eng', 'exp', 'esc'].reduce((a, i) => a + islandStars(i), 0) + (S.bonus || 0); }
+function availStars() { return Math.max(0, totalStars() - (S.spent || 0)); }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
 
 /* ---------------- 소리 (Web Audio) ---------------- */
@@ -545,7 +567,7 @@ function avatarHTML(size = 56, cls = '', charId = S.char, equip = S.equip) {
   return `<span class="avatar ${cls}" style="font-size:${size}px"><span class="base">${c.e}</span>${acc}</span>`;
 }
 function refreshHUD() {
-  $('#hStar').textContent = S.stars; $('#hCoin').textContent = S.coins;
+  $('#hStar').textContent = totalStars(); const cb = $('#btnCoupon'); if (cb) cb.dataset.n = availStars(); $('#hCoin').textContent = S.coins;
   $('#hudAvatar').innerHTML = avatarHTML(36);
 }
 
@@ -616,21 +638,23 @@ function openShop() {
 }
 
 /* ---------------- 쿠폰 ---------------- */
-function openCoupons(tab = 'pick') {
+let couponBack = null;
+function openCoupons(tab = 'pick', back) {
+  if (back !== undefined) couponBack = back;
   const render = p => {
     $$('.tab', p).forEach(t => t.classList.toggle('on', t.dataset.t === tab));
     const box = $('#cpBox', p); box.innerHTML = '';
     if (tab === 'pick') {
-      box.appendChild(h(`<div style="text-align:center;font-size:20px;margin-bottom:10px">내 별 ⭐ <b>${S.stars}</b>개 — 원하는 쿠폰을 골라요!</div>`));
+      box.appendChild(h(`<div style="text-align:center;font-size:20px;margin-bottom:10px">쓸 수 있는 별 ⭐ <b>${availStars()}</b>개<br><small style="font-size:15px;color:#888">모은 별 ${totalStars()}개 − 쿠폰에 쓴 별 ${S.spent || 0}개</small></div>`));
       S.coupons.forEach(c => {
-        const can = S.stars >= c.cost;
-        const el = h(`<button class="coupon ${can ? 'can' : ''}" style="width:100%"><span class="ce">${c.e}</span><span class="ct">${c.t}<small>${can ? '지금 받을 수 있어요!' : `별이 ${c.cost - S.stars}개 더 필요해요`}</small></span><span style="font-size:22px">⭐${c.cost}</span></button>`);
+        const can = availStars() >= c.cost;
+        const el = h(`<button class="coupon ${can ? 'can' : ''}" style="width:100%"><span class="ce">${c.e}</span><span class="ct">${c.t}<small>${can ? '지금 받을 수 있어요!' : `별이 ${c.cost - availStars()}개 더 필요해요`}</small></span><span style="font-size:22px">⭐${c.cost}</span></button>`);
         el.onclick = () => {
-          if (!can) { SFX.no(); say(`별이 ${c.cost - S.stars}개 더 필요해요`); return; }
+          if (!can) { SFX.no(); say(`별이 ${c.cost - availStars()}개 더 필요해요`); return; }
           modal(`<h3>${c.e} 이 쿠폰 받을까요?</h3><p style="text-align:center;font-size:22px">${c.t}<br>⭐ ${c.cost}개를 써요</p>
             <div class="row"><button class="bigbtn" id="yes">네! 받을래요</button><button class="bigbtn alt" id="no">아니요</button></div>`, q => {
             $('#yes', q).onclick = () => {
-              S.stars -= c.cost; S.myCoupons.unshift({ id: c.id + '-' + Date.now(), e: c.e, t: c.t, date: new Date().toLocaleDateString('ko-KR'), used: false });
+              S.spent = (S.spent || 0) + c.cost; S.myCoupons.unshift({ id: c.id + '-' + Date.now(), e: c.e, t: c.t, date: new Date().toLocaleDateString('ko-KR'), used: false });
               save(); refreshHUD(); SFX.fanfare(); confetti(); say(`우와! ${c.t} 쿠폰을 받았어요! 아빠한테 보여 주세요!`); checkBadges();
               openCoupons('mine');
             };
@@ -645,10 +669,13 @@ function openCoupons(tab = 'pick') {
       S.myCoupons.forEach(c => box.appendChild(h(`<div class="coupon mine ${c.used ? 'used' : ''}"><span class="ce">${c.e}</span><span class="ct">${c.t}<small>${c.date} 받음 ${c.used ? '· 사용 완료 ✔' : '· 아빠한테 보여 주세요!'}</small></span></div>`)));
     }
   };
-  modal(`<h3>🎟️ 아빠 쿠폰함</h3><div class="tabs"><button class="tab" data-t="pick">쿠폰 고르기</button><button class="tab" data-t="mine">내 쿠폰 (${S.myCoupons.filter(c => !c.used).length})</button></div><div id="cpBox"></div>`, p => {
+  const goBack = () => { const b = couponBack; couponBack = null; refreshHUD(); if (b) b(); };
+  modal(`<h3>🎟️ 아빠 쿠폰함</h3><div class="tabs"><button class="tab" data-t="pick">쿠폰 고르기</button><button class="tab" data-t="mine">내 쿠폰 (${S.myCoupons.filter(c => !c.used).length})</button></div><div id="cpBox"></div>
+    ${couponBack ? '<div class="row"><button class="bigbtn alt" id="cpBackBtn">🏝️ 섬으로 돌아가기</button></div>' : ''}`, p => {
     $$('.tab', p).forEach(t => t.onclick = () => { tab = t.dataset.t; SFX.tap(); render(p); });
+    const bb = $('#cpBackBtn', p); if (bb) bb.onclick = () => { SFX.tap(); closeModal(); goBack(); };
     render(p);
-  });
+  }, { onClose: goBack });
 }
 
 /* ---------------- 배지 ---------------- */
@@ -661,8 +688,8 @@ const BADGES = [
   { id: 'esc3', e: '🕵️', n: '명탐정', d: '방탈출 3개 성공', test: () => escCount() >= 3 },
   { id: 'escAll', e: '🏆', n: '탈출 마스터', d: '방탈출 5개 모두 성공', test: () => escCount() >= 5 },
   { id: 'combo10', e: '🔥', n: '콤보왕', d: '10콤보 달성', test: () => S.maxCombo >= 10 },
-  { id: 'star30', e: '💫', n: '별 부자', d: '별을 모두 30개 모았어요', test: () => S.starsTotal >= 30 },
-  { id: 'star100', e: '🌌', n: '별 대왕', d: '별을 모두 100개 모았어요', test: () => S.starsTotal >= 100 },
+  { id: 'star30', e: '💫', n: '별 부자', d: '별을 모두 30개 모았어요', test: () => totalStars() >= 30 },
+  { id: 'star100', e: '🌌', n: '별 대왕', d: '별을 모두 100개 모았어요', test: () => totalStars() >= 100 },
   { id: 'coupon', e: '🎟️', n: '첫 쿠폰', d: '아빠 쿠폰을 처음 받았어요', test: () => S.myCoupons.length >= 1 },
   { id: 'fashion', e: '👗', n: '멋쟁이', d: '꾸미기 아이템 5개', test: () => S.owned.length >= 5 },
 ];
@@ -716,7 +743,7 @@ function openDad() {
       ${S.myCoupons.length ? S.myCoupons.map((c, i) => `<div class="set-row"><span>${c.e} ${c.t} <small style="color:#999">${c.date}</small></span><button class="toggle ${c.used ? 'on' : ''}" data-used="${i}"></button></div>`).join('') : '<p style="color:#999">아직 받은 쿠폰이 없어요.</p>'}
       <h4 style="font-weight:normal;font-size:21px;margin:18px 0 6px">🔧 관리</h4>
       <div class="set-row"><span>모든 게임 바로 열기</span><button class="toggle ${S.set.unlockAll ? 'on' : ''}" id="ulk"></button></div>
-      <div class="row"><button class="bigbtn" id="giveStar" style="font-size:18px">⭐ 별 5개 선물</button><button class="bigbtn" id="giveCoin" style="font-size:18px">🪙 코인 20개 선물</button></div>
+      <div class="row"><button class="bigbtn" id="giveStar" style="font-size:18px">⭐ 별 5개 선물 (지금 🎁${S.bonus || 0})</button><button class="bigbtn" id="giveCoin" style="font-size:18px">🪙 코인 20개 선물</button></div>
       <h4 style="font-weight:normal;font-size:21px;margin:22px 0 6px">🧹 초기화 <small style="font-size:14px;color:#999">(두 번 눌러야 지워져요)</small></h4>
       <div class="set-row" style="display:block"><button class="bigbtn pink" id="resetGame" style="font-size:18px;width:100%">🎮 ${S.name}의 게임 기록 초기화</button>
         <p style="font-size:14px;color:#999;margin:6px 2px 0">별·코인·게임 별점·배지·꾸미기 아이템·도감이 지워져요. 캐릭터, 쿠폰 목록, 받은 쿠폰은 그대로 남아요.</p></div>
@@ -733,7 +760,7 @@ function openDad() {
     $('#cpAdd', p).onclick = () => { S.coupons.push({ id: 'c' + Date.now(), e: '🎁', t: '새 쿠폰', cost: 5 }); save(); render(p); };
     $$('[data-used]', p).forEach(b => b.onclick = () => { const c = S.myCoupons[+b.dataset.used]; c.used = !c.used; save(); const y = p.scrollTop; render(p); p.scrollTop = y; });
     $('#ulk', p).onclick = () => { S.set.unlockAll = !S.set.unlockAll; save(); const y = p.scrollTop; render(p); p.scrollTop = y; };
-    $('#giveStar', p).onclick = () => { S.stars += 5; S.starsTotal += 5; save(); refreshHUD(); toast('⭐ +5'); checkBadges(); };
+    $('#giveStar', p).onclick = () => { S.bonus = (S.bonus || 0) + 5; save(); refreshHUD(); toast('⭐ +5'); checkBadges(); };
     $('#giveCoin', p).onclick = () => { S.coins += 20; save(); refreshHUD(); toast('🪙 +20'); };
     $('#resetGame', p).onclick = () => {
       if (!confirmTwice('game')) return;
@@ -759,7 +786,7 @@ const ISLANDS = [
 ];
 const GAMES = []; // 각 게임 파일에서 등록
 function regGame(g) { GAMES.push(g); }
-function isOpen(g) { return S.set.unlockAll || (g.need || 0) <= S.starsTotal; }
+function isOpen(g) { return S.set.unlockAll || (g.need || 0) <= totalStars(); }
 function stars3(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
 
 function islandSVG(grass, seed) {
@@ -777,11 +804,12 @@ function openMap() {
       ${[18, 30, 46, 58, 86, 94].map((y, i) => `<path d="M-10 ${y} q 5 -2 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0" stroke="#fff" stroke-opacity=".25" stroke-width=".5" fill="none"><animateTransform attributeName="transform" type="translate" values="0 0;10 0;0 0" dur="${5 + i}s" repeatCount="indefinite"/></path>`).join('')}
     </svg>
     <div class="map-title">아빠랑 팡팡 놀이섬<small>${S.name}의 모험 지도</small></div>
+    <div class="map-sum">${ISLANDS.map(i => `${i.ic}★${islandStars(i.id)}`).join(' + ')}${S.bonus ? ` + 🎁★${S.bonus}` : ''} = ⭐${totalStars()}</div>
     <div class="cloud" style="top:12%;animation-duration:48s">☁️</div><div class="cloud" style="top:24%;animation-duration:66s;animation-delay:-30s">☁️</div>
     <div class="boat">⛵</div>
     <div class="map-char">${avatarHTML(58, 'idle')}</div>`;
   ISLANDS.forEach((isl, i) => {
-    const gs = GAMES.filter(g => g.isl === isl.id), st = gs.reduce((a, g) => a + (S.best[g.id] || 0), 0);
+    const gs = GAMES.filter(g => g.isl === isl.id), st = islandStars(isl.id);
     const b = h(`<button class="island" style="left:${isl.x}%;top:${isl.y}%">${islandSVG(isl.grass, i)}<div class="lbl"><span class="ic">${isl.ic}</span><span class="nm">${isl.n}</span><span class="pr">게임 ${gs.length}개 · ★${st}</span></div></button>`);
     b.onclick = () => { SFX.whoosh(); openIsland(isl.id); };
     sea.appendChild(b);
@@ -792,18 +820,18 @@ function openIsland(id) {
   curIsland = id; const isl = ISLANDS.find(i => i.id === id);
   show('island'); bgmStop();
   const scr = $('#island'); scr.style.setProperty('--isl-bg', isl.bg); scr.style.color = id === 'esc' ? '#fff' : '';
-  $('#islTitle').textContent = `${isl.ic} ${isl.n}`; $('#iStar').textContent = S.starsTotal;
+  $('#islTitle').textContent = `${isl.ic} ${isl.n}`; $('#iStar').textContent = islandStars(id);
   $('#iStar').parentElement.style.color = 'var(--ink)';
   const list = $('#glist'); list.innerHTML = '';
   GAMES.filter(g => g.isl === id).forEach(g => {
-    const open = isOpen(g), best = S.best[g.id] || 0, isNew = open && !S.plays[g.id];
+    const open = isOpen(g), best = isRepeatable(g) ? 0 : (S.best[g.id] || 0), isNew = open && !S.plays[g.id];
     const dark = id === 'esc';
     const c = h(`<button class="gcard ${open ? '' : 'locked'}" style="${dark ? `background:${g.color};color:#fff` : ''}">
       <span class="gi" style="background:${dark ? 'rgba(255,255,255,.18)' : g.color}">${g.icon}</span>
-      <span><div class="gt">${g.name}</div><div class="gd" style="${dark ? 'color:rgba(255,255,255,.85)' : ''}">${g.desc}</div>${best ? `<div class="gs">${stars3(best)}</div>` : ''}</span>
+      <span><div class="gt">${g.name}</div><div class="gd" style="${dark ? 'color:rgba(255,255,255,.85)' : ''}">${typeof g.desc === 'function' ? g.desc() : g.desc}</div>${best ? `<div class="gs">${stars3(best)}</div>` : ''}</span>
       ${open ? '' : `<span class="lock">🔒 ⭐${g.need}</span>`}${isNew ? '<span class="new">NEW</span>' : ''}</button>`);
     c.onclick = () => {
-      if (!open) { SFX.locked(); say(`별을 모두 ${g.need}개 모으면 열려요! 지금은 ${S.starsTotal}개예요.`); toast(`🔒 별 ${g.need}개 모으면 열려요`); return; }
+      if (!open) { SFX.locked(); say(`별을 모두 ${g.need}개 모으면 열려요! 지금은 ${totalStars()}개예요.`); toast(`🔒 별 ${g.need}개 모으면 열려요`); return; }
       SFX.pop(); startGame(g);
     };
     list.appendChild(c);
@@ -877,23 +905,28 @@ function finishGame(right, total, opt = {}) {
   if (!G) return; const g = G.game; G.alive = false; stopTimer(); bgmStop();
   const ratio = total ? right / total : 1;
   const st = opt.stars ?? (ratio >= .9 ? 3 : ratio >= .6 ? 2 : 1);
-  const prev = S.best[g.id] || 0;
-  S.best[g.id] = Math.max(prev, st); S.stars += st; S.starsTotal += st; save(); refreshHUD();
+  let gained = 0, prev = 0, note = '';
+  if (g.mode === 'random') { gained = st; S.randStars = (S.randStars || 0) + st; S.randClears = (S.randClears || 0) + 1; S.best[g.id] = Math.max(S.best[g.id] || 0, st); note = '랜덤 방은 할 때마다 새 방이라 별을 계속 받아요!'; }
+  else if (g.mode === 'daily') { const k = todayKey(); prev = S.daily[k] || 0; gained = Math.max(0, st - prev); S.daily[k] = Math.max(prev, st); S.best[g.id] = Math.max(S.best[g.id] || 0, st); note = gained ? '' : '오늘의 방 별은 이미 받았어요. 내일 새 방이 열려요!'; }
+  else { prev = S.best[g.id] || 0; gained = Math.max(0, st - prev); S.best[g.id] = Math.max(prev, st);
+    note = gained ? (prev ? `지난 기록 ★${prev}을 넘었어요! 새 기록!` : '') : prev >= 3 ? '이 게임 별 3개는 벌써 다 모았어요! 다른 게임에서 별을 모아 봐요.' : `지난 기록 ★${prev}보다 잘하면 별을 더 받아요!`; }
+  save(); refreshHUD();
   SFX.fanfare(); confetti();
   const msg = opt.msg || (st === 3 ? '완벽해요! 별 세 개!' : st === 2 ? '잘했어요! 별 두 개!' : '끝까지 했어요! 별 하나!');
   modal(`<h3>${opt.title || '🎉 게임 끝!'}</h3>
     <div class="starbig">${[0, 1, 2].map(i => `<span class="${i < st ? '' : 'off'}" style="animation-delay:${i * .25}s">⭐</span>`).join('')}</div>
-    <p style="text-align:center;font-size:22px;margin:6px 0">${total ? `${total}개 중 ${right}개 맞혔어요!<br>` : ''}⭐ +${st} &nbsp; 🪙 +${G.coinsGot}</p>
-    <p style="text-align:center;font-size:18px;color:#888">지금 별 ${S.stars}개 · 쿠폰함에서 쿠폰을 고를 수 있어요</p>
-    <div class="row"><button class="bigbtn" id="again">🔁 다시 하기</button><button class="bigbtn alt" id="toIsl">🏝️ 섬으로</button></div>
+    <p style="text-align:center;font-size:22px;margin:6px 0">${total ? `${total}개 중 ${right}개 맞혔어요!<br>` : ''}${gained ? `⭐ +${gained}` : '⭐ +0'} &nbsp; 🪙 +${G.coinsGot}</p>
+    ${note ? `<p style="text-align:center;font-size:17px;color:#7b5cd6;margin:4px 0">${note}</p>` : ''}
+    <p style="text-align:center;font-size:16px;color:#888">모은 별 ${totalStars()}개 · 쓸 수 있는 별 ${availStars()}개</p>
+    <div class="row"><button class="bigbtn" id="again">🔁 ${g.mode === 'random' ? '새 방 도전' : '다시 하기'}</button><button class="bigbtn alt" id="toIsl">🏝️ 섬으로</button></div>
     <div class="row"><button class="bigbtn pink" id="toCp" style="font-size:19px">🎟️ 쿠폰 보러 가기</button></div>`, p => {
     $('#again', p).onclick = () => { closeModal(); startGame(g); };
     $('#toIsl', p).onclick = () => { closeModal(); openIsland(g.isl); };
-    $('#toCp', p).onclick = () => { openCoupons('pick'); };
+    $('#toCp', p).onclick = () => { openCoupons('pick', () => openIsland(g.isl)); };
   }, { noClose: true });
-  say(msg); checkBadges();
+  say(msg + (gained ? '' : ' ' + note)); checkBadges();
 }
-
+function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 /* 객관식 문제 진행기 */
 function runQuiz(cfg) {
   const my = G; let i = 0; const n = cfg.n || 8; G.total = n;
@@ -1301,7 +1334,7 @@ const SPOTS = [
 regGame({
   id: 'spot', isl: 'exp', name: '틀린 그림 찾기', icon: '🔍', color: '#ffeccc', desc: '5개 장면 · 다른 곳 5군데!', need: 3,
   start() {
-    levelPick('어디로 갈까?', SPOTS.map((s, i) => ({ n: s.n, d: (S.best['spot' + i] ? '✔ 찾았어요' : `${i + 1}번째 그림`) })), lv => {
+    levelPick('어디로 갈까?', SPOTS.map((s, i) => ({ n: s.n, d: ((S.spotDone || {})[i] ? '✔ 찾았어요' : `${i + 1}번째 그림`) })), lv => {
       const sc = SPOTS[lv], my = G; let found = [], miss = 0;
       const objHTML = (alt) => sc.o.map((o, i) => {
         let [e, x, y, s] = o; const d = alt && sc.d.find(d => d[0] === i);
@@ -1321,7 +1354,7 @@ regGame({
           panels.forEach(pp => pp.appendChild(h(`<span class="ring" style="left:${o[1]}%;top:${o[2]}%;width:${o[3] + 8}%"></span>`)));
           good(null, { silent: true }); burst(e.clientX, e.clientY); say(pick(['찾았다!', '여기다!', '눈이 좋아요!']));
           $('#spCnt').textContent = `${found.length}/5`; setProg(found.length, 5);
-          if (found.length === 5) { S.best['spot' + lv] = 1; setTimeout(() => finishGame(5, 5, { stars: miss <= 2 ? 3 : miss <= 5 ? 2 : 1, msg: '다섯 군데 모두 찾았어요!' }), 900); }
+          if (found.length === 5) { S.spotDone = S.spotDone || {}; S.spotDone[lv] = 1; setTimeout(() => finishGame(5, 5, { stars: miss <= 2 ? 3 : miss <= 5 ? 2 : 1, msg: '다섯 군데 모두 찾았어요!' }), 900); }
         } else { miss++; SFX.no(); p.appendChild(h(`<span class="miss" style="left:${x}%;top:${y}%">❌</span>`)); G.combo = 0; }
       });
       $('#spHint').onclick = () => {
@@ -1371,7 +1404,7 @@ regGame({
         }, { onClose: render });
         $$('[data-close]', $('#ovp')).forEach(x => x.onclick = () => { closeModal(); render(); });
         say(`${a.ko}. ${a.fact}`);
-        if (seen.size === 22 && !S.best.dex) { S.best.dex = 3; S.stars += 3; S.starsTotal += 3; save(); refreshHUD(); setTimeout(() => { toast('📖 도감 완성! ⭐+3', 2500); confetti(); SFX.fanfare(); }, 600); checkBadges(); }
+        if (seen.size === 22 && !S.best.dex) { S.best.dex = 3; save(); refreshHUD(); setTimeout(() => { toast('📖 도감 완성! ⭐+3', 2500); confetti(); SFX.fanfare(); }, 600); checkBadges(); }
       });
     };
     render(); say('친구를 누르면 이야기를 들려줘요!'); setRepeat(() => say('친구를 누르면 이야기를 들려줘요!'));
@@ -1390,7 +1423,7 @@ const EITEMS = {
 
 function escapeGame(def) {
   regGame({
-    id: def.id, isl: 'esc', name: def.name, icon: def.icon, color: def.color, desc: def.desc, need: def.need,
+    mode: def.mode, id: def.id, isl: 'esc', name: def.name, icon: def.icon, color: def.color, desc: def.desc, need: def.need,
     bg: '#14122b', dark: true, noChar: true,
     start(g) { runEscape(def); },
   });
@@ -1399,7 +1432,7 @@ function escapeGame(def) {
 function runEscape(def) {
   const my = G; $('#gProg').style.display = 'none';
   const R = { f: {}, inv: [], sel: null, hints: 0, done: false };
-  bgmStart(def.bgm);
+  bgmStart(def.bgm); def.init && def.init(R);
   my.body.innerHTML = `
     <div class="esc-bar"><div class="msg" id="eMsg"></div><button class="iconbtn" id="eHint" style="background:#ffe14d">💡</button></div>
     <div class="stage" id="stage" style="container-type:inline-size"><div class="bgl">${def.bg}</div><div id="spots"></div><div class="dark" id="dark" style="display:none"></div><div id="stFx"></div></div>
@@ -1577,6 +1610,7 @@ function boneSVG(kind) {
 escapeGame({
   id: 'esc_lab', name: '동물 박사님의 연구실', icon: '🧪', color: 'linear-gradient(135deg,#1f8a70,#0b4f6c)', need: 0, bgm: 'mystery',
   desc: '난이도 ★☆☆ · 돋보기로 일지를 읽고 금고를 열어요',
+  init: R => { const two = shuffle(['chicken', 'duck', 'penguin']).map(animal), four = shuffle(['dog', 'cat', 'pig', 'cow', 'horse', 'sheep', 'frog', 'tiger', 'rabbit']).map(animal); R.q = shuffle([two[0], four[0], Math.random() < .5 ? animal('snake') : pick([two[1], four[1]])]); },
   intro: '동물 박사님 연구실에 갇혔어요! 금고 속 황금 열쇠를 찾아서 문을 열어야 해요.',
   start: '연구실을 둘러봐요. 수상한 물건을 눌러 봐요!',
   bg: `<div style="position:absolute;inset:0;background:linear-gradient(#2c5d63 0 62%,#6b4f3a 62%)"></div>
@@ -1584,26 +1618,26 @@ escapeGame({
        <div style="position:absolute;left:30%;right:28%;top:70%;height:5%;background:#a0703f;border-radius:4px"></div>`,
   spots: R => [
     { id: 'plant', x: 12, y: 74, s: 13, e: '🪴', label: '화분', tap: R => { if (!R.f.key) { R.f.key = 1; R.give('key'); R.msg('화분 흙 속에서 작은 열쇠를 찾았어요! 🔑'); } else R.msg('흙만 있어요.'); } },
-    { id: 'xray', x: 44, y: 30, s: 14, e: '🩻', label: 'X-선 기계', tap: R => { R.f.xray = 1; R.modal(`<h3>🩻 X-선 사진</h3><div class="xray">${['chicken', 'dog', 'snake'].map(k => `<div style="text-align:center;color:#7ff6ff;font-size:30px">${boneSVG(k)}<br>${animal(k).e}</div>`).join('')}</div><p style="text-align:center;font-size:20px">다리뼈를 세어 볼까요? 🦴</p>`); say('X-선 사진이에요. 닭, 개, 뱀의 다리뼈를 세어 봐요!'); } },
+    { id: 'xray', x: 44, y: 30, s: 14, e: '🩻', label: 'X-선 기계', tap: R => { R.f.xray = 1; R.modal(`<h3>🩻 X-선 사진</h3><div class="xray">${R.q.map(a => `<div style="text-align:center;color:#7ff6ff;font-size:30px">${boneSVG(a.legs === 2 ? 'chicken' : a.legs === 4 ? 'dog' : 'snake')}<br>${a.e}</div>`).join('')}</div><p style="text-align:center;font-size:20px">다리뼈를 세어 볼까요? 🦴</p>`); say(`X-선 사진이에요. ${R.q.map(a => a.ko).join(', ')}의 다리뼈를 세어 봐요!`); } },
     { id: 'drawer', x: 40, y: 62, s: 12, e: R.f.drawer ? '📂' : '🗄️', label: '서랍', done: R.f.drawer,
       tap: R => { if (R.f.drawer) R.msg('빈 서랍이에요.'); else { SFX.locked(); R.msg('잠겨 있어요. 열쇠가 필요해요!'); } },
       use: { key: R => { R.f.drawer = 1; R.take('key'); SFX.unlock(); setTimeout(() => R.give('magnifier'), 300); R.msg('철컥! 서랍에서 돋보기가 나왔어요! 🔍'); } } },
     { id: 'book', x: 60, y: 62, s: 11, e: '📖', label: '관찰 일지',
-      tap: R => { if (!R.f.read) R.msg('글씨가 개미만큼 작아요… 돋보기가 있으면 읽을 수 있을 텐데!'); else showNote(); },
-      use: { magnifier: R => { R.f.read = 1; showNote(); } } },
+      tap: R => { if (!R.f.read) R.msg('글씨가 개미만큼 작아요… 돋보기가 있으면 읽을 수 있을 텐데!'); else showNote(R); },
+      use: { magnifier: R => { R.f.read = 1; showNote(R); } } },
     { id: 'safe', x: 82, y: 48, s: 15, e: R.f.safe ? '📦' : '🔐', label: '금고', done: R.f.safe,
-      tap: R => { if (R.f.safe) { R.msg('금고는 비었어요.'); return; } lockPuzzle({ title: '금고 비밀번호', syms: ['🐔', '🐶', '🐍'], values: DIG, answer: [2, 4, 0], onOpen: () => { R.f.safe = 1; R.give('goldkey'); R.msg('금고가 열렸어요! 황금 열쇠 🗝️'); R.render(); } }); } },
+      tap: R => { if (R.f.safe) { R.msg('금고는 비었어요.'); return; } lockPuzzle({ title: '금고 비밀번호', syms: R.q.map(a => a.e), values: DIG, answer: R.q.map(a => a.legs), onOpen: () => { R.f.safe = 1; R.give('goldkey'); R.msg('금고가 열렸어요! 황금 열쇠 🗝️'); R.render(); } }); } },
     { id: 'door', x: 86, y: 80, s: 15, e: '🚪', label: '나가는 문',
       tap: R => { SFX.locked(); R.msg('문이 잠겨 있어요. 황금 열쇠가 필요해요.'); },
       use: { goldkey: R => R.win('연구실 탈출 성공!'), key: R => { SFX.locked(); R.msg('이 열쇠는 너무 작아요!'); } } },
     { id: 'flask', x: 70, y: 22, s: 9, e: '⚗️', say: '보글보글… 박사님의 실험 중이에요.' },
     { id: 'micro', x: 24, y: 62, s: 9, e: '🔬', say: '현미경이에요. 작은 것을 크게 봐요.' },
   ],
-  hint: R => !R.f.key ? ['plant', '초록 화분을 눌러 봐요!'] : !R.f.drawer ? ['drawer', '열쇠를 고르고 → 서랍을 눌러요!'] : !R.f.read ? ['book', '돋보기를 고르고 → 관찰 일지를 눌러요!'] : !R.f.xray ? ['xray', 'X-선 사진으로 다리뼈를 세어 봐요!'] : !R.f.safe ? ['safe', '닭 다리 2개, 개 다리 4개, 뱀 다리 0개! 금고에 넣어 봐요.'] : ['door', '황금 열쇠를 고르고 → 문을 눌러요!'],
+  hint: R => !R.f.key ? ['plant', '초록 화분을 눌러 봐요!'] : !R.f.drawer ? ['drawer', '열쇠를 고르고 → 서랍을 눌러요!'] : !R.f.read ? ['book', '돋보기를 고르고 → 관찰 일지를 눌러요!'] : !R.f.xray ? ['xray', 'X-선 사진으로 다리뼈를 세어 봐요!'] : !R.f.safe ? ['safe', R.q.map(a => `${a.ko} 다리 ${a.legs}개`).join(', ') + '! 금고에 넣어 봐요.'] : ['door', '황금 열쇠를 고르고 → 문을 눌러요!'],
 });
-function showNote() {
-  modal(`<h3>📖 박사님의 관찰 일지</h3><div class="paper">금고 비밀번호는<br><span style="font-size:44px">🐔 🐶 🐍</span><br>이 친구들의 <b style="color:#ef476f">다리 개수</b>야!<br><small>(모르겠으면 X-선 기계를 봐!)</small></div>`);
-  say('금고 비밀번호는 닭, 개, 뱀의 다리 개수야! 모르겠으면 X-선 기계를 봐!');
+function showNote(R) {
+  modal(`<h3>📖 박사님의 관찰 일지</h3><div class="paper">금고 비밀번호는<br><span style="font-size:44px">${R.q.map(a => a.e).join(' ')}</span><br>이 친구들의 <b style="color:#ef476f">다리 개수</b>야!<br><small>(모르겠으면 X-선 기계를 봐!)</small></div>`);
+  say(`금고 비밀번호는 ${R.q.map(a => a.ko).join(', ')}의 다리 개수야! 모르겠으면 X-선 기계를 봐!`);
 }
 
 /* =========================================================
@@ -1612,6 +1646,7 @@ function showNote() {
 escapeGame({
   id: 'esc_dark', name: '깜깜한 지하 창고', icon: '🔦', color: 'linear-gradient(135deg,#3d3d5c,#121225)', need: 0, bgm: 'dark',
   desc: '난이도 ★☆☆ · 손전등으로 벽에 숨은 숫자 찾기',
+  init: R => { const pos = shuffle([[14, 26], [52, 16], [86, 30], [30, 48], [70, 40], [48, 62]]); R.wall = ['#ff4d6d', '#4ea8ff', '#ffd23f'].map((c, i) => ({ c, d: rand(0, 9), x: pos[i][0], y: pos[i][1] })); },
   intro: '불이 꺼진 지하 창고에 들어왔어요! 손전등을 켜고 벽에 숨은 숫자를 찾아 자물쇠를 풀어요.',
   start: '깜깜해요… 손가락으로 여기저기 비춰 봐요!',
   bg: `<div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,#5b4b44 0 9%,#4a3c36 9% 10%),#5b4b44"></div>
@@ -1620,27 +1655,27 @@ escapeGame({
   spots: R => [
     { id: 'box', x: 16, y: 80, s: 13, e: '🧰', label: '공구함', tap: R => { if (!R.f.t) { R.f.t = 1; R.give('torch_off'); R.msg('손전등을 찾았어요! 그런데 켜지지 않아요… 배터리가 없나 봐요.'); } else R.msg('망치랑 드라이버뿐이에요.'); } },
     { id: 'bucket', x: 48, y: 84, s: 11, e: '🪣', label: '양동이', tap: R => { if (!R.f.b) { R.f.b = 1; R.give('battery'); R.msg('양동이 속에 건전지가 있어요! 🔋 가방에서 건전지를 고르고 손전등을 눌러 봐요.'); } else R.msg('텅 비었어요.'); } },
-    { id: 'n1', x: 14, y: 26, s: 13, e: '<b style="color:#ff4d6d;font-family:Jua">3</b>', hide: !R.f.light, deco: true },
-    { id: 'n2', x: 52, y: 16, s: 13, e: '<b style="color:#4ea8ff;font-family:Jua">7</b>', hide: !R.f.light, deco: true },
-    { id: 'n3', x: 86, y: 30, s: 13, e: '<b style="color:#ffd23f;font-family:Jua">1</b>', hide: !R.f.light, deco: true },
+    ...R.wall.map((w, i) => ({ id: 'n' + i, x: w.x, y: w.y, s: 13, e: `<b style="color:${w.c};font-family:Jua">${w.d}</b>`, hide: !R.f.light, deco: true })),
     { id: 'web', x: 32, y: 10, s: 10, e: '🕸️', say: '거미줄이에요. 으스스…' },
     { id: 'bat', x: 70, y: 12, s: 8, e: '🦇', tap: R => { SFX.whoosh(); R.msg('파닥파닥! 박쥐가 놀랐어요.'); } },
     { id: 'note', x: 66, y: 52, s: 9, e: '📜', label: '쪽지', tap: R => { R.f.note = 1; R.modal(`<h3>📜 쪽지</h3><div class="paper">벽에 숨은 숫자를<br><span style="font-size:40px">🔴 → 🔵 → 🟡</span><br>순서대로 맞춰!</div>`); say('벽에 숨은 숫자를 빨강, 파랑, 노랑 순서대로 맞춰!'); } },
     { id: 'door', x: 84, y: 66, s: 16, e: '🚪', label: '자물쇠 문',
-      tap: R => lockPuzzle({ title: '색깔 자물쇠', syms: ['🔴', '🔵', '🟡'], values: DIG, answer: [3, 7, 1], onOpen: () => R.win('지하 창고 탈출 성공!') }) },
+      tap: R => lockPuzzle({ title: '색깔 자물쇠', syms: ['🔴', '🔵', '🟡'], values: DIG, answer: R.wall.map(w => w.d), onOpen: () => R.win('지하 창고 탈출 성공!') }) },
     { id: 'rat', x: 30, y: 88, s: 7, e: '🐭', tap: R => R.msg('찍찍! 생쥐가 "벽을 잘 비춰 봐!" 하고 말하는 것 같아요.') },
   ],
   combine: (R, a, b) => { const s = new Set([a, b]); if (s.has('battery') && s.has('torch_off')) { R.take('battery'); R.take('torch_off'); R.give('torch'); R.f.light = 1; SFX.magic(); R.msg('딸깍! 손전등이 켜졌어요! 벽을 구석구석 비춰 봐요. 숫자가 숨어 있어요!'); return true; } return false; },
-  hint: R => !R.f.t ? ['box', '아래쪽 공구함을 눌러 봐요!'] : !R.f.b ? ['bucket', '양동이 속을 봐요!'] : !R.f.light ? ['inv:battery', '가방에서 건전지를 누르고 → 손전등을 눌러요!'] : !R.f.note ? ['note', '쪽지를 읽어 봐요!'] : ['door', '빨강 3, 파랑 7, 노랑 1! 문 자물쇠에 넣어요.'],
+  hint: R => !R.f.t ? ['box', '아래쪽 공구함을 눌러 봐요!'] : !R.f.b ? ['bucket', '양동이 속을 봐요!'] : !R.f.light ? ['inv:battery', '가방에서 건전지를 누르고 → 손전등을 눌러요!'] : !R.f.note ? ['note', '쪽지를 읽어 봐요!'] : ['door', `빨강 ${R.wall[0].d}, 파랑 ${R.wall[1].d}, 노랑 ${R.wall[2].d}! 문 자물쇠에 넣어요.`],
 });
 
 /* =========================================================
    방 3. 해적선 보물 탈출
    ========================================================= */
 const MAPDIR = ['⬆️', '➡️', '⬇️', '⬅️'];
+const ARROWKO = { '⬆️': '위', '➡️': '오른쪽', '⬇️': '아래', '⬅️': '왼쪽' };
 escapeGame({
   id: 'esc_pirate', name: '해적선 보물 탈출', icon: '🏴‍☠️', color: 'linear-gradient(135deg,#c77d2e,#5c2f0e)', need: 5, bgm: 'sea',
   desc: '난이도 ★★☆ · 앵무새 노래 따라 하기 + 보물 지도 읽기',
+  init: R => { R.arrows = Array.from({ length: 4 }, () => pick(MAPDIR)); },
   intro: '해적선 선실에 갇혔어요! 앵무새의 노래를 따라 하고, 보물 지도를 읽어서 상자를 열어요. 그리고 밧줄을 풀고 탈출!',
   start: '선실을 둘러봐요. 앵무새가 뭔가 말하고 싶은 것 같아요!',
   bg: `<div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,#8b5a2b 0 12%,#7a4d24 12% 12.6%)"></div>
@@ -1650,7 +1685,7 @@ escapeGame({
     { id: 'parrot', x: 18, y: 28, s: 14, e: '🦜', label: '앵무새', done: R.f.map,
       tap: R => { if (R.f.map) { R.msg('앵무새: 보물 지도! 보물 지도! 🗺️'); return; } simonPuzzle({ title: '🦜 앵무새 노래 따라 하기', len: 5, onWin: () => { R.f.map = 1; R.give('map'); R.msg('앵무새가 보물 지도를 떨어뜨렸어요! 가방의 지도를 두 번 눌러서 봐요.'); R.render(); } }); } },
     { id: 'chest', x: 50, y: 74, s: 16, e: R.f.chest ? '💰' : '🧰', label: '보물 상자', done: R.f.chest,
-      tap: R => { if (R.f.chest) { R.msg('반짝반짝 금화가 가득!'); return; } lockPuzzle({ title: '화살표 자물쇠', syms: ['1', '2', '3', '4'], values: MAPDIR, answer: ['⬆️', '➡️', '➡️', '⬇️'], onOpen: () => { R.f.chest = 1; R.give('cabinkey'); R.give('gem'); R.msg('보물 상자가 열렸어요! 보석이랑 선실 열쇠! 🔑'); R.render(); } }); } },
+      tap: R => { if (R.f.chest) { R.msg('반짝반짝 금화가 가득!'); return; } lockPuzzle({ title: '화살표 자물쇠', syms: ['1', '2', '3', '4'], values: MAPDIR, answer: R.arrows, onOpen: () => { R.f.chest = 1; R.give('cabinkey'); R.give('gem'); R.msg('보물 상자가 열렸어요! 보석이랑 선실 열쇠! 🔑'); R.render(); } }); } },
     { id: 'barrel', x: 82, y: 74, s: 14, e: '🛢️', label: '나무통', say: '통 안에서 사과 주스 냄새가 나요. 🍎' },
     { id: 'scope', x: 60, y: 30, s: 9, e: '🔭', tap: R => R.msg('망원경으로 보니… 멀리 무인도가 보여요! 🏝️') },
     { id: 'anchor', x: 30, y: 60, s: 9, e: '⚓', say: '무거운 닻이에요.' },
@@ -1659,9 +1694,9 @@ escapeGame({
       use: { cabinkey: R => { R.f.unlocked = 1; R.take('cabinkey'); SFX.unlock(); R.msg('철컥! 열렸는데… 밧줄이 꽁꽁 묶여 있어요! 문을 눌러서 밧줄을 풀어요.'); } } },
   ],
   view: {
-    map: R => { R.f.seen = 1; R.modal(`<h3>🗺️ 보물 지도</h3><div class="paper" style="background:#f6e3b4"><div style="font-size:24px;margin-bottom:6px">⛵ 배에서 출발!</div><div style="font-size:46px;letter-spacing:6px">⬆️ ➡️ ➡️ ⬇️</div><div style="font-size:24px;margin-top:6px">❌ 여기에 보물!</div><small>화살표 순서가 상자 비밀번호래요</small></div>`); say('배에서 출발! 위, 오른쪽, 오른쪽, 아래! 화살표 순서가 상자 비밀번호래요.'); },
+    map: R => { R.f.seen = 1; R.modal(`<h3>🗺️ 보물 지도</h3><div class="paper" style="background:#f6e3b4"><div style="font-size:24px;margin-bottom:6px">⛵ 배에서 출발!</div><div style="font-size:46px;letter-spacing:6px">${R.arrows.join(' ')}</div><div style="font-size:24px;margin-top:6px">❌ 여기에 보물!</div><small>화살표 순서가 상자 비밀번호래요</small></div>`); say(`배에서 출발! ${R.arrows.map(a => ARROWKO[a]).join(', ')}! 화살표 순서가 상자 비밀번호래요.`); },
   },
-  hint: R => !R.f.map ? ['parrot', '앵무새를 눌러서 노래를 따라 해요!'] : !R.f.seen ? ['inv:map', '가방의 보물 지도를 두 번 눌러서 봐요!'] : !R.f.chest ? ['chest', '지도의 화살표 순서대로 상자 자물쇠를 맞춰요! 위, 오른쪽, 오른쪽, 아래.'] : !R.f.unlocked ? ['door', '선실 열쇠를 고르고 → 문을 눌러요!'] : ['door', '문을 눌러서 같은 색 밧줄끼리 이어 풀어요!'],
+  hint: R => !R.f.map ? ['parrot', '앵무새를 눌러서 노래를 따라 해요!'] : !R.f.seen ? ['inv:map', '가방의 보물 지도를 두 번 눌러서 봐요!'] : !R.f.chest ? ['chest', '지도의 화살표 순서대로 상자 자물쇠를 맞춰요! ' + R.arrows.map(a => ARROWKO[a]).join(', ') + '.'] : !R.f.unlocked ? ['door', '선실 열쇠를 고르고 → 문을 눌러요!'] : ['door', '문을 눌러서 같은 색 밧줄끼리 이어 풀어요!'],
 });
 function ropes(R) { wiresPuzzle({ title: '🪢 밧줄 풀기', colors: ['#ef476f', '#3a86ff', '#ffd23f'], onWin: () => { R.f.rope = 1; R.win('해적선 탈출 성공! 보물도 찾았어요!'); } }); }
 
@@ -1669,32 +1704,35 @@ function ropes(R) { wiresPuzzle({ title: '🪢 밧줄 풀기', colors: ['#ef476f
    방 4. 마법사의 탑
    ========================================================= */
 const MAGIC = ['☀️', '🌙', '⭐', '💧'];
+const MAGICKO = { '☀️': '해', '🌙': '달', '⭐': '별', '💧': '물방울' };
+const POTIONS = { purple: { n: '보라', r: '🔴 + 🔵 = 🟣', say: '빨강이랑 파랑을 섞어요!' }, orange: { n: '주황', r: '🔴 + 🟡 = 🟠', say: '빨강이랑 노랑을 섞어요!' }, green: { n: '초록', r: '🔵 + 🟡 = 🟢', say: '파랑이랑 노랑을 섞어요!' } };
 escapeGame({
   id: 'esc_wizard', name: '마법사의 탑', icon: '🧙', color: 'linear-gradient(135deg,#7b2cbf,#240046)', need: 10, bgm: 'magic', winIcon: '✨🚪✨',
   desc: '난이도 ★★☆ · 물약 만들기 + 수정 구슬 기억 놀이',
+  init: R => { R.pot = pick(['purple', 'orange', 'green']); R.order = shuffle(MAGIC).slice(0, 3); },
   intro: '마법사의 탑 꼭대기에 갇혔어요! 마법책을 읽고 물약을 만들고, 수정 구슬에서 요술봉을 얻어 마법의 문을 열어요!',
   start: '신비한 탑이에요. 마법책부터 읽어 볼까요?',
   bg: `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#5a3d8a,#24123f 75%)"></div>
        <div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#3b2a55 0 10%,#33244a 10% 20%)"></div>
        <div style="position:absolute;left:8%;top:6%;font-size:5cqw;opacity:.7">✨</div><div style="position:absolute;right:12%;top:14%;font-size:4cqw;opacity:.7">⭐</div>`,
   spots: R => [
-    { id: 'book', x: 16, y: 44, s: 12, e: '📕', label: '마법책', tap: R => { R.f.book = 1; R.modal(`<h3>📕 마법책</h3><div class="paper" style="background:#f3e8ff">시든 꽃을 살리는 <b>보라 물약</b><br><span style="font-size:42px">🔴 + 🔵 = 🟣</span><br>빨강이랑 파랑을 섞어요!</div>`); say('시든 꽃을 살리는 보라 물약! 빨강이랑 파랑을 섞어요!'); } },
+    { id: 'book', x: 16, y: 44, s: 12, e: '📕', label: '마법책', tap: R => { R.f.book = 1; const P = POTIONS[R.pot]; R.modal(`<h3>📕 마법책</h3><div class="paper" style="background:#f3e8ff">시든 꽃을 살리는 <b>${P.n} 물약</b><br><span style="font-size:42px">${P.r}</span><br>${P.say}</div>`); say(`시든 꽃을 살리는 ${P.n} 물약! ${P.say}`); } },
     { id: 'shelf', x: 46, y: 26, s: 13, e: '⚗️', label: '물약 선반', done: R.f.potion,
-      tap: R => { if (R.f.potion) { R.msg('물약은 이미 만들었어요.'); return; } potionPuzzle({ target: 'purple', onWin: () => { R.f.potion = 1; R.give('potion'); R.msg('보라 물약 완성! 🧪 어디에 뿌려 볼까?'); R.render(); } }); } },
+      tap: R => { if (R.f.potion) { R.msg('물약은 이미 만들었어요.'); return; } potionPuzzle({ target: R.pot, onWin: () => { R.f.potion = 1; R.give('potion'); R.msg(POTIONS[R.pot].n + ' 물약 완성! 🧪 어디에 뿌려 볼까?'); R.render(); } }); } },
     { id: 'flower', x: 74, y: 72, s: 13, e: R.f.bloom ? '🌻' : '🥀', label: R.f.bloom ? '마법 꽃' : '시든 꽃', done: R.f.bloom,
-      tap: R => { if (!R.f.bloom) R.msg('꽃이 시들었어요. 물약이 있으면 살릴 수 있을 텐데…'); else showLeaves(); },
-      use: { potion: R => { R.f.bloom = 1; R.take('potion'); SFX.magic(); confetti(); setTimeout(showLeaves, 600); } } },
+      tap: R => { if (!R.f.bloom) R.msg('꽃이 시들었어요. 물약이 있으면 살릴 수 있을 텐데…'); else showLeaves(R); },
+      use: { potion: R => { R.f.bloom = 1; R.take('potion'); SFX.magic(); confetti(); setTimeout(() => showLeaves(R), 600); } } },
     { id: 'orb', x: 44, y: 66, s: 13, e: '🔮', label: '수정 구슬', done: R.f.wand,
       tap: R => { if (R.f.wand) { R.msg('수정 구슬이 반짝여요.'); return; } dotsPuzzle({ title: '🔮 별자리 기억하기', k: 4, onWin: () => { R.f.wand = 1; R.give('wand'); R.msg('수정 구슬 속에서 요술봉이 나왔어요! 🪄'); R.render(); } }); } },
     { id: 'cat', x: 20, y: 80, s: 10, e: '🐈', tap: R => R.msg('야옹~ 마법사의 고양이가 "꽃이 비밀을 알아" 하는 것 같아요.') },
     { id: 'candle', x: 86, y: 22, s: 8, e: '🕯️', say: '촛불이 흔들려요.' },
     { id: 'door', x: 86, y: 50, s: 16, e: R.f.spell ? '🚪' : '🌀', label: '마법의 문',
-      tap: R => { if (!R.f.spell) { SFX.locked(); R.msg('소용돌이가 문을 막고 있어요! 요술봉이 필요해요.'); return; } lockPuzzle({ title: '마법 기호 자물쇠', syms: ['1', '2', '3'], values: MAGIC, answer: ['🌙', '⭐', '☀️'], onOpen: () => R.win('마법사의 탑 탈출 성공!') }); },
+      tap: R => { if (!R.f.spell) { SFX.locked(); R.msg('소용돌이가 문을 막고 있어요! 요술봉이 필요해요.'); return; } lockPuzzle({ title: '마법 기호 자물쇠', syms: ['1', '2', '3'], values: MAGIC, answer: R.order, onOpen: () => R.win('마법사의 탑 탈출 성공!') }); },
       use: { wand: R => { R.f.spell = 1; R.take('wand'); SFX.magic(); confetti(); R.msg('수리수리 마수리! 소용돌이가 사라졌어요. 문에 마법 기호 자물쇠가 있어요!'); } } },
   ],
-  hint: R => !R.f.book ? ['book', '마법책을 읽어 봐요!'] : !R.f.potion ? ['shelf', '물약 선반에서 빨강 + 파랑을 섞어요!'] : !R.f.bloom ? ['flower', '보라 물약을 고르고 → 시든 꽃을 눌러요!'] : !R.f.wand ? ['orb', '수정 구슬을 눌러 반짝이는 자리를 기억해요!'] : !R.f.spell ? ['door', '요술봉을 고르고 → 마법의 문을 눌러요!'] : ['door', '꽃잎에 있던 순서! 달, 별, 해!'],
+  hint: R => !R.f.book ? ['book', '마법책을 읽어 봐요!'] : !R.f.potion ? ['shelf', `물약 선반에서 ${POTIONS[R.pot].say}`] : !R.f.bloom ? ['flower', '물약을 고르고 → 시든 꽃을 눌러요!'] : !R.f.wand ? ['orb', '수정 구슬을 눌러 반짝이는 자리를 기억해요!'] : !R.f.spell ? ['door', '요술봉을 고르고 → 마법의 문을 눌러요!'] : ['door', '꽃잎에 있던 순서! ' + R.order.map(m => MAGICKO[m]).join(', ') + '!'],
 });
-function showLeaves() { modal(`<h3>🌻 꽃이 피었어요!</h3><div class="paper" style="background:#fffbe0">꽃잎에 글자가 나타났어요<br><span style="font-size:48px">🌙 → ⭐ → ☀️</span><br>마법의 문 순서!</div>`); say('꽃이 피었어요! 꽃잎에 달, 별, 해 순서가 나타났어요!'); }
+function showLeaves(R) { modal(`<h3>🌻 꽃이 피었어요!</h3><div class="paper" style="background:#fffbe0">꽃잎에 글자가 나타났어요<br><span style="font-size:48px">${R.order.join(' → ')}</span><br>마법의 문 순서!</div>`); say(`꽃이 피었어요! 꽃잎에 ${R.order.map(m => MAGICKO[m]).join(', ')} 순서가 나타났어요!`); }
 
 /* =========================================================
    방 5. 우주선 탈출
@@ -1702,6 +1740,7 @@ function showLeaves() { modal(`<h3>🌻 꽃이 피었어요!</h3><div class="pap
 escapeGame({
   id: 'esc_space', name: '고장 난 우주선', icon: '🚀', color: 'linear-gradient(135deg,#0f4c75,#0b0b2b)', need: 15, bgm: 'space', winIcon: '🚀',
   desc: '난이도 ★★★ · 전선 고치기 + 암호 계산 + 외계인 별자리',
+  init: R => { const a = rand(1, 5), b = rand(1, 9 - a), y = rand(3, 9); R.math = { a, b, r: rand(1, 9), y, c: rand(1, y - 1) }; },
   intro: '우주선 전기가 나갔어요! 전선을 고쳐 불을 켜고, 컴퓨터 암호를 계산하고, 외계인 친구의 카드키를 받아 탈출 캡슐로 가요!',
   start: '어두워요… 빨간 불이 깜빡이는 전기 상자를 찾아봐요!',
   bg: `<div style="position:absolute;inset:0;background:linear-gradient(#1b2a4a,#0e1730)"></div>
@@ -1713,17 +1752,267 @@ escapeGame({
       tap: R => { if (R.f.power) { R.msg('전기가 잘 들어와요!'); return; } wiresPuzzle({ title: '⚡ 전선 고치기', onWin: () => { R.f.power = 1; SFX.magic(); R.msg('위이잉! 불이 켜졌어요! 컴퓨터가 깨어났어요.'); R.render(); } }); } },
     { id: 'pc', x: 50, y: 44, s: 14, e: '💻', label: '컴퓨터',
       tap: R => { if (!R.f.power) { SFX.no(); R.msg('전원이 꺼져 있어요.'); return; } R.f.pc = 1; SFX.beep();
-        R.modal(`<h3>💻 탈출 캡슐 암호</h3><div class="paper" style="background:#e6f7ff;text-align:left;font-size:24px;line-height:1.9">🟦 = 🍎🍎🍎 + 🍎🍎<br>🟥 = 10 − 3<br>🟨 = 4 + 4</div><p style="text-align:center;font-size:18px">계산한 숫자가 캡슐 암호예요!</p>`);
-        say('캡슐 암호! 파랑은 사과 세 개 더하기 두 개, 빨강은 10 빼기 3, 노랑은 4 더하기 4!'); } },
+        const m = R.math; R.modal(`<h3>💻 탈출 캡슐 암호</h3><div class="paper" style="background:#e6f7ff;text-align:left;font-size:24px;line-height:1.9">🟦 = ${'🍎'.repeat(m.a)} + ${'🍎'.repeat(m.b)}<br>🟥 = 10 − ${10 - m.r}<br>🟨 = ${m.c} + ${m.y - m.c}</div><p style="text-align:center;font-size:18px">계산한 숫자가 캡슐 암호예요!</p>`);
+        say(`캡슐 암호! 파랑은 사과 ${m.a}개 더하기 ${m.b}개, 빨강은 10 빼기 ${10 - m.r}, 노랑은 ${m.c} 더하기 ${m.y - m.c}!`); } },
     { id: 'alien', x: 74, y: 70, s: 14, e: '👽', label: '외계인 친구', done: R.f.card,
       tap: R => { if (!R.f.power) { R.msg('누군가 있는 것 같은데 어두워서 안 보여요…'); return; } if (R.f.card) { R.msg('외계인: 삐리리~ 잘 가, 지구 친구!'); return; } dotsPuzzle({ title: '👽 외계인의 별자리', k: 5, onWin: () => { R.f.card = 1; R.give('card'); R.msg('외계인이 카드키를 줬어요! 💳 삐리리~'); R.render(); } }); } },
     { id: 'robot', x: 30, y: 80, s: 10, e: '🤖', tap: R => { SFX.beep(); R.msg(R.f.power ? '로봇: 삐빅! 외계인과 별자리 놀이를 해 봐!' : '로봇: 삐…빅… 전기가… 필요해…'); } },
     { id: 'pod', x: 86, y: 38, s: 16, e: '🛸', label: '탈출 캡슐',
-      tap: R => { if (!R.f.cardok) { SFX.locked(); R.msg('카드키를 대야 열려요.'); return; } lockPuzzle({ title: '캡슐 암호', syms: ['🟦', '🟥', '🟨'], values: DIG, answer: [5, 7, 8], onOpen: () => R.win('우주선 탈출 성공! 지구로 출발!') }); },
+      tap: R => { if (!R.f.cardok) { SFX.locked(); R.msg('카드키를 대야 열려요.'); return; } lockPuzzle({ title: '캡슐 암호', syms: ['🟦', '🟥', '🟨'], values: DIG, answer: [R.math.a + R.math.b, R.math.r, R.math.y], onOpen: () => R.win('우주선 탈출 성공! 지구로 출발!') }); },
       use: { card: R => { R.f.cardok = 1; R.take('card'); SFX.beep(); R.msg('삐빅! 카드키 확인. 이제 암호를 넣어요!'); } } },
   ],
-  hint: R => !R.f.power ? ['box', '전기 상자에서 같은 색 전선끼리 이어요!'] : !R.f.pc ? ['pc', '컴퓨터 화면을 봐요!'] : !R.f.card ? ['alien', '외계인 친구랑 별자리 놀이를 해요!'] : !R.f.cardok ? ['pod', '카드키를 고르고 → 탈출 캡슐을 눌러요!'] : ['pod', '파랑 5, 빨강 7, 노랑 8!'],
+  hint: R => !R.f.power ? ['box', '전기 상자에서 같은 색 전선끼리 이어요!'] : !R.f.pc ? ['pc', '컴퓨터 화면을 봐요!'] : !R.f.card ? ['alien', '외계인 친구랑 별자리 놀이를 해요!'] : !R.f.cardok ? ['pod', '카드키를 고르고 → 탈출 캡슐을 눌러요!'] : ['pod', `파랑 ${R.math.a + R.math.b}, 빨강 ${R.math.r}, 노랑 ${R.math.y}!`],
 });
+/* =========================================================
+   탈출섬 — 🎲 랜덤 방탈출 & 📅 오늘의 방탈출 (방을 매번 새로 조립)
+   테마 × 퍼즐 × 숨는 곳 × 정답을 섞어서 만든다
+   ========================================================= */
+const CLUE_SYM = ['🟥', '🟦', '🟨', '🟩', '🟪'];
+const CLUE_COL = ['#ff4d6d', '#4ea8ff', '#ffd23f', '#3ddc97', '#b388ff'];
+const NUM_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
+const RTHEMES = [
+  { id: 'lab', n: '비밀 연구실', ic: '🧪', bgm: 'mystery', grad: '#2c5d63,#173c40', floor: '#6b4f3a',
+    hosts: [['🔬', '현미경'], ['⚗️', '실험 도구'], ['🩻', 'X-선 기계'], ['💻', '컴퓨터'], ['📚', '책장'], ['🧫', '실험 접시']],
+    hides: [['🪴', '화분'], ['🗑️', '휴지통'], ['🥼', '실험복'], ['📦', '상자'], ['🧺', '바구니']],
+    decos: [['🐁', '실험용 생쥐가 찍찍! 응원하는 것 같아요.'], ['🧲', '자석이에요. 철컥 붙어요!']], exit: '🚪', win: '연구실 탈출 성공!' },
+  { id: 'pirate', n: '해적선 선실', ic: '🏴‍☠️', bgm: 'sea', grad: '#8b5a2b,#5e3a18', floor: '#4a2e12',
+    hosts: [['🦜', '앵무새'], ['🗺️', '지도 책상'], ['🧭', '나침반'], ['🔭', '망원경'], ['⚓', '닻'], ['🏴‍☠️', '해적 깃발']],
+    hides: [['🛢️', '나무통'], ['🪣', '양동이'], ['🧺', '바구니'], ['🥾', '해적 장화'], ['🦴', '뼈다귀 상자']],
+    decos: [['🦀', '꽃게가 옆으로 걸어가요.'], ['🍌', '해적의 간식이에요!']], exit: '🚪', win: '해적선 탈출 성공!' },
+  { id: 'space', n: '우주 정거장', ic: '🚀', bgm: 'space', grad: '#1b2a4a,#0e1730', floor: '#2d3c5e',
+    hosts: [['🛰️', '위성 장치'], ['💻', '컴퓨터'], ['👽', '외계인 친구'], ['🤖', '로봇'], ['🔭', '우주 망원경'], ['📡', '안테나']],
+    hides: [['🧳', '우주 가방'], ['🥫', '우주 음식 통'], ['🧤', '우주 장갑'], ['📦', '보관함'], ['🪐', '행성 모형']],
+    decos: [['🌠', '별똥별이 휙!'], ['☄️', '창밖에 혜성이 지나가요.']], exit: '🛸', win: '우주 정거장 탈출 성공!' },
+  { id: 'wizard', n: '마법 학교 교실', ic: '🧙', bgm: 'magic', grad: '#5a3d8a,#24123f', floor: '#3b2a55',
+    hosts: [['🔮', '수정 구슬'], ['📕', '마법책'], ['⚗️', '물약 솥'], ['🦉', '부엉이'], ['🪄', '요술봉 상자'], ['🕯️', '마법 촛대']],
+    hides: [['🎩', '마법 모자'], ['🧹', '빗자루'], ['🍄', '버섯 화분'], ['📜', '두루마리'], ['🧺', '바구니']],
+    decos: [['🐈', '야옹~ 마법 고양이예요.'], ['✨', '반짝반짝 마법 가루!']], exit: '🌀', win: '마법 교실 탈출 성공!' },
+  { id: 'jungle', n: '정글 탐험 캠프', ic: '🌴', bgm: 'mystery', grad: '#2f9e44,#14532d', floor: '#7a5230',
+    hosts: [['🐒', '원숭이'], ['🗿', '돌 석상'], ['🦜', '앵무새'], ['🐍', '뱀 친구'], ['🏺', '항아리'], ['🌺', '커다란 꽃']],
+    hides: [['🎒', '배낭'], ['🥥', '코코넛'], ['🪵', '통나무'], ['🍃', '나뭇잎 더미'], ['⛺', '텐트']],
+    decos: [['🦋', '나비가 팔랑팔랑!'], ['🐸', '개굴개굴!']], exit: '🚪', win: '정글 탈출 성공!' },
+  { id: 'sea', n: '바닷속 기지', ic: '🐠', bgm: 'sea', grad: '#1f7fd6,#0b3f73', floor: '#d9b96a',
+    hosts: [['🐙', '문어 박사'], ['🐢', '거북이'], ['🐚', '커다란 조개'], ['🐬', '돌고래'], ['🦑', '오징어'], ['⚓', '침몰선 닻']],
+    hides: [['🪸', '산호'], ['🧰', '잠수 상자'], ['🫧', '거품 기계'], ['🦀', '꽃게 집'], ['🪣', '양동이']],
+    decos: [['🐟', '물고기가 뻐끔뻐끔.'], ['🐡', '복어가 빵빵해졌어요!']], exit: '🚪', win: '바닷속 기지 탈출 성공!' },
+  { id: 'candy', n: '과자 성', ic: '🍭', bgm: 'magic', grad: '#ffb3d1,#f472b6', floor: '#8b5a2b',
+    hosts: [['🎂', '생일 케이크'], ['🍩', '도넛 시계'], ['🧁', '컵케이크 탑'], ['🍫', '초콜릿 문'], ['🍬', '사탕 기계'], ['🍯', '꿀단지']],
+    hides: [['🍪', '쿠키 상자'], ['🥛', '우유 컵'], ['🍰', '조각 케이크'], ['🎁', '선물 상자'], ['🧺', '과자 바구니']],
+    decos: [['🍓', '달콤한 딸기예요.'], ['🍡', '경단 친구가 웃어요.']], exit: '🚪', win: '과자 성 탈출 성공!' },
+  { id: 'dino', n: '공룡 동굴', ic: '🦕', bgm: 'dark', grad: '#6b4f3a,#2e1f14', floor: '#3a2a1c',
+    hosts: [['🦕', '목긴 공룡'], ['🦖', '티라노'], ['🥚', '공룡 알'], ['🦴', '공룡 뼈'], ['🌋', '작은 화산'], ['🗿', '동굴 벽화']],
+    hides: [['🪨', '바위'], ['🌿', '풀숲'], ['🪵', '나무 더미'], ['🦴', '뼈 무더기'], ['🍖', '고기 바구니']],
+    decos: [['🦇', '박쥐가 파닥파닥!'], ['🔥', '모닥불이 따뜻해요.']], exit: '🚪', win: '공룡 동굴 탈출 성공!' },
+  { id: 'castle', n: '공주님의 성', ic: '👑', bgm: 'magic', grad: '#c4b5fd,#7c3aed', floor: '#a78bfa',
+    hosts: [['🪞', '마법 거울'], ['👑', '왕관 받침'], ['🎹', '피아노'], ['🦄', '유니콘'], ['🕰️', '큰 시계'], ['🖼️', '초상화']],
+    hides: [['🛏️', '침대'], ['👗', '옷장'], ['🧸', '곰 인형'], ['💐', '꽃병'], ['🎀', '리본 상자']],
+    decos: [['🐦', '파랑새가 노래해요.'], ['🌹', '향기로운 장미예요.']], exit: '🚪', win: '공주님의 성 탈출 성공!' },
+];
+
+/* ---------- 문제형 퍼즐 공통: 고르기 창 ---------- */
+function choicePuzzle({ title, html, speak, choices, answer, label, onOk, big }) {
+  const opts = shuffle(choices.map(String));
+  modal(`<h3>${title}</h3><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 14px">${html}</div>
+    <div class="choices" style="padding-bottom:4px;max-width:420px;margin:0 auto">${opts.map(o => `<button class="choice" data-v="${o}" style="${big ? 'font-size:46px' : ''}">${label ? label(o) : o}</button>`).join('')}</div>
+    <div class="row"><button class="bigbtn alt" id="cpSay" style="font-size:18px;padding:8px 18px">🔊 다시 듣기</button></div>`, p => {
+    $$('.choice', p).forEach(b => b.onclick = () => {
+      if (b.dataset.v === String(answer)) { b.classList.add('ok'); SFX.ok(); burst(...centerOf(b)); setTimeout(() => { closeModal(); onOk(); }, 650); }
+      else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); SFX.no(); say('다시 생각해 봐요!'); }
+    });
+    $('#cpSay', p).onclick = () => speak();
+  });
+  speak();
+}
+const LEGS_POOL = ['chicken', 'duck', 'penguin', 'dog', 'cat', 'pig', 'cow', 'frog', 'rabbit', 'snake', 'sheep'];
+
+/* 퍼즐 목록: think = 답이 곧 단서 숫자 / play = 풀면 단서 숫자를 줌 */
+const RPUZ = {
+  legs: { kind: 'think', make(L) { for (;;) { const k = rand(1, L >= 2 ? 3 : 2), as = Array.from({ length: k }, () => animal(pick(LEGS_POOL))), d = as.reduce((a, x) => a + x.legs, 0); if (d >= 1 && d <= 9) return { as, d }; } },
+    run(p, done) { choicePuzzle({ title: '🦵 다리는 모두 몇 개?', html: `<div style="font-size:64px">${p.as.map(a => a.e).join('')}</div>`, speak: () => say(`${p.as.map(a => a.ko).join(', ')}! 다리는 모두 몇 개일까요?`), choices: nearChoices(p.d, 4, 2, 0), answer: p.d, onOk: done }); } },
+  count: { kind: 'think', make(L) { const t = pick(['🍎', '⭐', '🐟', '💎', '🍓', '🐞']), o = pick(['🍌', '🌙', '🐚', '🪨', '🍇', '🌼'].filter(x => x !== t)), d = rand(2, L >= 1 ? 9 : 6); return { t, o, d, items: shuffle([...Array(d).fill(t), ...Array(rand(3, 6)).fill(o)]) }; },
+    run(p, done) { choicePuzzle({ title: `${p.t} 는 몇 개?`, html: `<div style="font-size:40px;max-width:340px;line-height:1.3">${p.items.join('')}</div>`, speak: () => say('반짝이는 걸 하나씩 세어 봐요. 모두 몇 개일까요?'), choices: nearChoices(p.d, 4, 2, 1), answer: p.d, onOk: done }); } },
+  math: { kind: 'think', make(L) { const add = L < 1 || Math.random() < .6; if (add) { const a = rand(1, 6), b = rand(1, 9 - a); return { a, b, add, d: a + b }; } const a = rand(4, 9), b = rand(1, a - 1); return { a, b, add, d: a - b }; },
+    run(p, done) { const e = pick(['🍪', '🍬', '🐥', '🎈']); choicePuzzle({ title: `🧮 ${p.a} ${p.add ? '+' : '−'} ${p.b} = ?`, html: p.add ? `<div style="font-size:38px">${e.repeat(p.a)} ➕ ${e.repeat(p.b)}</div>` : `<div style="font-size:38px">${e.repeat(p.a - p.b)}<span style="opacity:.25">${e.repeat(p.b)}</span></div>`, speak: () => say(`${p.a} ${p.add ? '더하기' : '빼기'} ${p.b}는?`), choices: nearChoices(p.d, 4, 2, 0), answer: p.d, onOk: done }); } },
+  clock: { kind: 'think', make() { return { d: rand(1, 9) }; },
+    run(p, done) { choicePuzzle({ title: '⏰ 시계가 몇 시예요?', html: clockSVG(p.d, 0), speak: () => say('짧은 바늘을 봐요. 몇 시일까요?'), choices: nearChoices(p.d, 4, 3, 1).map(v => v), answer: p.d, label: v => `${v}시`, onOk: done }); } },
+  money: { kind: 'think', make(L) { const d = rand(2, 9); const list = []; let r = d * 100; while (r >= 500 && Math.random() < .6) { list.push(500); r -= 500; } while (r > 0) { list.push(100); r -= 100; } return { d, list: list.sort((a, b) => b - a) }; },
+    run(p, done) { choicePuzzle({ title: '💰 모두 얼마일까요?', html: moneyHTML(p.list), speak: () => say('동전을 세어 봐요. 모두 얼마일까요?'), choices: nearChoices(p.d, 4, 2, 1).map(v => v * 100), answer: p.d * 100, label: v => won(+v), onOk: done }); } },
+  english: { kind: 'think', make() { return { d: rand(1, 9) }; },
+    run(p, done) { choicePuzzle({ title: '🔤 잘 듣고 숫자를 골라요!', html: `<button class="speak" onclick="sayEn('${NUM_EN[p.d]}')">🔊</button>`, speak: () => sayEn(NUM_EN[p.d]), choices: nearChoices(p.d, 4, 4, 0), answer: p.d, big: true, onOk: done }); } },
+  shadow: { kind: 'play', make() { const as = shuffle(ANIMALS).slice(0, 4); return { as, a: as[0], d: rand(0, 9) }; },
+    run(p, done) { choicePuzzle({ title: '👤 이 그림자는 누구?', html: `<div style="font-size:110px;filter:brightness(0);opacity:.85">${p.a.e}</div>`, speak: () => say('까만 그림자는 누구일까요?'), choices: p.as.map(a => a.e), answer: p.a.e, big: true, onOk: done }); } },
+  sight: { kind: 'play', make() { const w = DOLCH[0].w, x = pick(w); return { x, ch: [x, ...shuffle(w.filter(y => y !== x)).slice(0, 2)], d: rand(0, 9) }; },
+    run(p, done) { choicePuzzle({ title: '🔤 영어 단어 자물쇠', html: `<button class="speak" onclick="sayEn('${p.x}')">🔊</button>`, speak: () => sayEn(p.x), choices: p.ch, answer: p.x, onOk: done }); } },
+  order: { kind: 'play', make() { const e = pick(['🐻', '🍎', '⭐', '🐟', '🎁']); return { e, d: rand(0, 9) }; },
+    run(p, done) {
+      const sizes = shuffle([30, 48, 66, 86]); let next = 0; const sorted = sizes.slice().sort((a, b) => a - b);
+      modal(`<h3>📏 작은 것부터 차례로!</h3><p style="text-align:center;font-size:19px">가장 작은 것부터 큰 것까지 순서대로 눌러요</p><div style="display:flex;gap:14px;justify-content:center;align-items:flex-end;min-height:120px">${sizes.map((s, i) => `<button data-s="${s}" style="font-size:${s}px;line-height:1">${p.e}</button>`).join('')}</div>`, q => {
+        $$('[data-s]', q).forEach(b => b.onclick = () => {
+          if (+b.dataset.s === sorted[next]) { next++; b.style.opacity = .3; b.disabled = true; SFX.pop(); if (next === 4) { SFX.ok(); setTimeout(() => { closeModal(); done(); }, 500); } }
+          else { SFX.no(); say('아니에요. 더 작은 게 있어요!'); }
+        });
+      }); say('가장 작은 것부터 큰 것까지 순서대로 눌러요!');
+    } },
+  simon: { kind: 'play', make(L) { return { len: Math.min(3 + L, 6), d: rand(0, 9) }; }, run(p, done) { simonPuzzle({ title: '🎵 소리 따라 하기', len: p.len, onWin: done }); } },
+  wires: { kind: 'play', make(L) { return { n: L >= 2 ? 4 : 3, d: rand(0, 9) }; }, run(p, done) { wiresPuzzle({ title: '⚡ 같은 색 잇기', colors: ['#ef476f', '#3a86ff', '#ffd23f', '#3ddc97'].slice(0, p.n), onWin: done }); } },
+  dots: { kind: 'play', make(L) { return { k: Math.min(3 + L, 6), d: rand(0, 9) }; }, run(p, done) { dotsPuzzle({ title: '✨ 반짝 자리 기억하기', k: p.k, onWin: done }); } },
+  potion: { kind: 'play', make() { return { t: pick(['purple', 'orange', 'green']), d: rand(0, 9) }; },
+    run(p, done) { const P = POTIONS[p.t]; say(`${P.n} 물약을 만들어요! ${P.say}`); setTimeout(() => potionPuzzle({ target: p.t, onWin: done }), 50); toast(`🧪 ${P.n} 물약 = ${P.r}`, 3500); } },
+  arrows: { kind: 'play', make(L) { return { a: Array.from({ length: L >= 2 ? 4 : 3 }, () => pick(MAPDIR)), d: rand(0, 9) }; },
+    run(p, done) {
+      modal(`<h3>🧭 화살표 쪽지</h3><div class="paper" style="background:#f6e3b4"><div style="font-size:46px;letter-spacing:6px">${p.a.join(' ')}</div><small>이 순서대로 자물쇠를 맞춰요</small></div><div class="row"><button class="bigbtn" id="arGo">🔐 자물쇠 열기</button></div>`, q => {
+        $('#arGo', q).onclick = () => lockPuzzle({ title: '화살표 자물쇠', syms: p.a.map((_, i) => String(i + 1)), values: MAPDIR, answer: p.a, onOpen: done });
+      }); say('화살표 순서는 ' + p.a.map(a => ARROWKO[a]).join(', ') + '!');
+    } },
+  pairs: { kind: 'play', make() { return { as: shuffle(ANIMALS).slice(0, 3), d: rand(0, 9) }; },
+    run(p, done) {
+      const cards = shuffle([...p.as, ...p.as]); let open = [], got = 0, lock = false;
+      modal(`<h3>🃏 짝꿍 찾기</h3><div class="memgrid" style="grid-template-columns:repeat(3,1fr);max-width:300px;margin-bottom:6px">${cards.map((a, i) => `<button class="mcard" data-i="${i}"><div class="in"><div class="f">❓</div><div class="b">${a.e}</div></div></button>`).join('')}</div>`, q => {
+        $$('.mcard', q).forEach(c => c.onclick = () => {
+          if (lock || c.classList.contains('flip')) return; SFX.flip(); c.classList.add('flip'); open.push(c);
+          if (open.length === 2) { lock = true; const [a, b] = open;
+            if (cards[+a.dataset.i] === cards[+b.dataset.i]) { a.classList.add('done'); b.classList.add('done'); SFX.ok(); got++; open = []; lock = false; if (got === 3) setTimeout(() => { closeModal(); done(); }, 600); }
+            else setTimeout(() => { a.classList.remove('flip'); b.classList.remove('flip'); open = []; lock = false; }, 800); }
+        });
+      }); say('같은 동물 짝꿍을 찾아요!');
+    } },
+};
+
+/* ---------- 방 조립 ---------- */
+const RSLOTS = [[14, 24], [38, 20], [62, 24], [14, 52], [38, 50], [62, 52], [14, 82], [36, 84], [58, 82], [80, 82], [86, 22]];
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function withSeed(seed, fn) { const old = Math.random; if (seed != null) Math.random = mulberry(seed); try { return fn(); } finally { Math.random = old; } }
+
+function buildRoom(L, seed) {
+  return withSeed(seed, () => {
+    const th = pick(RTHEMES), n = Math.min(3 + Math.floor(L / 2), 5);
+    const thinkIds = shuffle(Object.keys(RPUZ).filter(k => RPUZ[k].kind === 'think'));
+    const playIds = shuffle(Object.keys(RPUZ).filter(k => RPUZ[k].kind === 'play'));
+    const dark = L >= 1 && Math.random() < .35;
+    const nPuz = dark ? n - 1 : n;
+    const nThink = Math.ceil(nPuz / 2);
+    const types = shuffle([...thinkIds.slice(0, nThink), ...playIds.slice(0, nPuz - nThink)]);
+    const slots = shuffle(RSLOTS);
+    const hosts = shuffle(th.hosts);
+    const puz = types.map((t, i) => ({ t, p: RPUZ[t].make(L), host: hosts[i], pos: slots[i], sym: i }));
+    const keyGate = L >= 1 || Math.random() < .5;
+    const lockedIdx = keyGate ? rand(0, puz.length - 1) : -1;
+    const nHide = Math.min(dark ? 4 : 3, slots.length - puz.length - 1);
+    const hides = shuffle(th.hides).slice(0, nHide).map((hd, i) => ({ hd, pos: slots[puz.length + i], item: null }));
+    const items = [...(keyGate ? ['key'] : []), ...(dark ? ['torch_off', 'battery'] : [])];
+    shuffle(hides.map((_, i) => i)).slice(0, items.length).forEach((hi, k) => hides[hi].item = items[k]);
+    const deco = { d: pick(th.decos), pos: slots[puz.length + nHide] };
+    const wall = dark ? { sym: puz.length, d: rand(0, 9), pos: pick([[30, 36], [50, 34], [72, 40]]) } : null;
+    const answer = [...puz.map(x => x.p.d), ...(wall ? [wall.d] : [])];
+    return { th, puz, hides, deco, wall, dark, lockedIdx, answer, L };
+  });
+}
+
+function makeGenDef(mode) {
+  const def = {
+    id: mode === 'daily' ? 'esc_daily' : 'esc_random', mode, icon: mode === 'daily' ? '📅' : '🎲',
+    name: mode === 'daily' ? '오늘의 방탈출' : '랜덤 방탈출',
+    color: mode === 'daily' ? 'linear-gradient(135deg,#ff6b9d,#9b5de5)' : 'linear-gradient(135deg,#ff9f1c,#ef476f)', need: 0,
+    desc: () => mode === 'daily'
+      ? `매일 새 방이 하나씩! ${S.daily && S.daily[todayKey()] ? `오늘 ★${S.daily[todayKey()]} 받음` : '오늘 방이 열렸어요!'}`
+      : `할 때마다 새로운 방 · 레벨 ${randLevel() + 1} · 성공 ${S.randClears || 0}번`,
+    init(R) {
+      const L = mode === 'daily' ? 2 : randLevel();
+      const room = buildRoom(L, mode === 'daily' ? hashStr(todayKey()) : null);
+      R.room = room; R.clues = [];
+      def.bgm = room.th.bgm; bgmStart(room.th.bgm);
+      def.intro = `${room.th.ic} ${room.th.n}에 갇혔어요! 방 곳곳의 퍼즐을 풀어 단서 ${room.answer.length}개를 모으고, ${room.th.exit} 문을 열어 탈출해요!`;
+      def.start = '물건을 눌러 조사해요. 단서는 📒 수첩에 모여요!';
+      def.winIcon = room.th.exit;
+      def.bg = roomBG(room);
+      R.inv.push('note');
+    },
+    bg: '', bgm: 'mystery', intro: '', start: '',
+    darkness: R => R.room.dark ? (R.f.light ? 120 : 45) : 0,
+    spots: R => {
+      const r = R.room, out = [];
+      r.puz.forEach((x, i) => {
+        const solved = R.f['s' + i], locked = i === r.lockedIdx && !R.f.unl;
+        out.push({ id: 'p' + i, x: x.pos[0], y: x.pos[1], s: 12, e: x.host[0] + (solved ? `<span style="position:absolute;right:-.3em;top:-.3em;font-size:.38em;background:#fff;border-radius:8px;padding:0 .15em;color:#222">${CLUE_SYM[x.sym]}${x.p.d}</span>` : locked ? '<span style="position:absolute;right:-.25em;bottom:-.1em;font-size:.45em">🔒</span>' : ''),
+          label: x.host[1], done: solved,
+          tap: R => {
+            if (solved) { R.msg(`여기서 찾은 단서: ${CLUE_SYM[x.sym]} = ${x.p.d}`); return; }
+            if (locked) { SFX.locked(); R.msg(`${x.host[1]}이(가) 잠겨 있어요. 🔑 열쇠가 필요해요!`); return; }
+            RPUZ[x.t].run(x.p, () => foundClue(R, x.sym, x.p.d, 's' + i));
+          },
+          use: i === r.lockedIdx ? { key: R => { R.f.unl = 1; R.take('key'); SFX.unlock(); R.msg(`철컥! ${x.host[1]}이(가) 열렸어요. 눌러서 퍼즐을 풀어요!`); } } : undefined });
+      });
+      r.hides.forEach((hd, i) => out.push({ id: 'h' + i, x: hd.pos[0], y: hd.pos[1], s: 10, e: hd.hd[0], label: hd.hd[1],
+        tap: R => {
+          if (hd.item && !R.f['h' + i]) { R.f['h' + i] = 1; R.give(hd.item);
+            R.msg(hd.item === 'key' ? `${hd.hd[1]} 안에서 🔑 열쇠를 찾았어요! 자물쇠 달린 곳에 써 봐요.` : hd.item === 'battery' ? `${hd.hd[1]} 안에 🔋 건전지가 있어요!` : `${hd.hd[1]} 안에서 🔦 손전등을 찾았어요! 그런데 켜지지 않아요…`); }
+          else R.msg(pick([`${hd.hd[1]}에는 아무것도 없어요.`, '여기는 비어 있어요. 다른 곳을 찾아봐요!', '음… 먼지만 폴폴!']));
+        } }));
+      out.push({ id: 'deco', x: r.deco.pos[0], y: r.deco.pos[1], s: 8, e: r.deco.d[0], say: r.deco.d[1] });
+      if (r.wall) out.push({ id: 'wall', x: r.wall.pos[0], y: r.wall.pos[1], s: 11, hide: !R.f.light, e: `<b style="color:${CLUE_COL[r.wall.sym]};font-family:Jua;text-shadow:0 0 10px ${CLUE_COL[r.wall.sym]}">${CLUE_SYM[r.wall.sym]}${r.wall.d}</b>`,
+        tap: R => { if (R.f.w) R.msg('벽에 숨은 단서예요!'); else foundClue(R, r.wall.sym, r.wall.d, 'w'); } });
+      out.push({ id: 'door', x: 86, y: 52, s: 16, e: r.th.exit, label: '탈출 문',
+        tap: R => {
+          const need = r.answer.length - R.clues.length;
+          if (need > 0) { SFX.locked(); R.msg(`단서가 ${need}개 더 필요해요! 방을 더 조사해 봐요.`); return; }
+          lockPuzzle({ title: '탈출 문 자물쇠', syms: r.answer.map((_, i) => CLUE_SYM[i]), values: DIG, answer: r.answer, onOpen: () => R.win(r.th.win) });
+          const lk = $('#ovp h3'); if (lk) lk.insertAdjacentHTML('afterend', `<p style="text-align:center;font-size:18px;color:#888">📒 수첩을 보고 색깔에 맞는 숫자를 넣어요</p>`);
+        } });
+      return out;
+    },
+    combine: (R, a, b) => { const s = new Set([a, b]); if (s.has('battery') && s.has('torch_off')) { R.take('battery'); R.take('torch_off'); R.give('torch'); R.f.light = 1; SFX.magic(); R.msg('딸깍! 손전등이 켜졌어요! 어두운 벽을 비춰 봐요. 단서가 숨어 있어요!'); return true; } return false; },
+    view: { note: R => showNotebook(R) },
+    hint: R => {
+      const r = R.room;
+      if (r.dark && !R.f.light) {
+        const need = ['torch_off', 'battery'].filter(it => !R.has(it));
+        if (need.length) { const i = r.hides.findIndex(hd => need.includes(hd.item) && !R.f['h' + r.hides.indexOf(hd)]); if (i >= 0) return ['h' + i, `깜깜해요! ${r.hides[i].hd[1]}을(를) 조사해 봐요.`]; }
+        return ['inv:battery', '가방의 건전지를 누르고 → 손전등을 눌러요!'];
+      }
+      if (r.wall && !R.f.w) return ['wall', '손전등으로 벽을 비춰 보세요! 반짝이는 숫자를 눌러요.'];
+      if (r.lockedIdx >= 0 && !R.f.unl && !R.f['s' + r.lockedIdx]) {
+        const free = r.puz.findIndex((_, i) => i !== r.lockedIdx && !R.f['s' + i]);
+        if (free < 0) {
+          if (!R.has('key')) { const i = r.hides.findIndex(hd => hd.item === 'key'); return ['h' + i, `${r.hides[i].hd[1]}을(를) 조사해 봐요. 열쇠가 있을지도!`]; }
+          return ['p' + r.lockedIdx, `가방의 열쇠를 고르고 → ${r.puz[r.lockedIdx].host[1]}을(를) 눌러요!`];
+        }
+      }
+      const i = r.puz.findIndex((_, i) => !R.f['s' + i] && !(i === r.lockedIdx && !R.f.unl));
+      if (i >= 0) return ['p' + i, `${r.puz[i].host[1]}을(를) 눌러서 퍼즐을 풀어요!`];
+      return ['door', '단서를 다 모았어요! 📒 수첩을 보고 탈출 문 자물쇠에 넣어요: ' + r.answer.map((d, i) => `${['빨강', '파랑', '노랑', '초록', '보라'][i]} ${d}`).join(', ')];
+    },
+  };
+  return def;
+}
+function randLevel() { return Math.min(Math.floor((S.randClears || 0) / 2), 6); }
+function foundClue(R, sym, d, flag) {
+  R.f[flag] = 1; R.clues.push({ sym, d }); R.clues.sort((a, b) => a.sym - b.sym); SFX.pickup();
+  modal(`<div style="text-align:center"><h3>🔎 단서 발견!</h3><div style="font-size:84px;line-height:1.1">${CLUE_SYM[sym]} = <b style="color:${CLUE_COL[sym]}">${d}</b></div><p style="font-size:19px">📒 수첩에 적었어요! (${R.clues.length}/${R.room.answer.length})</p><div class="row"><button class="bigbtn" data-close>좋아요!</button></div></div>`);
+  say(`단서 발견! ${['빨강', '파랑', '노랑', '초록', '보라'][sym]}은 ${d}! 수첩에 적었어요.`);
+  R.msg(R.clues.length === R.room.answer.length ? '단서를 모두 모았어요! 탈출 문으로 가요!' : `단서 ${R.clues.length}개 / ${R.room.answer.length}개`, false);
+  R.render();
+}
+function showNotebook(R) {
+  const r = R.room;
+  modal(`<h3>📒 단서 수첩</h3><div class="paper" style="font-size:30px;line-height:1.6">${r.answer.map((_, i) => { const c = R.clues.find(c => c.sym === i); return `${CLUE_SYM[i]} = ${c ? `<b style="color:${CLUE_COL[i]}">${c.d}</b>` : '❔'}`; }).join('<br>')}</div><p style="text-align:center;font-size:17px;color:#888">❔는 아직 못 찾은 단서예요</p>`);
+  say(`단서를 ${R.clues.length}개 찾았어요!`);
+}
+function roomBG(r) {
+  const [a, b] = r.th.grad.split(',');
+  return `<div style="position:absolute;inset:0;background:linear-gradient(${a},${b})"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:24%;background:${r.th.floor};box-shadow:inset 0 8px 0 rgba(0,0,0,.15)"></div>
+    <div style="position:absolute;right:4%;top:6%;font-size:7cqw;opacity:.18">${r.th.ic}</div>
+    <div style="position:absolute;left:3%;bottom:2%;font-size:3.2cqw;color:#fff;opacity:.8;background:rgba(0,0,0,.25);border-radius:99px;padding:.2em .8em">${r.th.ic} ${r.th.n} · 레벨 ${r.L + 1}</div>`;
+}
+EITEMS.note = { e: '📒', n: '단서 수첩' };
+escapeGame(makeGenDef('daily'));
+escapeGame(makeGenDef('random'));
+(function () { // 오늘의 방·랜덤 방을 탈출섬 맨 앞으로
+  const gen = GAMES.filter(g => g.mode); gen.forEach(g => GAMES.splice(GAMES.indexOf(g), 1));
+  const at = GAMES.findIndex(g => g.isl === 'esc'); GAMES.splice(at, 0, ...gen);
+})();
 /* =========================================================
    시작
    ========================================================= */
