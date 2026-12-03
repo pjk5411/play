@@ -2,8 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>아빠랑 팡팡 놀이섬</title>
+<meta name="theme-color" content="#2f9be0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="팡팡 놀이섬">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{
@@ -15,8 +23,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:#0b6fa8}
 button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:1000px;margin:0 auto;overflow:hidden}
-.screen{position:absolute;inset:0;display:none;flex-direction:column}
+#app{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;max-width:1000px;margin:0 auto;overflow:hidden}
+.screen{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:none;flex-direction:column}
 .screen.on{display:flex}
 
 /* ---------- HUD ---------- */
@@ -24,6 +32,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .hud .pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 14px;font-size:20px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 .hud .pill b{font-weight:normal;min-width:22px;text-align:right}
 .hud .spacer{flex:1}
+@media (max-width:420px){.hud{gap:5px;padding:8px}.hud .pill{padding:5px 10px;font-size:17px}.iconbtn{width:40px;height:40px;font-size:20px}.avatar-btn{width:48px;height:48px}}
 .iconbtn{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);font-size:24px;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .1s}
 .iconbtn:active{transform:translateY(3px);box-shadow:none}
 .avatar-btn{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);position:relative;display:grid;place-items:center}
@@ -291,6 +300,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
       <div class="spacer"></div>
       <button class="iconbtn" id="btnCoupon" aria-label="쿠폰">🎟️</button>
       <button class="iconbtn" id="btnBadge" aria-label="배지">🏅</button>
+      <button class="iconbtn" id="btnFull" aria-label="전체 화면">⛶</button>
       <button class="iconbtn" id="btnSet" aria-label="설정">⚙️</button>
     </div>
     <div class="sea" id="sea"></div>
@@ -354,7 +364,7 @@ function freshState() {
     v: 1, char: null, name: '로희', stars: 0, starsTotal: 0, coins: 0,
     best: {}, plays: {}, owned: [], equip: {}, coupons: DEFAULT_COUPONS.map(c => ({ ...c })),
     myCoupons: [], badges: [], maxCombo: 0,
-    set: { sound: true, voice: true, timer: false, unlockAll: false },
+    set: { sound: true, voice: true, timer: false, unlockAll: false, full: true },
   };
 }
 let S = freshState();
@@ -468,6 +478,25 @@ function fxTick() {
 }
 function centerOf(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
 function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } }
+
+/* ---------------- 전체 화면 ---------------- */
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const isStandalone = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+function goFull() {
+  if (isFull() || isStandalone()) return;
+  const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (!f) { iosTip(); return; }
+  try { const r = f.call(d, { navigationUI: 'hide' }); r && r.catch && r.catch(() => { }); } catch (e) { }
+}
+function exitFull() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } }
+let iosTipShown = false;
+function iosTip() {
+  if (iosTipShown) return; iosTipShown = true;
+  toast('📱 공유 버튼 → "홈 화면에 추가"를 하면 전체 화면으로 열려요', 4500);
+}
+function fullBtnRefresh() { const b = $('#btnFull'); if (b) { b.style.display = isStandalone() ? 'none' : ''; b.textContent = isFull() ? '🔲' : '⛶'; } }
+document.addEventListener('fullscreenchange', fullBtnRefresh);
+document.addEventListener('webkitfullscreenchange', fullBtnRefresh);
 
 /* ---------------- UI 공통 ---------------- */
 function show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
@@ -635,10 +664,10 @@ function openBadges() {
 function openSettings() {
   const row = (k, n) => `<div class="set-row"><span>${n}</span><button class="toggle ${S.set[k] ? 'on' : ''}" data-k="${k}"></button></div>`;
   modal(`<h3>⚙️ 설정</h3>
-    ${row('sound', '🔔 효과음')}${row('voice', '🗣️ 음성 안내')}${row('timer', '⏱️ 제한 시간')}
+    ${row('full', '📺 전체 화면 (자동)')}${row('sound', '🔔 효과음')}${row('voice', '🗣️ 음성 안내')}${row('timer', '⏱️ 제한 시간')}
     <p style="font-size:15px;color:#888;margin:8px 4px">제한 시간을 켜면 문제마다 시간이 흘러요. 꺼 두면 천천히 풀 수 있어요.</p>
     <div class="row"><button class="bigbtn blue" id="dadBtn">👨 아빠 모드</button></div>`, p => {
-    $$('.toggle', p).forEach(t => t.onclick = () => { const k = t.dataset.k; S.set[k] = !S.set[k]; t.classList.toggle('on', S.set[k]); save(); SFX.tap(); if (k === 'voice' && S.set.voice) say('음성 안내를 켰어요'); });
+    $$('.toggle', p).forEach(t => t.onclick = () => { const k = t.dataset.k; S.set[k] = !S.set[k]; t.classList.toggle('on', S.set[k]); save(); SFX.tap(); if (k === 'voice' && S.set.voice) say('음성 안내를 켰어요'); if (k === 'full') { S.set.full ? goFull() : exitFull(); } });
     $('#dadBtn', p).onclick = dadGate;
   });
 }
@@ -1662,11 +1691,15 @@ escapeGame({
   $('#hudAvatar').onclick = () => { SFX.pop(); openShop(); };
   $('#btnCoupon').onclick = () => { SFX.pop(); openCoupons('pick'); say('별로 아빠 쿠폰을 골라요!'); };
   $('#btnBadge').onclick = () => { SFX.pop(); openBadges(); };
+  $('#btnFull').onclick = e => { e.stopPropagation(); SFX.tap(); if (isFull()) { exitFull(); S.set.full = false; } else { S.set.full = true; goFull(); } save(); };
   $('#btnSet').onclick = () => { SFX.pop(); openSettings(); };
   $('#islBack').onclick = () => { SFX.whoosh(); openMap(); };
   $('#gBack').onclick = () => { if (G) G.alive = false; stopTimer(); bgmStop(); try { speechSynthesis.cancel(); } catch (e) { } closeModal(); SFX.whoosh(); openIsland(G ? G.game.isl : curIsland); };
   const unlockAudio = () => { ac(); document.removeEventListener('pointerdown', unlockAudio); };
   document.addEventListener('pointerdown', unlockAudio);
+  // 화면을 누를 때마다 전체 화면이 풀려 있으면 다시 전체 화면으로
+  document.addEventListener('click', e => { if (S.set.full && !isFull() && !(e.target.closest && e.target.closest('#btnFull'))) goFull(); }, true);
+  fullBtnRefresh();
   if (!S.char) openCharSelect(true); else openMap();
 })();
 </script>
