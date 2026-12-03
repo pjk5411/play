@@ -12,6 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>window.tailwind && (tailwind.config = { corePlugins: { preflight: false }, theme: { extend: { fontFamily: { jua: ["Jua", "sans-serif"] } } } });</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{
@@ -40,7 +42,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 /* ---------- Avatar ---------- */
 .avatar{position:relative;display:inline-grid;place-items:center;line-height:1}
 .avatar .base{font-size:1em;position:relative;z-index:2;display:inline-block;line-height:1}
-.avatar .base svg.dino{width:1.15em;height:1.15em;display:block;margin:-.08em}
+
 .avatar .acc{position:absolute;z-index:3;line-height:1}
 .avatar .acc.head{top:-.42em;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:.55em}
 .avatar .acc.face{top:.22em;left:50%;transform:translateX(-50%);font-size:.42em}
@@ -169,16 +171,13 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 #fx{position:fixed;inset:0;pointer-events:none;z-index:250}
 
 /* char select */
-#charsel{background:linear-gradient(#ffe5f1,#e0f3ff);align-items:center;justify-content:center;padding:20px;text-align:center}
-#charsel h1{font-weight:normal;font-size:clamp(28px,7vw,46px);margin:0 0 6px}
-#charsel p{font-size:20px;color:var(--sub);margin:0 0 18px}
-.charrow{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;max-width:520px}
-.charbtn{background:#fff;border-radius:26px;padding:16px 8px;box-shadow:var(--shadow);border:4px solid transparent;font-size:22px}
-.charbtn .avatar{font-size:76px;margin:10px 0 6px}
-.charbtn.sel{border-color:var(--pink);background:#fff3f8}
-.namebox{margin:18px 0 10px;font-size:22px}
-.namebox input{font-family:inherit;font-size:24px;text-align:center;border-radius:16px;border:3px solid #ddd;padding:8px 12px;width:200px}
-
+#charsel{background:linear-gradient(#e0f2fe,#fdf4ff)}
+#csStage{background:radial-gradient(circle at 50% 62%,#fff 0 18%,transparent 46%),repeating-linear-gradient(-35deg,rgba(255,255,255,.35) 0 18px,transparent 18px 44px),var(--b);transition:background-color .35s}
+#csWater{-webkit-text-stroke:2px rgba(255,255,255,.65);color:transparent;letter-spacing:.06em}
+.cs-in{animation:csIn .55s cubic-bezier(.34,1.56,.64,1) both}
+#csInfo.cs-in{animation-delay:.06s}
+@keyframes csIn{0%{opacity:0;transform:translateX(70px) scale(.6)}70%{opacity:1;transform:translateX(-6px) scale(1.06)}100%{transform:none}}
+.avatar .base svg.face{width:1.15em;height:1.15em;display:block;margin:-.08em}
 /* coupons */
 .coupon{display:flex;align-items:center;gap:12px;background:repeating-linear-gradient(90deg,#fff6d6 0 14px,#fff0c2 14px 28px);border:3px dashed #f0b400;border-radius:18px;padding:12px;margin-bottom:10px;text-align:left}
 .coupon .ce{font-size:42px}
@@ -296,11 +295,23 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 <div id="app">
   <!-- character select -->
   <section class="screen" id="charsel">
-    <h1>🎉 아빠랑 팡팡 놀이섬</h1>
-    <p>함께 모험할 친구를 골라 주세요!</p>
-    <div class="charrow" id="charrow"></div>
-    <div class="namebox">이름: <input id="kidname" maxlength="6" value="로희"></div>
-    <button class="bigbtn pink" id="charok">모험 시작! 🚀</button>
+    <div class="mx-auto flex h-full w-full max-w-md flex-col gap-3 p-4">
+      <div class="text-center text-slate-500 text-lg">🎉 아빠랑 팡팡 놀이섬 · 함께 모험할 친구를 골라요!</div>
+      <div id="csStage" class="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl border-b-4 border-black/10 px-4 py-3 shadow-lg">
+        <div id="csWater" class="pointer-events-none absolute top-2 select-none text-6xl sm:text-7xl"></div>
+        <div id="csFace" class="relative z-10 mt-6"></div>
+        <div class="absolute bottom-[38%] h-4 w-32 rounded-[50%] bg-black/10 blur-sm"></div>
+        <div id="csInfo" class="relative z-10 mt-4 w-full text-center">
+          <div id="csName" class="text-3xl" style="color:var(--c)"></div>
+          <div id="csIntro" class="mt-1 text-lg text-slate-700"></div>
+          <div id="csStats" class="mx-auto mt-3 flex w-full max-w-xs flex-col gap-1.5"></div>
+        </div>
+      </div>
+      <div id="csGrid" class="grid grid-cols-3 gap-3 px-1 py-1"></div>
+      <div class="flex items-center justify-center gap-2 text-lg text-slate-600">이름
+        <input id="kidname" maxlength="6" value="로희" class="w-36 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-center text-xl font-jua outline-none focus:border-sky-400"></div>
+      <button id="charok" class="rounded-2xl border-b-4 border-green-700 bg-green-500 py-4 text-3xl text-white shadow-md transition active:translate-y-1 active:border-b-0">게임 시작! 🚀</button>
+    </div>
   </section>
 
   <!-- map -->
@@ -542,11 +553,15 @@ function closeModal() { $('#ov').classList.remove('on'); $('#ovp').innerHTML = '
 
 /* ---------------- 캐릭터 & 꾸미기 ---------------- */
 const CHARS = [
-  { id: 'rabbit', e: '🐰', n: '아기 토끼' },
-  { id: 'cat', e: '🐱', n: '고양이 탐정', gift: 'magnifier' },
-  { id: 'bear', e: '🐻', n: '꼬마 곰' },
-  { id: 'dino', e: `<svg class="dino" viewBox="0 0 100 100" aria-label="아기 공룡"><path d="M30 26 L38 8 L46 24 Z M46 22 L55 4 L63 22 Z M62 24 L72 10 L76 30 Z" fill="#ff9f1c"/><ellipse cx="50" cy="56" rx="41" ry="37" fill="#7ed957"/><ellipse cx="50" cy="56" rx="41" ry="37" fill="none" stroke="#4caf50" stroke-width="3"/><ellipse cx="50" cy="72" rx="25" ry="15" fill="#c8f7a6"/><circle cx="34" cy="47" r="7.5" fill="#2b2d42"/><circle cx="66" cy="47" r="7.5" fill="#2b2d42"/><circle cx="36.5" cy="44.5" r="2.6" fill="#fff"/><circle cx="68.5" cy="44.5" r="2.6" fill="#fff"/><ellipse cx="22" cy="62" rx="6" ry="4" fill="#ff8fb1" opacity=".7"/><ellipse cx="78" cy="62" rx="6" ry="4" fill="#ff8fb1" opacity=".7"/><circle cx="43" cy="66" r="2" fill="#4caf50"/><circle cx="57" cy="66" r="2" fill="#4caf50"/><path d="M40 76 Q50 84 60 76" stroke="#2b2d42" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`, n: '아기 공룡' },
+  { id: 'cheetah', en: 'Cheetah', e: `<svg class="face" viewBox="0 0 100 100"><circle cx="20" cy="24" r="12" fill="#f4a62a"/><circle cx="80" cy="24" r="12" fill="#f4a62a"/><circle cx="20" cy="24" r="6" fill="#5b3a1a"/><circle cx="80" cy="24" r="6" fill="#5b3a1a"/><circle cx="50" cy="55" r="41" fill="#f7b538"/><g fill="#5b3a1a"><circle cx="30" cy="30" r="3"/><circle cx="44" cy="22" r="3"/><circle cx="58" cy="23" r="3"/><circle cx="71" cy="31" r="3"/><circle cx="18" cy="52" r="3"/><circle cx="82" cy="52" r="3"/><circle cx="22" cy="68" r="2.5"/><circle cx="78" cy="68" r="2.5"/></g><ellipse cx="50" cy="72" rx="22" ry="16" fill="#fff4dc"/><circle cx="36" cy="48" r="7" fill="#2b2d42"/><circle cx="64" cy="48" r="7" fill="#2b2d42"/><circle cx="38.5" cy="45.5" r="2.4" fill="#fff"/><circle cx="66.5" cy="45.5" r="2.4" fill="#fff"/><path d="M33 55 Q31 66 37 74 M67 55 Q69 66 63 74" stroke="#2b2d42" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M44 64 h12 l-6 6z" fill="#2b2d42"/><path d="M42 75 Q50 81 58 75" stroke="#2b2d42" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="25" cy="63" rx="5" ry="3.5" fill="#ff8fb1" opacity=".6"/><ellipse cx="75" cy="63" rx="5" ry="3.5" fill="#ff8fb1" opacity=".6"/></svg>`, n: '번개 치타', intro: '번개처럼 빨라! 시간 게임은 나한테 맡겨!', col: '#f59e0b', bg: '#fde68a', st: [5, 3, 4] },
+  { id: 'bear', en: 'Bear', e: '🐻', n: '꼬마 곰', intro: '힘이 세고 마음이 따뜻해. 꿀은 내 거야!', col: '#b45309', bg: '#fed7aa', st: [2, 3, 5] },
+  { id: 'rabbit', en: 'Rabbit', e: '🐰', n: '아기 토끼', intro: '귀가 쫑긋! 영어 소리는 내가 제일 잘 들어.', col: '#ec4899', bg: '#fbcfe8', st: [4, 4, 3] },
+  { id: 'turtle', en: 'Turtle', e: `<svg class="face" viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="40" ry="37" fill="#8bd17c"/><ellipse cx="50" cy="56" rx="40" ry="37" fill="none" stroke="#5aa64a" stroke-width="3"/><g fill="#6fbf5f"><circle cx="34" cy="28" r="5"/><circle cx="50" cy="24" r="5"/><circle cx="66" cy="28" r="5"/><circle cx="24" cy="44" r="4"/><circle cx="76" cy="44" r="4"/></g><circle cx="35" cy="50" r="9" fill="#fff"/><circle cx="65" cy="50" r="9" fill="#fff"/><circle cx="36" cy="51" r="6" fill="#2b2d42"/><circle cx="64" cy="51" r="6" fill="#2b2d42"/><circle cx="38" cy="48.5" r="2" fill="#fff"/><circle cx="66" cy="48.5" r="2" fill="#fff"/><ellipse cx="50" cy="73" rx="20" ry="11" fill="#c8f0b8"/><circle cx="45" cy="68" r="1.8" fill="#4a8a3c"/><circle cx="55" cy="68" r="1.8" fill="#4a8a3c"/><path d="M40 76 Q50 84 60 76" stroke="#2b2d42" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="64" rx="5" ry="3.5" fill="#ff8fb1" opacity=".6"/><ellipse cx="78" cy="64" rx="5" ry="3.5" fill="#ff8fb1" opacity=".6"/></svg>`, n: '꼬마 거북', intro: '천천히, 하지만 끝까지! 포기는 없어.', col: '#16a34a', bg: '#bbf7d0', st: [1, 4, 5] },
+  { id: 'owl', en: 'Owl', e: `<svg class="face" viewBox="0 0 100 100"><path d="M14 30 L22 6 L36 22 Z M86 30 L78 6 L64 22 Z" fill="#8a5a3b"/><ellipse cx="50" cy="56" rx="41" ry="39" fill="#a8714a"/><ellipse cx="50" cy="70" rx="24" ry="22" fill="#e9c9a3"/><path d="M36 66 q4 4 8 0 q4 4 8 0 q4 4 8 0 M40 76 q4 4 8 0 q4 4 8 0" stroke="#c29a6f" stroke-width="2.4" fill="none"/><circle cx="33" cy="44" r="15" fill="#fff"/><circle cx="67" cy="44" r="15" fill="#fff"/><circle cx="33" cy="44" r="15" fill="none" stroke="#ffd23f" stroke-width="4"/><circle cx="67" cy="44" r="15" fill="none" stroke="#ffd23f" stroke-width="4"/><circle cx="34" cy="45" r="7.5" fill="#2b2d42"/><circle cx="66" cy="45" r="7.5" fill="#2b2d42"/><circle cx="36.5" cy="42.5" r="2.6" fill="#fff"/><circle cx="68.5" cy="42.5" r="2.6" fill="#fff"/><path d="M44 54 L56 54 L50 64 Z" fill="#ff9f1c"/></svg>`, n: '부엉이 박사', intro: '밤에도 눈이 반짝! 수수께끼는 척척.', col: '#7c3aed', bg: '#ddd6fe', st: [3, 5, 3] },
+  { id: 'dino', en: 'Dino', e: `<svg class="face" viewBox="0 0 100 100" aria-label="아기 공룡"><path d="M30 26 L38 8 L46 24 Z M46 22 L55 4 L63 22 Z M62 24 L72 10 L76 30 Z" fill="#ff9f1c"/><ellipse cx="50" cy="56" rx="41" ry="37" fill="#7ed957"/><ellipse cx="50" cy="56" rx="41" ry="37" fill="none" stroke="#4caf50" stroke-width="3"/><ellipse cx="50" cy="72" rx="25" ry="15" fill="#c8f7a6"/><circle cx="34" cy="47" r="7.5" fill="#2b2d42"/><circle cx="66" cy="47" r="7.5" fill="#2b2d42"/><circle cx="36.5" cy="44.5" r="2.6" fill="#fff"/><circle cx="68.5" cy="44.5" r="2.6" fill="#fff"/><ellipse cx="22" cy="62" rx="6" ry="4" fill="#ff8fb1" opacity=".7"/><ellipse cx="78" cy="62" rx="6" ry="4" fill="#ff8fb1" opacity=".7"/><circle cx="43" cy="66" r="2" fill="#4caf50"/><circle cx="57" cy="66" r="2" fill="#4caf50"/><path d="M40 76 Q50 84 60 76" stroke="#2b2d42" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`, n: '아기 공룡', intro: '쿵쿵! 작아도 제일 용감한 탐험가!', col: '#0ea5e9', bg: '#bae6fd', st: [3, 2, 5] },
+  { id: 'cat', en: 'Cat', e: '🐱', n: '고양이 탐정', intro: '', hidden: true },
 ];
+const STAT_NAMES = ['⚡ 스피드', '🧠 지혜', '💪 용기'];
 const ITEMS = [
   // 머리
   { id: 'ribbon', slot: 'head', e: '🎀', n: '리본', cost: 10 },
@@ -611,12 +626,29 @@ function refreshHUD() {
 }
 
 function openCharSelect(first) {
-  show('charsel'); let sel = S.char || 'rabbit';
-  const row = $('#charrow'); row.innerHTML = '';
-  CHARS.forEach(c => {
-    const b = h(`<button class="charbtn ${c.id === sel ? 'sel' : ''}">${avatarHTML(76, 'idle', c.id, {})}<div>${c.n}</div></button>`);
-    b.onclick = () => { sel = c.id; SFX.pop(); say(c.n + '!'); $$('.charbtn', row).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
-    row.appendChild(b);
+  show('charsel');
+  const list = CHARS.filter(c => !c.hidden);
+  let sel = list.find(c => c.id === S.char) ? S.char : list[0].id;
+  const grid = $('#csGrid'); grid.innerHTML = '';
+  const paint = (anim = true) => {
+    const c = CHARS.find(x => x.id === sel);
+    const stg = $('#csStage'); stg.style.setProperty('--c', c.col); stg.style.setProperty('--b', c.bg);
+    $('#csWater').textContent = c.en.toUpperCase();
+    $('#csFace').innerHTML = avatarHTML(Math.min(150, innerHeight * .17), 'idle', c.id, {});
+    $('#csName').textContent = c.n; $('#csIntro').textContent = c.intro;
+    $('#csStats').innerHTML = c.st.map((v, i) => `<div class="flex items-center gap-2"><span class="w-20 text-left text-sm text-slate-600">${STAT_NAMES[i]}</span><div class="flex-1 h-3 rounded-full bg-white/70 overflow-hidden"><div class="h-full rounded-full" style="width:${v * 20}%;background:${c.col}"></div></div></div>`).join('');
+    if (anim) ['csFace', 'csInfo'].forEach(id => { const e = $('#' + id); e.classList.remove('cs-in'); void e.offsetWidth; e.classList.add('cs-in'); });
+    $$('#csGrid button').forEach(b => {
+      const on = b.dataset.id === sel;
+      b.classList.toggle('ring-4', on); b.classList.toggle('scale-110', on); b.classList.toggle('z-10', on);
+      b.style.setProperty('--tw-ring-color', CHARS.find(x => x.id === b.dataset.id).col);
+      b.style.background = on ? CHARS.find(x => x.id === b.dataset.id).bg : '#fff';
+    });
+  };
+  list.forEach(c => {
+    const b = h(`<button data-id="${c.id}" class="relative flex flex-col items-center justify-center rounded-2xl bg-white border-b-4 border-slate-200 py-2 transition-all duration-200 ease-out active:translate-y-1">${avatarHTML(46, '', c.id, {})}<span class="mt-1 text-sm text-slate-700">${c.n}</span></button>`);
+    b.onclick = () => { if (sel === c.id) return; sel = c.id; SFX.pop(); paint(); say(`${c.n}! ${c.intro}`); };
+    grid.appendChild(b);
   });
   $('#kidname').value = S.name || '로희';
   $('#charok').onclick = () => {
@@ -625,6 +657,7 @@ function openCharSelect(first) {
     if (c.gift && !S.owned.includes(c.gift)) { S.owned.push(c.gift); S.equip.hand = c.gift; }
     save(); confetti(); say(`${S.name}, ${c.n}랑 함께 놀이섬으로 출발!`); openMap();
   };
+  paint(false);
   if (first) setTimeout(() => say('함께 모험할 친구를 골라 주세요!'), 400);
 }
 
