@@ -376,16 +376,17 @@ const won = n => n.toLocaleString('ko-KR') + '원';
 /* ---------------- 저장 ---------------- */
 const SAVE_KEY = 'papa-play-island-v1';
 const DEFAULT_COUPONS = [
-  { id: 'c1', e: '📚', t: '아빠가 책 3권 읽어주기', cost: 3 },
-  { id: 'c2', e: '🛁', t: '거품 목욕 놀이', cost: 4 },
-  { id: 'c3', e: '🍦', t: '아이스크림 하나', cost: 5 },
-  { id: 'c4', e: '🎠', t: '놀이터에서 아빠랑 30분', cost: 6 },
-  { id: 'c5', e: '🍕', t: '먹고 싶은 간식 고르기', cost: 8 },
-  { id: 'c6', e: '🎡', t: '아빠 자유이용권 (하루 소원)', cost: 15 },
+  { id: 'd1', e: '📚', t: '엄마, 아빠 중 1명과 책 1권 읽기', cost: 30 },
+  { id: 'd2', e: '⏰', t: '엄마, 아빠 중 1명과 자유시간 1시간', cost: 50 },
+  { id: 'd3', e: '🍦', t: 'CU 아이스크림 1개', cost: 100 },
+  { id: 'd4', e: '🍪', t: 'CU 과자 1개', cost: 100 },
+  { id: 'd5', e: '🎁', t: '다이소 선물 1개', cost: 150 },
+  { id: 'd6', e: '🍔', t: '햄버거 1개', cost: 250 },
 ];
+const OLD_DEFAULT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
 function freshState() {
   return {
-    v: 2, char: null, name: '로희', spent: 0, bonus: 0, randStars: 0, randClears: 0, daily: {}, coins: 0,
+    v: 2, couponsV2: true, char: null, name: '로희', spent: 0, bonus: 0, randStars: 0, randClears: 0, daily: {}, coins: 0,
     best: {}, plays: {}, owned: [], equip: {}, coupons: DEFAULT_COUPONS.map(c => ({ ...c })),
     myCoupons: [], badges: [], maxCombo: 0,
     set: { sound: true, voice: true, timer: false, unlockAll: false, full: true },
@@ -399,6 +400,11 @@ function load() {
   } catch (e) { /* 저장 불가 환경 */ }
 }
 function migrate(d) {
+  if (!d.couponsV2) { // 처음 기본 쿠폰을 그대로 쓰고 있었다면 새 기본 쿠폰으로 교체
+    const untouched = S.coupons.length === 6 && S.coupons.every((x, i) => x.id === OLD_DEFAULT_IDS[i]);
+    if (untouched || !S.coupons.length) S.coupons = DEFAULT_COUPONS.map(x => ({ ...x }));
+    S.couponsV2 = true;
+  }
   if ((d.v || 1) < 2) { // 예전: 같은 게임을 반복해도 별이 쌓이던 방식 → 최고 기록 방식
     S.v = 2; S.spent = 0; S.bonus = 0;
     for (const k of Object.keys(S.best)) if (k.startsWith('spot') && k.length <= 5) delete S.best[k];
@@ -827,7 +833,7 @@ function openDad() {
       <div class="set-row" style="display:block"><button class="bigbtn pink" id="resetMine" style="font-size:18px;width:100%">📬 받은 쿠폰 기록 지우기</button>
         <p style="font-size:14px;color:#999;margin:6px 2px 0">아이가 받은 쿠폰 목록만 비워요.</p></div>
       <div class="set-row" style="display:block"><button class="bigbtn pink" id="resetCp" style="font-size:18px;width:100%">🎟️ 쿠폰 목록 처음 상태로</button>
-        <p style="font-size:14px;color:#999;margin:6px 2px 0">아빠가 고친 쿠폰 목록을 기본 6개로 되돌려요. 게임 기록은 그대로 남아요.</p></div>
+        <p style="font-size:14px;color:#999;margin:6px 2px 0">아빠가 고친 쿠폰 목록을 기본 6개(책 읽기·자유시간·아이스크림·과자·다이소·햄버거)로 되돌려요. 게임 기록은 그대로 남아요.</p></div>
       <p style="font-size:14px;color:#999;margin-top:14px">기록은 이 기기의 이 브라우저에만 저장돼요.</p>`;
     $$('#cpEdit input', p).forEach(inp => inp.onchange = () => { const c = S.coupons[+inp.dataset.i], f = inp.dataset.f; c[f] = f === 'cost' ? Math.max(1, +inp.value || 1) : inp.value; save(); });
     const move = (i, d) => { const j = i + d; if (j < 0 || j >= S.coupons.length) return; [S.coupons[i], S.coupons[j]] = [S.coupons[j], S.coupons[i]]; save(); SFX.tap(); const y = p.scrollTop; render(p); p.scrollTop = y; };
@@ -881,7 +887,7 @@ function openMap() {
       ${[18, 30, 46, 58, 86, 94].map((y, i) => `<path d="M-10 ${y} q 5 -2 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0" stroke="#fff" stroke-opacity=".25" stroke-width=".5" fill="none"><animateTransform attributeName="transform" type="translate" values="0 0;10 0;0 0" dur="${5 + i}s" repeatCount="indefinite"/></path>`).join('')}
     </svg>
     <div class="map-title">아빠랑 팡팡 놀이섬<small>${S.name}의 모험 지도</small></div>
-    <div class="map-sum">${ISLANDS.map(i => `${i.ic}★${islandStars(i.id)}`).join(' + ')}${S.bonus ? ` + 🎁★${S.bonus}` : ''} = ⭐${totalStars()}</div>
+
     <div class="cloud" style="top:12%;animation-duration:48s">☁️</div><div class="cloud" style="top:24%;animation-duration:66s;animation-delay:-30s">☁️</div>
     <div class="boat">⛵</div>
     <div class="map-char">${avatarHTML(58, 'idle')}</div>`;
