@@ -150,6 +150,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .choice.en{font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;font-weight:bold;letter-spacing:.5px}
 .speak{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--yellow);font-size:32px;box-shadow:0 5px 0 #d6a800}
 .speak:active{transform:translateY(4px);box-shadow:none}
+.speak.wide{width:auto;height:auto;border-radius:99px;padding:8px 18px;font-size:20px;margin:4px 0}
 .bigbtn{background:var(--green);color:#fff;font-size:24px;border-radius:999px;padding:14px 30px;box-shadow:0 6px 0 #1f9e6a;text-shadow:0 2px 0 rgba(0,0,0,.15)}
 .bigbtn:active{transform:translateY(5px);box-shadow:none}
 .bigbtn.alt{background:#fff;color:var(--ink);box-shadow:0 6px 0 #d7d7d7}
@@ -269,6 +270,19 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .receipt div{display:flex;justify-content:space-between;gap:14px;animation:popin .25s}
 
 .clockwrap svg{width:min(62vw,260px);height:min(62vw,260px)}
+/* 영어섬 ② */
+#game.eng-col .mvis{flex-direction:column;align-items:center;gap:6px}
+.ebig{font-size:clamp(70px,20vw,110px);line-height:1.1;text-align:center}.esub{font-size:20px;color:#64748b;text-align:center}
+.en-big{font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;font-weight:bold}.en-pic{font-size:1.5em}.en-ans{font-size:.62em;line-height:1.25;font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif}
+.en-word{font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;font-weight:bold;font-size:clamp(46px,13vw,76px);text-align:center;letter-spacing:2px;margin:4px 0}
+.hl{color:#2563eb;background:#dbeafe;border-radius:6px;padding:0 2px}
+.ph3{display:flex;gap:10px;justify-content:center;margin-bottom:8px}.ph3c{background:#fff;border-radius:16px;padding:8px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;font-size:34px}.ph3c b{font-size:22px;font-family:'Comic Sans MS','Chalkboard SE',sans-serif}
+.spl{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0}.spl-slots{display:flex;gap:6px}.spl-s{width:clamp(40px,11vw,54px);height:clamp(48px,13vw,62px);border-radius:12px;background:#f1f5f9;border:3px dashed #cbd5e1;display:grid;place-items:center;font-size:clamp(28px,8vw,38px);font-family:'Comic Sans MS','Chalkboard SE',sans-serif;font-weight:bold}.spl-s.f{background:#fff;border:3px solid #818cf8}.spl-s.lock{background:#e0e7ff}
+.spl-tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.spl-t{width:clamp(44px,12vw,58px);height:clamp(52px,14vw,66px);border-radius:14px;background:#fde68a;font-size:clamp(28px,8vw,38px);font-family:'Comic Sans MS','Chalkboard SE',sans-serif;font-weight:bold;box-shadow:0 5px 0 #d4a72c}.spl-t.used{opacity:.25;pointer-events:none}.spl-bs{background:#fff;border-radius:99px;padding:6px 14px;box-shadow:var(--shadow);font-size:17px}
+.mg{display:flex;flex-direction:column;align-items:center;gap:8px}.mg-w{font-size:clamp(56px,16vw,90px);font-family:'Comic Sans MS','Chalkboard SE',sans-serif;font-weight:bold}.mg-e{color:#a855f7;text-shadow:0 0 12px #e9d5ff;animation:pop .5s}
+.train{display:flex;gap:6px;align-items:flex-end;justify-content:center;margin:6px 0;flex-wrap:wrap}.tloco{font-size:52px}.tcar{width:clamp(44px,12vw,58px);height:clamp(52px,14vw,66px);background:#fff;border:4px solid #f59e0b;border-radius:10px;display:grid;place-items:center;font-size:clamp(28px,8vw,38px);font-family:'Comic Sans MS','Chalkboard SE',sans-serif;font-weight:bold;box-shadow:0 5px 0 #b45309}.tcar.gap{background:#fef3c7;border-style:dashed;animation:pop 1s infinite alternate}
+.bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,420px);margin:8px auto}.bcell{background:#fff;border-radius:16px;padding:8px 2px;box-shadow:0 5px 0 #d9d2c3;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(78px,22vw,104px);font-size:20px}.bcell .be{font-size:clamp(32px,9vw,46px)}.bcell b{font-family:'Comic Sans MS','Chalkboard SE',sans-serif;font-size:clamp(15px,4.2vw,20px)}
+.bcell.on{background:#bbf7d0;box-shadow:0 5px 0 #22b37a}.bcell.no{animation:shake .35s;background:#ffe0e6}.bcell.line{background:#fde047;box-shadow:0 5px 0 #ca8a04}.bcell.glow{animation:pop .5s infinite alternate;outline:4px solid #f59e0b}.bstat{text-align:center;font-size:20px;margin:4px 0}
 /* 태블릿·노트북: 숫자섬 등 고정 px 그림/글자 키우기 */
 @media (min-width:480px){
   .qprompt{font-size:clamp(32px,3.8vw,42px)}
@@ -2338,7 +2352,7 @@ function startGame(g, again) {
   clearInterval(timerIv); bgmStop();
   show('game');
   const scr = $('#game'); scr.classList.remove('fever'); scr.style.setProperty('--g-bg', g.bg || '#fff8ec');
-  scr.style.color = g.dark ? '#fff' : '';
+  scr.style.color = g.dark ? '#fff' : ''; scr.classList.toggle('eng-col', g.isl === 'eng');
   $('#gTitle').textContent = `${g.icon} ${g.name}`;
   $('#gbody').innerHTML = ''; $('#gbody').style.overflow = ''; $('#gbody').style.justifyContent = ''; $('#combo').textContent = ''; $('#gTimer').style.display = 'none';
   $('#gProg').style.display = 'block'; setProg(0, 1);
@@ -3853,6 +3867,457 @@ regGame({
   }
 });
 ORT.forEach((b, bi) => regGame({ id: 'ort' + (bi + 1), isl: 'eng', hidden: true, name: b.t, icon: b.ic, color: '#ffe9c7', desc: b.k, need: 0, parent: 'ortshelf', start() { ortBook(bi); } }));
+
+/* =========================================================
+   영어섬 ②: 파닉스 3종 · 영어로 대답하기 · 그림 단어 · Simon says · 알파벳 기차 · 빙고
+   (궁금증 → 해보기 → 힌트 사다리. 말하기는 기기 안에서 바로 판정, 아빠 판정 ⭕는 옵션)
+   ========================================================= */
+const bagHas = (bag, ...alts) => alts.some(a => bag.has(a));
+const NUMW = { 1: ['one', '1', 'won'], 2: ['two', '2', 'to', 'too'], 3: ['three', '3'], 4: ['four', '4', 'for'], 5: ['five', '5'], 6: ['six', '6'], 7: ['seven', '7'], 8: ['eight', '8', 'ate'], 9: ['nine', '9'], 10: ['ten', '10'], 11: ['eleven', '11'], 12: ['twelve', '12'] };
+const engIntro = (emo, text, btn, next, who = '🦉') => {
+  const my = G; $('#gProg').style.display = 'block'; setProg(0, 1);
+  my.body.innerHTML = mScene(emo, text, who) + `<div class="row"><button class="bigbtn" id="eGo">${btn}</button></div>`;
+  say(text.replace(/<[^>]+>/g, '')); setRepeat(() => say(text.replace(/<[^>]+>/g, '')));
+  $('#eGo', my.body).onclick = () => { SFX.pop(); next(); };
+};
+// 순서대로 과제 실행 → 별 계산
+function engSeq(tasks, opt = {}) {
+  const my = G; let i = 0; const st = { first: 0, total: 0, hints: 0 };
+  const go = () => {
+    if (!my.alive) return;
+    if (i >= tasks.length) {
+      const rate = st.first / Math.max(1, st.total), stars = rate >= .75 && st.hints <= Math.ceil(tasks.length / 2) ? 3 : rate >= .5 ? 2 : 1;
+      finishGame(st.first, st.total, Object.assign({ stars, msg: stars === 3 ? '스스로 생각해서 척척! 멋져요!' : '끝까지 해냈어요! 힌트를 쓰면서 더 잘하게 돼요.' }, opt)); return;
+    }
+    setProg(i, tasks.length);
+    tasks[i](r => { if (r.skip) { i++; go(); return; } st.total++; if (r.first) st.first++; st.hints += r.hints; i++; go(); });
+  };
+  go();
+}
+// 말하기 과제: p={prompt, visual, target(들려줄 영어), ok(bag,text), hints[], say}
+function micAsk(p, done) {
+  window.__mic = p; window.__mq = null;
+  const my = G, body = my.body; let tries = 0, hintsUsed = 0; const hints = (p.hints || []).filter(Boolean);
+  body.innerHTML = `<div class="qprompt">${p.prompt}</div><div class="mvis"></div><div class="mhint-area"></div>
+    <div class="mic-wrap"><button class="mic" id="mic">🎤</button><div class="mic-msg" id="micMsg">${Speech.ok ? '마이크를 누르고 말해요' : '이 기기는 말 알아듣기가 안 돼요. 말하고 나서 ⭕를 눌러요'}</div></div>
+    <div class="row" id="rdBtns"></div><div class="mhint-row"><button class="mhint-b">💡 힌트 <small>0/${hints.length}</small></button></div>`;
+  const vis = $('.mvis', body), ha = $('.mhint-area', body), mic = $('#mic', body), msgEl = $('#micMsg', body), btns = $('#rdBtns', body), hb = $('.mhint-b', body);
+  if (p.visual) typeof p.visual === 'string' ? vis.innerHTML = p.visual : vis.appendChild(p.visual);
+  $$('[data-say]', vis).forEach(b => b.onclick = () => speakEn(b.dataset.say));
+  if (!hints.length) hb.style.display = 'none';
+  const showHint = () => {
+    if (hintsUsed >= hints.length) { toast('힌트를 다 봤어요! 천천히 다시 해 봐요 🙂'); return; }
+    const hn = hints[hintsUsed++]; hb.querySelector('small').textContent = `${hintsUsed}/${hints.length}`;
+    const txt = typeof hn === 'function' ? hn(vis) : hn; if (txt) { ha.innerHTML = `<div class="mhint">💡 ${txt}</div>`; say(txt.replace(/<[^>]+>/g, '')); } SFX.scan();
+  };
+  hb.onclick = showHint;
+  const pass = () => { if (!my.alive) return; const first = tries <= 1; good(null, { silent: true }); SFX.ok(); msgEl.textContent = pick(['잘 말했어요! 👏', '멋진 발음이에요! 🌟', '딩동댕! 🎉']); btns.innerHTML = ''; mic.disabled = true; setTimeout(() => my.alive && done({ first, hints: hintsUsed, ok: true }), 1300); };
+  const skip = () => { mic.disabled = true; speakEn(p.target, { onEnd: () => setTimeout(() => my.alive && done({ first: false, hints: hintsUsed, ok: false }), 400) }); };
+  const hear = () => speakEn(p.target);
+  if (!Speech.ok) {
+    mic.style.display = 'none';
+    btns.innerHTML = `<button class="bigbtn alt" id="hear">🔊 들어보기</button><button class="bigbtn" id="selfOk">⭕ 말했어요</button>`;
+    $('#hear', btns).onclick = hear; $('#selfOk', btns).onclick = pass;
+  } else {
+    let ctl = null;
+    mic.onclick = async () => {
+      if (ctl) { ctl.stop(); return; }
+      SFX.tap(); mic.classList.add('on'); mic.textContent = '⏹'; msgEl.textContent = '듣고 있어요… 다 말하면 ⏹'; btns.innerHTML = '';
+      ctl = Speech.listen({ maxMs: 9000, silenceMs: 1600 });
+      const r = await ctl.done; ctl = null; if (!my.alive) return;
+      mic.classList.remove('on'); mic.textContent = '🎤';
+      if (r.error === 'not-allowed' || r.error === 'service-not-allowed') { msgEl.textContent = '🎙️ 마이크를 허용해 주세요 (주소창 옆 설정)'; return; }
+      tries++;
+      if (p.ok(r.bag, r.text)) { pass(); return; }
+      SFX.no(); G.combo = 0; bad(null, { silent: true });
+      msgEl.textContent = !r.bag.size ? '소리가 안 들렸어요. 조금 더 크게 말해 볼까요?' : '아깝다! 힌트를 보고 한 번 더 말해 봐요';
+      say(msgEl.textContent);
+      if (hintsUsed < hints.length) showHint();
+      if (tries >= 2 && S.set.dadJudge) { btns.append(h(`<button class="bigbtn" id="dadOk" style="font-size:18px">👨 아빠 판정 ⭕</button>`)); $('#dadOk', btns).onclick = pass; }
+      if (tries >= 3) { const b = h(`<button class="bigbtn alt" id="tog">🔊 같이 말하고 넘어가기</button>`); btns.append(b); b.onclick = skip; }
+    };
+  }
+  const sp = p.say || p.prompt.replace(/<[^>]+>/g, ''); say(sp); setRepeat(() => say(sp));
+}
+// 글자 타일로 단어 만들기
+function spellBuilder(word, extra = []) {
+  const el = h(`<div class="spl"><div class="spl-slots"></div><div class="spl-tiles"></div><button class="spl-bs">⌫ 지우기</button></div>`);
+  const letters = shuffle(word.split('').concat(extra)); let val = [], fixed = 0, used = new Set();
+  const slots = $('.spl-slots', el), tiles = $('.spl-tiles', el);
+  const draw = () => {
+    slots.innerHTML = word.split('').map((_, i) => `<span class="spl-s ${val[i] ? 'f' : ''} ${i < fixed ? 'lock' : ''}">${val[i] ? val[i].c : ''}</span>`).join('');
+    $$('.spl-t', tiles).forEach((t, i) => t.classList.toggle('used', used.has(i)));
+  };
+  letters.forEach((c, i) => { const t = h(`<button class="spl-t">${c}</button>`); t.onclick = () => { if (used.has(i) || val.length >= word.length) return; SFX.tap(); used.add(i); val.push({ c, i }); draw(); }; tiles.appendChild(t); });
+  $('.spl-bs', el).onclick = () => { if (val.length > fixed) { const x = val.pop(); used.delete(x.i); SFX.tap(); draw(); } };
+  const api = {
+    el, get value() { return val.map(x => x.c).join(''); },
+    reset() { val = []; used = new Set(); fixed = 0; draw(); },
+    fill(n) { api.reset(); const w = word.split(''); for (let k = 0; k < n; k++) { const i = letters.findIndex((c, j) => c === w[k] && !used.has(j)); used.add(i); val.push({ c: w[k], i }); } fixed = n; draw(); },
+  };
+  draw(); return api;
+}
+const emoBig = (e, sub = '') => `<div class="ebig">${e}</div>${sub ? `<div class="esub">${sub}</div>` : ''}`;
+const spkBtn = (w, rate) => `<button class="speak" data-say="${w}">🔊</button>`;
+const letterHL = (w, hl) => w.replace(new RegExp(hl, 'i'), m => `<b class="hl">${m}</b>`);
+
+/* ---------- 파닉스 공통: 짧은 모음 · 이중모음 ---------- */
+const PH_SHORT = [
+  { k: 'a', label: 'a 소리', key: '🍎 apple', items: [['cat', '🐱'], ['hat', '🎩'], ['bat', '🦇'], ['map', '🗺️'], ['bag', '👜'], ['cap', '🧢']], disc: ['cat', 'hat', 'bat'], opts: ['a', 'e', 'i', 'o', 'u'], vow: 'a', say: '애' },
+  { k: 'e', label: 'e 소리', key: '🥚 egg', items: [['bed', '🛏️'], ['pen', '🖊️'], ['hen', '🐔'], ['net', '🥅'], ['leg', '🦵'], ['jet', '✈️']], disc: ['bed', 'pen', 'hen'], opts: ['a', 'e', 'i', 'o', 'u'], vow: 'e', say: '에' },
+  { k: 'i', label: 'i 소리', key: '🖋️ ink', items: [['pig', '🐷'], ['six', '6️⃣'], ['lip', '👄'], ['pin', '📌'], ['zip', '🤐'], ['bin', '🗑️']], disc: ['pig', 'six', 'lip'], opts: ['a', 'e', 'i', 'o', 'u'], vow: 'i', say: '이' },
+  { k: 'o', label: 'o 소리', key: '🐙 octopus', items: [['dog', '🐶'], ['pot', '🍲'], ['box', '📦'], ['fox', '🦊'], ['sock', '🧦'], ['mop', '🧹']], disc: ['dog', 'pot', 'box'], opts: ['a', 'e', 'i', 'o', 'u'], vow: 'o', say: '아' },
+  { k: 'u', label: 'u 소리', key: '☂️ umbrella', items: [['bus', '🚌'], ['cup', '🥤'], ['sun', '☀️'], ['bug', '🐛'], ['nut', '🥜'], ['tub', '🛁']], disc: ['bus', 'cup', 'sun'], opts: ['a', 'e', 'i', 'o', 'u'], vow: 'u', say: '어' },
+];
+const PH_TEAM = [
+  { k: 'ai', label: 'ai · ay', key: '🌧️ rain · 📅 day', items: [['rain', '🌧️'], ['train', '🚂'], ['snail', '🐌'], ['day', '📅'], ['play', '🛝']], disc: ['rain', 'train', 'snail'], opts: ['ai', 'ee', 'oa', 'ou'], vow: 'ai|ay', say: '에이' },
+  { k: 'ee', label: 'ee · ea', key: '🌳 tree · 🌊 sea', items: [['tree', '🌳'], ['bee', '🐝'], ['sheep', '🐑'], ['feet', '🦶'], ['sea', '🌊'], ['tea', '🍵']], disc: ['tree', 'bee', 'sheep'], opts: ['ai', 'ee', 'oa', 'ou'], vow: 'ee|ea', say: '이~' },
+  { k: 'oa', label: 'oa · ow(snow)', key: '⛵ boat · ❄️ snow', items: [['boat', '⛵'], ['coat', '🧥'], ['goat', '🐐'], ['road', '🛣️'], ['snow', '❄️']], disc: ['boat', 'coat', 'goat'], opts: ['ai', 'ee', 'oa', 'ou'], vow: 'oa|ow', say: '오우' },
+  { k: 'oo', label: 'oo (moon)', key: '🌙 moon · 🥄 spoon', items: [['moon', '🌙'], ['spoon', '🥄'], ['zoo', '🦒'], ['boot', '🥾'], ['pool', '🏊']], disc: ['moon', 'spoon', 'zoo'], opts: ['oo', 'ee', 'oa', 'ou'], vow: 'oo', say: '우~' },
+  { k: 'ou', label: 'ou · ow(cow)', key: '🏠 house · 🐮 cow', items: [['house', '🏠'], ['mouse', '🐭'], ['cloud', '☁️'], ['cow', '🐮'], ['owl', '🦉'], ['crown', '👑']], disc: ['house', 'mouse', 'cloud'], opts: ['ai', 'ee', 'oi', 'ou'], vow: 'ou|ow', say: '아우' },
+  { k: 'oi', label: 'oi · oy', key: '🪙 coin · 🧸 toy', items: [['coin', '🪙'], ['oil', '🛢️'], ['boy', '👦'], ['toy', '🧸']], disc: ['coin', 'oil', 'boy'], opts: ['ai', 'ee', 'oi', 'ou'], vow: 'oi|oy', say: '오이' },
+];
+function phonicsStage(set, st) {
+  const my = G, pool = set.flatMap(s => s.k === st.k ? [] : s.items), tasks = [];
+  const speakSlow = w => speakEn(w, { rate: .55 });
+  // 1) 궁금해요: 같은 소리 찾기
+  tasks.push(done => {
+    const [w1, w2, w3] = st.disc;
+    const em = w => (st.items.find(x => x[0] === w) || [w, ''])[1];
+    mAsk({
+      prompt: `🎧 세 단어를 들어 봐요!<br><small>가운데에서 똑같이 들리는 소리를 내는 글자는?</small>`,
+      say: '세 단어를 잘 들어 봐요. 똑같이 들리는 소리를 내는 글자는 뭘까요?',
+      visual: `<div class="ph3">${[w1, w2, w3].map(w => `<button class="ph3c" data-say="${w}"><span>${em(w)}</span><b>${w}</b></button>`).join('')}</div><button class="speak wide" data-say="${w1}, ${w2}, ${w3}">🔊 모두 듣기</button>`,
+      kind: 'choice', choices: st.opts, answer: st.opts.find(o => st.vow.split('|').includes(o)) || st.vow.split('|')[0], label: o => `<span class="en-big">${o}</span>`,
+      hints: [() => { speakEn(`${w1}, ${w2}, ${w3}`, { rate: .5 }); return '천천히 다시 들려줄게요. 다른 소리 말고, 똑같은 소리를 찾아봐요.'; }, () => `글자를 눈으로 비교해 봐요: <b>${[w1, w2, w3].map(w => letterHL(w, st.vow)).join(' · ')}</b>`, `세 단어에 똑같이 들어 있는 글자가 있어요. 파란 글자를 찾아봐요!`],
+      wrong: v => `<b>${v}</b>? 세 단어에 정말 다 들어 있는지 확인해 봐요!`,
+    }, r => done(r));
+    $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say, { rate: b.dataset.say.includes(',') ? .6 : .8 }));
+    setTimeout(() => speakEn(`${w1}, ${w2}, ${w3}`, { rate: .6 }), 700);
+  });
+  // 키워드 소개
+  tasks.push(done => {
+    my.body.innerHTML = mScene('💡', `그래, <b>${st.vow.split('|').join(' / ')}</b>! 이 소리는 <b>${st.key}</b> 처럼 소리 나요. 이름은 '${st.say}' 소리! 이제 귀로 찾아볼까?`, '🦉') + `<div class="row"><button class="bigbtn" id="eGo">좋아요! 🎧</button></div>`;
+    say(`그래! 이 소리는 ${st.say} 소리예요. 이제 귀로 찾아볼까요?`); $('#eGo', my.body).onclick = () => { SFX.pop(); done({ skip: true }); };
+  });
+  // 2) 듣고 그림 고르기 ×3
+  shuffle(st.items.slice()).slice(0, 3).forEach(([w, e]) => tasks.push(done => {
+    const others = shuffle(pool.slice()).slice(0, 3);
+    mAsk({
+      prompt: '🎧 잘 듣고 그림을 골라요!', say: '잘 듣고 맞는 그림을 골라요!',
+      visual: `<button class="speak" data-say="${w}">🔊</button>`, kind: 'choice', choices: [w, ...others.map(x => x[0])], answer: w,
+      label: o => `<span class="en-pic">${([...st.items, ...pool].find(x => x[0] === o) || [0, '❓'])[1]}</span>`,
+      hints: [() => { speakSlow(w); return '천천히 한 번 더! 가운데 소리에 귀를 기울여요.'; }, () => `가운데 소리는 <b>${st.say}</b> 소리! 그림 이름을 말해 보고 같은지 비교해요.`, () => `글자로 보면 <b>${letterHL(w, st.vow)}</b>! 이 글자가 들어간 그림은?`],
+      onRight: () => setTimeout(() => speakEn(w), 300),
+    }, done);
+    $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say)); setTimeout(() => speakEn(w), 600);
+  }));
+  // 3) 소리 블록 만들기 ×2
+  shuffle(st.items.slice()).slice(0, 2).forEach(([w, e]) => tasks.push(done => {
+    let sb = null;
+    mAsk({
+      prompt: '🧱 소리 블록을 이어서 단어를 만들어요!', say: '그림을 보고 글자 블록을 순서대로 눌러서 단어를 만들어요.',
+      visual: (() => { const v = h(`<div>${emoBig(e)}<button class="speak" data-say="${w}">🔊</button></div>`); sb = spellBuilder(w, []); v.appendChild(sb.el); $$('[data-say]', v).forEach(b => b.onclick = () => speakEn(b.dataset.say)); return v; })(),
+      kind: 'check', checkLabel: '완성! ✔', check: () => sb.value === w,
+      hints: [() => { speakSlow(w); return '소리를 들으면서 첫 글자를 찾아봐요.'; }, () => { sb.fill(1); return '첫 글자를 놓아 줬어요. 다음 소리는?'; }, () => { sb.fill(Math.min(w.length - 1, 2)); return '거의 다 왔어요! 마지막 소리만 찾아봐요.'; }],
+      wrong: () => { sb.reset(); return '소리 순서대로 다시! 처음 소리부터 한 칸씩 채워 봐요.'; },
+      onRight: () => setTimeout(() => speakEn(w), 300),
+    }, done);
+  }));
+  // 4) 읽어 보기 (말하기) ×2
+  shuffle(st.items.slice()).slice(0, 2).forEach(([w, e]) => tasks.push(done => micAsk({
+    prompt: '🗣️ 이 단어를 소리 내어 읽어 봐요!', say: '단어를 소리 내어 읽어 봐요!', target: w,
+    visual: `${emoBig(e)}<div class="en-word">${w}</div><button class="speak wide" data-say="${w}">🔊 들어보기</button>`,
+    ok: bag => wordHit(w, bag),
+    hints: [() => { speakSlow(w); return '먼저 들어 보고 따라 해 봐요.'; }, () => `소리를 하나씩 이어 봐요: <b>${w.split('').join(' · ')}</b>`],
+  }, done)));
+  return tasks;
+}
+function phonicsGame(id, name, icon, desc, need, set, kind) {
+  regGame({
+    id, isl: 'eng', name, icon, color: '#e8e0ff', desc, need,
+    start() {
+      levelPick('어떤 소리를 탐험할까?', set.map(s => ({ n: s.label, d: s.key })), i => {
+        const st = set[i];
+        const run = () => engSeq(kind === 'magic' ? magicStage(st) : phonicsStage(set, st), { title: `🎧 ${st.label} 탐험 끝!` });
+        run();
+      });
+    }
+  });
+}
+
+/* ---------- 파닉스 ② 마법의 e ---------- */
+const PH_MAGIC = [
+  { k: 'a', label: 'a_e (에이)', key: '🦸 cap → cape', pair: ['cap', 'cape'], items: [['cape', '🦸', 'cap'], ['tape', '📼', 'tap'], ['cane', '🦯', 'can'], ['plane', '✈️', 'plan']], say: '에이' },
+  { k: 'i', label: 'i_e (아이)', key: '🪁 kit → kite', pair: ['kit', 'kite'], items: [['kite', '🪁', 'kit'], ['pine', '🌲', 'pin'], ['bite', '🦷', 'bit'], ['hide', '🙈', 'hid']], say: '아이' },
+  { k: 'o', label: 'o_e (오우)', key: '📝 not → note', pair: ['not', 'note'], items: [['note', '📝', 'not'], ['hope', '🙏', 'hop'], ['robe', '🥋', 'rob'], ['rode', '🏇', 'rod']], say: '오우' },
+  { k: 'u', label: 'u_e (유)', key: '🧊 cub → cube', pair: ['cub', 'cube'], items: [['cube', '🧊', 'cub'], ['tube', '🧪', 'tub'], ['cute', '🥰', 'cut'], ['mute', '🔇', 'mut']].slice(0, 3), say: '유' },
+];
+function magicStage(st) {
+  const my = G, tasks = [], [sw, lw] = st.pair;
+  // 1) 마법의 e 실험
+  tasks.push(done => {
+    const v = h(`<div class="mg"><div class="mg-w" id="mgW">${sw}</div><button class="bigbtn" id="mgB">✨ 끝에 e 붙이기</button><button class="speak" id="mgS">🔊</button></div>`);
+    let on = false; const ww = $('#mgW', v);
+    mAsk({
+      prompt: `✨ 마법의 e가 나타났어요!<br><small>e를 붙이면 소리가 어떻게 될까? 직접 해 봐요</small>`, say: '끝에 e를 붙이고 소리를 들어 봐요. 어떻게 달라졌나요?',
+      visual: v, kind: 'choice', choices: ['소리가 그대로예요', `모음이 자기 이름 소리(${st.say})로 길어졌어요`, 'e가 소리를 내서 끝에 "에" 소리가 나요'], answer: `모음이 자기 이름 소리(${st.say})로 길어졌어요`,
+      hints: [() => { speakEn(`${sw}, ${lw}`, { rate: .55 }); return `${sw} 와 ${lw} 를 천천히 비교해서 들어 봐요.`; }, `끝의 e는 소리가 안 나요. 대신 앞의 모음에게 마법을 걸어요!`, `가운데 모음이 '${st.say}'처럼 자기 이름을 불러요.`],
+      wrong: () => '다시 들어 보세요! 끝의 e 소리가 따로 들리나요, 모음 소리가 변했나요?',
+    }, r => { done(r); });
+    const toggle = () => { SFX.unlock(); on = !on; ww.innerHTML = on ? `${sw}<b class="mg-e">e</b>` : sw; $('#mgB', v).textContent = on ? '↩️ e 떼기' : '✨ 끝에 e 붙이기'; speakEn(on ? lw : sw, { rate: .6 }); };
+    $('#mgB', v).onclick = toggle; $('#mgS', v).onclick = () => speakEn(on ? lw : sw, { rate: .6 });
+  });
+  // 2) 짝꿍 단어 듣고 고르기 ×3
+  shuffle(st.items.slice()).forEach(([w, e, s]) => tasks.push(done => {
+    const heardLong = Math.random() < .6, target = heardLong ? w : s;
+    mAsk({
+      prompt: '🎧 어떤 단어가 들렸나요?', say: '잘 듣고 들린 단어를 골라요!', visual: `<button class="speak" data-say="${target}">🔊</button>`,
+      kind: 'choice', choices: [w, s], answer: target, label: o => `<span class="en-big">${o}</span>`,
+      hints: [() => { speakEn(target, { rate: .5 }); return '천천히 한 번 더! 모음이 짧게 나나요, 길게 나나요?'; }, `끝에 e가 있는 단어는 모음이 이름 소리처럼 길게 나요.`, () => `${w}: 길게 (${st.say}) / ${s}: 짧게. 들린 소리는?`],
+      onRight: () => setTimeout(() => speakEn(target), 300),
+    }, done);
+    $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say)); setTimeout(() => speakEn(target, { rate: .7 }), 600);
+  }));
+  // 3) 만들기 + 읽기
+  const [w, e] = shuffle(st.items.slice())[0];
+  tasks.push(done => {
+    let sb = null;
+    mAsk({
+      prompt: '🧱 마법의 e 단어 만들기!', say: '그림을 보고 글자 블록으로 단어를 만들어요. 끝에 마법의 e를 잊지 말아요!',
+      visual: (() => { const v = h(`<div>${emoBig(e)}<button class="speak" data-say="${w}">🔊</button></div>`); sb = spellBuilder(w, []); v.appendChild(sb.el); $$('[data-say]', v).forEach(b => b.onclick = () => speakEn(b.dataset.say)); return v; })(),
+      kind: 'check', checkLabel: '완성! ✔', check: () => sb.value === w,
+      hints: [() => { speakEn(w, { rate: .55 }); return '모음이 길게 소리 나면 끝에 마법의 e가 필요해요.'; }, () => { sb.fill(1); return '첫 글자를 놓아 줬어요.'; }, () => { sb.fill(w.length - 1); return '마지막은 뭘까요? 소리 안 나는 마법 글자!'; }],
+      wrong: () => { sb.reset(); return '소리 순서대로, 그리고 끝에 마법의 e!'; }, onRight: () => setTimeout(() => speakEn(w), 300),
+    }, done);
+  });
+  [st.items[1] || st.items[0], st.items[0]].forEach(([w2, e2]) => tasks.push(done => micAsk({
+    prompt: '🗣️ 마법의 e 단어를 읽어 봐요!', say: '단어를 소리 내어 읽어 봐요!', target: w2,
+    visual: `${emoBig(e2)}<div class="en-word">${w2.slice(0, -1)}<b class="mg-e">e</b></div><button class="speak wide" data-say="${w2}">🔊 들어보기</button>`,
+    ok: bag => wordHit(w2, bag), hints: [() => { speakEn(w2, { rate: .55 }); return '모음이 자기 이름을 부르며 길게 읽어요.'; }, `마지막 e는 소리를 내지 않아요. 모음을 길게!`],
+  }, done)));
+  return tasks;
+}
+phonicsGame('ph1', '소리 탐험 ① 짧은 모음', '🅰️', 'a e i o u · 소리 블록과 말하기', 3, PH_SHORT, 'plain');
+phonicsGame('ph2', '소리 탐험 ② 마법의 e', '✨', '끝에 e가 붙으면 소리가 변해요', 10, PH_MAGIC, 'magic');
+phonicsGame('ph3', '소리 탐험 ③ 이중모음', '👯', 'ai ee oa oo ou oi 소리 짝꿍', 16, PH_TEAM, 'plain');
+
+/* ---------- 영어로 대답하기 ---------- */
+const COLORW = { red: '🔴', blue: '🔵', green: '🟢', yellow: '🟡', purple: '🟣', orange: '🟠', black: '⚫', white: '⚪', brown: '🟤' };
+const CONVO = [
+  { q: "What's your name?", ko: '이름이 뭐예요?', ans: ['My name is ___.', "I'm ___."], card: ['My name is Rohee.'], ok: bag => bagHas(bag, 'name', "i'm", 'im', 'my'), frame: 'My name is ___.', hintv: '🙋' },
+  { q: 'How are you?', ko: '기분이 어때요?', ans: ["I'm fine, thank you."], card: ["I'm fine, thank you."], ok: bag => bagHas(bag, 'fine', 'good', 'great', 'okay', 'ok', 'happy', 'well', 'thanks', 'thank', 'tired', 'sleepy', 'hungry', 'sad'), frame: "I'm ___. Thank you.", hintv: '😊' },
+  { q: 'How old are you?', ko: '몇 살이에요?', ans: ["I'm seven."], card: ["I'm seven years old."], ok: bag => [4, 5, 6, 7, 8, 9, 10, 11, 12].some(n => bagHas(bag, ...NUMW[n])) || bagHas(bag, 'years', 'old'), frame: "I'm ___ years old.", hintv: '🎂' },
+  { q: "What's this?", ko: '이건 뭐예요?', gen() { const it = pick([['dog', '🐶'], ['cat', '🐱'], ['apple', '🍎'], ['book', '📖'], ['bird', '🐦'], ['ball', '⚽'], ['banana', '🍌'], ['bag', '🎒']]); return { vis: emoBig(it[1]), card: [`It's a ${it[0]}.`], ok: bag => wordHit(it[0], bag), frame: "It's a ___.", w: it[0] }; }, hintv: '❓' },
+  { q: 'Can you swim?', ko: '수영할 수 있어요?', gen() { const v = pick([['swim', '🏊'], ['fly', '🕊️'], ['run', '🏃'], ['jump', '🦘'], ['sing', '🎤'], ['dance', '💃']]); return { q: `Can you ${v[0]}?`, vis: emoBig(v[1]), card: ['Yes, I can.', "No, I can't."], ok: bag => bagHas(bag, 'yes', 'no', 'yeah', 'can', "can't", 'cant', 'cannot'), frame: "Yes, I ___. / No, I ___.", yn: true }; } },
+  { q: 'Do you like bananas?', ko: '바나나를 좋아해요?', gen() { const v = pick([['bananas', '🍌'], ['pizza', '🍕'], ['cats', '🐱'], ['milk', '🥛'], ['apples', '🍎'], ['dogs', '🐶']]); return { q: `Do you like ${v[0]}?`, vis: emoBig(v[1]), card: ['Yes, I do.', "No, I don't."], ok: bag => bagHas(bag, 'yes', 'no', 'yeah', 'do', "don't", 'dont'), frame: "Yes, I ___. / No, I ___.", yn: true }; } },
+  { q: 'How many apples?', ko: '사과가 몇 개예요?', gen() { const n = rand(2, 9); return { vis: `<div class="ebig" style="font-size:44px;line-height:1.2">${'🍎'.repeat(n)}</div>`, card: [`${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n]}.`], ok: bag => bagHas(bag, ...NUMW[n]), frame: 'There are ___ apples. / ___.', hintv: '🔢', n }; } },
+  { q: 'What color is it?', ko: '무슨 색이에요?', gen() { const c = pick(Object.keys(COLORW)); return { vis: `<div class="ebig">${COLORW[c]}</div>`, card: [`It's ${c}.`], ok: bag => bagHas(bag, c) || (c === 'purple' && bagHas(bag, 'violet')), frame: "It's ___.", w: c }; } },
+  { q: 'What time is it?', ko: '몇 시예요?', gen() { const hh = rand(1, 12); return { vis: clockSVG(hh, 0), card: [`It's ${hh} o'clock.`], ok: bag => bagHas(bag, ...NUMW[hh]) || bagHas(bag, "o'clock", 'oclock'), frame: "It's ___ o'clock.", n: hh }; } },
+  { q: "What's your favorite animal?", ko: '좋아하는 동물은?', ans: ['I like ___.'], card: ['I like rabbits.'], ok: bag => bagHas(bag, 'like', 'love', 'dog', 'cat', 'rabbit', 'tiger', 'lion', 'bear', 'monkey', 'elephant', 'bird', 'fish', 'panda', 'dolphin', 'giraffe', 'dogs', 'cats', 'rabbits') || bag.size >= 2, frame: 'I like ___.', hintv: '🐾' },
+];
+regGame({
+  id: 'convo', isl: 'eng', name: '영어로 대답하기', icon: '💬', color: '#d9f5ff', desc: '영어로 물으면 영어로 대답해요', need: 6,
+  start() {
+    const my = G; const list = shuffle(CONVO.slice()).slice(0, 6);
+    engIntro('🧑‍🏫', '영어 친구가 인사하러 왔어요! 영어로 물어보면 <b>내 생각을 영어로 대답</b>해 볼까? 틀려도 괜찮아요. 힌트가 도와줄 거예요.', '시작해요! 🎤', () => {
+      const tasks = [];
+      list.forEach(c0 => {
+        const c = c0.gen ? Object.assign({ q: c0.q }, c0.gen()) : c0;
+        const cards = c.card.slice(); const distract = shuffle(CONVO.filter(x => !x.gen && x !== c0).map(x => x.card[0])).slice(0, 2);
+        // ① 듣고 알맞은 대답 고르기
+        tasks.push(done => {
+          const vis = (c.vis ? c.vis : emoBig(c0.hintv || '💬')) + `<button class="speak wide" data-say="${c.q}">🔊 다시 듣기</button><div class="esub">${c.q}</div>`;
+          mAsk({
+            prompt: '🎧 영어 친구가 물어봐요! 알맞은 대답은?', say: '영어 친구의 질문을 듣고 알맞은 대답을 골라요.', visual: vis, kind: 'choice',
+            choices: [...cards, ...distract], check: v => cards.includes(v), label: o => `<span class="en-ans">${o}</span>`,
+            hints: [() => { speakEn(c.q, { rate: .6 }); return `질문을 천천히 다시 들어 봐요. (${c0.ko || ''})`; }, `질문 첫 단어를 잘 들어 봐요: <b>${c.q.split(' ')[0]}</b>`, `그림과 질문에 맞는 대답을 골라요.`],
+            onRight: () => { },
+          }, r => done(r));
+          $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say)); setTimeout(() => speakEn(c.q, { rate: .75 }), 600);
+        });
+        // ② 직접 말하기
+        tasks.push(done => micAsk({
+          prompt: '🗣️ 이번엔 내가 영어로 대답해 봐요!', say: '이번에는 마이크를 누르고 영어로 대답해 봐요!', target: c.card[0],
+          visual: (c.vis ? c.vis : emoBig(c0.hintv || '💬')) + `<button class="speak wide" data-say="${c.q}">🔊 ${c.q}</button>`,
+          ok: (bag, text) => c.ok(bag, text),
+          hints: [() => { speakEn(c.q, { rate: .6 }); return '질문을 다시 들어 봐요.'; }, `이렇게 시작해 봐요: <b>${c.frame}</b>`, () => { speakEn(c.card[0], { rate: .7 }); return `이렇게 말하면 돼요: <b>${c.card[0]}</b> 따라 해 봐요!`; }],
+        }, done));
+      });
+      engSeq(tasks, { title: '💬 영어 대화 끝!' });
+    });
+  }
+});
+
+/* ---------- 그림 보고 단어 ---------- */
+const PICW = [
+  { n: '🍎 과일', w: [['apple', '🍎'], ['banana', '🍌'], ['grape', '🍇'], ['orange', '🍊'], ['melon', '🍈'], ['peach', '🍑'], ['lemon', '🍋'], ['cherry', '🍒'], ['watermelon', '🍉'], ['strawberry', '🍓']] },
+  { n: '🐶 동물', w: [['dog', '🐶'], ['cat', '🐱'], ['bird', '🐦'], ['fish', '🐟'], ['rabbit', '🐰'], ['tiger', '🐯'], ['lion', '🦁'], ['monkey', '🐵'], ['elephant', '🐘'], ['bear', '🐻']] },
+  { n: '🌈 색깔', w: Object.entries(COLORW) },
+  { n: '🔢 숫자', w: [['one', '1️⃣'], ['two', '2️⃣'], ['three', '3️⃣'], ['four', '4️⃣'], ['five', '5️⃣'], ['six', '6️⃣'], ['seven', '7️⃣'], ['eight', '8️⃣'], ['nine', '9️⃣'], ['ten', '🔟']] },
+  { n: '👀 몸', w: [['eye', '👁️'], ['ear', '👂'], ['nose', '👃'], ['mouth', '👄'], ['hand', '✋'], ['foot', '🦶'], ['leg', '🦵'], ['tooth', '🦷']] },
+  { n: '🎒 학교', w: [['book', '📖'], ['pencil', '✏️'], ['bag', '🎒'], ['ruler', '📏'], ['scissors', '✂️'], ['clock', '⏰'], ['brush', '🖌️'], ['paper', '📄']] },
+  { n: '👨‍👩‍👧 가족', w: [['dad', '👨'], ['mom', '👩'], ['brother', '👦'], ['sister', '👧'], ['baby', '👶'], ['grandpa', '👴'], ['grandma', '👵']] },
+  { n: '☀️ 날씨', w: [['sunny', '☀️'], ['rainy', '🌧️'], ['cloudy', '☁️'], ['snowy', '❄️'], ['windy', '💨'], ['stormy', '⛈️']] },
+  { n: '🍕 음식', w: [['pizza', '🍕'], ['hamburger', '🍔'], ['bread', '🍞'], ['egg', '🥚'], ['rice', '🍚'], ['cake', '🎂'], ['cookie', '🍪'], ['milk', '🥛'], ['chicken', '🍗'], ['juice', '🧃']] },
+];
+regGame({
+  id: 'picword', isl: 'eng', name: '그림 보고 영어 단어', icon: '🖼️', color: '#fff0c9', desc: '그림 → 단어 고르기 · 철자 만들기 · 말하기', need: 4,
+  start() {
+    levelPick('어떤 그림 단어를 맞혀 볼까?', PICW.map(t => ({ n: t.n, d: `${t.w.length}단어` })), ti => {
+      const T = PICW[ti], my = G, ws = shuffle(T.w.slice()), tasks = [];
+      const six = ws.slice(0, 6);
+      six.slice(0, 4).forEach(([w, e]) => tasks.push(done => {
+        const opts = shuffle(T.w.filter(x => x[0] !== w)).slice(0, 3).map(x => x[0]);
+        mAsk({
+          prompt: '🖼️ 이 그림은 영어로 뭘까요?', say: '이 그림은 영어로 뭘까요? 알맞은 단어를 골라요.', visual: `${emoBig(e)}<button class="speak" data-say="${w}">🔊</button>`,
+          kind: 'choice', choices: [w, ...opts], answer: w, label: o => `<span class="en-big" style="font-size:.8em">${o}</span>`,
+          hints: [() => { speakEn(w, { rate: .6 }); return '소리를 들어 봐요! 어떤 단어와 같은 소리일까?'; }, `첫 글자는 <b>${w[0].toUpperCase()}</b>예요.`, `글자 수는 <b>${w.length}</b>개예요.`],
+          onRight: () => setTimeout(() => speakEn(w), 300),
+        }, done);
+        $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say));
+      }));
+      six.slice(0, 3).forEach(([w, e]) => tasks.push(done => {
+        let sb = null;
+        mAsk({
+          prompt: '🔤 철자를 순서대로 눌러 단어를 만들어요!', say: '그림을 보고 글자를 순서대로 눌러 단어를 만들어요.',
+          visual: (() => { const v = h(`<div>${emoBig(e)}<button class="speak" data-say="${w}">🔊</button></div>`); sb = spellBuilder(w, []); v.appendChild(sb.el); $$('[data-say]', v).forEach(b => b.onclick = () => speakEn(b.dataset.say)); return v; })(),
+          kind: 'check', checkLabel: '완성! ✔', check: () => sb.value === w,
+          hints: [() => { speakEn(w, { rate: .5 }); return '소리를 천천히 들으며 첫 글자부터!'; }, () => { sb.fill(1); return '첫 글자를 놓아 줬어요.'; }, () => { sb.fill(Math.max(1, Math.ceil(w.length / 2))); return '절반을 놓아 줬어요. 나머지는 소리로 찾아봐요!'; }],
+          wrong: () => { sb.reset(); return '소리 순서를 생각하며 다시 해 봐요.'; }, onRight: () => setTimeout(() => speakEn(w), 300),
+        }, done);
+      }));
+      six.slice(4, 6).forEach(([w, e]) => tasks.push(done => micAsk({
+        prompt: '🗣️ 이 그림을 영어로 말해 봐요!', say: '이 그림을 영어로 말해 봐요!', target: w,
+        visual: `${emoBig(e)}<div class="en-word" style="visibility:hidden">${w}</div><button class="speak wide" data-say="${w}">🔊 정답 들어보기</button>`,
+        ok: bag => wordHit(w, bag), hints: [`첫 글자는 <b>${w[0].toUpperCase()}</b>예요.`, () => { speakEn(w, { rate: .6 }); return `이렇게 들려요! 따라 해 봐요: <b>${w}</b>`; }],
+      }, done)));
+      engSeq(tasks, { title: `🖼️ ${T.n} 단어 끝!` });
+    });
+  }
+});
+
+/* ---------- Simon says ---------- */
+const SIMON = [['Stand up', '🧍'], ['Sit down', '🪑'], ['Jump', '🦘'], ['Clap your hands', '👏'], ['Touch your nose', '👃'], ['Raise your hand', '🙋'], ['Turn around', '🔄'], ['Open your mouth', '😮'], ['Touch your head', '🙆'], ['Wave your hand', '👋']];
+regGame({
+  id: 'simon', isl: 'eng', name: 'Simon says!', icon: '🙋', color: '#ffe2e2', desc: '"Simon says"라고 했을 때만 따라 해요', need: 8,
+  start() {
+    const my = G;
+    engIntro('🎩', '나는 <b>Simon</b>이야! 내가 "<b>Simon says</b>…" 하고 말하면 그 동작을 눌러요. 그런데 "Simon says"가 없으면…? 🤫 어떻게 해야 할까?', '들어 볼래요! 👂', () => {
+      const rounds = shuffle(SIMON.slice()).slice(0, 8).map((a, i) => ({ a, says: i % 3 !== 2 })); const rs = shuffle(rounds), tasks = [];
+      rs.forEach((r, k) => tasks.push(done => {
+        const sentence = r.says ? `Simon says, ${r.a[0].toLowerCase()}!` : `${r.a[0]}!`;
+        const pickIcons = shuffle([r.a, ...shuffle(SIMON.filter(x => x !== r.a)).slice(0, 4)]);
+        mAsk({
+          prompt: `🎧 Simon이 뭐라고 했을까? <small>${k + 1}/${rs.length}</small>`, say: '잘 듣고 동작을 골라요. Simon says가 없으면 쉿 버튼!',
+          visual: `<button class="speak wide" data-say="${sentence}">🔊 다시 듣기</button>`, kind: 'choice', choices: [...pickIcons.map(x => x[0]), 'stay'],
+          answer: r.says ? r.a[0] : 'stay',
+          label: o => o === 'stay' ? `<span class="en-ans">🤫 Simon says가 없었어요</span>` : `<span class="en-pic">${(SIMON.find(x => x[0] === o) || [0, ''])[1]}</span><small style="display:block;font-size:.5em">${o}</small>`,
+          hints: [() => { speakEn(sentence, { rate: .5 }); return '천천히 다시 들려줄게요. 맨 앞 말을 잘 들어요!'; }, () => `처음 두 단어가 <b>Simon says</b> 였나요? 아니었나요?`, () => r.says ? 'Simon says가 있었어요! 어떤 동작이었죠?' : 'Simon says가 없었어요. 따라 하면 안 돼요!'],
+          wrong: v => v === 'stay' ? 'Simon says가 있었는지 다시 들어 봐요!' : (r.says ? null : 'Simon says가 없으면 따라 하지 않아요! 🤫'),
+          onRight: () => { if (r.says) toast('몸으로도 따라 해 봐요! 💪'); },
+        }, done);
+        $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say)); setTimeout(() => speakEn(sentence, { rate: .78 }), 700);
+      }));
+      engSeq(tasks, { title: '🙋 Simon says 끝!' });
+    });
+  }
+});
+
+/* ---------- 알파벳 기차 ---------- */
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ABC_WORD = { A: ['apple', '🍎'], B: ['ball', '⚽'], C: ['cat', '🐱'], D: ['dog', '🐶'], E: ['egg', '🥚'], F: ['fish', '🐟'], G: ['grape', '🍇'], H: ['hat', '🎩'], I: ['ice cream', '🍦'], J: ['juice', '🧃'], K: ['kite', '🪁'], L: ['lion', '🦁'], M: ['moon', '🌙'], N: ['nose', '👃'], O: ['orange', '🍊'], P: ['pig', '🐷'], Q: ['queen', '👸'], R: ['rabbit', '🐰'], S: ['sun', '☀️'], T: ['tree', '🌳'], U: ['umbrella', '☂️'], V: ['van', '🚐'], W: ['watch', '⌚'], Y: ['yo-yo', '🪀'], Z: ['zebra', '🦓'] };
+const trainHTML = (letters, gap) => `<div class="train"><span class="tloco">🚂</span>${letters.map((c, i) => `<span class="tcar ${i === gap ? 'gap' : ''}">${i === gap ? '?' : c}</span>`).join('')}</div>`;
+regGame({
+  id: 'train', isl: 'eng', name: '알파벳 기차', icon: '🚂', color: '#ffeacf', desc: '빠진 칸 찾기 · 대문자↔소문자 · 첫 글자', need: 12,
+  start() {
+    levelPick('어느 구간을 달릴까?', [{ n: '🚂 A ~ I', d: '출발역' }, { n: '🚃 J ~ R', d: '중간역' }, { n: '🚄 S ~ Z', d: '종착역' }], si => {
+      const rng = [[0, 9], [9, 18], [18, 26]][si], my = G;
+      const L = ALPHA.slice(rng[0], rng[1]).split('');
+      engIntro('🚂', '알파벳 기차가 출발하려는데… 어, 칸이 사라졌어요! 😮 <b>ABC 노래</b>를 떠올리며 빠진 칸을 찾아 줄까요?', '기차를 고쳐요! 🔧', () => {
+        const tasks = [];
+        shuffle(L.slice(1, -1)).slice(0, 3).forEach(c => tasks.push(done => {
+          const i = ALPHA.indexOf(c), seg = ALPHA.slice(Math.max(0, i - 2), Math.min(26, i + 3)).split(''), gap = seg.indexOf(c);
+          const opts = [c, ...shuffle(ALPHA.split('').filter(x => x !== c && Math.abs(ALPHA.indexOf(x) - i) <= 4)).slice(0, 3)];
+          mAsk({
+            prompt: '🚂 빠진 칸은 어떤 글자일까?', say: '기차에서 빠진 칸은 어떤 글자일까요?', visual: trainHTML(seg, gap) + `<button class="speak wide" data-say="${seg.slice(0, gap).join(', ')}">🔊 ABC 들어보기</button>`,
+            kind: 'choice', choices: opts, answer: c, label: o => `<span class="en-big">${o}</span>`,
+            hints: [() => { speakEn(seg.slice(0, gap).join(', '), { rate: .6 }); return '앞 글자들을 노래하듯 읽어 봐요. 다음은?'; }, `뒤에 있는 글자는 <b>${seg[gap + 1] || ''}</b>예요. 그 바로 앞!`, `${seg[gap - 1] || ''} 다음 글자예요.`],
+            onRight: () => setTimeout(() => speakEn(c), 300),
+          }, done);
+          $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say, { rate: .6 }));
+        }));
+        shuffle(L).slice(0, 2).forEach(c => tasks.push(done => {
+          const lc = c.toLowerCase(), opts = shuffle([c, ...shuffle(ALPHA.split('').filter(x => x !== c)).slice(0, 3)]);
+          mAsk({
+            prompt: '🔤 작은 글자와 짝인 큰 글자는?', say: '작은 글자와 짝인 큰 글자를 골라요.', visual: `<div class="ebig" style="font-family:'Comic Sans MS','Chalkboard SE',sans-serif">${lc}</div>`,
+            kind: 'choice', choices: opts, answer: c, label: o => `<span class="en-big">${o}</span>`,
+            hints: [() => { speakEn(c, { rate: .6 }); return `이 글자의 이름은 '${c}'예요. 큰 글자 중에 찾아봐요.`; }, `모양을 비교해 봐요. 큰 글자는 키가 크고, 작은 글자와 닮은 것도 있어요!`],
+            onRight: () => setTimeout(() => speakEn(c), 300),
+          }, done);
+        }));
+        shuffle(L.filter(c => ABC_WORD[c])).slice(0, 3).forEach(c => tasks.push(done => {
+          const [w, e] = ABC_WORD[c], opts = shuffle([c, ...shuffle(ALPHA.split('').filter(x => x !== c)).slice(0, 3)]);
+          mAsk({
+            prompt: '🖼️ 이 그림 이름은 어떤 글자로 시작할까?', say: '이 그림의 이름은 어떤 글자로 시작할까요?', visual: `${emoBig(e)}<button class="speak" data-say="${w}">🔊</button>`,
+            kind: 'choice', choices: opts, answer: c, label: o => `<span class="en-big">${o}</span>`,
+            hints: [() => { speakEn(w, { rate: .5 }); return '천천히! 맨 처음 소리에 귀를 기울여요.'; }, `이 글자의 이름은 <b>${c}</b>와 가까운 소리예요. 첫 소리를 떠올려 봐요.`],
+            onRight: () => setTimeout(() => speakEn(`${c}. ${w}`, { rate: .7 }), 300),
+          }, done);
+          $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say));
+        }));
+        engSeq(tasks, { title: '🚂 기차 수리 끝!' });
+      });
+    });
+  }
+});
+
+/* ---------- 영어 빙고 ---------- */
+regGame({
+  id: 'bingo', isl: 'eng', name: '영어 빙고', icon: '🎯', color: '#e3ffe0', desc: '불러 주는 단어를 듣고 찾기 · 2줄 빙고!', need: 14,
+  start() {
+    levelPick('빙고판을 골라요!', [{ n: '🍎 과일', d: '그림 + 글자' }, { n: '🐶 동물', d: '그림 + 글자' }, { n: '🍕 음식', d: '그림 + 글자' }, { n: '🔥 섞어서', d: '글자만! 어려워요' }], li => {
+      const my = G, srcs = [PICW[0].w, PICW[1].w, PICW[8].w, PICW[0].w.concat(PICW[1].w, PICW[8].w, PICW[3].w)];
+      const cells = shuffle(srcs[li].slice()).slice(0, 9), textOnly = li === 3;
+      const order = shuffle(cells.slice()); let ci = 0, got = new Set(), lines = 0, firstTry = 0, hintsAll = 0, miss = 0, hintN = 0;
+      const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+      const countLines = () => LINES.filter(l => l.every(i => got.has(i))).length;
+      my.body.innerHTML = `<div class="qprompt" id="bq">🎧 불러 주는 단어를 찾아요! <small id="bc"></small></div><button class="speak wide" id="bsp">🔊 다시 듣기</button><div class="mhint-area" id="bh"></div>
+        <div class="bingo">${cells.map(([w, e], i) => `<button class="bcell" data-i="${i}">${textOnly ? '' : `<span class="be">${e}</span>`}<b>${w}</b></button>`).join('')}</div>
+        <div class="bstat" id="bs">빙고 0줄 / 2줄 만들기</div>`;
+      const cur = () => order[ci];
+      const call = (slow) => { const w = cur()[0]; speakEn(w, { rate: slow ? .5 : .75 }); };
+      const hintEl = $('#bh', my.body);
+      const next = () => {
+        if (!my.alive) return;
+        miss = 0; hintN = 0; hintEl.innerHTML = '';
+        if (lines >= 2 || ci >= order.length) {
+          const stars = lines >= 2 && firstTry >= 6 ? 3 : lines >= 2 && firstTry >= 4 ? 2 : 1;
+          finishGame(firstTry, ci, { stars, title: '🎯 빙고!', msg: lines >= 2 ? '빙고 두 줄 완성! 귀가 쫑긋했어요!' : '끝까지 해냈어요!' }); return;
+        }
+        setProg(ci, 9); $('#bc', my.body).textContent = `${ci + 1}번째 단어`; call(false); say('단어를 잘 듣고 찾아요!');
+      };
+      $('#bsp', my.body).onclick = () => call(false); setRepeat(() => call(false));
+      let first = true, wasMiss = false;
+      $$('.bcell', my.body).forEach(b => b.onclick = () => {
+        const i = +b.dataset.i; if (got.has(i) || !my.alive || ci >= order.length) return;
+        if (cells[i] === cur() || cells[i][0] === cur()[0]) {
+          got.add(i); b.classList.add('on'); good(b, { silent: true }); SFX.ok(); speakEn(cells[i][0]);
+          if (!wasMiss) firstTry++; hintsAll += hintN; wasMiss = false; ci++;
+          const n = countLines(); if (n > lines) { lines = n; $('#bs', my.body).textContent = `🎉 빙고 ${lines}줄! / 2줄 만들기`; burst(innerWidth / 2, innerHeight / 2, { n: 30 }); LINES.filter(l => l.every(k => got.has(k))).forEach(l => l.forEach(k => $$('.bcell', my.body)[k].classList.add('line'))); }
+          setTimeout(next, 1400);
+        } else {
+          miss++; wasMiss = true; bad(b, { silent: true }); setTimeout(() => b.classList.remove('no'), 600); hintN++;
+          const w = cur()[0];
+          if (miss === 1) { call(true); hintEl.innerHTML = `<div class="mhint">💡 천천히 한 번 더! 잘 들어 봐요.</div>`; }
+          else if (miss === 2) hintEl.innerHTML = `<div class="mhint">💡 첫 글자는 <b>${w[0].toUpperCase()}</b>예요!</div>`;
+          else { hintEl.innerHTML = `<div class="mhint">💡 여기를 봐요! 👇</div>`; const k = cells.findIndex(x => x[0] === w); const t = $$('.bcell', my.body)[k]; t.classList.add('glow'); setTimeout(() => t.classList.remove('glow'), 2000); }
+        }
+      });
+      setTimeout(next, 500);
+    });
+  }
+});
 
 function ortBook(bi) {
   const b = ORT[bi], my = G, st = ortStamps(bi);
