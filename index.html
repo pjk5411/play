@@ -398,7 +398,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .mroom:active{transform:translateY(3px)}
 .mstep{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
 .mstep span{font-size:12px;background:#f1f5f9;color:#94a3b8;border-radius:99px;padding:2px 8px}
-.mstep span.done{background:#dcfce7;color:#16a34a}.mstep span.on{background:#6366f1;color:#fff;transform:scale(1.1)}
+.mstep span.done{background:#dcfce7;color:#16a34a;cursor:pointer;box-shadow:0 2px 0 #86efac}.mstep span.on{background:#6366f1;color:#fff;transform:scale(1.1)}
 .mscene{display:flex;flex-direction:column;align-items:center;gap:12px;margin:10px auto;max-width:620px}
 .mscene-e{font-size:clamp(54px,15vw,92px);letter-spacing:4px;animation:hop 2.4s ease-in-out infinite}
 .mbub{position:relative;background:#fff;border-radius:22px;padding:14px 18px;font-size:clamp(19px,4.8vw,24px);line-height:1.5;box-shadow:var(--shadow);word-break:keep-all}
@@ -725,6 +725,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
   <section class="screen" id="game">
     <div class="gtop">
       <button class="iconbtn" id="gBack">🏝️</button>
+      <button class="iconbtn" id="gPrev" style="display:none" aria-label="이전 화면">⬅️</button>
       <div class="gtitle" id="gTitle"></div>
       <button class="iconbtn" id="gSay" aria-label="다시 듣기">🔊</button>
     </div>
@@ -2332,7 +2333,7 @@ var W3 = (() => {
 
 /* ---------------- 게임 진행 공통 ---------------- */
 let G = null; // 현재 게임 컨텍스트
-function startGame(g) {
+function startGame(g, again) {
   if (G) G.alive = false;
   clearInterval(timerIv); bgmStop();
   show('game');
@@ -2347,7 +2348,8 @@ function startGame(g) {
     body: $('#gbody'),
   };
   G = ctx;
-  S.plays[g.id] = (S.plays[g.id] || 0) + 1; save();
+  if (!again) { S.plays[g.id] = (S.plays[g.id] || 0) + 1; save(); }
+  $('#gPrev').style.display = g.parent ? '' : 'none';
   g.start(ctx);
 }
 function setProg(i, n) { $('#gProg i').style.width = Math.round(i / n * 100) + '%'; }
@@ -2411,10 +2413,12 @@ function finishGame(right, total, opt = {}) {
     <p style="text-align:center;font-size:16px;color:#888">모은 별 ${totalStars()}개 · 쓸 수 있는 별 ${availStars()}개</p>
     ${opt.next ? `<div class="row"><button class="bigbtn" id="nextLv" style="background:linear-gradient(#4ade80,#22c55e);color:#fff;font-size:24px">${opt.next.label}</button></div>` : ''}
     <div class="row"><button class="bigbtn ${opt.next ? 'alt' : ''}" id="again">🔁 ${opt.againLabel || (g.mode === 'random' ? '새 방 도전' : '다시 하기')}</button><button class="bigbtn alt" id="toIsl">🏝️ 섬으로</button></div>
+    ${g.parent ? `<div class="row"><button class="bigbtn alt" id="toList" style="font-size:21px">${(GAMES.find(x => x.id === g.parent) || {}).icon || '📋'} ${(GAMES.find(x => x.id === g.parent) || {}).name || '목록'}(으)로</button></div>` : ''}
     <div class="row"><button class="bigbtn pink" id="toCp" style="font-size:19px">🎟️ 쿠폰 보러 가기</button></div>`, p => {
     $('#again', p).onclick = () => { closeModal(); opt.again ? opt.again() : startGame(g); };
     if (opt.next) $('#nextLv', p).onclick = () => { closeModal(); SFX.gameIn(); opt.next.fn(); };
     $('#toIsl', p).onclick = () => { closeModal(); SFX.gameOut(); openIsland(g.isl); };
+    if (g.parent) $('#toList', p).onclick = () => { closeModal(); SFX.pop(); startGame(GAMES.find(x => x.id === g.parent)); };
     $('#toCp', p).onclick = () => { openCoupons('pick', () => openIsland(g.isl)); };
   }, { noClose: true });
   say(msg + (gained ? '' : ' ' + note)); checkBadges();
@@ -2469,7 +2473,7 @@ function nearChoices(ans, n = 4, spread = 3, min = 0, step = 1) {
 function levelPick(title, levels, onPick) {
   const body = G.body; body.innerHTML = `<div class="qprompt">${title}</div><div class="lvlrow"></div>`;
   const row = $('.lvlrow', body);
-  levels.forEach((l, i) => { const b = h(`<button class="lvl">${l.n}<small>${l.d || ''}</small></button>`); b.onclick = () => { SFX.pop(); onPick(i, l); }; row.appendChild(b); });
+  levels.forEach((l, i) => { const b = h(`<button class="lvl">${l.n}<small>${l.d || ''}</small></button>`); b.onclick = () => { SFX.pop(); $('#gPrev').style.display = ''; onPick(i, l); }; row.appendChild(b); });
   say(title); setRepeat(() => say(title));
 }
 /* =========================================================
@@ -3387,7 +3391,7 @@ function mAsk(p, done) {
     SFX.scan();
   };
   hb.onclick = showHint;
-  const finish = ok => { setTimeout(() => done({ first: ok && tries === 1, hints: hintsUsed, ok }), ok ? 1300 : 600); };
+  const tk = my.mtok; const finish = ok => { setTimeout(() => { if (my.mtok !== tk) return; done({ first: ok && tries === 1, hints: hintsUsed, ok }); }, ok ? 1300 : 600); };
   const judge = (v, el, reset) => {
     if (!my.alive) return; tries++;
     const ok = p.check ? p.check(v) : String(v) === String(p.answer);
@@ -3399,7 +3403,7 @@ function mAsk(p, done) {
     else { harea.innerHTML = `<div class="mhint mis">🤔 거의 다 왔어요! 그림을 다시 보며 천천히 생각해 봐요.</div>`; say('거의 다 왔어요! 천천히 다시 생각해 봐요.'); }
     if (el && el.classList) setTimeout(() => el.classList.remove('no'), 700);
     reset && reset();
-    if (tries >= 4 && p.easier) { setTimeout(() => { if (my.alive) { toast('🪜 조금 쉬운 문제로 먼저 연습해요'); mAsk(p.easier(), () => mAsk(p.retry ? p.retry() : p, done)); } }, 1400); }
+    if (tries >= 4 && p.easier) { setTimeout(() => { if (my.alive && my.mtok === tk) { toast('🪜 조금 쉬운 문제로 먼저 연습해요'); mAsk(p.easier(), () => mAsk(p.retry ? p.retry() : p, done)); } }, 1400); }
   };
   if (p.kind === 'num') ans.appendChild(mPad((v, reset) => judge(v, null, reset)));
   else if (p.kind === 'check') { const b = h(`<button class="bigbtn">${p.checkLabel || '확인 ✔'}</button>`); b.onclick = () => judge(null, b); ans.appendChild(b); }
@@ -3418,8 +3422,9 @@ function mRunUnit(u, ui) {
   let pred = null;
   $('#gProg').style.display = 'block';
   const steps = ['hook', 'predict', 'explore', 'explain', 'practice', 'boss'];
-  const prog = k => setProg(k, steps.length);
-  const stepBadge = k => `<div class="mstep">${['🎬 궁금해요', '🤔 예측해요', '🔍 해봐요', '🗣️ 설명해요', '🎯 연습해요', '🏆 도전!'].map((s, i) => `<span class="${i === k ? 'on' : i < k ? 'done' : ''}">${s}</span>`).join('')}</div>`;
+  const prog = k => { my.mtok = (my.mtok || 0) + 1; setProg(k, steps.length); };
+  const later = (ms, fn) => { const t = my.mtok; setTimeout(() => { if (my.alive && my.mtok === t) fn(); }, ms); };
+  const stepBadge = k => `<div class="mstep">${['🎬 궁금해요', '🤔 예측해요', '🔍 해봐요', '🗣️ 설명해요', '🎯 연습해요', '🏆 도전!'].map((s, i) => `<span data-k="${i}" class="${i === k ? 'on' : i < k ? 'done' : ''}"${i < k ? ' title="눌러서 다시 보기"' : ''}>${s}</span>`).join('')}</div>`;
   // 1) 궁금증
   const hook = () => {
     prog(0);
@@ -3434,7 +3439,7 @@ function mRunUnit(u, ui) {
     body.innerHTML = stepBadge(1) + `<div class="qprompt">${P.q}</div><div class="mvis"></div><div class="mpred-note">정답이 없어요! 내 생각을 골라요 🙂</div><div class="choices mch"></div>`;
     if (P.vis) { const v = typeof P.vis === 'function' ? P.vis() : P.vis; typeof v === 'string' ? $('.mvis', body).innerHTML = v : $('.mvis', body).appendChild(v); }
     const ch = $('.choices', body);
-    P.c.forEach(o => { const b = h(`<button class="choice">${o}</button>`); b.onclick = () => { pred = o; SFX.pop(); b.classList.add('sel'); say('좋아요! 정말 그런지 직접 해 볼까요?'); setTimeout(explore, 900); }; ch.appendChild(b); });
+    P.c.forEach(o => { const b = h(`<button class="choice">${o}</button>`); b.onclick = () => { pred = o; SFX.pop(); b.classList.add('sel'); say('좋아요! 정말 그런지 직접 해 볼까요?'); later(900, explore); }; ch.appendChild(b); });
     say(P.q.replace(/<[^>]+>/g, '')); setRepeat(() => say(P.q.replace(/<[^>]+>/g, '')));
   };
   // 3) 해보기 (조작 활동)
@@ -3456,7 +3461,7 @@ function mRunUnit(u, ui) {
     body.innerHTML = stepBadge(3) + `<div class="qprompt">${X.q}</div><div class="mhint-area"></div><div class="choices mch mone"></div>`;
     const ch = $('.choices', body), ha = $('.mhint-area', body);
     shuffle(X.c.slice()).forEach(o => { const b = h(`<button class="choice">${o.t}</button>`); b.onclick = () => {
-      if (o.ok) { SFX.ok(); b.classList.add('ok'); ha.innerHTML = `<div class="mhint">👍 ${o.fb || '좋은 생각이에요!'}</div>`; say((o.fb || '좋은 생각이에요!').replace(/<[^>]+>/g, '')); ch.querySelectorAll('button').forEach(x => x.disabled = true); setTimeout(practice, 2200); }
+      if (o.ok) { SFX.ok(); b.classList.add('ok'); ha.innerHTML = `<div class="mhint">👍 ${o.fb || '좋은 생각이에요!'}</div>`; say((o.fb || '좋은 생각이에요!').replace(/<[^>]+>/g, '')); ch.querySelectorAll('button').forEach(x => x.disabled = true); later(2200, practice); }
       else { SFX.no(); b.classList.add('no'); ha.innerHTML = `<div class="mhint mis">🤔 ${o.fb}</div>`; say(o.fb.replace(/<[^>]+>/g, '')); setTimeout(() => b.classList.remove('no'), 700); }
     }; ch.appendChild(b); });
     say(X.q.replace(/<[^>]+>/g, '')); setRepeat(() => say(X.q.replace(/<[^>]+>/g, '')));
@@ -3484,6 +3489,7 @@ function mRunUnit(u, ui) {
       next: next ? { label: `▶ 다음 방: ${next.name}`, fn: () => startGame(GAMES.find(g => g.id === next.id)) } : null,
     });
   };
+  my.mjump = k => { if (k > 4) return; stat.first = 0; stat.total = 0; stat.hints = 0; i = 0; bi = 0; SFX.pop(); [hook, predict, explore, explain, practice][k](); };
   hook();
 }
 
@@ -3804,7 +3810,7 @@ regGame({
     setTimeout(() => { const f = $('.mroom:not(.lock):not(.done)', my.body); f && f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300);
   }
 });
-MATH_UNITS.forEach((u, ui) => regGame({ id: u.id, isl: 'num', hidden: true, name: `${u.g}-${u.s} ${u.name}`, icon: u.icon, color: '#e0e7ff', desc: u.name, need: 0, start() { mRunUnit(u, ui); } }));
+MATH_UNITS.forEach((u, ui) => regGame({ id: u.id, isl: 'num', hidden: true, name: `${u.g}-${u.s} ${u.name}`, icon: u.icon, color: '#e0e7ff', desc: u.name, need: 0, parent: 'mtower', start() { mRunUnit(u, ui); } }));
 
 /* =========================================================
    📚 ORT 책장 — Stage 1 함께 읽는 낭독 (10권)
@@ -3846,7 +3852,7 @@ regGame({
     say('오늘은 어떤 책을 읽어 볼까요?'); setRepeat(() => say('오늘은 어떤 책을 읽어 볼까요?'));
   }
 });
-ORT.forEach((b, bi) => regGame({ id: 'ort' + (bi + 1), isl: 'eng', hidden: true, name: b.t, icon: b.ic, color: '#ffe9c7', desc: b.k, need: 0, start() { ortBook(bi); } }));
+ORT.forEach((b, bi) => regGame({ id: 'ort' + (bi + 1), isl: 'eng', hidden: true, name: b.t, icon: b.ic, color: '#ffe9c7', desc: b.k, need: 0, parent: 'ortshelf', start() { ortBook(bi); } }));
 
 function ortBook(bi) {
   const b = ORT[bi], my = G, st = ortStamps(bi);
@@ -4625,6 +4631,8 @@ escapeGame(makeGenDef('random'));
   $('#btnFull').onclick = e => { e.stopPropagation(); SFX.tap(); if (isFull()) { exitFull(); S.set.full = false; } else { S.set.full = true; goFull(); } save(); };
   $('#btnSet').onclick = () => { SFX.pop(); openSettings(); };
   $('#islBack').onclick = () => mapBack();
+  $('#gPrev').onclick = () => { if (!G) return; const g = G.game; G.alive = false; stopTimer(); bgmStop(); try { speechSynthesis.cancel(); } catch (e) { } Speech.abort(); closeModal(); SFX.pop(); if (g.parent) startGame(GAMES.find(x => x.id === g.parent)); else startGame(g, true); };
+  document.addEventListener('click', e => { const sp = e.target.closest && e.target.closest('.mstep span.done'); if (sp && G && G.mjump) G.mjump(+sp.dataset.k); });
   $('#gBack').onclick = () => { if (G) G.alive = false; stopTimer(); bgmStop(); try { speechSynthesis.cancel(); } catch (e) { } Speech.abort(); closeModal(); SFX.gameOut(); openIsland(G ? G.game.isl : curIsland); };
   const unlockAudio = () => { ac(); document.removeEventListener('pointerdown', unlockAudio); };
   document.addEventListener('pointerdown', unlockAudio);
