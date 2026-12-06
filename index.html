@@ -271,6 +271,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 
 .clockwrap svg{width:min(62vw,260px);height:min(62vw,260px)}
 /* 영어섬 ② */
+.sim-t{display:block;font-size:clamp(20px,5.2vw,28px);font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;font-weight:bold;line-height:1.1;margin-top:2px}
 #game.eng-col .mvis{flex-direction:column;align-items:center;gap:6px}
 .ebig{font-size:clamp(70px,20vw,110px);line-height:1.1;text-align:center}.esub{font-size:20px;color:#64748b;text-align:center}
 .en-big{font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif;font-weight:bold}.en-pic{font-size:1.5em}.en-ans{font-size:.62em;line-height:1.25;font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',sans-serif}
@@ -4216,7 +4217,7 @@ regGame({
           prompt: `🎧 Simon이 뭐라고 했을까? <small>${k + 1}/${rs.length}</small>`, say: '잘 듣고 동작을 골라요. Simon says가 없으면 쉿 버튼!',
           visual: `<button class="speak wide" data-say="${sentence}">🔊 다시 듣기</button>`, kind: 'choice', choices: [...pickIcons.map(x => x[0]), 'stay'],
           answer: r.says ? r.a[0] : 'stay',
-          label: o => o === 'stay' ? `<span class="en-ans">🤫 Simon says가 없었어요</span>` : `<span class="en-pic">${(SIMON.find(x => x[0] === o) || [0, ''])[1]}</span><small style="display:block;font-size:.5em">${o}</small>`,
+          label: o => o === 'stay' ? `<span class="en-ans" style="font-size:.8em">🤫 Simon says가 없었어요</span>` : `<span class="en-pic">${(SIMON.find(x => x[0] === o) || [0, ''])[1]}</span><small class="sim-t">${o}</small>`,
           hints: [() => { speakEn(sentence, { rate: .5 }); return '천천히 다시 들려줄게요. 맨 앞 말을 잘 들어요!'; }, () => `처음 두 단어가 <b>Simon says</b> 였나요? 아니었나요?`, () => r.says ? 'Simon says가 있었어요! 어떤 동작이었죠?' : 'Simon says가 없었어요. 따라 하면 안 돼요!'],
           wrong: v => v === 'stay' ? 'Simon says가 있었는지 다시 들어 봐요!' : (r.says ? null : 'Simon says가 없으면 따라 하지 않아요! 🤫'),
           onRight: () => { if (r.says) toast('몸으로도 따라 해 봐요! 💪'); },
