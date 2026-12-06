@@ -269,6 +269,16 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .receipt div{display:flex;justify-content:space-between;gap:14px;animation:popin .25s}
 
 .clockwrap svg{width:min(62vw,260px);height:min(62vw,260px)}
+/* 태블릿·노트북: 숫자섬 등 고정 px 그림/글자 키우기 */
+@media (min-width:480px){
+  .qprompt{font-size:clamp(32px,3.8vw,42px)}
+  .qvisual{zoom:1.2;flex-shrink:0}
+  .choices{max-width:760px;flex-shrink:0}
+  .choice{font-size:clamp(30px,3.4vw,40px);min-height:84px}
+  .counter,.shelf,.receipt,.say{zoom:1.15}
+  .clockwrap svg{width:min(62vw,175px);height:min(62vw,175px)}
+}
+}
 
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;width:100%;max-width:720px;padding-bottom:70px}
 .dex button{background:#fff;border-radius:18px;padding:10px 4px;box-shadow:var(--shadow);font-size:17px}
