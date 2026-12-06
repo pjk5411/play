@@ -284,6 +284,11 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .sci-mg{display:flex;align-items:center;gap:10px;justify-content:center;min-height:100px}.mg-b{width:88px;height:56px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:700}.mg-gap{font-size:34px;min-width:50px;text-align:center}
 .sci-sun{width:min(90vw,380px);border-radius:16px;border:3px solid #bfe3ff}.sci-seq{display:flex;gap:10px;font-size:46px;align-items:center;justify-content:center}.sci-sh{animation:fadein .8s}@keyframes fadein{from{opacity:0}}
 .sci-chain{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}.sc-st{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid #c7f0c3;border-radius:16px;padding:4px 10px;min-width:64px}.sc-st span{font-size:42px}.sc-st small{font-size:15px}.sc-st.q{border-style:dashed;border-color:#f59e0b}.sci-chain i{font-style:normal;font-size:24px}
+.sci-seesaw{width:min(92vw,420px);display:block}.sci-seewrap{display:flex;flex-direction:column;align-items:center;gap:6px}.sci-ch{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:400}.sci-ch b{font-size:.8em;font-weight:400}
+.sci-sim{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.sci-slide{width:min(94vw,520px)}.sci-surf{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.sci-sb{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:3px solid var(--c);background:#fff;font-size:clamp(15px,4vw,19px)}.sci-sb i{width:22px;height:16px;border-radius:4px;display:inline-block}.sci-sb.on{background:var(--c);color:#fff}.sci-push{font-size:clamp(16px,4.5vw,20px)}
+.sci-rec{width:min(92vw,420px);display:flex;flex-direction:column;gap:4px}.sci-bar{display:flex;align-items:center;gap:6px;font-size:14px}.sci-bar span{width:54px}.sci-bar i{height:14px;border-radius:7px;display:block}.sci-bar b{font-weight:400;color:#475569}
+.sci-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.sci-surf-c{padding:10px 14px;border-radius:10px;border:3px solid;font-size:clamp(16px,4.4vw,20px)}.sci-note{background:#eef6ff;border:2px dashed #93c5fd;border-radius:14px;padding:10px 14px;font-size:clamp(16px,4.3vw,21px);text-align:center;max-width:480px;word-break:keep-all}
+.sci-bars2{width:min(92vw,420px);display:flex;flex-direction:column;gap:8px}.sci-bars2 div{display:flex;align-items:center;gap:8px}.sci-bars2 span{width:60px;font-size:16px}.sci-bars2 i{height:20px;border-radius:10px;background:#8b5cf6;display:block}.sci-hook{width:min(90vw,360px)}.sci-pil{width:100%;border-radius:10px;display:block}.mfloor.pil{background:#eef1f5;border-color:#cbd5e1;box-shadow:0 6px 0 #94a3b8}.mfloor.pil .mf-n{color:#64748b}
 /* 잠긴 섬 */
 .island.locked,.w3-lbl.locked{filter:grayscale(.85) brightness(.9)}.island.locked .nm::after{content:' 🔒'}
 /* 영어섬 ② */
@@ -3572,9 +3577,9 @@ function mRunUnit(u, ui) {
   const end = () => {
     const rate = stat.first / Math.max(1, stat.total);
     const stars = rate >= .8 && stat.hints <= 3 ? 3 : rate >= .55 ? 2 : 1;
-    const all = MATH_UNITS, next = all[ui + 1];
+    const all = u.list || MATH_UNITS, next = all[ui + 1];
     finishGame(stat.first, stat.total, {
-      stars, title: `🏰 ${u.name} 통과!`, msg: stars === 3 ? '스스로 생각해서 척척 풀었어요!' : '끝까지 생각했어요! 힌트 덕분에 더 잘하게 될 거예요.',
+      stars, title: `${u.sci ? '🔬' : '🏰'} ${u.name} 통과!`, msg: stars === 3 ? '스스로 생각해서 척척 풀었어요!' : '끝까지 생각했어요! 힌트 덕분에 더 잘하게 될 거예요.',
       next: next ? { label: `▶ 다음 방: ${next.name}`, fn: () => startGame(GAMES.find(g => g.id === next.id)) } : null,
     });
   };
@@ -3667,9 +3672,10 @@ addUnit({
   hook: { e: '🐘 ⚖️ 🐭', t: '놀이터 시소에 코끼리와 생쥐가 탔어요! 시소는 어떻게 될까?', who: '🐭' },
   predict: { q: '시소는 어느 쪽이 내려갈까?', c: ['🐘 코끼리 쪽', '🐭 생쥐 쪽', '똑같아요'], ans: '🐘 코끼리 쪽' },
   explore() {
-    const pairs = [['🐘', '🐭'], ['🍉', '🍒'], ['🪨', '🪶']]; let k = 0; const done = new Set();
-    const el = h(`<div class="msee"><div class="msee-plank"><span class="l"></span><span class="r"></span></div><div class="msee-base">▲</div><div class="mpair"></div></div>`);
-    const show = () => { $('.mpair', el).innerHTML = pairs.map((p, i) => `<button data-i="${i}" class="${done.has(i) ? 'done' : ''}">${p[0]} vs ${p[1]}</button>`).join(''); $$('.mpair button', el).forEach(b => b.onclick = () => { const p = pairs[+b.dataset.i]; $('.l', el).textContent = p[0]; $('.r', el).textContent = p[1]; const pl = $('.msee-plank', el); pl.style.transform = 'rotate(0)'; setTimeout(() => { pl.style.transform = 'rotate(-14deg)'; SFX.pop(); }, 300); done.add(+b.dataset.i); setTimeout(show, 400); }); };
+    const pairs = [['elephant', 'mouse'], ['watermelon', 'cherry'], ['stone', 'feather']]; const done = new Set(); let tk = 0;
+    const el = h(`<div class="sci-seewrap"><div class="ssw">${seesawSVG('elephant', 'mouse', 0, false)}</div><div class="mpair"></div></div>`);
+    const anim = (L, R) => { const tg = seeTilt(L, R), t0 = performance.now(), my0 = ++tk, box = $('.ssw', el); box.innerHTML = seesawSVG(L, R, 0); setTimeout(() => { const f = now => { if (my0 !== tk) return; const u = Math.min(1, (now - t0 - 350) / 800), e = u <= 0 ? 0 : 1 - Math.pow(1 - u, 3); box.innerHTML = seesawSVG(L, R, tg * e); if (u < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, 0); };
+    const show = () => { $('.mpair', el).innerHTML = pairs.map((p, i) => `<button data-i="${i}" class="${done.has(i) ? 'done' : ''}">${icoSVG(p[0], 26)} 와 ${icoSVG(p[1], 26)}</button>`).join(''); $$('.mpair button', el).forEach(b => b.onclick = () => { const p = pairs[+b.dataset.i]; anim(p[0], p[1]); SFX.pop(); done.add(+b.dataset.i); show(); }); };
     show();
     return { prompt: '짝을 골라 시소에 올려 봐요! 세 짝 모두 해 보고 확인을 눌러요.', visual: el, kind: 'check', checkLabel: '다 해 봤어요 ✔', check: () => done.size >= 3, hints: ['아래 버튼 3개를 모두 눌러 봐요.', '내려가는 쪽은 어느 쪽일까요?'], wrong: () => '아직 안 올려 본 짝이 있어요!' };
   },
@@ -3677,7 +3683,7 @@ addUnit({
   gen(lv, i) {
     const t = i % 5;
     if (t === 0 || t === 3) { const a = rand(4, 9), b = a + pick([-3, -2, 2, 3]), offA = lv === 1 ? 0 : rand(0, 3), offB = lv === 1 ? 0 : rand(0, 3); const el = h(`<div class="mlen"><div class="ml" style="margin-left:${offA * 8}%"><i style="width:${a * 8}%"></i>✏️ 가</div><div class="ml" style="margin-left:${offB * 8}%"><i style="width:${b * 8}%;background:#f472b6"></i>🖍️ 나</div></div>`); return { prompt: '더 긴 것은?', visual: el, kind: 'choice', choices: ['가', '나'], answer: a > b ? '가' : '나', hints: [v => { $$('.ml', v).forEach(x => x.style.marginLeft = '0'); return '한쪽 끝을 똑같이 맞춰 줄게요!'; }, '끝을 맞추면 더 튀어나온 쪽이 길어요.', '반대쪽 끝을 비교해 봐요.'], wrong: () => offA !== offB ? '시작하는 곳이 달라서 헷갈렸죠? 한쪽 끝을 맞춰 봐요!' : null }; }
-    if (t === 1) { const P = pick([['🐻', '🐰'], ['📚', '📄'], ['🍍', '🍓'], ['🚗', '🚲']]); return { prompt: '시소를 보고 더 <b>무거운</b> 것을 골라요.', visual: h(`<div class="msee"><div class="msee-plank" style="transform:rotate(-14deg)"><span class="l">${P[0]}</span><span class="r">${P[1]}</span></div><div class="msee-base">▲</div></div>`), kind: 'choice', choices: P, label: o => `<span style="font-size:1.5em">${o}</span>`, answer: P[0], hints: ['어느 쪽이 내려가 있나요?', '내려간 쪽이 더 무거워요.'], wrong: () => '위로 올라간 쪽은 가벼운 쪽이에요!' }; }
+    if (t === 1) { const P = pick([['elephant', 'mouse'], ['books', 'paper'], ['car', 'bicycle'], ['watermelon', 'cherry'], ['stone', 'feather']]); const sw = Math.random() < .5, L = sw ? P[1] : P[0], R = sw ? P[0] : P[1]; return { prompt: '시소를 보고 더 <b>무거운</b> 것을 골라요.', visual: h(seesawSVG(L, R, seeTilt(L, R), false)), kind: 'choice', choices: P, label: o => `<span class="sci-ch">${icoSVG(o, 34)}<b>${OB_NAME[o]}</b></span>`, answer: P[0], hints: ['어느 쪽이 내려가 있나요?', '내려간 쪽이 더 무거워요.'], wrong: () => '위로 올라간 쪽은 가벼운 쪽이에요!' }; }
     if (t === 2) { const a = rand(3, 6), b = a + pick([-2, -1, 1, 2]); const grid = n => `<div class="marea" style="grid-template-columns:repeat(${n},max-content)">${'<i></i>'.repeat(n * n)}</div>`; return { prompt: '더 <b>넓은</b> 종이는?', visual: h(`<div class="mcmp2"><div>${grid(a)}<b>가</b></div><div>${grid(b)}<b>나</b></div></div>`), kind: 'choice', choices: ['가', '나'], answer: a > b ? '가' : '나', hints: ['두 종이를 겹쳐 본다고 생각해요.', '작은 칸 개수를 비교해도 돼요!', '겹쳤을 때 남는 쪽이 더 넓어요.'] }; }
     const same = lv >= 2; const ha = rand(30, 80), hb = same ? ha : ha + pick([-25, 25]); const wa = same ? 60 : 60, wb = same ? 34 : 60;
     return { prompt: '물이 더 <b>많이</b> 담긴 컵은?', visual: h(`<div class="mcups"><div class="cup" style="width:${wa}px"><i style="height:${ha}%"></i><b>가</b></div><div class="cup" style="width:${wb}px"><i style="height:${hb}%"></i><b>나</b></div></div>`), kind: 'choice', choices: ['가', '나'], answer: same ? '가' : (ha > hb ? '가' : '나'), hints: same ? ['물 높이가 같아요! 그럼 무엇을 봐야 할까?', '컵의 굵기를 봐요.', '높이가 같으면 더 넓은 컵에 물이 더 많아요.'] : ['물 높이를 비교해 봐요.', '컵 크기가 같으면 높은 쪽이 많아요.'], wrong: () => same ? '높이만 보면 같아 보이죠? 컵 굵기도 봐요!' : null };
@@ -3900,6 +3906,136 @@ regGame({
   }
 });
 MATH_UNITS.forEach((u, ui) => regGame({ id: u.id, isl: 'num', hidden: true, name: `${u.g}-${u.s} ${u.name}`, icon: u.icon, color: '#e0e7ff', desc: u.name, need: 0, parent: 'mtower', start() { mRunUnit(u, ui); } }));
+
+/* =========================================================
+   🎨 또렷한 2D 그림(SVG) · 정확한 시소
+   (바닥선 y=0, 가운데 x=0 기준으로 그려서 물체가 면 위에 정확히 놓여요)
+   ========================================================= */
+const OB = {
+  elephant: { w: 96, h: 64, d: `<ellipse cx="6" cy="-36" rx="32" ry="21" fill="#9ca3af"/><circle cx="-30" cy="-40" r="14" fill="#9ca3af"/><path d="M-40 -34 q-6 14 -2 28" stroke="#9ca3af" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="-24" cy="-44" rx="9" ry="12" fill="#6b7280"/><circle cx="-33" cy="-43" r="2" fill="#111"/><rect x="-16" y="-18" width="10" height="18" rx="3" fill="#8b929c"/><rect x="2" y="-18" width="10" height="18" rx="3" fill="#8b929c"/><rect x="18" y="-18" width="10" height="18" rx="3" fill="#8b929c"/><path d="M38 -40 q8 4 6 12" stroke="#6b7280" stroke-width="3" fill="none"/>` },
+  mouse: { w: 44, h: 22, d: `<ellipse cx="4" cy="-9" rx="13" ry="9" fill="#d1d5db"/><circle cx="-10" cy="-10" r="6" fill="#d1d5db"/><circle cx="-8" cy="-17" r="4" fill="#f9a8d4"/><circle cx="-12" cy="-11" r="1.4" fill="#111"/><circle cx="-16" cy="-9" r="1.6" fill="#f472b6"/><path d="M17 -8 q12 -2 14 -10" stroke="#f9a8d4" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="-2" y="-3" width="4" height="3" fill="#cbd5e1"/><rect x="8" y="-3" width="4" height="3" fill="#cbd5e1"/>` },
+  watermelon: { w: 62, h: 44, d: `<ellipse cx="0" cy="-22" rx="30" ry="22" fill="#22c55e"/><path d="M-22 -34 q22 -10 44 0 M-28 -22 q28 -14 56 0 M-22 -10 q22 -6 44 0" stroke="#15803d" stroke-width="3" fill="none"/>` },
+  cherry: { w: 30, h: 28, d: `<path d="M-6 -12 Q-4 -24 0 -28 M8 -12 Q6 -24 0 -28" stroke="#15803d" stroke-width="2" fill="none"/><path d="M0 -28 q8 -4 12 0 q-6 4 -12 0z" fill="#22c55e"/><circle cx="-7" cy="-6" r="6" fill="#dc2626"/><circle cx="8" cy="-6" r="6" fill="#ef4444"/>` },
+  stone: { w: 50, h: 32, d: `<path d="M-24 0 L-20 -16 L-6 -28 L12 -26 L24 -12 L22 0 Z" fill="#78716c"/><path d="M-6 -28 L-2 -12 L12 -26" stroke="#a8a29e" stroke-width="2" fill="none"/>` },
+  feather: { w: 52, h: 8, d: `<path d="M-26 -1 Q0 -9 26 -1 Q0 1 -26 -1 Z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/><line x1="-26" y1="-1" x2="26" y2="-1" stroke="#38bdf8" stroke-width="1.5"/>` },
+  books: { w: 50, h: 30, d: `<rect x="-24" y="-10" width="48" height="10" rx="2" fill="#2563eb"/><rect x="-22" y="-20" width="44" height="10" rx="2" fill="#dc2626"/><rect x="-24" y="-30" width="46" height="10" rx="2" fill="#16a34a"/><g stroke="#fff" stroke-width="1.5"><line x1="-18" y1="-5" x2="18" y2="-5"/><line x1="-16" y1="-15" x2="16" y2="-15"/><line x1="-18" y1="-25" x2="16" y2="-25"/></g>` },
+  paper: { w: 44, h: 3, d: `<rect x="-22" y="-3" width="44" height="3" fill="#fff" stroke="#94a3b8" stroke-width="1"/>` },
+  car: { w: 70, h: 30, d: `<path d="M-32 -8 L-32 -18 Q-32 -21 -28 -21 L-18 -21 L-10 -31 L14 -31 L22 -21 L30 -21 Q34 -21 34 -17 L34 -8 Z" fill="#ef4444"/><path d="M-9 -22 L-3 -29 L4 -29 L4 -22 Z M8 -22 L8 -29 L13 -29 L19 -22 Z" fill="#bfdbfe"/><circle cx="-18" cy="-7" r="7" fill="#1f2937"/><circle cx="20" cy="-7" r="7" fill="#1f2937"/><circle cx="-18" cy="-7" r="3" fill="#9ca3af"/><circle cx="20" cy="-7" r="3" fill="#9ca3af"/>` },
+  bicycle: { w: 62, h: 28, d: `<circle cx="-20" cy="-13" r="13" fill="none" stroke="#1f2937" stroke-width="3"/><circle cx="20" cy="-13" r="13" fill="none" stroke="#1f2937" stroke-width="3"/><path d="M-20 -13 L-6 -26 L12 -26 L20 -13 M-6 -26 L2 -13 L-20 -13 M12 -26 L10 -32 L16 -32 M-6 -26 L-8 -31 L-1 -31" stroke="#3b82f6" stroke-width="3" fill="none" stroke-linejoin="round"/>` },
+};
+function obSVG(k, scale = 1) { const o = OB[k]; return `<g transform="scale(${scale})">${o.d}</g>`; }
+function icoSVG(k, hpx = 40) { const o = OB[k], s = hpx / Math.max(o.h, 30), W = Math.ceil(o.w * s) + 4, H = Math.ceil(Math.max(o.h * s, 6)) + 4; return `<svg viewBox="${-o.w / 2 - 2} ${-o.h - 2} ${o.w + 4} ${o.h + 4}" width="${Math.round(W * 1)}" height="${Math.round(H * 1)}" style="vertical-align:middle">${o.d}</svg>`; }
+const OB_NAME = { elephant: '코끼리', mouse: '생쥐', watermelon: '수박', cherry: '체리', stone: '돌멩이', feather: '깃털', books: '책 더미', paper: '종이 한 장', car: '자동차', bicycle: '자전거' };
+/* 시소: tilt = -1(왼쪽이 내려감) 0(수평) +1(오른쪽이 내려감). 물체는 널빤지 윗면에 바닥이 딱 닿고, 널빤지와 같은 각도로 놓여요. */
+function seesawSVG(L, R, tilt = 0, lbl = true) {
+  const W = 360, Hh = 230, gy = 210, px = 180, py = 150, plankL = 300, t = 10, th = tilt * 13 * Math.PI / 180, deg = tilt * 13, off = plankL * .30;
+  const place = (k, side) => { const x = side * off, y = -t / 2, X = px + x * Math.cos(th) - y * Math.sin(th), Y = py + x * Math.sin(th) + y * Math.cos(th); return `<g transform="translate(${X.toFixed(2)} ${Y.toFixed(2)}) rotate(${deg})">${obSVG(k)}</g>`; };
+  return `<svg class="sci-seesaw" viewBox="0 0 ${W} ${Hh}"><rect x="0" y="${gy}" width="${W}" height="${Hh - gy}" fill="#86d37a"/><line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#5aa84f" stroke-width="3"/>
+  <path d="M${px - 26} ${gy} L${px} ${py + t / 2} L${px + 26} ${gy} Z" fill="#6b7280"/><rect x="${px - 34}" y="${gy - 5}" width="68" height="5" rx="2" fill="#4b5563"/>
+  <g transform="rotate(${deg} ${px} ${py})"><rect x="${px - plankL / 2}" y="${py - t / 2}" width="${plankL}" height="${t}" rx="4" fill="#b45309"/><rect x="${px - plankL / 2}" y="${py - t / 2}" width="${plankL}" height="3" rx="1.5" fill="#d97706"/></g>
+  <circle cx="${px}" cy="${py}" r="5" fill="#374151"/>${place(L, -1)}${place(R, 1)}
+  ${lbl ? `<text x="${px - off}" y="${gy + 16}" text-anchor="middle" font-size="15" fill="#14532d" font-weight="700">${OB_NAME[L]}</text><text x="${px + off}" y="${gy + 16}" text-anchor="middle" font-size="15" fill="#14532d" font-weight="700">${OB_NAME[R]}</text>` : ''}</svg>`;
+}
+/* 무게 순서(수치는 모형용 상대값). 시소가 기우는 쪽 = 더 무거운 쪽 */
+const OB_W = { elephant: 5000, mouse: 1, watermelon: 5, cherry: 1, stone: 3, feather: 0.1, books: 2, paper: 0.1, car: 1200, bicycle: 12 };
+const seeTilt = (a, b) => OB_W[a] > OB_W[b] ? -1 : OB_W[a] < OB_W[b] ? 1 : 0;
+
+/* =========================================================
+   🔬 과학 탑 — 3~6학년 (1·2층은 필로티)
+   ========================================================= */
+const SCI_UNITS = [];
+const addSci = u => { u.list = SCI_UNITS; u.sci = true; SCI_UNITS.push(u); };
+const SCI_FLOORS = [{ g: 6, n: '6층 · 6학년' }, { g: 5, n: '5층 · 5학년' }, { g: 4, n: '4층 · 4학년' }, { g: 3, n: '3층 · 3학년' }, { g: 0, n: '2층 · 필로티', pil: true }, { g: -1, n: '1층 · 필로티', pil: true }];
+const SCI_PLAN = { // 2022 개정 교과서 단원(출판사 공통): 지도서와 대조해 성취기준 확인
+  '3-1': ['힘과 우리 생활', '동물의 생활', '식물의 생활', '생물의 한살이'], '3-2': ['물체와 물질', '지구와 바다', '소리의 성질', '감염병과 건강한 생활'],
+  '4-1': ['자석의 이용', '물의 상태 변화', '땅의 변화', '다양한 생물과 우리 생활'], '4-2': ['밤하늘 관찰', '생물과 환경', '여러 가지 기체', '기후변화와 우리 생활'],
+  '5-1': ['지층과 화석', '빛의 성질', '용해와 용액', '우리 몸의 구조와 기능'], '5-2': ['혼합물의 분리', '날씨와 우리 생활', '열과 우리 생활', '자원과 에너지'],
+  '6-1': ['산과 염기', '물체의 운동', '식물의 구조와 기능', '지구의 운동'], '6-2': ['계절의 변화', '(확인 필요)', '(확인 필요)', '(확인 필요)'],
+};
+function sciOpen(ui) { if (S.set.unlockAll || ui === 0) return true; return !!S.best[SCI_UNITS[ui - 1].id]; }
+function pilotiSVG(kind) {
+  const bikes = `<g stroke="#64748b" stroke-width="2.5" fill="none"><circle cx="30" cy="84" r="8"/><circle cx="54" cy="84" r="8"/><path d="M30 84 L40 70 L52 70 L54 84 M40 70 L44 84"/></g>`;
+  return `<svg viewBox="0 0 360 100" class="sci-pil"><rect width="360" height="100" fill="#e8edf3"/><rect y="88" width="360" height="12" fill="#cbd5e1"/>${[40, 140, 240, 330].map(x => `<rect x="${x - 9}" y="6" width="18" height="84" fill="#94a3b8"/><rect x="${x - 12}" y="6" width="24" height="6" fill="#7b8794"/>`).join('')}
+  ${kind === 'a' ? `<g transform="translate(70 0)">${bikes}</g><g transform="translate(170 0)">${bikes}</g><text x="270" y="60" font-size="13" fill="#475569">자전거 주차</text>` : `<rect x="90" y="40" width="150" height="48" rx="4" fill="#fff" stroke="#94a3b8"/><text x="165" y="60" text-anchor="middle" font-size="13" fill="#334155">과학탑 안내</text><text x="165" y="78" text-anchor="middle" font-size="12" fill="#64748b">3층부터 올라가요 ▲</text>`}</svg>`;
+}
+regGame({
+  id: 'stower', isl: 'sci', name: '과학 탑', icon: '🔬', color: '#d9f5ef', desc: '3~6학년 과학 · 방마다 ★3', need: 0, shelf: true,
+  shelfInfo() { const d = SCI_UNITS.filter(u => S.best[u.id]).length, st = SCI_UNITS.reduce((a, u) => a + (S.best[u.id] || 0), 0); return `🚪 ${d}/${SCI_UNITS.length}방 · ★${st}`; },
+  start() {
+    const my = G; $('#gProg').style.display = 'none';
+    my.body.innerHTML = `<div class="qprompt">🔬 어느 방에 도전해 볼까?</div><div class="mtower stower"></div>`;
+    const tw = $('.mtower', my.body);
+    SCI_FLOORS.forEach(f => {
+      if (f.pil) { tw.appendChild(h(`<div class="mfloor pil"><div class="mf-n">${f.n}</div>${pilotiSVG(f.g === 0 ? 'b' : 'a')}</div>`)); return; }
+      const units = SCI_UNITS.map((u, i) => [u, i]).filter(([u]) => u.g === f.g);
+      const fl = h(`<div class="mfloor ${units.length ? '' : 'soon'}"><div class="mf-n">${f.n}</div><div class="mf-rooms"></div></div>`), rooms = $('.mf-rooms', fl);
+      if (!units.length) rooms.innerHTML = '<span class="mf-soon">🚧 곧 공사가 끝나요!</span>';
+      units.forEach(([u, i]) => {
+        const open = sciOpen(i), best = S.best[u.id] || 0;
+        const b = h(`<button class="mroom ${open ? '' : 'lock'} ${best ? 'done' : ''}"><span class="mr-s">${u.s}학기</span><span class="mr-i">${open ? u.icon : '🔒'}</span><span class="mr-n">${u.name}</span><span class="mr-st">${open ? starsHTML(best) : '앞 방을 먼저!'}</span></button>`);
+        b.onclick = () => { if (!open) { SFX.locked(); toast('🔒 앞 방을 먼저 통과해요!'); return; } SFX.pop(); startGame(GAMES.find(g => g.id === u.id)); };
+        rooms.appendChild(b);
+      });
+      tw.appendChild(fl);
+    });
+    const nextI = SCI_UNITS.findIndex((u, i) => sciOpen(i) && !S.best[u.id]);
+    const msg = nextI >= 0 ? `오늘은 "${SCI_UNITS[nextI].name}" 방에 도전해 볼까요?` : '지금 있는 방을 모두 통과했어요! 대단해요!';
+    say(msg); setRepeat(() => say(msg));
+  }
+});
+/* 시뮬레이션 공통: 바닥 재질별 미끄러짐 (감속 = 마찰계수 × g, 같은 처음 속력으로 밀었을 때 미끄러지는 거리 d = v²/(2μg)) */
+const SURF = { glass: { n: '유리판', mu: .1, c: '#bfe3f5', col: '#7cc3e6' }, wood: { n: '나무판', mu: .3, c: '#e6c08a', col: '#c1894a' }, carpet: { n: '카펫', mu: .55, c: '#d9a5b3', col: '#b5738a' }, sand: { n: '사포', mu: .9, c: '#c9b79c', col: '#8f7a55' } };
+function slideSim(opts = {}) {
+  const keys = opts.keys || ['glass', 'wood', 'carpet', 'sand'], X0 = 27, TW = 300; let cur = keys[0], busy = false; const rec = {};
+  const el = h(`<div class="sci-sim"><svg class="sci-slide" viewBox="0 0 340 150"></svg><div class="sci-surf"></div><button class="bigbtn sci-push">👉 같은 힘으로 밀기</button><div class="sci-rec"></div></div>`);
+  const svg = $('svg', el), sb = $('.sci-surf', el);
+  const draw = (bx, fr, push) => {
+    const s = SURF[cur], y = 100;
+    const tex = cur === 'glass' ? `<path d="M30 ${y + 9} l60 -4 M150 ${y + 14} l70 -4" stroke="#fff" stroke-width="3" opacity=".8"/>` : cur === 'wood' ? `<g stroke="#a86f35" stroke-width="1.5" opacity=".7"><path d="M10 ${y + 8} q60 -4 120 0 t120 0"/><path d="M10 ${y + 17} q60 4 120 0 t120 0"/></g>` : cur === 'carpet' ? `<g stroke="#9b5f74" stroke-width="2" opacity=".8">${Array.from({ length: 34 }, (_, i) => `<path d="M${10 + i * 10} ${y} v-5"/>`).join('')}</g>` : `<g fill="#7a6847">${Array.from({ length: 60 }, (_, i) => `<circle cx="${12 + (i * 37) % 310}" cy="${y + 3 + (i * 7) % 20}" r="1.5"/>`).join('')}</g>`;
+    return `<rect x="10" y="${y}" width="${TW + 20}" height="24" rx="4" fill="${s.c}"/>${tex}<line x1="40" y1="${y - 14}" x2="40" y2="${y}" stroke="#334155" stroke-width="2" stroke-dasharray="3 2"/><text x="40" y="${y - 18}" text-anchor="middle" font-size="11" fill="#334155">출발선</text>
+      <g transform="translate(${bx} ${y})"><rect x="-17" y="-26" width="34" height="26" rx="3" fill="#8b5cf6"/><rect x="-17" y="-26" width="34" height="5" rx="2" fill="#a78bfa"/><text x="0" y="-8" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">상자</text>
+      ${push ? `<g><line x1="-52" y1="-13" x2="-20" y2="-13" stroke="#16a34a" stroke-width="4"/><path d="M-20 -13 l-8 -5 v10z" fill="#16a34a"/><text x="-40" y="-20" text-anchor="middle" font-size="11" fill="#15803d">미는 힘</text></g>` : ''}
+      ${fr ? `<g><line x1="17" y1="6" x2="${17 - fr}" y2="6" stroke="#dc2626" stroke-width="4"/><path d="M${17 - fr} 6 l8 -5 v10z" fill="#dc2626"/><text x="${17 - fr / 2}" y="21" text-anchor="middle" font-size="10" fill="#b91c1c">미끄러짐을 막는 힘(마찰력)</text></g>` : ''}</g>`;
+  };
+  const show = (bx = 40, fr = 0, push = false) => svg.innerHTML = draw(bx, fr, push);
+  const dist = k => Math.min(TW - 20, X0 / SURF[k].mu);
+  const renderBtns = () => { sb.innerHTML = keys.map(k => `<button class="sci-sb ${k === cur ? 'on' : ''}" data-k="${k}" style="--c:${SURF[k].col}"><i style="background:${SURF[k].c}"></i>${SURF[k].n}${rec[k] ? ' ✔' : ''}</button>`).join(''); $$('.sci-sb', sb).forEach(b => b.onclick = () => { if (busy) return; cur = b.dataset.k; renderBtns(); show(); }); };
+  const rep = () => $('.sci-rec', el).innerHTML = keys.filter(k => rec[k] != null).map(k => `<div class="sci-bar"><span>${SURF[k].n}</span><i style="width:${Math.round(rec[k] / TW * 100)}%;background:${SURF[k].col}"></i><b>${Math.round(rec[k] / 10)}칸</b></div>`).join('');
+  $('.sci-push', el).onclick = () => {
+    if (busy) return; busy = true; const k = cur, d = dist(k), T = 950 + d * 3; let t0 = null; const mu = SURF[k].mu;
+    const step = ts => { if (t0 == null) t0 = ts; const u = Math.min(1, (ts - t0) / T), pos = d * (1 - (1 - u) * (1 - u)); show(40 + pos, u < 1 ? Math.round(10 + mu * 24) : 0, u < .08); if (u < 1) requestAnimationFrame(step); else { busy = false; rec[k] = d; renderBtns(); rep(); SFX.pop(); } };
+    requestAnimationFrame(step);
+  };
+  el.tried = () => Object.keys(rec).length; el.rec = rec; el.dist = dist; renderBtns(); show(); return el;
+}
+function surfCard(k, w = 88) { const s = SURF[k]; return `<span class="sci-surf-c" style="background:${s.c};border-color:${s.col}">${s.n}</span>`; }
+
+// ───── 3-1-1 힘과 우리 생활 ─────
+addSci({
+  id: 's311', g: 3, s: 1, name: '힘과 우리 생활', icon: '💪',
+  mis: ['무거워야만 마찰이 생긴다', '마찰이 없어야 잘 움직인다(마찰은 항상 나쁘다)', '매끄러운 바닥에서는 힘을 안 줘도 멈추지 않는다는 오해는 "마찰이 작을수록 오래 미끄러짐"으로 정리'],
+  hook: { e: `<svg viewBox="0 0 300 90" class="sci-hook"><rect x="4" y="60" width="72" height="14" fill="#bfe3f5"/><rect x="76" y="60" width="72" height="14" fill="#e6c08a"/><rect x="148" y="60" width="72" height="14" fill="#d9a5b3"/><rect x="220" y="60" width="76" height="14" fill="#c9b79c"/><rect x="22" y="36" width="34" height="24" rx="3" fill="#8b5cf6"/><path d="M4 48 H20" stroke="#16a34a" stroke-width="4"/><path d="M20 48 l-7 -5 v10z" fill="#16a34a"/><text x="150" y="20" text-anchor="middle" font-size="16" fill="#334155">같은 힘으로 밀었는데…?</text></svg>`, t: '상자를 <b>같은 힘</b>으로 밀었어요. 그런데 어떤 바닥에서는 쭈욱 미끄러지고, 어떤 바닥에서는 금방 멈춰요. 왜 그럴까요?', who: '🦉' },
+  predict: { q: '같은 힘으로 상자를 밀면 어느 바닥에서 가장 멀리 미끄러질까?', c: ['유리판', '나무판', '카펫', '사포'], ans: '유리판' },
+  explore() {
+    const sim = slideSim();
+    return { prompt: '바닥을 바꿔 가며 상자를 밀어 봐요. 네 가지 바닥을 모두 해 보고 확인을 눌러요.', visual: sim, kind: 'check', checkLabel: '다 해 봤어요 ✔', check: () => sim.tried() >= 4, hints: ['위의 바닥 버튼을 눌러 바닥을 바꾼 다음 [밀기]를 눌러요.', '미는 힘은 늘 똑같아요. 달라진 건 바닥뿐이에요.', '빨간 화살표는 상자가 미끄러지는 걸 막는 힘이에요.'], wrong: () => `아직 해 보지 않은 바닥이 ${4 - sim.tried()}개 있어요!` };
+  },
+  explain: { q: '실험 결과를 보니, 어떤 바닥에서 상자가 더 멀리 미끄러졌나요?', c: [{ t: '매끄러운 바닥일수록 더 멀리 미끄러졌어요', ok: true, fb: '맞아요! 매끄러운 바닥은 미끄러짐을 막는 힘(마찰력)이 작아서 멀리 가요. 거친 바닥은 마찰력이 커서 금방 멈춰요.' }, { t: '거친 바닥일수록 더 멀리 미끄러졌어요', ok: false, fb: '사포(거친 바닥)에서는 가장 조금 미끄러졌어요. 거리 막대를 다시 봐요.' }, { t: '바닥과 상관없이 똑같이 미끄러졌어요', ok: false, fb: '바닥마다 거리가 달랐어요. 거리 막대를 비교해 봐요.' }] },
+  gen(lv, i) {
+    const t = i % 6, ks = shuffle(Object.keys(SURF)), far = k => SURF[k].mu;
+    if (t === 0) { const a = ks.slice(0, 3); const ans = a.slice().sort((x, y) => far(x) - far(y))[0]; return { prompt: '같은 힘으로 밀 때 <b>가장 멀리</b> 미끄러질 바닥은?', visual: h(`<div class="sci-chips">${a.map(k => surfCard(k)).join('')}</div>`), kind: 'choice', choices: a.map(k => SURF[k].n), answer: SURF[ans].n, hints: ['매끄러운 바닥은 미끄러짐을 막는 힘이 작아요.', '손으로 쓸어 본다면 가장 매끈한 바닥은?', '가장 매끈한 바닥에서 가장 멀리 가요.'], wrong: v => v === '사포' ? '사포는 까끌까끌해서 금방 멈춰요!' : null }; }
+    if (t === 1) return { prompt: '운동화 바닥이 울퉁불퉁한 까닭은?', visual: h(`<div class="sci-note">운동화 바닥의 무늬를 떠올려 봐요.</div>`), kind: 'choice', choices: ['덜 미끄러지게 하려고', '더 잘 미끄러지게 하려고', '신발을 가볍게 하려고'], answer: '덜 미끄러지게 하려고', hints: ['바닥이 거칠면 마찰력이 커져요.', '달리거나 걸을 때 미끄러지면 어떻게 될까요?'], wrong: v => v === '더 잘 미끄러지게 하려고' ? '미끄러우면 넘어질 수 있어요!' : null };
+    if (t === 2) { const Q = pick([['찰흙을 손으로 꾹 눌러요', '모양'], ['가만히 있는 공을 발로 차요', '움직임'], ['고무줄을 쭉 당겨요', '모양'], ['굴러가는 공을 손으로 막아요', '움직임'], ['스펀지를 꾹 짜요', '모양'], ['그네를 밀어 움직이게 해요', '움직임']]); return { prompt: `${Q[0]}. 힘이 작용해서 무엇이 변했나요?`, visual: h(`<div class="sci-note">힘은 물체의 <b>모양</b>을 바꾸거나 <b>움직임</b>을 바꿔요.</div>`), kind: 'choice', choices: ['모양이 변해요', '움직임이 변해요'], answer: Q[1] === '모양' ? '모양이 변해요' : '움직임이 변해요', hints: ['물체가 찌그러지거나 늘어났나요?', '멈춰 있던 게 움직이거나, 움직이던 게 멈췄나요?'] }; }
+    if (t === 3) return { prompt: '눈 쌓인 길에 모래를 뿌리는 까닭은?', visual: h(`<div class="sci-note">눈길은 매끄러워서 자동차가 미끄러져요.</div>`), kind: 'choice', choices: ['바닥이 거칠어져 덜 미끄러워서', '자동차가 더 빨리 가게 하려고', '눈이 더 많이 쌓이게 하려고'], answer: '바닥이 거칠어져 덜 미끄러워서', hints: ['모래는 알갱이가 거칠거칠해요.', '바닥이 거칠어지면 마찰력은 커질까요, 작아질까요?'] };
+    if (t === 4) { const a = ks[0], b = ks.find(k => SURF[k].mu !== SURF[a].mu && k !== a), A = 'A', B = 'B', sw = Math.random() < .5, da = Math.min(270, 27 / SURF[a].mu), db = Math.min(270, 27 / SURF[b].mu), ans = SURF[a].mu > SURF[b].mu ? a : b; const L = sw ? [a, b] : [b, a], dd = L.map(k => Math.min(270, 27 / SURF[k].mu)); return { prompt: '같은 힘으로 밀었더니 막대만큼 미끄러졌어요. <b>더 거친</b> 바닥은?', visual: h(`<div class="sci-bars2"><div><span>바닥 가</span><i style="width:${dd[0] / 3}%"></i></div><div><span>바닥 나</span><i style="width:${dd[1] / 3}%"></i></div></div>`), kind: 'choice', choices: ['가', '나'], answer: SURF[L[0]].mu > SURF[L[1]].mu ? '가' : '나', hints: ['막대가 짧다는 건 금방 멈췄다는 뜻이에요.', '금방 멈추려면 마찰력이 커야 해요.', '더 짧게 미끄러진 바닥이 더 거친 바닥이에요.'] }; }
+    return { prompt: '공을 손에서 가만히 놓으면 어느 쪽으로 떨어질까요?', visual: h(`<div class="sci-note">지구는 물체를 끌어당기는 힘(중력)이 있어요.</div>`), kind: 'choice', choices: ['아래쪽(땅 쪽)', '위쪽', '옆쪽'], answer: '아래쪽(땅 쪽)', hints: ['공을 놓으면 하늘로 날아갈까요?', '지구가 모든 물체를 땅 쪽으로 끌어당겨요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '멀리 미끄러지는 <b>순서대로</b> (멀리 → 가까이) 맞는 것은?', visual: h(`<div class="sci-chips">${['glass', 'wood', 'carpet', 'sand'].map(surfCard).join('')}</div>`), kind: 'choice', choices: ['유리판 → 나무판 → 카펫 → 사포', '사포 → 카펫 → 나무판 → 유리판', '나무판 → 유리판 → 사포 → 카펫'], answer: '유리판 → 나무판 → 카펫 → 사포', hints: ['가장 멀리 가는 바닥은 가장 매끄러운 바닥이에요.', '실험 막대 길이를 떠올려 봐요: 유리판이 가장 길었죠?'] };
+    return { prompt: '같은 힘으로 밀 때 상자가 가장 <b>빨리 멈추는</b> 곳은?', visual: h(`<div class="sci-chips">${['glass', 'wood', 'carpet', 'sand'].map(surfCard).join('')}</div>`), kind: 'choice', choices: ['유리판', '나무판', '카펫', '사포'], answer: '사포', hints: ['빨리 멈춘다 = 마찰력이 크다는 뜻이에요.', '가장 거친 바닥은 무엇일까요?'] };
+  },
+});
+SCI_UNITS.forEach((u, ui) => regGame({ id: u.id, isl: 'sci', hidden: true, name: `${u.g}-${u.s} ${u.name}`, icon: u.icon, color: '#d9f5ef', desc: u.name, need: 0, parent: 'stower', start() { mRunUnit(u, ui); } }));
 
 /* =========================================================
    📚 ORT 책장 — Stage 1 함께 읽는 낭독 (10권)
