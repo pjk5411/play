@@ -679,7 +679,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
       mv.setAttribute('content','width=device-width, initial-scale='+sc.toFixed(2)+', minimum-scale='+sc.toFixed(2)+', maximum-scale='+sc.toFixed(2)+', user-scalable=no, viewport-fit=cover');
     } else {
       var s=Math.max(1,Math.min(1.5,Math.min(innerWidth,innerHeight)/540));
-      document.documentElement.style.zoom=s>1.02?s:'';
+      window.__fz=s>1.02?s:''; document.documentElement.style.zoom=window.__curScr==='map'?'':window.__fz;
     }
   }
   fit(); addEventListener('orientationchange',function(){setTimeout(fit,300)}); addEventListener('resize',function(){if(!touch)fit()});
@@ -1001,7 +1001,7 @@ document.addEventListener('fullscreenchange', fullBtnRefresh);
 document.addEventListener('webkitfullscreenchange', fullBtnRefresh);
 
 /* ---------------- UI 공통 ---------------- */
-function show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (typeof W3 !== 'undefined') W3.setActive(id === 'map'); }
+function show(id) { window.__curScr = id; document.documentElement.style.zoom = id === 'map' ? '' : (window.__fz || ''); $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (typeof W3 !== 'undefined') W3.setActive(id === 'map'); }
 let toastT;
 function toast(msg, ms = 1600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 function modal(html, onMount, opts = {}) {
@@ -2084,8 +2084,8 @@ var W3 = (() => {
     ISLANDS.forEach((isl, i) => {
       const R = 3.2, b = builders[isl.id](R);
       const g = new T.Group(); g.add(b.g); scene.add(g);
-      const hit = new T.Mesh(new T.CylinderGeometry(R * 1.25, R * 1.25, b.top + 1.5, 12), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
-      hit.position.y = (b.top + 1.5) / 2 - .6; hit.userData.id = isl.id; g.add(hit);
+      const hit = new T.Mesh(new T.CylinderGeometry(R * 1.12, R * 1.12, b.top + 1.2, 12), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+      hit.position.y = (b.top + 1.2) / 2 - .6; hit.userData.id = isl.id; g.add(hit);
       I[isl.id] = { g, inner: b.g, R, hit, anim: b.anim, top: b.top, phase: i * 1.7, hover: 0, press: 0, pos: new T.Vector3() };
     });
     // 뗏목 (캐릭터 자리)
@@ -2180,7 +2180,16 @@ var W3 = (() => {
   function pickAt(cx, cy) {
     const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera); const hits = ray.intersectObjects(Object.values(I).map(o => o.hit), false);
-    return hits.length ? hits[0].object.userData.id : null;
+    if (!hits.length) return null;
+    if (hits.length === 1) return hits[0].object.userData.id;
+    // 여러 섬이 겹쳐 보일 때: 터치한 곳에서 화면상 섬 중심이 가장 가까운 섬을 고른다
+    let best = null, bd = 1e9; const v = new T.Vector3();
+    for (const h of hits) {
+      const id = h.object.userData.id, o = I[id]; o.g.getWorldPosition(v); v.y += (o.top || 1) * .5; v.project(camera);
+      const sx = (v.x + 1) / 2 * r.width + r.left, sy = (1 - v.y) / 2 * r.height + r.top, d = Math.hypot(sx - cx, sy - cy);
+      if (d < bd) { bd = d; best = id; }
+    }
+    return best;
   }
   function wireInput() {
     canvas.addEventListener('pointerdown', e => {
