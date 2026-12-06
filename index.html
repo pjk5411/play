@@ -644,6 +644,22 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .gsheet .go{background:linear-gradient(#4ade80,#22c55e);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18);animation:goPulse 1.4s ease-in-out infinite}
 @keyframes goPulse{50%{scale:1.04}}
 </style>
+<script>
+/* 태블릿·노트북 글자/화면 확대: 짧은 변 기준 1~1.5배 */
+(function(){
+  var mv=document.querySelector('meta[name=viewport]'), touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  function fit(){
+    if(touch){
+      var sw=Math.min(screen.width,screen.height), sc=Math.max(1,Math.min(1.5,sw/540));
+      mv.setAttribute('content','width=device-width, initial-scale='+sc.toFixed(2)+', minimum-scale='+sc.toFixed(2)+', maximum-scale='+sc.toFixed(2)+', user-scalable=no, viewport-fit=cover');
+    } else {
+      var s=Math.max(1,Math.min(1.5,Math.min(innerWidth,innerHeight)/540));
+      document.documentElement.style.zoom=s>1.02?s:'';
+    }
+  }
+  fit(); addEventListener('orientationchange',function(){setTimeout(fit,300)}); addEventListener('resize',function(){if(!touch)fit()});
+})();
+</script>
 </head>
 <body>
 <div id="app">
