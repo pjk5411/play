@@ -4229,54 +4229,6 @@ regGame({
   }
 });
 
-/* ---------- 알파벳 기차 ---------- */
-const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const ABC_WORD = { A: ['apple', '🍎'], B: ['ball', '⚽'], C: ['cat', '🐱'], D: ['dog', '🐶'], E: ['egg', '🥚'], F: ['fish', '🐟'], G: ['grape', '🍇'], H: ['hat', '🎩'], I: ['ice cream', '🍦'], J: ['juice', '🧃'], K: ['kite', '🪁'], L: ['lion', '🦁'], M: ['moon', '🌙'], N: ['nose', '👃'], O: ['orange', '🍊'], P: ['pig', '🐷'], Q: ['queen', '👸'], R: ['rabbit', '🐰'], S: ['sun', '☀️'], T: ['tree', '🌳'], U: ['umbrella', '☂️'], V: ['van', '🚐'], W: ['watch', '⌚'], Y: ['yo-yo', '🪀'], Z: ['zebra', '🦓'] };
-const trainHTML = (letters, gap) => `<div class="train"><span class="tloco">🚂</span>${letters.map((c, i) => `<span class="tcar ${i === gap ? 'gap' : ''}">${i === gap ? '?' : c}</span>`).join('')}</div>`;
-regGame({
-  id: 'train', isl: 'eng', name: '알파벳 기차', icon: '🚂', color: '#ffeacf', desc: '빠진 칸 찾기 · 대문자↔소문자 · 첫 글자', need: 12,
-  start() {
-    levelPick('어느 구간을 달릴까?', [{ n: '🚂 A ~ I', d: '출발역' }, { n: '🚃 J ~ R', d: '중간역' }, { n: '🚄 S ~ Z', d: '종착역' }], si => {
-      const rng = [[0, 9], [9, 18], [18, 26]][si], my = G;
-      const L = ALPHA.slice(rng[0], rng[1]).split('');
-      engIntro('🚂', '알파벳 기차가 출발하려는데… 어, 칸이 사라졌어요! 😮 <b>ABC 노래</b>를 떠올리며 빠진 칸을 찾아 줄까요?', '기차를 고쳐요! 🔧', () => {
-        const tasks = [];
-        shuffle(L.slice(1, -1)).slice(0, 3).forEach(c => tasks.push(done => {
-          const i = ALPHA.indexOf(c), seg = ALPHA.slice(Math.max(0, i - 2), Math.min(26, i + 3)).split(''), gap = seg.indexOf(c);
-          const opts = [c, ...shuffle(ALPHA.split('').filter(x => x !== c && Math.abs(ALPHA.indexOf(x) - i) <= 4)).slice(0, 3)];
-          mAsk({
-            prompt: '🚂 빠진 칸은 어떤 글자일까?', say: '기차에서 빠진 칸은 어떤 글자일까요?', visual: trainHTML(seg, gap) + `<button class="speak wide" data-say="${seg.slice(0, gap).join(', ')}">🔊 ABC 들어보기</button>`,
-            kind: 'choice', choices: opts, answer: c, label: o => `<span class="en-big">${o}</span>`,
-            hints: [() => { speakEn(seg.slice(0, gap).join(', '), { rate: .6 }); return '앞 글자들을 노래하듯 읽어 봐요. 다음은?'; }, `뒤에 있는 글자는 <b>${seg[gap + 1] || ''}</b>예요. 그 바로 앞!`, `${seg[gap - 1] || ''} 다음 글자예요.`],
-            onRight: () => setTimeout(() => speakEn(c), 300),
-          }, done);
-          $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say, { rate: .6 }));
-        }));
-        shuffle(L).slice(0, 2).forEach(c => tasks.push(done => {
-          const lc = c.toLowerCase(), opts = shuffle([c, ...shuffle(ALPHA.split('').filter(x => x !== c)).slice(0, 3)]);
-          mAsk({
-            prompt: '🔤 작은 글자와 짝인 큰 글자는?', say: '작은 글자와 짝인 큰 글자를 골라요.', visual: `<div class="ebig" style="font-family:'Comic Sans MS','Chalkboard SE',sans-serif">${lc}</div>`,
-            kind: 'choice', choices: opts, answer: c, label: o => `<span class="en-big">${o}</span>`,
-            hints: [() => { speakEn(c, { rate: .6 }); return `이 글자의 이름은 '${c}'예요. 큰 글자 중에 찾아봐요.`; }, `모양을 비교해 봐요. 큰 글자는 키가 크고, 작은 글자와 닮은 것도 있어요!`],
-            onRight: () => setTimeout(() => speakEn(c), 300),
-          }, done);
-        }));
-        shuffle(L.filter(c => ABC_WORD[c])).slice(0, 3).forEach(c => tasks.push(done => {
-          const [w, e] = ABC_WORD[c], opts = shuffle([c, ...shuffle(ALPHA.split('').filter(x => x !== c)).slice(0, 3)]);
-          mAsk({
-            prompt: '🖼️ 이 그림 이름은 어떤 글자로 시작할까?', say: '이 그림의 이름은 어떤 글자로 시작할까요?', visual: `${emoBig(e)}<button class="speak" data-say="${w}">🔊</button>`,
-            kind: 'choice', choices: opts, answer: c, label: o => `<span class="en-big">${o}</span>`,
-            hints: [() => { speakEn(w, { rate: .5 }); return '천천히! 맨 처음 소리에 귀를 기울여요.'; }, `이 글자의 이름은 <b>${c}</b>와 가까운 소리예요. 첫 소리를 떠올려 봐요.`],
-            onRight: () => setTimeout(() => speakEn(`${c}. ${w}`, { rate: .7 }), 300),
-          }, done);
-          $$('[data-say]', my.body).forEach(b => b.onclick = () => speakEn(b.dataset.say));
-        }));
-        engSeq(tasks, { title: '🚂 기차 수리 끝!' });
-      });
-    });
-  }
-});
-
 /* ---------- 영어 빙고 ---------- */
 regGame({
   id: 'bingo', isl: 'eng', name: '영어 빙고', icon: '🎯', color: '#e3ffe0', desc: '불러 주는 단어를 듣고 찾기 · 2줄 빙고!', need: 14,
