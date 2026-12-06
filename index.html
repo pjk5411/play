@@ -2364,7 +2364,7 @@ function startGame(g, again) {
   G = ctx;
   if (!again) { S.plays[g.id] = (S.plays[g.id] || 0) + 1; save(); }
   $('#gPrev').style.display = g.parent ? '' : 'none';
-  g.start(ctx);
+  g.start(ctx); ctx.started = true;
 }
 function setProg(i, n) { $('#gProg i').style.width = Math.round(i / n * 100) + '%'; }
 function charReact(kind, msg) {
@@ -2427,9 +2427,12 @@ function finishGame(right, total, opt = {}) {
     <p style="text-align:center;font-size:16px;color:#888">모은 별 ${totalStars()}개 · 쓸 수 있는 별 ${availStars()}개</p>
     ${opt.next ? `<div class="row"><button class="bigbtn" id="nextLv" style="background:linear-gradient(#4ade80,#22c55e);color:#fff;font-size:24px">${opt.next.label}</button></div>` : ''}
     <div class="row"><button class="bigbtn ${opt.next ? 'alt' : ''}" id="again">🔁 ${opt.againLabel || (g.mode === 'random' ? '새 방 도전' : '다시 하기')}</button><button class="bigbtn alt" id="toIsl">🏝️ 섬으로</button></div>
+    ${G.pickIdx != null && !g.parent ? `<div class="row"><button class="bigbtn alt" id="toPick" style="font-size:21px">↩️ 다른 것 고르기</button></div>` : ''}
     ${g.parent ? `<div class="row"><button class="bigbtn alt" id="toList" style="font-size:21px">${(GAMES.find(x => x.id === g.parent) || {}).icon || '📋'} ${(GAMES.find(x => x.id === g.parent) || {}).name || '목록'}(으)로</button></div>` : ''}
     <div class="row"><button class="bigbtn pink" id="toCp" style="font-size:19px">🎟️ 쿠폰 보러 가기</button></div>`, p => {
-    $('#again', p).onclick = () => { closeModal(); opt.again ? opt.again() : startGame(g); };
+    const pi = G.syncPick ? G.pickIdx : null;
+    $('#again', p).onclick = () => { closeModal(); if (opt.again) opt.again(); else if (pi != null) { startGame(g, true); const bb = $$('.lvlrow .lvl')[pi]; bb ? bb.click() : 0; } else startGame(g); };
+    if (G.pickIdx != null && !g.parent) $('#toPick', p).onclick = () => { closeModal(); SFX.pop(); startGame(g, true); };
     if (opt.next) $('#nextLv', p).onclick = () => { closeModal(); SFX.gameIn(); opt.next.fn(); };
     $('#toIsl', p).onclick = () => { closeModal(); SFX.gameOut(); openIsland(g.isl); };
     if (g.parent) $('#toList', p).onclick = () => { closeModal(); SFX.pop(); startGame(GAMES.find(x => x.id === g.parent)); };
@@ -2485,9 +2488,10 @@ function nearChoices(ans, n = 4, spread = 3, min = 0, step = 1) {
 }
 /* 단계 선택 화면 */
 function levelPick(title, levels, onPick) {
+  if (!G.started) G.syncPick = true;
   const body = G.body; body.innerHTML = `<div class="qprompt">${title}</div><div class="lvlrow"></div>`;
   const row = $('.lvlrow', body);
-  levels.forEach((l, i) => { const b = h(`<button class="lvl">${l.n}<small>${l.d || ''}</small></button>`); b.onclick = () => { SFX.pop(); $('#gPrev').style.display = ''; onPick(i, l); }; row.appendChild(b); });
+  levels.forEach((l, i) => { const b = h(`<button class="lvl">${l.n}<small>${l.d || ''}</small></button>`); b.onclick = () => { SFX.pop(); $('#gPrev').style.display = ''; if (G.pickIdx == null) G.pickIdx = i; onPick(i, l); }; row.appendChild(b); });
   say(title); setRepeat(() => say(title));
 }
 /* =========================================================
