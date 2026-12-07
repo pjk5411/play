@@ -5566,7 +5566,7 @@ function dsItem(sc, m, t, test) {
   o += `<rect y="150" width="360" height="50" fill="#cbd5e1"/><rect y="150" width="360" height="4" fill="#94a3b8"/>`;
   const land = Math.min(1, u / .4), lowY = 149, dropY = 96, yy = test ? dropY + (lowY - dropY) * ez(land) : dropY;
   const imp = test && u >= .4 ? (u - .4) / .6 : 0, squash = m === 'rubber' ? 11 * Math.sin(Math.min(1, imp * 3) * Math.PI) * (imp < .34 ? 1 : 0) : m === 'wood' ? 1.2 * Math.sin(Math.min(1, imp * 3) * Math.PI) * (imp < .34 ? 1 : 0) : 0;
-  const slip = 0, jolt = test && u >= .4 && u < .5 && m !== 'rubber';
+  const slip = 0, jolt = test && u >= .4 && u < .6 && m !== 'rubber', landed = test && u >= .4;
   const soleH = 22 - squash, sy = test ? (u < .4 ? yy : lowY) : dropY;
   o += `<g transform="translate(${96 + slip} ${sy})"><defs><clipPath id="shc"><rect x="-20" y="-140" width="260" height="${118 + squash}"/></clipPath></defs><g clip-path="url(#shc)"><g transform="translate(0 ${squash})"><path d="M10 -64 q0 -26 28 -26 h50 q14 0 20 12 l12 26 q40 6 50 26 q4 14 -6 20 h-154z" fill="#60a5fa" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/><path d="M44 -78 l34 30 M62 -80 l30 26" stroke="#fff" stroke-width="2.5" opacity=".8"/><path d="M42 -58 h52 M48 -48 h50" stroke="#fff" stroke-width="2.5"/><path d="M118 -50 q22 6 36 24" stroke="#1d4ed8" stroke-width="2" fill="none"/></g></g>`;
   o += `<rect x="-4" y="${-28 + squash}" width="182" height="${soleH}" rx="8" fill="${M.f}" stroke="${M.s}" stroke-width="3" opacity="${op}"/>`;
@@ -5574,23 +5574,25 @@ function dsItem(sc, m, t, test) {
   if (m === 'wood') o += `<path d="M0 ${-20 + squash} H174 M0 ${-12 + squash} H174" stroke="#b8742f" stroke-width="1.4" opacity=".7"/>`;
   if (m === 'metal') o += `<path d="M20 ${-28 + squash} L50 ${-6 + squash} M70 ${-28 + squash} L100 ${-6 + squash}" stroke="#fff" stroke-width="5" opacity=".6"/>`;
   o += `</g>`;
-  if (jolt) o += `<path d="M${88} 150 l-16 -10 M${96 + 182} 150 l16 -10 M${180} 150 l0 -14" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><text x="180" y="180" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">쿵! 충격이 그대로 전해져요</text>`;
-  if (test && imp > .1 && imp < .34 && m === 'rubber') o += `<text x="180" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">푹신하게 눌려서 충격을 줄여요</text>`;
+  if (jolt) o += `<path d="M${88} 150 l-16 -10 M${96 + 182} 150 l16 -10 M${180} 150 l0 -14" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>`;
+  if (landed && m !== 'rubber') o += `<text x="180" y="180" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">쿵! 충격이 그대로 전해져요</text>`;
+  if (landed && imp > .1 && m === 'rubber') o += `<text x="180" y="180" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">푹신하게 눌려서 충격을 줄여요</text>`;
   if (slip > 6) o += `<path d="M${96 + slip + 188} 140 h22 M${96 + slip + 188} 130 h16" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>`;
   return o;
 }
 function designSim() {
   let sc = 'umb', m = null, test = 0, t0 = null; const tried = new Set(), good = new Set();
   const el = h(`<div class="sk-wrap"><div class="sk-tabs sc"></div><svg class="sk" viewBox="0 0 360 200"></svg><div class="sk-tabs mt" style="flex-wrap:wrap"></div><div class="sk-note"></div></div>`);
-  const note = $('.sk-note', el);
+  const note = $('.sk-note', el), log = trialLog(el, '이 물체에서 해 본 재료'), lf = () => log.filter(k => k.startsWith(sc + ':'));
   const r = () => {
+    lf();
     $('.sc', el).innerHTML = Object.keys(DSC).map(k => `<button class="sk-tab ${k === sc ? 'on' : ''}" data-s="${k}">${DSC[k].n}${good.has(k) ? ' ✔' : ''}</button>`).join('');
     $('.mt', el).innerHTML = Object.keys(DSC[sc].mats).map(k => `<button class="sk-tab ${k === m ? 'on' : ''}" data-m="${k}" style="display:flex;flex-direction:column;align-items:center">${matSwatch(k, 44)}<span style="font-size:12px">${DSC[sc].mats[k][0]}</span></button>`).join('');
     $$('.sc .sk-tab', el).forEach(b => b.onclick = () => { sc = b.dataset.s; m = null; test = 0; t0 = null; note.innerHTML = `<b>${DSC[sc].q}</b>를 만들 재료를 골라요. (${DSC[sc].need})`; r(); });
     $$('.mt .sk-tab', el).forEach(b => b.onclick = () => { m = b.dataset.m; test = 1e-6; t0 = null; note.innerHTML = ''; r(); });
   };
   animLoop(el, t => {
-    if (test > 0 && test < 1) { if (t0 == null) t0 = t; test = Math.max(1e-6, Math.min(1, (t - t0) / 2.4)); if (test >= 1) { const d = DSC[sc].mats[m]; tried.add(sc + m); if (d[2]) good.add(sc); note.innerHTML = `${d[2] ? '⭕' : '❌'} <b>${d[0]}</b>: ${d[1]}`; r(); } }
+    if (test > 0 && test < 1) { if (t0 == null) t0 = t; test = Math.max(1e-6, Math.min(1, (t - t0) / 2.4)); if (test >= 1) { const d = DSC[sc].mats[m]; tried.add(sc + m); if (d[2]) good.add(sc); log(sc + ':' + m, d[0], `${d[2] ? '⭕' : '❌'} ${d[1]}`); note.innerHTML = `${d[2] ? '⭕' : '❌'} <b>${d[0]}</b>: ${d[1]}`; r(); } }
     $('svg', el).innerHTML = m ? dsItem(sc, m, t, test) : `<rect width="360" height="200" fill="#f8fafc"/><text x="180" y="96" text-anchor="middle" font-size="15" fill="#475569" font-weight="700">${DSC[sc].q}</text><text x="180" y="124" text-anchor="middle" font-size="13" fill="#64748b">${DSC[sc].need}</text><text x="180" y="150" text-anchor="middle" font-size="13" fill="#64748b">아래에서 재료를 골라 시험해 봐요</text>`;
   });
   note.innerHTML = `<b>${DSC[sc].q}</b>를 만들 재료를 골라요. (${DSC[sc].need})`; r(); el.tried = () => tried.size; el.good = () => good.size; return el;
