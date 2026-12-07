@@ -4357,13 +4357,13 @@ const LIFE = {
     { n: '알', d: t => `<rect y="52" width="100" height="28" fill="#7dd3fc" opacity=".55"/><path d="M10 52 q4 -6 8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0" stroke="#fff" stroke-width="2" fill="none"/>${Array.from({ length: 16 }, (_, i) => { const x = 30 + (i % 5) * 9 + (Math.floor(i / 5) % 2) * 4, y = 50 + Math.floor(i / 5) * 8 + Math.sin(t * 2 + i) * 1; return `<circle cx="${x}" cy="${y}" r="5.6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="2.2" fill="#1f2937"/>`; }).join('')}` },
     { n: '올챙이', d: t => { const x = 44 + Math.sin(t * 1.2) * 10; return `<rect width="100" height="80" fill="#bae6fd" opacity=".5"/><g transform="translate(${x} 40)"><g transform="rotate(${Math.sin(t * 9) * 22} -10 0)"><path d="M-10 0 Q-26 -9 -40 0 Q-26 9 -10 0z" fill="#334155"/></g><ellipse rx="13" ry="10" fill="#1f2937"/><circle cx="7" cy="-3" r="2.2" fill="#fff"/></g>`; } },
     { n: '뒷다리가 나온 올챙이', d: t => { const x = 44 + Math.sin(t * 1.1) * 8; return `<rect width="100" height="80" fill="#bae6fd" opacity=".5"/><g transform="translate(${x} 40)"><g transform="rotate(${Math.sin(t * 8) * 18} -12 0)"><path d="M-12 0 Q-24 -7 -32 0 Q-24 7 -12 0z" fill="#475569"/></g><path d="M-10 6 l-8 10 l6 4 M-4 8 l-4 12 l7 2" stroke="#65a30d" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse rx="14" ry="11" fill="#4d7c0f"/><circle cx="8" cy="-4" r="2.4" fill="#fff"/></g>`; } },
-    { n: '어린 개구리', d: t => `<rect y="56" width="100" height="24" fill="#7dd3fc" opacity=".6"/><g transform="translate(14 ${-Math.abs(Math.sin(t * 3)) * 8 - 8}) scale(.74)">${ANM.frog(t)}</g>` },
+    { n: '어린 개구리', d: t => `<rect y="56" width="100" height="24" fill="#7dd3fc" opacity=".6"/><g transform="translate(12 ${10 - Math.abs(Math.sin(t * 3)) * 6}) scale(.78)">${ANM.frog(t)}</g>` },
   ] },
   bean: { n: '강낭콩', st: [
     { n: '씨앗', d: t => `<rect y="54" width="100" height="26" fill="#a16207"/><path d="M0 54 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0" fill="#92400e"/><path d="M36 50 q4 -10 16 -6 q8 6 -2 10 q-10 4 -14 -4z" fill="#be123c" stroke="#881337" stroke-width="2"/><path d="M42 46 q4 3 8 1" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/>` },
     { n: '싹', d: t => { const g = .75 + .25 * (Math.sin(t * 1.5) * .5 + .5); return `<rect y="54" width="100" height="26" fill="#a16207"/><g transform="translate(50 54) scale(${g})"><path d="M0 0 q-2 -18 2 -26" stroke="#65a30d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M2 -26 q-14 -10 -22 2 q10 8 22 -2z M2 -26 q14 -10 22 2 q-10 8 -22 -2z" fill="#4ade80" stroke="#16a34a" stroke-width="1.5"/></g>`; } },
     { n: '꽃', d: t => { const sw = Math.sin(t * 1.6) * 3; return `<rect y="60" width="100" height="20" fill="#a16207"/><g transform="rotate(${sw} 50 60)"><path d="M50 60 V24" stroke="#65a30d" stroke-width="4" stroke-linecap="round"/><path d="M50 46 q-18 -8 -24 4 q12 8 24 -4z M50 40 q18 -8 24 4 q-12 8 -24 -4z" fill="#4ade80" stroke="#16a34a" stroke-width="1.5"/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="50" cy="12" rx="6" ry="10" fill="#f9a8d4" stroke="#db2777" stroke-width="1.4" transform="rotate(${a} 50 22)"/>`).join('')}<circle cx="50" cy="22" r="4.4" fill="#fde047"/></g>`; } },
-    { n: '열매(꼬투리)', d: t => { const sw = Math.sin(t * 1.4) * 3; return `<rect y="60" width="100" height="20" fill="#a16207"/><g transform="rotate(${sw} 50 60)"><path d="M50 60 V18" stroke="#65a30d" stroke-width="4" stroke-linecap="round"/><path d="M50 50 q-18 -8 -24 4 q12 8 24 -4z M50 44 q18 -8 24 4 q-12 8 -24 -4z" fill="#4ade80" stroke="#16a34a" stroke-width="1.5"/><path d="M50 20 C62 20 74 28 80 44 C70 48 58 40 50 20z" fill="#84cc16" stroke="#4d7c0f" stroke-width="2"/><path d="M58 28 l16 14" stroke="#65a30d" stroke-width="1.5" opacity=".8"/></g>`; } },
+    { n: '열매(꼬투리)', d: t => { const sw = Math.sin(t * 1.4) * 3; return `<rect y="60" width="100" height="20" fill="#a16207"/><g transform="rotate(${sw} 50 60)"><path d="M50 60 V18" stroke="#65a30d" stroke-width="4" stroke-linecap="round"/><path d="M50 50 q-18 -8 -24 4 q12 8 24 -4z M50 44 q18 -8 24 4 q-12 8 -24 -4z" fill="#4ade80" stroke="#16a34a" stroke-width="1.5"/><g transform="rotate(-14 52 24)"><path d="M52 22 C60 20 66 30 66 50 C66 62 58 64 54 56 C50 46 48 30 52 22z" fill="#a3e635" stroke="#4d7c0f" stroke-width="2"/><path d="M54 30 q3 4 0 8 M55 42 q3 4 0 8" stroke="#4d7c0f" stroke-width="1.4" fill="none"/><circle cx="59" cy="34" r="3.2" fill="#be123c" opacity=".75"/><circle cx="60" cy="46" r="3.2" fill="#be123c" opacity=".75"/></g></g>`; } },
   ] },
 };
 const lifePic = (c, i, px = 96, t = .5) => `<svg viewBox="0 0 100 80" width="${px}" height="${Math.round(px * .8)}" class="sci-life">${LIFE[c].st[i].d(t)}</svg>`;
@@ -4396,6 +4396,94 @@ const WXI = {
 };
 const wxIcon = (k, px = 64) => `<svg viewBox="0 0 60 60" width="${px}" height="${px}">${WXI[k].d}</svg>`;
 function wxLive(k, px = 220) { const el = h(`<svg class="sk" viewBox="0 0 120 90" style="width:min(86vw,${px * 1.5}px)"></svg>`); animLoop(el, t => { el.innerHTML = WX[k].d(t); }); return el; }
+
+/* ---------- 식물 그림 · 잎 · 사는 곳 ---------- */
+const LF = {
+  maple: { n: '단풍잎', w: 1, d: `<path d="M30 8 L36 20 L48 16 L44 28 L54 32 L42 38 L44 50 L32 44 L30 56 L28 44 L16 50 L18 38 L6 32 L16 28 L12 16 L24 20z" fill="#f59e0b" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/><path d="M30 56 V24 M30 36 L44 28 M30 36 L16 28" stroke="#b45309" stroke-width="1.5"/>` },
+  heart: { n: '하트 모양 잎', w: 1, d: `<path d="M30 54 C6 38 4 14 18 12 C25 11 29 17 30 22 C31 17 35 11 42 12 C56 14 54 38 30 54z" fill="#4ade80" stroke="#15803d" stroke-width="2"/><path d="M30 54 V24 M30 40 L18 28 M30 40 L42 28" stroke="#15803d" stroke-width="1.5"/>` },
+  round: { n: '동그란 잎', w: 1, d: `<circle cx="30" cy="28" r="21" fill="#86efac" stroke="#15803d" stroke-width="2"/><path d="M30 49 V58 M30 49 V12 M30 36 L18 26 M30 36 L42 26" stroke="#15803d" stroke-width="1.5"/>` },
+  oval: { n: '달걀 모양 잎', w: 1, d: `<path d="M30 56 C8 42 10 16 30 5 C50 16 52 42 30 56z" fill="#22c55e" stroke="#166534" stroke-width="2"/><path d="M30 56 V10 M30 42 L20 32 M30 42 L40 32 M30 28 L22 20 M30 28 L38 20" stroke="#166534" stroke-width="1.4"/>` },
+  grass: { n: '풀잎', w: 0, d: `<path d="M26 58 C24 38 28 20 38 3 C40 24 36 42 32 58z" fill="#4ade80" stroke="#15803d" stroke-width="2"/><path d="M30 58 C31 38 34 22 38 3" stroke="#15803d" stroke-width="1.4" fill="none"/>` },
+  needle: { n: '소나무 잎', w: 0, d: `<path d="M30 58 V6" stroke="#92400e" stroke-width="3"/>${[12, 22, 32, 42].map(y => `<path d="M30 ${y + 6} L10 ${y - 4} M30 ${y + 6} L50 ${y - 4}" stroke="#15803d" stroke-width="2.6" stroke-linecap="round"/>`).join('')}` },
+};
+const lfSVG = (k, px = 74) => `<svg viewBox="0 0 60 60" width="${px}" height="${px}">${LF[k].d}</svg>`;
+const lfCh = o => `<span class="sci-ch" style="flex-direction:row;gap:2px">${o.split('+').map(k => `${lfSVG(k, 66)}`).join('')}</span>`;
+const lfCh1 = o => `<span class="sci-ch">${lfSVG(o, 84)}<b>${LF[o].n}</b></span>`;
+
+const PLH = {
+  cactus: { n: '선인장', z: 'desert', d: `<rect x="2" y="50" width="56" height="8" fill="#fcd34d"/><rect x="22" y="12" width="16" height="42" rx="8" fill="#4ade80" stroke="#15803d" stroke-width="2"/><path d="M38 34 h7 q4 0 4 -4 v-10 q0 -4 -4 -4 q-4 0 -4 4" fill="none" stroke="#15803d" stroke-width="2"/><path d="M22 40 h-7 q-4 0 -4 -4 v-8" fill="none" stroke="#15803d" stroke-width="2"/><path d="M30 14 v38 M26 16 v34 M34 16 v34" stroke="#15803d" stroke-width="1" opacity=".6"/><circle cx="30" cy="10" r="4" fill="#f472b6"/>` },
+  lily: { n: '수련', z: 'water', d: `<rect y="34" width="60" height="26" fill="#7dd3fc"/><ellipse cx="22" cy="36" rx="17" ry="5.5" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/><path d="M22 36 l10 -4" stroke="#7dd3fc" stroke-width="2.5"/><ellipse cx="44" cy="38" rx="12" ry="4" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>${[0, 40, 80, -40, -80].map(a => `<ellipse cx="38" cy="26" rx="3.5" ry="8" fill="#f9a8d4" stroke="#db2777" stroke-width="1.2" transform="rotate(${a} 38 33)"/>`).join('')}<circle cx="38" cy="30" r="2.6" fill="#fde047"/>` },
+  lotus: { n: '연꽃', z: 'water', d: `<rect y="42" width="60" height="18" fill="#7dd3fc"/><path d="M30 58 V16" stroke="#15803d" stroke-width="3"/><ellipse cx="14" cy="42" rx="12" ry="4" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/><path d="M30 20 C18 18 18 6 30 2 C42 6 42 18 30 20z" fill="#f9a8d4" stroke="#db2777" stroke-width="1.8"/><path d="M30 20 C22 16 22 8 30 4 C38 8 38 16 30 20" fill="#fbcfe8" stroke="#db2777" stroke-width="1.2"/>` },
+  dandelion: { n: '민들레', z: 'land', d: `<rect y="52" width="60" height="8" fill="#86efac"/><path d="M30 52 V22" stroke="#4d7c0f" stroke-width="3"/><path d="M30 52 Q12 52 6 42 L14 44 L10 38 L19 44 L18 36 L27 46 M30 52 Q48 52 54 42 L46 44 L50 38 L41 44 L42 36 L33 46" fill="#65a30d" stroke="#4d7c0f" stroke-width="1.5" stroke-linejoin="round"/>${Array.from({ length: 14 }, (_, i) => `<line x1="30" y1="18" x2="${30 + Math.cos(i * .45) * 13}" y2="${18 + Math.sin(i * .45) * 13}" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>`).join('')}<circle cx="30" cy="18" r="5" fill="#fde047"/>` },
+  pine: { n: '소나무', z: 'land', d: `<rect y="54" width="60" height="6" fill="#a3e635"/><rect x="27" y="38" width="6" height="18" fill="#92400e"/><path d="M30 4 L46 22 H14z M30 16 L50 36 H10z M30 28 L54 46 H6z" fill="#16a34a" stroke="#166534" stroke-width="2" stroke-linejoin="round"/>` },
+  clover: { n: '토끼풀', z: 'land', d: `<rect y="54" width="60" height="6" fill="#86efac"/><path d="M30 54 V32" stroke="#15803d" stroke-width="2.4"/>${[[22, 26], [38, 26], [22, 38], [38, 38]].map(([x, y]) => `<circle cx="${x}" cy="${y - 4}" r="8" fill="#4ade80" stroke="#15803d" stroke-width="1.6"/>`).join('')}` },
+};
+const plhSVG = (k, px = 74) => `<svg viewBox="0 0 60 60" width="${px}" height="${px}">${PLH[k].d}</svg>`;
+const plhCh = o => `<span class="sci-ch">${plhSVG(o, 84)}<b>${PLH[o].n}</b></span>`;
+const plhCh2 = o => `<span class="sci-ch" style="flex-direction:row;gap:2px">${o.split('+').map(k => plhSVG(k, 62)).join('')}</span>`;
+
+const CAT = `<svg viewBox="0 0 104 70" height="70" width="104"><ellipse cx="50" cy="48" rx="26" ry="16" fill="#fdba74" stroke="#9a3412" stroke-width="2.4"/><circle cx="76" cy="34" r="15" fill="#fdba74" stroke="#9a3412" stroke-width="2.4"/><path d="M64 24 l2 -14 l9 8 M82 22 l6 -12 l4 14" fill="#fdba74" stroke="#9a3412" stroke-width="2.4" stroke-linejoin="round"/><circle cx="72" cy="33" r="2.2" fill="#111"/><circle cx="82" cy="33" r="2.2" fill="#111"/><path d="M75 38 l2 2 l2 -2 M90 37 h8 M90 41 h8 M60 37 h-8 M60 41 h-8" stroke="#9a3412" stroke-width="1.6" fill="none"/><path d="M24 44 C8 40 8 24 16 20" stroke="#9a3412" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M36 60 v8 M64 60 v8" stroke="#9a3412" stroke-width="5" stroke-linecap="round"/></svg>`;
+const anCh = k => k === 'cat' ? `<span class="sci-ch">${CAT}<b>고양이</b></span>` : aniCh(k);
+const anName = k => k === 'cat' ? '고양이' : ANM_N[k];
+const anPic = (k, px = 100) => k === 'cat' ? CAT : aniStatic(k, px);
+
+/* 식물 몸 그림 (viewBox 200×210): hl = root|stem|leaf|flower, p = 물 흡수 진행 0~1 */
+function plantG(t, hl, p = 0, drops = false) {
+  const dim = k => hl && hl !== k ? .55 : 1, sw = Math.sin(t * 1.5) * 2, ring = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="7 5"/>`;
+  const wet = p > 0 ? '#38bdf8' : '#92400e', rt = (d, w) => `<path d="${d}" stroke="#92400e" stroke-width="${w}" fill="none" stroke-linecap="round"/>${p > 0 ? `<path d="${d}" stroke="#38bdf8" stroke-width="${w - 1.6}" fill="none" stroke-linecap="round" stroke-dasharray="${p * 90} 200"/>` : ''}`;
+  return `<rect width="200" height="210" fill="#e0f2fe"/><rect y="130" width="200" height="80" fill="#a16207"/><path d="M0 130 q12 -7 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="#854d0e"/>
+  <g opacity="${dim('root')}">${rt('M100 132 V178', 5)}${rt('M100 148 Q80 156 66 174', 3.6)}${rt('M100 148 Q120 156 134 174', 3.6)}${rt('M100 164 Q86 172 78 192', 3)}${rt('M100 164 Q114 172 124 192', 3)}${rt('M100 180 V200', 3)}</g>
+  ${drops ? Array.from({ length: 6 }, (_, i) => { const y = ((t * 55 + i * 28) % 130); return `<path d="M${34 + i * 26} ${y - 6} q-4 8 0 10 q4 -2 0 -10z" fill="#38bdf8" opacity="${y > 118 ? 0 : 1}"/>`; }).join('') : ''}
+  <g transform="rotate(${sw} 100 130)"><g opacity="${dim('stem')}"><path d="M100 130 V58" stroke="#65a30d" stroke-width="9" stroke-linecap="round"/>${p > 0 ? `<path d="M100 130 V${130 - p * 70}" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round" opacity=".9"/>` : ''}</g>
+  <g opacity="${dim('leaf')}"><path d="M100 108 C80 108 56 96 50 80 C74 76 94 90 100 108z M100 90 C120 90 144 78 150 62 C126 58 106 72 100 90z" fill="#4ade80" stroke="#15803d" stroke-width="2.4"/><path d="M100 108 L58 84 M100 90 L142 66" stroke="#15803d" stroke-width="1.6"/></g>
+  <g opacity="${dim('flower')}">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="100" cy="36" rx="12" ry="20" fill="#f9a8d4" stroke="#db2777" stroke-width="2" transform="rotate(${a} 100 54)"/>`).join('')}<circle cx="100" cy="54" r="9" fill="#fde047" stroke="#ca8a04" stroke-width="2"/></g>
+  ${hl === 'leaf' ? ring(70, 88, 28) : hl === 'stem' ? ring(100, 100, 18) : hl === 'flower' ? ring(100, 40, 32) : ''}</g>${hl === 'root' ? ring(100, 168, 40) : ''}`;
+}
+const plantSVG = (hl, px = 200, p = 0) => `<svg viewBox="0 0 200 210" width="${px}" height="${Math.round(px * 1.05)}" class="sci-ani">${plantG(.4, hl, p)}</svg>`;
+function plantSim() {
+  const INFO = { leaf: ['잎', '햇빛을 받아 식물이 자라는 데 필요한 양분을 만들어요.'], stem: ['줄기', '몸을 받쳐 주고, 물이 이동하는 길이에요.'], root: ['뿌리', '몸이 쓰러지지 않게 땅에 붙잡고, 땅속의 물을 빨아들여요.'], flower: ['꽃', '꽃이 지고 나면 열매와 씨가 생겨요.'] };
+  const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 200 210" style="width:min(70vw,330px)"></svg><div class="sk-tabs"></div><div class="sk-note">식물의 부분을 눌러 봐요. 💧 물주기를 눌러 물이 어디로 가는지도 봐요.</div></div>`);
+  const svg = $('svg', el), tabs = $('.sk-tabs', el), note = $('.sk-note', el); let hl = null, p = 0, wat = 0, seen = new Set();
+  const tr = () => { tabs.innerHTML = Object.keys(INFO).map(k => `<button class="sk-tab ${hl === k ? 'on' : ''}" data-k="${k}">${INFO[k][0]}${seen.has(k) ? ' ✔' : ''}</button>`).join('') + `<button class="sk-tab sk-go" data-k="water">💧 물주기${seen.has('water') ? ' ✔' : ''}</button>`; $$('.sk-tab', tabs).forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'water') { wat = 1; p = 0; seen.add('water'); hl = null; note.innerHTML = '비가 오면 물이 땅속으로 스며들어요. 파란색이 어디로 올라가는지 봐요!'; } else { hl = k; seen.add(k); note.innerHTML = `<b>${INFO[k][0]}</b>: ${INFO[k][1]}`; } tr(); }); };
+  animLoop(el, t => { if (wat) { p = Math.min(1, p + .006); if (p >= 1) { wat = 0; p = 1; note.innerHTML = '물이 <b>뿌리</b>로 들어가서 <b>줄기</b>를 타고 올라가요!'; } } svg.innerHTML = plantG(t, hl, p, wat === 1 && p < .15); });
+  tr(); el.seen = () => seen.size; return el;
+}
+
+/* ---------- 분류·짝짓기 도구 ---------- */
+function sortSim(items, zones, intro = '그림을 누르고, 알맞은 곳을 눌러요.') {
+  const el = h(`<div class="sci-sort"><div class="ss-pool"></div><div class="sk-zones" style="flex-wrap:wrap;justify-content:center"></div><div class="ss-msg">${intro}</div></div>`);
+  const pool = $('.ss-pool', el), zr = $('.sk-zones', el), msg = $('.ss-msg', el); let sel = null, n = 0;
+  items.forEach(it => pool.appendChild(h(`<button class="ss-a" data-k="${it.k}">${it.svg}<small>${it.n}</small></button>`)));
+  zones.forEach(z => zr.appendChild(h(`<button class="sk-z" data-z="${z.z}" style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:130px"><b>${z.n}</b><span class="zl" style="display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:30px"></span></button>`)));
+  pool.onclick = e => { const b = e.target.closest('.ss-a'); if (!b) return; $$('.ss-a', el).forEach(x => x.classList.remove('on')); b.classList.add('on'); sel = b; };
+  zr.onclick = e => {
+    const zb = e.target.closest('.sk-z'); if (!zb) return; if (!sel || !sel.isConnected) sel = $('.ss-a', el); if (!sel) return;
+    const it = items.find(x => x.k === sel.dataset.k);
+    if (it.z === zb.dataset.z) { $('.zl', zb).insertAdjacentHTML('beforeend', it.mini || ''); msg.innerHTML = `⭕ ${it.why}`; sel.remove(); sel = null; n++; try { good(); } catch (_) {} if (!$('.ss-a', el)) msg.innerHTML += ' <b>모두 놓았어요!</b>'; }
+    else { msg.innerHTML = `🤔 ${it.hint}`; try { bad(); } catch (_) {} }
+  };
+  el.placed = () => n; return el;
+}
+
+/* ---------- 한살이 단계 보기 ---------- */
+function stagePlayer(cs) {
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs ap"></div><svg class="sk" viewBox="0 0 100 80" style="width:min(80vw,360px);background:#fff;border-radius:16px"></svg><div class="sk-tabs st"></div><div class="sk-note"></div><button class="bigbtn sk-go">▶ 순서대로 보기</button></div>`);
+  let c = cs[0], i = 0, seen = new Set(), auto = 0, lt = 0; const svg = $('svg', el), note = $('.sk-note', el);
+  const tr = () => {
+    $('.ap', el).style.display = cs.length > 1 ? '' : 'none'; $('.ap', el).innerHTML = cs.map(k => `<button class="sk-tab ${k === c ? 'on' : ''}" data-c="${k}">${LIFE[k].n}</button>`).join('');
+    $('.st', el).innerHTML = LIFE[c].st.map((s, j) => `<button class="sk-tab ${j === i ? 'on' : ''}" data-i="${j}">${j + 1}. ${s.n}${seen.has(c + j) ? ' ✔' : ''}</button>`).join('');
+    $$('.ap .sk-tab', el).forEach(b => b.onclick = () => { c = b.dataset.c; i = 0; auto = 0; seen.add(c + 0); tr(); say0(); }); $$('.st .sk-tab', el).forEach(b => b.onclick = () => { i = +b.dataset.i; auto = 0; seen.add(c + i); tr(); say0(); });
+  };
+  const say0 = () => { note.innerHTML = `<b>${i + 1}단계 · ${LIFE[c].st[i].n}</b> (${LIFE[c].st.map(s => s.n).join(' → ')})`; };
+  $('.sk-go', el).onclick = () => { auto = 1; lt = 0; i = 0; seen.add(c + 0); tr(); say0(); };
+  animLoop(el, t => { if (auto) { if (!lt) lt = t; const j = Math.floor((t - lt) / 2.2); if (j >= LIFE[c].st.length) { auto = 0; i = LIFE[c].st.length - 1; } else if (j !== i) { i = j; seen.add(c + i); tr(); say0(); } } svg.innerHTML = LIFE[c].st[i].d(t); });
+  seen.add(c + 0); tr(); say0(); el.seen = () => seen.size; return el;
+}
+const lifeOrderTxt = c => LIFE[c].st.map(s => s.n).join(' → ');
+const stOpts = (c, k) => { const ids = LIFE[c].st.map((s, i) => String(i)); return ids; };
+const twoPots = () => h(`<svg class="sk" viewBox="0 0 300 150" style="width:min(86vw,420px)"><rect width="300" height="150" fill="#f1f5f9" rx="12"/>${[[40, 0], [180, 1]].map(([x, w]) => `<g transform="translate(${x} 0)"><path d="M10 70 h80 l-10 60 h-60z" fill="#c2410c" stroke="#7c2d12" stroke-width="2.5"/><path d="M14 72 h72" stroke="#92400e" stroke-width="8"/><ellipse cx="38" cy="68" rx="4" ry="3" fill="#be123c"/><ellipse cx="62" cy="68" rx="4" ry="3" fill="#be123c"/>${w ? `<path d="M30 14 q-6 12 0 16 q6 -4 0 -16z M50 6 q-6 12 0 16 q6 -4 0 -16z M70 14 q-6 12 0 16 q6 -4 0 -16z" fill="#38bdf8"/>` : ''}<text x="50" y="146" text-anchor="middle" font-size="14" fill="#334155" font-weight="700">${w ? '물을 줘요' : '물을 안 줘요'}</text></g>`).join('')}</svg>`);
+const lifeCh = (c, i, px = 84) => `<span class="sci-ch">${lifePic(c, i, px)}<b>${LIFE[c].st[i].n}</b></span>`;
+const lifeBig = (c, i, px = 150) => h(`<div class="sci-hookrow">${lifePic(c, i, px)}</div>`);
 
 
 /* =========================================================
@@ -4690,6 +4778,184 @@ addSci({
   boss(k) {
     if (k === 0) return { prompt: '사는 곳에 알맞은 몸을 잘 짝지은 것은?', visual: h('<div class="sci-note">몸의 부분과 사는 곳이 알맞게 연결된 것을 고르세요.</div>'), kind: 'choice', choices: ['물고기 – 지느러미 – 물', '새 – 지느러미 – 하늘', '개 – 날개 – 땅'], answer: '물고기 – 지느러미 – 물', hints: ['날개는 하늘, 지느러미는 물에서 필요해요.', '새는 날개, 물고기는 지느러미가 있어요.'] };
     return { prompt: '땅에서 사는 동물끼리 짝지은 것은?', visual: h('<div class="sci-note">다리로 땅 위를 걸어 다니는 동물이에요.</div>'), kind: 'choice', choices: ['dog+ant', 'dog+fish', 'bird+ant'], label: o => `<span style="display:flex;gap:4px">${o.split('+').map(aniCh).join('')}</span>`, answer: 'dog+ant', hints: ['땅 위에서 살아가는 동물은 다리가 있어요.', '물고기는 물, 새는 하늘에서도 살아요.'] };
+  },
+});
+
+
+/* ---------- 3-1 식물의 생활 · 생물의 한살이: 첫 화면 모션 ---------- */
+function hookLeaves() {
+  const K = ['maple', 'heart', 'round', 'oval', 'grass', 'needle'];
+  return sceneEl('0 0 360 190', t => `<rect width="360" height="190" fill="#fef3c7"/><rect y="150" width="360" height="40" fill="#a3e635"/><rect x="40" y="50" width="16" height="106" fill="#92400e"/><ellipse cx="48" cy="40" rx="48" ry="34" fill="#86efac" stroke="#15803d" stroke-width="3"/>
+  ${K.map((k, i) => { const T = 6.5, ph = ((t + i * 1.1) % T) / T, x = 70 + ph * 250 + Math.sin(t * 2 + i) * 14, y = 40 + ph * 120 + Math.abs(Math.sin(t * 2.4 + i)) * 6; return `<g transform="translate(${x} ${y}) rotate(${Math.sin(t * 2.2 + i * 2) * 50 + ph * 120}) scale(.62) translate(-30 -30)" opacity="${ph > .94 ? 0 : 1}">${LF[k].d}</g>`; }).join('')}`);
+}
+function hookPlantParts() { return sceneEl('0 0 200 210', t => plantG(t, null, (Math.sin(t * .8) * .5 + .5), true), 'hk-plant'); }
+function hookPlantHab() {
+  return sceneEl('0 0 360 160', t => `<rect width="360" height="160" fill="#e0f2fe"/><rect x="0" y="0" width="120" height="160" fill="#7dd3fc"/><rect x="120" y="0" width="120" height="160" fill="#fde68a"/><rect x="240" y="0" width="120" height="160" fill="#bbf7d0"/>
+  <path d="M0 112 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#fff" stroke-width="2.5" fill="none" transform="translate(0 ${Math.sin(t * 2) * 2})"/>
+  <g transform="translate(${10 + Math.sin(t) * 6} 54) scale(1.7)">${PLH.lily.d}</g><g transform="translate(${130} 40) scale(1.7) rotate(${Math.sin(t * 1.2) * 2} 30 60)">${PLH.cactus.d}</g><g transform="translate(250 40) scale(1.7) rotate(${Math.sin(t * 1.6) * 5} 30 56)">${PLH.dandelion.d}</g>
+  ${sunDraw(330, 24, t, 10)}<text x="60" y="150" text-anchor="middle" font-size="14" fill="#0c4a6e" font-weight="700">물</text><text x="180" y="150" text-anchor="middle" font-size="14" fill="#92400e" font-weight="700">사막</text><text x="300" y="150" text-anchor="middle" font-size="14" fill="#166534" font-weight="700">들판</text>`);
+}
+function hookEggs() {
+  return sceneEl('0 0 360 160', t => {
+    const w = Math.sin(t * 7) * (Math.sin(t * .9) > .3 ? 14 : 2);
+    return `<rect width="180" height="160" fill="#fef9c3"/><rect x="180" width="180" height="160" fill="#dcfce7"/><rect y="124" width="360" height="36" fill="#a3e635" opacity=".7"/><path d="M40 128 q50 22 100 0 q-4 -16 -50 -18 q-46 2 -50 18z" fill="#d97706" stroke="#92400e" stroke-width="3"/>
+    <g transform="translate(90 112) rotate(${w})"><ellipse cx="0" cy="-22" rx="17" ry="23" fill="#fff" stroke="#a8a29e" stroke-width="2.5"/><path d="M-8 -30 q-4 6 -2 12" stroke="#d6d3d1" stroke-width="2" fill="none"/></g>
+    <text x="90" y="24" text-anchor="middle" font-size="17" fill="#92400e" font-weight="700">알에서 나올까?</text><text x="270" y="24" text-anchor="middle" font-size="17" fill="#166534" font-weight="700">새끼로 태어날까?</text>
+    <g transform="translate(${200 + ((t * 20) % 120)} 72)">${ANM.dog(t)}</g>`;
+  });
+}
+function hookMeta() {
+  return sceneEl('0 0 100 80', t => { const T = 2.6, n = 4, ph = (t % (T * n)) / T, i = Math.floor(ph), f = ph - i, a = f > .85 ? 1 - (f - .85) / .15 : 1; return `<rect width="100" height="80" fill="#f0fdf4"/><g opacity="${a}">${LIFE.butterfly.st[i].d(t)}</g><text x="50" y="76" text-anchor="middle" font-size="7.5" fill="#166534" font-weight="700">${i + 1}. ${LIFE.butterfly.st[i].n}</text>`; }, 'hk-wide');
+}
+function hookBean() {
+  return sceneEl('0 0 100 80', t => { const T = 2.8, n = 4, ph = (t % (T * n)) / T, i = Math.floor(ph), f = ph - i, a = f > .85 ? 1 - (f - .85) / .15 : 1; return `<rect width="100" height="80" fill="#e0f2fe"/><g opacity="${a}">${LIFE.bean.st[i].d(t)}</g><text x="50" y="76" text-anchor="middle" font-size="7.5" fill="#166534" font-weight="700">${i + 1}. ${LIFE.bean.st[i].n}</text>`; }, 'hk-wide');
+}
+
+/* ---------- 3-1 식물의 생활 ---------- */
+const LEAF_Q = (k) => LF[k].w ? '넓적한 잎' : '가늘고 긴 잎';
+addSci({
+  id: 's3131', g: 3, s: 1, unit: '식물의 생활', no: 1, name: '잎 모양으로 식물 나누기', icon: '🍃',
+  mis: ['식물은 꽃이 피는 것만 식물이다', '잎은 모두 초록색 동그란 모양이다', '분류 기준은 사람마다 마음대로다(기준은 눈으로 확인할 수 있어야 한다)'],
+  hook: { e: hookLeaves, t: '나뭇잎이 팔랑팔랑 떨어져요! 모양이 다 같을까요? 서로 다른 점을 찾으면 식물을 나눌 수 있어요.', who: '🦉' },
+  predict: { q: '여러 가지 식물의 잎 모양은 어떨까?', c: ['모두 똑같이 생겼어요', '식물마다 잎 모양이 달라요'], ans: '식물마다 잎 모양이 달라요' },
+  explore() {
+    const names = ['maple', 'grass', 'heart', 'needle', 'round', 'oval'], sim = sortSim(names.map(k => ({ k, n: LF[k].n, svg: lfSVG(k, 70), z: LF[k].w ? 'w' : 'n', mini: lfSVG(k, 34), why: `${LF[k].n}은(는) ${LEAF_Q(k)}이에요.`, hint: `${LF[k].n}의 모양을 자세히 봐요. 폭이 넓은가요, 가늘고 길쭉한가요?` })), [{ z: 'w', n: '넓적한 잎' }, { z: 'n', n: '가늘고 긴 잎' }]);
+    return { prompt: '잎 그림을 눌러서 알맞은 곳에 놓아 봐요. 잎의 폭을 눈으로 비교해요.', visual: sim, kind: 'check', checkLabel: '다 나눴어요 ✔', check: () => sim.placed() >= 6, hints: ['잎을 먼저 누르고, 아래 상자를 눌러요.', '폭이 넓으면 넓적한 잎, 길쭉하고 가늘면 가늘고 긴 잎이에요.', '소나무 잎은 바늘처럼 가늘어요.'] };
+  },
+  explain: { q: '식물을 나눌 때는 어떻게 하면 좋을까요?', c: [{ t: '눈으로 확인할 수 있는 기준(잎의 모양 등)을 정해서 나눠요', ok: true, fb: '맞아요! 누가 봐도 같은 결과가 나오는 <b>분류 기준</b>이 필요해요. 잎의 모양은 좋은 기준이에요.' }, { t: '내가 좋아하는 식물과 아닌 식물로 나눠요', ok: false, fb: '좋아하는 마음은 사람마다 달라서 분류 기준이 될 수 없어요.' }, { t: '이름이 긴 식물과 짧은 식물로 나눠요', ok: false, fb: '이름의 길이는 식물의 특징이 아니에요. 관찰할 수 있는 특징을 기준으로 해요.' }] },
+  gen(lv, i) {
+    const t = i % 6, W = ['maple', 'heart', 'round', 'oval'], N = ['grass', 'needle'];
+    if (t === 0) { const k = pick([...W, ...N]); return { prompt: '이 잎은 어떤 모양일까요?', visual: h(`<div class="sci-hookrow">${lfSVG(k, 150)}</div>`), kind: 'choice', choices: ['넓적한 잎', '가늘고 긴 잎'], answer: LEAF_Q(k), hints: ['잎의 폭을 살펴봐요.', k === 'needle' ? '바늘처럼 가는 잎이에요.' : '폭이 넓은지 좁은지 봐요.'] }; }
+    if (t === 1) { const a = pick(N), o = shuffle(pick([W, W, W].map(x => x)).slice()).slice(0, 2); return { prompt: '<b>가늘고 긴 잎</b>을 고르세요.', visual: h('<div class="sci-note">잎의 폭을 비교해 봐요.</div>'), kind: 'choice', choices: shuffle([a, ...o]), label: lfCh1, answer: a, hints: ['폭이 좁고 길쭉한 잎이에요.', '풀잎이나 소나무 잎을 떠올려 봐요.'] }; }
+    if (t === 2) return { prompt: '식물을 나눌 때 알맞은 기준은 무엇일까요?', visual: h(`<div class="sci-hookrow">${['maple', 'grass', 'needle', 'heart'].map(k => lfSVG(k, 64)).join('')}</div>`), kind: 'choice', choices: ['잎의 모양이 넓적한가, 가늘고 긴가', '내가 좋아하는가', '이름이 쉬운가'], answer: '잎의 모양이 넓적한가, 가늘고 긴가', hints: ['눈으로 보고 누구나 같게 판단할 수 있어야 해요.', '그림 속 잎의 다른 점을 찾아봐요.'] };
+    if (t === 3) return { prompt: '소나무 잎은 어떤 모양일까요?', visual: h(`<div class="sci-hookrow">${lfSVG('needle', 150)}</div>`), kind: 'choice', choices: ['바늘처럼 가늘고 뾰족해요', '손바닥처럼 넓적해요'], answer: '바늘처럼 가늘고 뾰족해요', hints: ['그림의 잎 한 가닥을 봐요.', '폭이 아주 좁아요.'] };
+    if (t === 4) { const a = pick(N), o = shuffle(W.slice()).slice(0, 2); return { prompt: '세 잎 중 <b>모양이 다른 하나</b>를 찾으세요.', visual: h('<div class="sci-note">두 개는 비슷한 모양이에요.</div>'), kind: 'choice', choices: shuffle([a, ...o]), label: lfCh1, answer: a, hints: ['두 개의 공통점을 먼저 찾아봐요.', '폭이 다른 하나를 골라요.'] }; }
+    const p = shuffle(W.slice()).slice(0, 2); return { prompt: '<b>넓적한 잎</b>끼리 짝지은 것은?', visual: h('<div class="sci-note">두 잎이 모두 넓적해야 해요.</div>'), kind: 'choice', choices: [p.join('+'), `${p[0]}+grass`, 'grass+needle'], label: lfCh, answer: p.join('+'), hints: ['폭이 좁은 잎이 섞여 있는지 봐요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '잎의 모양으로 식물을 두 무리로 나누었어요. <b>가늘고 긴 잎</b>의 무리는?', visual: h('<div class="sci-note">잎의 폭을 비교해요.</div>'), kind: 'choice', choices: ['grass+needle', 'maple+grass', 'heart+round'], label: lfCh, answer: 'grass+needle', hints: ['둘 다 폭이 좁아야 해요.'] };
+    return { prompt: '다음 중 <b>분류 기준으로 알맞지 않은</b> 것은?', visual: h(`<div class="sci-hookrow">${['maple', 'grass', 'heart'].map(k => lfSVG(k, 60)).join('')}</div>`), kind: 'choice', choices: ['잎이 넓적한가', '잎이 가늘고 긴가', '내가 예뻐하는가'], answer: '내가 예뻐하는가', hints: ['눈으로 확인할 수 있는 특징인가요?', '사람마다 결과가 달라지는 기준은 알맞지 않아요.'] };
+  },
+});
+
+const PART_Q = { leaf: ['잎', '햇빛을 받아 양분을 만들어요'], stem: ['줄기', '몸을 받쳐 주고 물이 지나가요'], root: ['뿌리', '몸을 땅에 붙잡고 물을 빨아들여요'], flower: ['꽃', '꽃이 지면 열매와 씨가 생겨요'] };
+addSci({
+  id: 's3132', g: 3, s: 1, unit: '식물의 생활', no: 2, name: '뿌리·줄기·잎·꽃', icon: '🌱',
+  mis: ['식물은 잎으로 물을 마신다', '뿌리는 땅속에서 하는 일이 없다', '줄기는 그냥 서 있기만 한다'],
+  hook: { e: hookPlantParts, t: '비가 오면 식물은 어떻게 물을 마실까요? 물이 어디로 가는지 따라가 봐요!', who: '🦉' },
+  predict: { q: '식물은 물을 어디로 먹을까?', c: ['잎으로 마셔요', '뿌리로 빨아들여요'], ans: '뿌리로 빨아들여요' },
+  explore() { const sim = plantSim(); return { prompt: '식물의 부분을 눌러서 하는 일을 알아봐요. 💧 물주기도 꼭 눌러 봐요.', visual: sim, kind: 'check', checkLabel: '다 살펴봤어요 ✔', check: () => sim.seen() >= 5, hints: ['잎, 줄기, 뿌리, 꽃, 물주기 버튼을 모두 눌러 봐요.', '물주기를 누르면 파란색이 어디로 올라가는지 봐요.'] }; },
+  explain: { q: '식물의 물은 어떻게 이동할까요?', c: [{ t: '뿌리로 빨아들여서 줄기를 따라 위로 올라가요', ok: true, fb: '맞아요! <b>뿌리</b>가 땅속의 물을 빨아들이고, <b>줄기</b>가 물의 이동 통로가 돼요.' }, { t: '잎이 물을 마셔서 아래로 보내요', ok: false, fb: '식물이 물을 마시는 곳은 잎이 아니라 뿌리예요.' }, { t: '꽃이 물을 모두 마셔요', ok: false, fb: '꽃은 열매와 씨를 만드는 부분이에요. 물은 뿌리로 흡수해요.' }] },
+  gen(lv, i) {
+    const t = i % 6, E = ['root', 'stem', 'leaf', 'flower'], C = k => shuffle(E.map(x => PART_Q[x][0])), pic = k => h(`<div class="sci-hookrow">${plantSVG(k, 190)}</div>`);
+    if (t === 0) { const k = pick(E); return { prompt: '빨간 동그라미 친 부분의 이름은 무엇일까요?', visual: pic(k), kind: 'choice', choices: ['뿌리', '줄기', '잎', '꽃'], answer: PART_Q[k][0], hints: ['위치를 봐요. 땅속인가요, 땅 위인가요?', '식물의 모양을 처음부터 떠올려 봐요.'] }; }
+    if (t === 1) return { prompt: '햇빛을 받아 양분을 만드는 부분은 어디일까요?', visual: pic('leaf'), kind: 'choice', choices: ['뿌리', '줄기', '잎', '꽃'], answer: '잎', hints: ['햇빛을 많이 받는 넓은 부분이에요.', '초록색의 납작한 부분이에요.'] };
+    if (t === 2) return { prompt: '땅속의 물을 빨아들이는 부분은 어디일까요?', visual: pic('root'), kind: 'choice', choices: ['뿌리', '줄기', '잎', '꽃'], answer: '뿌리', hints: ['땅속에 있는 부분이에요.', '식물이 쓰러지지 않게 붙잡아 주기도 해요.'] };
+    if (t === 3) return { prompt: '물이 위로 올라가는 길이 되는 부분은?', visual: pic('stem'), kind: 'choice', choices: ['뿌리', '줄기', '잎', '꽃'], answer: '줄기', hints: ['뿌리와 잎 사이를 이어 주는 부분이에요.', '몸을 곧게 받쳐 주기도 해요.'] };
+    if (t === 4) return { prompt: '꽃이 지고 나면 무엇이 생길까요?', visual: pic('flower'), kind: 'choice', choices: ['열매와 씨', '새로운 뿌리', '더 큰 줄기'], answer: '열매와 씨', hints: ['콩이나 사과는 꽃이 진 뒤에 생겨요.', '식물이 다음 식물을 만들 준비를 해요.'] };
+    return { prompt: '뿌리가 없다면 이 식물은 어떻게 될까요?', visual: pic('root'), kind: 'choice', choices: ['물을 빨아들이지 못하고 쓰러지기 쉬워요', '아무 문제 없어요', '잎이 더 많이 나와요'], answer: '물을 빨아들이지 못하고 쓰러지기 쉬워요', hints: ['뿌리가 하는 일 두 가지를 떠올려 봐요.', '물 흡수와 몸을 붙잡는 일이에요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '파란 물이 지나가는 순서로 알맞은 것은?', visual: h(`<div class="sci-hookrow"><svg viewBox="0 0 200 210" width="170" height="178">${plantG(.4, null, 1)}</svg></div>`), kind: 'choice', choices: ['뿌리 → 줄기 → 잎', '잎 → 줄기 → 뿌리', '꽃 → 줄기 → 뿌리'], answer: '뿌리 → 줄기 → 잎', hints: ['물은 땅속에서 시작해요.', '뿌리로 들어간 물이 줄기를 타고 올라가요.'] };
+    return { prompt: '식물의 부분과 하는 일이 알맞게 짝지어진 것은?', visual: h('<div class="sci-note">부분의 위치와 모양을 떠올려 봐요.</div>'), kind: 'choice', choices: ['잎 – 햇빛을 받아 양분을 만들어요', '뿌리 – 햇빛을 받아요', '줄기 – 물을 빨아들여요'], answer: '잎 – 햇빛을 받아 양분을 만들어요', hints: ['햇빛을 받을 수 있는 곳은 땅 위예요.', '물은 뿌리로 빨아들여요.'] };
+  },
+});
+
+const HABZ = { water: '물', desert: '사막', land: '들·산' };
+addSci({
+  id: 's3133', g: 3, s: 1, unit: '식물의 생활', no: 3, name: '식물이 사는 곳과 몸', icon: '🌵',
+  mis: ['식물은 모두 땅에서만 산다', '선인장은 물이 없어도 되는 식물이다', '모든 식물의 잎은 똑같이 생겼다'],
+  hook: { e: hookPlantHab, t: '물, 사막, 들판! 사는 곳이 아주 다른데 식물들은 어떻게 살아갈까요?', who: '🦉' },
+  predict: { q: '식물은 사는 곳에 따라 몸이 다를까?', c: ['모두 똑같은 몸이에요', '사는 곳에 알맞은 몸이에요'], ans: '사는 곳에 알맞은 몸이에요' },
+  explore() {
+    const w = { cactus: '굵은 줄기에 물을 저장하고, 잎이 가시여서 물이 덜 빠져나가요.', lily: '넓은 잎이 물 위에 떠서 햇빛을 받아요.', lotus: '큰 잎이 물 위로 올라와 햇빛을 받아요.', dandelion: '땅에 뿌리를 내리고 자라요.', pine: '땅에 뿌리를 내리고 높이 자라요.', clover: '땅에 뿌리를 내리고 자라요.' }, ks = ['cactus', 'lily', 'dandelion', 'lotus', 'pine', 'clover'];
+    const sim = sortSim(ks.map(k => ({ k, n: PLH[k].n, svg: plhSVG(k, 66), z: PLH[k].z, mini: plhSVG(k, 36), why: `${PLH[k].n}: ${w[k]}`, hint: `${PLH[k].n}은(는) ${HABZ[PLH[k].z]}에서 살아요. 다시 생각해 봐요.` })), [{ z: 'water', n: '물' }, { z: 'desert', n: '사막' }, { z: 'land', n: '들·산' }]);
+    return { prompt: '식물이 살아가는 곳에 놓아 봐요. 어떤 몸을 가졌는지도 읽어 봐요.', visual: sim, kind: 'check', checkLabel: '다 놓았어요 ✔', check: () => sim.placed() >= 6, hints: ['식물을 누르고 사는 곳 상자를 눌러요.', '선인장은 비가 거의 안 오는 곳에서 살아요.', '수련과 연꽃은 물 위에 잎이 떠 있어요.'] };
+  },
+  explain: { q: '식물의 몸은 사는 곳과 어떤 관계가 있을까요?', c: [{ t: '사는 곳에 알맞은 모양으로 살아가요', ok: true, fb: '맞아요! 선인장은 <b>굵은 줄기</b>에 물을 저장하고, 수련은 <b>넓은 잎</b>을 물 위에 띄워요.' }, { t: '사는 곳과 관계없이 몸이 모두 같아요', ok: false, fb: '선인장과 수련의 몸은 많이 달랐어요. 사는 곳에 알맞게 달라요.' }, { t: '모든 식물은 땅속에서만 살아요', ok: false, fb: '수련과 연꽃은 물에서 살아요.' }] },
+  gen(lv, i) {
+    const t = i % 6, ZC = ['물', '사막', '들·산'];
+    if (t === 0) { const k = pick(['cactus', 'lily', 'dandelion', 'pine']); return { prompt: `${PLH[k].n}은(는) 주로 어디에서 살까요?`, visual: h(`<div class="sci-hookrow">${plhSVG(k, 140)}</div>`), kind: 'choice', choices: ZC, answer: HABZ[PLH[k].z], hints: ['그림 속 배경을 봐요.', k === 'cactus' ? '비가 거의 오지 않는 곳이에요.' : '식물의 모양을 떠올려 봐요.'] }; }
+    if (t === 1) return { prompt: '선인장의 굵은 줄기 속에는 무엇이 저장되어 있을까요?', visual: h(`<div class="sci-hookrow">${plhSVG('cactus', 150)}</div>`), kind: 'choice', choices: ['물', '모래', '공기만'], answer: '물', hints: ['사막은 물이 아주 귀한 곳이에요.', '그래서 물을 몸에 모아 두어요.'] };
+    if (t === 2) return { prompt: '수련의 넓은 잎은 물 위에 떠 있어요. 어떤 점이 좋을까요?', visual: h(`<div class="sci-hookrow">${plhSVG('lily', 150)}</div>`), kind: 'choice', choices: ['햇빛을 잘 받을 수 있어요', '땅속 물을 빨아들여요', '추위를 막아요'], answer: '햇빛을 잘 받을 수 있어요', hints: ['잎이 하는 일을 떠올려 봐요.', '넓고 납작할수록 햇빛을 많이 받아요.'] };
+    if (t === 3) { const p = shuffle(['lily+lotus', 'cactus+lily', 'pine+lotus']); return { prompt: '<b>물</b>에서 사는 식물끼리 짝지은 것은?', visual: h('<div class="sci-note">잎이 물 위에 떠 있는 식물을 찾아요.</div>'), kind: 'choice', choices: p, label: plhCh2, answer: 'lily+lotus', hints: ['둘 다 물에서 살아야 해요.'] }; }
+    if (t === 4) return { prompt: '선인장의 잎은 가시 모양이에요. 왜 좋을까요?', visual: h(`<div class="sci-hookrow">${plhSVG('cactus', 150)}</div>`), kind: 'choice', choices: ['물이 몸 밖으로 덜 빠져나가요', '더 많은 햇빛을 받아요', '물에 잘 떠요'], answer: '물이 몸 밖으로 덜 빠져나가요', hints: ['사막에서는 물을 아껴야 해요.', '넓은 잎은 물이 많이 빠져나가요.'] };
+    const p = shuffle(['dandelion+pine', 'lily+pine', 'cactus+lotus']); return { prompt: '<b>땅</b>(들·산)에 뿌리를 내리고 사는 식물끼리 짝지은 것은?', visual: h('<div class="sci-note">물이나 사막이 아닌 곳이에요.</div>'), kind: 'choice', choices: p, label: plhCh2, answer: 'dandelion+pine', hints: ['물에서 사는 식물이 섞이지 않았는지 봐요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '사는 곳과 몸이 알맞게 짝지어진 것은?', visual: h(`<div class="sci-hookrow">${['cactus', 'lily'].map(x => plhSVG(x, 70)).join('')}</div>`), kind: 'choice', choices: ['사막 – 굵은 줄기에 물을 저장해요', '물 – 가시 잎으로 물을 아껴요', '사막 – 넓은 잎을 물에 띄워요'], answer: '사막 – 굵은 줄기에 물을 저장해요', hints: ['사막에서는 물이 부족해요.', '선인장의 몸을 떠올려 봐요.'] };
+    return { prompt: '다음 중 사는 곳이 <b>다른</b> 식물은?', visual: h('<div class="sci-note">물에서 사는 식물을 찾아요.</div>'), kind: 'choice', choices: ['lily', 'lotus', 'pine'], label: plhCh, answer: 'pine', hints: ['두 식물은 물에서 살아요.', '나머지 하나는 땅에서 자라요.'] };
+  },
+});
+
+/* ---------- 3-1 생물의 한살이 ---------- */
+const BORN = { bird: ['알', '새는 알을 낳아요. 알 속에서 새끼가 자라 나와요.'], frog: ['알', '개구리는 물속에 알을 낳아요.'], butterfly: ['알', '나비는 잎에 알을 낳아요.'], ant: ['알', '개미도 알에서 태어나요.'], bee: ['알', '벌도 알에서 태어나요.'], dog: ['새끼', '개는 새끼를 낳아요. 새끼는 어미젖을 먹고 자라요.'], cat: ['새끼', '고양이는 새끼를 낳아요. 새끼는 어미젖을 먹고 자라요.'] };
+addSci({
+  id: 's3141', g: 3, s: 1, unit: '생물의 한살이', no: 1, name: '알에서 태어나는 동물, 새끼를 낳는 동물', icon: '🥚',
+  mis: ['모든 동물은 알에서 태어난다', '새끼를 낳는 동물은 알을 낳는다', '곤충은 새끼를 낳는다'],
+  hook: { e: hookEggs, t: '알이 흔들흔들! 곧 무언가 나올 것 같아요. 그런데 모든 동물이 알에서 태어날까요?', who: '🦉' },
+  predict: { q: '모든 동물은 알에서 태어날까?', c: ['모두 알에서 태어나요', '알에서 태어나기도 하고, 새끼로 태어나기도 해요'], ans: '알에서 태어나기도 하고, 새끼로 태어나기도 해요' },
+  explore() {
+    const ks = ['bird', 'dog', 'frog', 'cat', 'butterfly', 'ant'], sim = sortSim(ks.map(k => ({ k, n: anName(k), svg: anPic(k, 80), z: BORN[k][0] === '알' ? 'egg' : 'baby', mini: `<span style="font-size:13px">${anName(k)}</span>`, why: `${anName(k)}: ${BORN[k][1]}`, hint: `${anName(k)}은(는) ${BORN[k][0] === '알' ? '알' : '새끼'}로 태어나요. 어미가 어떻게 새끼를 얻는지 떠올려 봐요.` })), [{ z: 'egg', n: '알에서 태어나요' }, { z: 'baby', n: '새끼로 태어나요' }]);
+    return { prompt: '동물을 눌러서 어떻게 태어나는지 나눠 봐요.', visual: sim, kind: 'check', checkLabel: '다 나눴어요 ✔', check: () => sim.placed() >= 6, hints: ['동물을 먼저 누르고 아래 상자를 눌러요.', '새끼가 어미젖을 먹고 자라는 동물은 새끼로 태어나요.', '새·개구리·곤충은 알을 낳아요.'] };
+  },
+  explain: { q: '동물은 어떻게 태어날까요?', c: [{ t: '알에서 태어나는 동물도 있고, 새끼로 태어나는 동물도 있어요', ok: true, fb: '맞아요! 새·개구리·곤충은 <b>알</b>에서, 개·고양이는 <b>새끼</b>로 태어나요.' }, { t: '모든 동물이 알에서 태어나요', ok: false, fb: '개와 고양이는 알이 아니라 새끼로 태어났어요.' }, { t: '모든 동물이 새끼로 태어나요', ok: false, fb: '새·개구리·나비는 알에서 태어났어요.' }] },
+  gen(lv, i) {
+    const t = i % 6, EG = ['bird', 'frog', 'butterfly', 'ant', 'bee'], BB = ['dog', 'cat'];
+    if (t === 0) { const a = pick(EG), o = shuffle(BB.concat(EG.filter(x => x !== a)).slice(0, 2)); return { prompt: '<b>알</b>에서 태어나는 동물은?', visual: h('<div class="sci-note">알을 낳는 동물을 찾아요.</div>'), kind: 'choice', choices: shuffle([a, ...BB.slice(0, 2)]), label: anCh, answer: a, hints: ['개와 고양이는 알을 낳을까요?', '새끼를 낳는 동물이 섞여 있어요.'] }; }
+    if (t === 1) { const a = pick(BB), o = shuffle(EG).slice(0, 2); return { prompt: '<b>새끼</b>로 태어나는 동물은?', visual: h('<div class="sci-note">어미젖을 먹고 자라는 동물이에요.</div>'), kind: 'choice', choices: shuffle([a, ...o]), label: anCh, answer: a, hints: ['알을 낳지 않는 동물이에요.', '개나 고양이처럼 털이 있어요.'] }; }
+    if (t === 2) { const k = pick(['bird', 'frog', 'butterfly', 'dog', 'cat']); return { prompt: `${anName(k)}은(는) 어떻게 태어날까요?`, visual: h(`<div class="sci-hookrow">${anPic(k, 120)}</div>`), kind: 'choice', choices: ['알에서 태어나요', '새끼로 태어나요'], answer: BORN[k][0] === '알' ? '알에서 태어나요' : '새끼로 태어나요', hints: ['어미젖을 먹는 동물은 새끼로 태어나요.', '알을 낳는 동물인지 떠올려 봐요.'] }; }
+    if (t === 3) return { prompt: '<b>알</b>에서 태어나는 동물끼리 짝지은 것은?', visual: h('<div class="sci-note">두 동물 모두 알에서 태어나야 해요.</div>'), kind: 'choice', choices: ['bird+frog', 'dog+bird', 'cat+butterfly'], label: o => `<span class="sci-ch" style="flex-direction:row;gap:2px">${o.split('+').map(k => k === 'cat' ? CAT : aniStatic(k, 58)).join('')}</span>`, answer: 'bird+frog', hints: ['개와 고양이는 새끼로 태어나요.'] };
+    if (t === 4) return { prompt: '개와 고양이의 공통점은 무엇일까요?', visual: h(`<div class="sci-hookrow">${anPic('dog', 100)}${CAT}</div>`), kind: 'choice', choices: ['새끼를 낳아요', '알을 낳아요', '물속에서 살아요'], answer: '새끼를 낳아요', hints: ['둘 다 어미젖을 먹고 자라요.', '알을 낳는 동물은 아니에요.'] };
+    const k = pick(['ant', 'bee']); return { prompt: `${anName(k)}(곤충)은 어떻게 태어날까요?`, visual: h(`<div class="sci-hookrow">${anPic(k, 120)}</div>`), kind: 'choice', choices: ['알에서 태어나요', '새끼로 태어나요'], answer: '알에서 태어나요', hints: ['곤충은 알을 낳아요.', '나비도 알에서 시작했어요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '알에서 태어나는 동물만 모은 것은?', visual: h('<div class="sci-note">모두 알에서 태어나야 해요.</div>'), kind: 'choice', choices: ['bird+butterfly', 'bird+dog', 'cat+frog'], label: o => `<span class="sci-ch" style="flex-direction:row;gap:2px">${o.split('+').map(k => k === 'cat' ? CAT : aniStatic(k, 58)).join('')}</span>`, answer: 'bird+butterfly', hints: ['개와 고양이를 빼요.'] };
+    return { prompt: '새끼로 태어나는 동물에 대한 설명으로 알맞은 것은?', visual: h(`<div class="sci-hookrow">${anPic('dog', 100)}</div>`), kind: 'choice', choices: ['어미젖을 먹고 자라요', '알껍데기를 깨고 나와요', '번데기를 거쳐요'], answer: '어미젖을 먹고 자라요', hints: ['알이 아닌 새끼로 태어나요.', '개의 새끼를 떠올려 봐요.'] };
+  },
+});
+
+addSci({
+  id: 's3142', g: 3, s: 1, unit: '생물의 한살이', no: 2, name: '배추흰나비와 개구리의 한살이', icon: '🦋',
+  mis: ['애벌레는 어른벌레와 아무 관계없는 다른 동물이다', '번데기는 죽은 것이다', '올챙이는 물고기다'],
+  hook: { e: hookMeta, t: '작은 알이 애벌레가 되고, 번데기가 되고, 나비가 돼요! 어떻게 이런 일이 일어날까요?', who: '🦉' },
+  predict: { q: '알에서 나온 애벌레는 나비와 어떤 관계일까?', c: ['나비와 다른 동물이에요', '자라서 나비가 돼요'], ans: '자라서 나비가 돼요' },
+  explore() { const sim = stagePlayer(['butterfly', 'frog']); return { prompt: '배추흰나비와 개구리의 한살이를 단계마다 눌러서 살펴봐요. ▶ 순서대로 보기도 해 봐요.', visual: sim, kind: 'check', checkLabel: '다 살펴봤어요 ✔', check: () => sim.seen() >= 8, hints: ['위 버튼으로 동물을 바꿀 수 있어요.', '아래 단계 버튼을 하나씩 눌러 봐요. 8개를 모두 눌러야 해요.', '▶ 순서대로 보기를 누르면 저절로 바뀌어요.'] }; },
+  explain: { q: '배추흰나비와 개구리의 한살이에서 알맞은 것은?', c: [{ t: '알에서 시작해 모습이 바뀌며 자라요', ok: true, fb: '맞아요! 배추흰나비는 알 → 애벌레 → 번데기 → 어른벌레, 개구리는 알 → 올챙이 → 어린 개구리로 모습이 바뀌며 자라요.' }, { t: '알에서 나올 때부터 어른과 똑같은 모습이에요', ok: false, fb: '애벌레와 올챙이는 어른과 모습이 많이 달랐어요.' }, { t: '번데기에서 알이 나와요', ok: false, fb: '번데기 속에서 어른벌레의 모습으로 바뀌어요. 알은 어른벌레가 낳아요.' }] },
+  gen(lv, i) {
+    const t = i % 6, bs = LIFE.butterfly.st;
+    if (t === 0) { const c = pick(['butterfly', 'frog']), st = LIFE[c].st, k = 1 + Math.floor(Math.random() * (st.length - 1)); return { prompt: `${LIFE[c].n}의 한살이! 다음에 오는 모습은?`, visual: lifeChain(c, k), kind: 'choice', choices: st.map((s, j) => String(j)), label: o => lifeCh(c, +o, 84), answer: String(k), hints: [`앞에 나온 ${st[k - 1].n} 다음 단계예요.`, `${LIFE[c].n}의 순서: ${lifeOrderTxt(c)}`] }; }
+    if (t === 1) { const c = pick(['butterfly', 'frog']), st = LIFE[c].st, k = Math.floor(Math.random() * st.length); return { prompt: '그림은 한살이의 어느 단계일까요?', visual: lifeBig(c, k), kind: 'choice', choices: st.map(s => s.n), answer: st[k].n, hints: ['그림의 모양과 크기를 자세히 봐요.', `${LIFE[c].n}의 순서: ${lifeOrderTxt(c)}`] }; }
+    if (t === 2) return { prompt: '개구리의 한살이 순서로 알맞은 것은?', visual: h(`<div class="sci-hookrow">${[0, 1, 2, 3].map(j => lifePic('frog', j, 70)).join('')}</div>`), kind: 'choice', choices: [lifeOrderTxt('frog'), '올챙이 → 알 → 어린 개구리 → 뒷다리 나온 올챙이', '알 → 어린 개구리 → 올챙이 → 뒷다리 나온 올챙이'], answer: lifeOrderTxt('frog'), hints: ['알에서 올챙이가 나와요.', '올챙이는 뒷다리가 나온 뒤 어린 개구리가 돼요.'] };
+    if (t === 3) return { prompt: '배추흰나비 애벌레는 무엇을 먹고 자랄까요?', visual: lifeBig('butterfly', 1), kind: 'choice', choices: ['배추 같은 식물의 잎', '물고기', '돌'], answer: '배추 같은 식물의 잎', hints: ['애벌레가 앉아 있는 곳을 봐요.', '나비는 먹이가 있는 잎에 알을 낳아요.'] };
+    if (t === 4) return { prompt: '번데기 속에서 일어나는 일은 무엇일까요?', visual: lifeBig('butterfly', 2), kind: 'choice', choices: ['어른벌레(나비)의 모습으로 바뀌어요', '죽어서 아무 일도 없어요', '다시 알이 돼요'], answer: '어른벌레(나비)의 모습으로 바뀌어요', hints: ['번데기는 거의 움직이지 않지만 살아 있어요.', '번데기 다음 단계를 떠올려 봐요.'] };
+    return { prompt: '올챙이는 주로 어디에서 살까요?', visual: lifeBig('frog', 1), kind: 'choice', choices: ['물속', '땅 위 풀숲', '나무 위'], answer: '물속', hints: ['개구리 알은 물속에 낳아요.', '올챙이는 꼬리로 헤엄쳐요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '배추흰나비의 한살이 순서로 알맞은 것은?', visual: h(`<div class="sci-hookrow">${[0, 1, 2, 3].map(j => lifePic('butterfly', j, 70)).join('')}</div>`), kind: 'choice', choices: [lifeOrderTxt('butterfly'), '알 → 번데기 → 애벌레 → 어른벌레', '애벌레 → 알 → 번데기 → 어른벌레'], answer: lifeOrderTxt('butterfly'), hints: ['애벌레가 다 자라면 번데기가 돼요.', '마지막은 날개 달린 어른벌레예요.'] };
+    return { prompt: '배추흰나비와 개구리 한살이의 공통점은?', visual: h(`<div class="sci-hookrow">${lifePic('butterfly', 0, 80)}${lifePic('frog', 0, 80)}</div>`), kind: 'choice', choices: ['알에서 시작해요', '번데기를 거쳐요', '물속에서만 살아요'], answer: '알에서 시작해요', hints: ['두 그림의 첫 단계를 봐요.', '번데기는 나비에만 있어요.'] };
+  },
+});
+
+addSci({
+  id: 's3143', g: 3, s: 1, unit: '생물의 한살이', no: 3, name: '식물의 한살이(강낭콩)', icon: '🫘',
+  mis: ['씨앗은 죽은 것이다', '식물은 처음부터 어른 식물 모습으로 나온다', '꽃은 그냥 예쁘기만 하다'],
+  hook: { e: hookBean, t: '작은 콩 한 알이 싹이 트고 꽃이 피고 열매를 맺어요! 어떻게 그럴 수 있을까요?', who: '🦉' },
+  predict: { q: '강낭콩 씨에 물을 주면 어떻게 될까?', c: ['아무 일도 없어요', '싹이 터서 자라요'], ans: '싹이 터서 자라요' },
+  explore() { const sim = stagePlayer(['bean']); return { prompt: '강낭콩의 한살이를 단계마다 눌러서 살펴봐요. ▶ 순서대로 보기도 해 봐요.', visual: sim, kind: 'check', checkLabel: '다 살펴봤어요 ✔', check: () => sim.seen() >= 4, hints: ['아래 단계 버튼 4개를 모두 눌러 봐요.', '▶ 순서대로 보기를 누르면 저절로 바뀌어요.'] }; },
+  explain: { q: '강낭콩의 한살이로 알맞은 것은?', c: [{ t: '씨앗 → 싹 → 꽃 → 열매(꼬투리) 순서로 자라요', ok: true, fb: '맞아요! 열매 속의 <b>씨</b>가 다시 싹이 트면서 한살이가 되풀이돼요.' }, { t: '꽃 → 싹 → 씨앗 → 열매 순서로 자라요', ok: false, fb: '꽃은 싹이 자란 뒤에 피어요.' }, { t: '열매에서 곧바로 꽃이 피어요', ok: false, fb: '꽃이 지고 난 뒤에 열매가 생겨요.' }] },
+  gen(lv, i) {
+    const t = i % 6, st = LIFE.bean.st;
+    if (t === 0) { const k = 1 + Math.floor(Math.random() * 3); return { prompt: '강낭콩의 한살이! 다음에 오는 모습은?', visual: lifeChain('bean', k), kind: 'choice', choices: st.map((s, j) => String(j)), label: o => lifeCh('bean', +o, 84), answer: String(k), hints: [`앞에 나온 ${st[k - 1].n} 다음 단계예요.`, `순서: ${lifeOrderTxt('bean')}`] }; }
+    if (t === 1) { const k = Math.floor(Math.random() * 4); return { prompt: '그림은 강낭콩 한살이의 어느 단계일까요?', visual: lifeBig('bean', k), kind: 'choice', choices: st.map(s => s.n), answer: st[k].n, hints: ['그림 속 식물의 모습을 봐요.', `순서: ${lifeOrderTxt('bean')}`] }; }
+    if (t === 2) return { prompt: '강낭콩의 한살이 순서로 알맞은 것은?', visual: h(`<div class="sci-hookrow">${[0, 1, 2, 3].map(j => lifePic('bean', j, 70)).join('')}</div>`), kind: 'choice', choices: [lifeOrderTxt('bean'), '싹 → 씨앗 → 열매(꼬투리) → 꽃', '씨앗 → 꽃 → 싹 → 열매(꼬투리)'], answer: lifeOrderTxt('bean'), hints: ['씨앗에서 싹이 터요.', '꽃이 진 뒤에 열매가 생겨요.'] };
+    if (t === 3) return { prompt: '꽃이 진 뒤에 생기는 것은 무엇일까요?', visual: lifeBig('bean', 2), kind: 'choice', choices: ['열매(꼬투리)', '씨앗', '싹'], answer: '열매(꼬투리)', hints: ['콩 꼬투리를 떠올려 봐요.', '꽃이 지면 열매가 자라요.'] };
+    if (t === 4) return { prompt: '열매(꼬투리) 속에는 무엇이 들어 있을까요?', visual: lifeBig('bean', 3), kind: 'choice', choices: ['씨(콩)', '뿌리', '꽃'], answer: '씨(콩)', hints: ['콩 꼬투리를 열어 본 적 있나요?', '이 씨가 다시 싹이 틀 수 있어요.'] };
+    return { prompt: '물을 준 화분과 안 준 화분 중, 씨앗에서 싹이 틀 가능성이 높은 것은?', visual: twoPots(), kind: 'choice', choices: ['물을 준 화분', '물을 안 준 화분'], answer: '물을 준 화분', hints: ['씨앗이 싹 트려면 물이 필요해요.', '그림의 물방울을 찾아봐요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '한살이가 되풀이되는 까닭으로 알맞은 것은?', visual: h(`<div class="sci-hookrow">${lifePic('bean', 3, 90)}${lifePic('bean', 0, 90)}</div>`), kind: 'choice', choices: ['열매 속 씨가 다시 싹이 터요', '꽃이 다시 씨앗이 돼요', '뿌리가 열매가 돼요'], answer: '열매 속 씨가 다시 싹이 터요', hints: ['열매 속에는 씨가 들어 있어요.', '씨가 땅에 떨어지면 어떻게 될까요?'] };
+    return { prompt: '식물의 한살이에서 <b>꽃</b>의 역할은?', visual: lifeBig('bean', 2), kind: 'choice', choices: ['지고 나면 열매와 씨가 생겨요', '물을 빨아들여요', '몸을 땅에 붙잡아요'], answer: '지고 나면 열매와 씨가 생겨요', hints: ['꽃 다음 단계를 떠올려 봐요.', '물을 빨아들이는 것은 뿌리예요.'] };
   },
 });
 
