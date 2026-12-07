@@ -539,9 +539,16 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
   #game.sci .mpad-k{grid-template-columns:repeat(3,clamp(48px,13cqh,70px));gap:clamp(3px,1cqh,7px)}
   #game.sci .mpad-k button{font-size:clamp(18px,5.2cqh,28px);padding:clamp(2px,1cqh,6px) 0}
   #game.sci .choices.mch .choice{min-height:clamp(40px,10cqh,58px);padding:4px 6px;font-size:clamp(15px,min(2.1vw,4.2cqh),24px)}
-  #game.sci .choices.mch .choice svg{max-height:clamp(48px,16cqh,110px)}
+  #game.sci .choices.mch .choice svg{max-height:clamp(36px,11cqh,90px)}
+  #game.sci .mhint{padding:4px 10px;margin:2px auto;font-size:clamp(15px,min(1.9vw,4.2cqh),20px)}
+  #game.sci .choices.mch .choice{gap:2px}
+  #game.sci .choices.mch{gap:4px}
+  #game.sci #gbody .mnext,#game.sci .mvis .bigbtn,#game.sci #gbody .mans .bigbtn{padding:4px 16px}
+  #game.sci .qprompt{margin:0 0 2px}
   #game.sci .mhint-b{padding:4px 14px;font-size:16px}
   #game.sci .mvis .ss-bins{width:100%}
+  /* 정답 뒤 설명 상자(.sci-why): 가로 줄바꿈용 flex-basis:100% 가 세로 flex 에서는 높이 100% 가 되므로 해제 */
+  #game.sci .mvis>.sci-why{flex:none;width:100%;max-width:none;margin-top:4px;padding:4px 10px;font-size:clamp(15px,1.9vw,20px)}
   #game.sci .mvis .tv-grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:4px}
   #game.sci .mvis .tv-card{padding:3px 4px;gap:2px}
   #game.sci .mvis .tv-t{font-size:clamp(13px,1.7vw,17px)}
@@ -4208,7 +4215,7 @@ function sunGeo(hr) {
   const sE = -E / U * 100, sN = -N / U * 100; // 높이 100 cm 막대의 그림자(동쪽+, 북쪽+) cm
   return { E, N, U, alt: Math.asin(U) * 180 / Math.PI, sE, sN, len: Math.hypot(sE, sN) };
 }
-function sunSVG(hr, w) {
+function sunSVG(hr, w, noShadow) {
   const g = sunGeo(hr), cx = 180, gy = 168, sc = .52, R = 150, Rv = 128, hy = 150;
   const sx = cx - g.E * R, sy = hy - g.U * Rv, tx = cx - g.sE * sc, ty = gy + g.sN * sc * .42;
   const arc = Array.from({ length: 25 }, (_, i) => { const q = sunGeo(8 + i / 3); return `${cx - q.E * R},${hy - q.U * Rv}`; }).join(' ');
@@ -4216,22 +4223,22 @@ function sunSVG(hr, w) {
   return `<svg class="sk sk-sun" viewBox="0 0 360 232"${w ? ` style="width:${w}"` : ''}><rect width="360" height="${hy}" fill="${sky}"/><path d="M0 ${hy} H360 V232 H0z" fill="#9bd98a"/><polygon points="0,${hy} 360,${hy} 360,232 0,232" fill="#8bd17c"/><polygon points="40,${gy - 14} 320,${gy - 14} 350,${gy + 46} 10,${gy + 46}" fill="#7ac56c" opacity=".7"/>
     <polyline points="${arc}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 6" opacity=".95"/><text x="10" y="${hy - 6}" font-size="14" fill="#334155" font-weight="700">동쪽</text><text x="350" y="${hy - 6}" text-anchor="end" font-size="14" fill="#334155" font-weight="700">서쪽</text>
     <circle cx="${sx}" cy="${sy}" r="26" fill="#ffe066" opacity=".35"/><circle cx="${sx}" cy="${sy}" r="16" fill="#ffd23f"/>
-    <line x1="${cx}" y1="${gy}" x2="${tx}" y2="${ty}" stroke="#1f2937" stroke-width="7" stroke-linecap="round" opacity=".42"/><ellipse cx="${tx}" cy="${ty}" rx="9" ry="4.2" fill="#1f2937" opacity=".42"/>
+    ${noShadow ? '' : `<line x1="${cx}" y1="${gy}" x2="${tx}" y2="${ty}" stroke="#1f2937" stroke-width="7" stroke-linecap="round" opacity=".42"/><ellipse cx="${tx}" cy="${ty}" rx="9" ry="4.2" fill="#1f2937" opacity=".42"/>`}
     <line x1="${cx}" y1="${gy}" x2="${cx}" y2="${gy - 100 * sc}" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${gy - 100 * sc - 5}" r="7" fill="#a78bfa" stroke="#7c3aed" stroke-width="2"/>
     <text x="${cx + 12}" y="${gy - 24}" font-size="12" fill="#5b21b6">막대 100 cm</text>
     <text x="180" y="20" text-anchor="middle" font-size="15" fill="#1e293b" font-weight="700">${Math.floor(hr)}시${hr % 1 ? ' ' + Math.round(hr % 1 * 60) + '분' : ''} · 해의 높이 ${Math.round(g.alt)}°</text>
-    <text x="180" y="222" text-anchor="middle" font-size="14" fill="#14532d" font-weight="700">그림자 길이 ${Math.round(g.len)} cm</text><text x="350" y="222" text-anchor="end" font-size="10" fill="#475569">남쪽을 바라본 모습</text></svg>`;
+    ${noShadow ? '' : `<text x="180" y="222" text-anchor="middle" font-size="14" fill="#14532d" font-weight="700">그림자 길이 ${Math.round(g.len)} cm</text>`}<text x="350" y="222" text-anchor="end" font-size="10" fill="#475569">남쪽을 바라본 모습</text></svg>`;
 }
 function sunSim(opt = {}) {
-  let hr = opt.hr != null ? opt.hr : 9, playing = false, seen = new Set(), stopLoop = null;
+  let hr = opt.hr != null ? opt.hr : 9, hideSh = !!opt.hideShadow, playing = false, seen = new Set(), stopLoop = null;
   const el = h(`<div class="sk-wrap"><div class="sk-svg"></div>${opt.fixed ? '' : `<input type="range" class="sk-range" min="8" max="16" step="0.25" value="${hr}"><div class="sk-ends"><span>🌅 아침 8시</span><span>낮 12시</span><span>오후 4시 🌇</span></div><button class="bigbtn sk-go">▶ 하루 보기</button>`}</div>`);
-  const draw = () => { $('.sk-svg', el).innerHTML = sunSVG(hr); seen.add(Math.round(hr)); };
+  const draw = () => { $('.sk-svg', el).innerHTML = sunSVG(hr, undefined, hideSh); seen.add(Math.round(hr)); };
   const rng = $('.sk-range', el);
   if (rng) {
     rng.oninput = () => { hr = +rng.value; draw(); opt.onMove && opt.onMove(hr, seen); };
     $('.sk-go', el).onclick = () => { if (playing) return; playing = true; hr = 8; let l = null; animLoop(el, t => { if (l == null) l = t; hr = 8 + (t - l) * 1.6; if (hr >= 16) { hr = 16; playing = false; rng.value = hr; draw(); opt.onMove && opt.onMove(hr, seen); return false; } rng.value = hr; draw(); opt.onMove && opt.onMove(hr, seen); }); };
   }
-  el.seen = () => seen; el.setHr = x => { hr = x; draw(); }; draw(); return el;
+  el.seen = () => seen; el.setHr = x => { hr = x; draw(); }; el.reveal = () => { hideSh = false; draw(); }; draw(); return el;
 }
 
 /* ---------- 힘이 하는 일: 찰흙(모양 변함) · 고무줄 · 공(움직임 변함) ---------- */
@@ -7278,7 +7285,7 @@ regGame({
 });
 
 /* ---------- 해와 그림자 (서울, 춘분·추분 무렵 값으로 계산한 그림자) ---------- */
-const sunThumb = hr => sunSVG(hr).replace('class="sk sk-sun"', 'class="sk sk-sun" style="width:min(42vw,250px)"');
+const sunThumb = (hr, noSh) => sunSVG(hr, undefined, noSh).replace('class="sk sk-sun"', 'class="sk sk-sun" style="width:min(42vw,250px)"');
 function sciSunTasks() {
   const my = G, T = [];
   T.push(done => { const sim = sunSim({ hr: 9 }); sim.hr = () => +$('.sk-range', sim).value; mAsk({
@@ -7286,21 +7293,21 @@ function sciSunTasks() {
     check: () => Math.abs(sim.hr() - 12) <= .6, hints: ['그림자 길이(cm)를 잘 봐요. 숫자가 작아지는 쪽으로 움직여요.', '해가 가장 높이 떴을 때를 찾아봐요.', '낮 12시 근처예요.'], wrong: () => '아직 더 짧아질 수 있어요. 그림자 길이 숫자를 보며 움직여 봐요.',
     onRight: () => $('.mvis', my.body).insertAdjacentHTML('beforeend', `<div class="sci-why">🔬 해가 가장 높이 뜬 낮 12시쯤에 그림자가 가장 짧아요.</div>`),
   }, done); });
-  const dirQ = (hr, ans, why) => done => mAsk({
-    prompt: `${hr === 9 ? '아침 9시' : '오후 3시'}에 그림자는 어느 쪽에 생길까요? <small>(남쪽을 바라본 모습)</small>`, say: `${hr === 9 ? '아침 9시' : '오후 3시'}에 그림자는 어느 쪽에 생길까요?`, visual: sunSim({ hr, fixed: true }), manual: true,
+  const dirQ = (hr, ans, why) => done => { const sim = sunSim({ hr, fixed: true, hideShadow: true }); mAsk({
+    prompt: `${hr === 9 ? '아침 9시' : '오후 3시'}에 그림자는 어느 쪽에 생길까요? <small>(남쪽을 바라본 모습)</small>`, say: `${hr === 9 ? '아침 9시' : '오후 3시'}에 그림자는 어느 쪽에 생길까요?`, visual: sim, manual: true,
     kind: 'choice', choices: ['왼쪽(동쪽)', '오른쪽(서쪽)'], answer: ans, label: o => `<span class="ko-big">${o.startsWith('왼') ? '⬅️ ' + o : o + ' ➡️'}</span>`,
     hints: ['손전등으로 인형을 비추면 그림자가 어디에 생겼나요?', '그림자는 해의 반대쪽에 생겨요.', `해가 ${hr === 9 ? '왼쪽(동쪽)' : '오른쪽(서쪽)'}에 있으니 그림자는 그 반대쪽이에요.`],
-    onRight: () => $('.mvis', my.body).insertAdjacentHTML('beforeend', `<div class="sci-why">🔬 ${why}</div>`),
-  }, done);
+    onRight: () => { sim.reveal(); $('.mvis', my.body).insertAdjacentHTML('beforeend', `<div class="sci-why">🔬 ${why}</div>`); },
+  }, done); };
   T.push(dirQ(9, '오른쪽(서쪽)', '아침에는 해가 동쪽에 있어서 그림자가 서쪽(반대쪽)에 생겨요.'), dirQ(15, '왼쪽(동쪽)', '오후에는 해가 서쪽으로 가서 그림자가 동쪽(반대쪽)에 생겨요.'));
-  T.push(done => mAsk({
-    prompt: '아침 9시와 낮 12시 중, 그림자가 <b>더 긴</b> 때는?', say: '아침 9시와 낮 12시 중 그림자가 더 긴 때는 언제일까요?', visual: h(`<div class="sci-hookrow">${sunThumb(9)}${sunThumb(12)}</div>`), manual: true,
-    kind: 'choice', choices: ['아침 9시', '낮 12시'], answer: '아침 9시', hints: ['그림 아래의 그림자 길이(cm)를 비교해 봐요.', '해가 낮게 떠 있을수록 그림자가 길어요.'],
-    onRight: () => $('.mvis', my.body).insertAdjacentHTML('beforeend', `<div class="sci-why">🔬 해가 낮게 떠 있는 아침·저녁에는 그림자가 길고, 높이 뜬 낮에는 짧아요.</div>`),
-  }, done));
+  T.push(done => { const vis = h(`<div class="sci-hookrow">${sunThumb(9, true)}${sunThumb(12, true)}</div>`); mAsk({
+    prompt: '아침 9시와 낮 12시 중, 그림자가 <b>더 긴</b> 때는?', say: '아침 9시와 낮 12시 중 그림자가 더 긴 때는 언제일까요?', visual: vis, manual: true,
+    kind: 'choice', choices: ['아침 9시', '낮 12시'], answer: '아침 9시', hints: ['두 그림에서 해의 높이(°)를 비교해 봐요.', '해가 낮게 떠 있을수록 그림자가 길어요.'],
+    onRight: () => { vis.innerHTML = sunThumb(9) + sunThumb(12); $('.mvis', my.body).insertAdjacentHTML('beforeend', `<div class="sci-why">🔬 해가 낮게 떠 있는 아침·저녁에는 그림자가 길고, 높이 뜬 낮에는 짧아요.</div>`); },
+  }, done); });
   T.push(done => mAsk({
     prompt: '그림자 길이가 <b>가장 짧은</b> 때를 골라요.', say: '그림자 길이가 가장 짧은 때를 골라요.', visual: h('<div class="sci-note">해의 높이와 그림자 길이를 비교해 봐요.</div>'), manual: true,
-    kind: 'choice', choices: ['9', '12', '16'], label: o => sunThumb(+o), answer: '12', hints: ['해가 가장 높이 뜬 때는 언제일까요?', '해의 높이(°)가 가장 큰 그림을 찾아봐요.'],
+    kind: 'choice', choices: ['9', '12', '16'], label: o => sunThumb(+o, true), answer: '12', hints: ['해가 가장 높이 뜬 때는 언제일까요?', '해의 높이(°)가 가장 큰 그림을 찾아봐요.'],
     onRight: () => $('.mvis', my.body).insertAdjacentHTML('beforeend', `<div class="sci-why">🔬 해의 높이가 클수록 그림자는 짧아져요.</div>`),
   }, done));
   T.push(done => mAsk({
