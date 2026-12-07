@@ -552,10 +552,20 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
   #game.sci .qprompt{margin:0 0 2px}
   #game.sci #gbody:has(.mvis > *)>:is(.qprompt,.mhint-area,.mans,.mhint-row,.mpred-note,.mreflect,.row,.choices){margin-top:3px;margin-bottom:3px}
   /* 그림 두 장(.sci-hookrow 안 svg.sk)은 왼쪽 칸을 위아래로 나눠 꽉 채움 */
-  #game.sci .mvis>.sci-hookrow:has(>svg[viewBox]){flex:1 1 0;min-height:0;width:100%;flex-direction:column;flex-wrap:nowrap;gap:6px}
-  #game.sci .mvis>.sci-hookrow>svg[viewBox]{flex:0 1 auto;min-height:0;width:auto!important;max-width:100%;height:auto;max-height:100%}
-  #game.sci .mvis>.sci-hookrow>svg[viewBox]:not(:only-child){max-height:48%}
-  #game.sci .mvis>.sci-hookrow:has(>svg[viewBox]){align-items:center;justify-content:center}
+  #game.sci .mvis>.sci-hookrow:has(>svg){flex:1 1 0;min-height:0;width:100%;flex-direction:column;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center}
+  #game.sci .mvis>.sci-hookrow>svg{overflow:visible}
+  /* 흰 카드 그림(svg.sk): 비율 유지하며 칸 안에 맞춤 */
+  #game.sci .mvis>.sci-hookrow>svg.sk{flex:0 1 auto;min-height:0;width:auto!important;max-width:100%;height:auto;max-height:100%}
+  #game.sci .mvis>.sci-hookrow>svg.sk:not(:only-child){max-height:48%}
+  /* 작은 고정 크기(width="64" 등)로 그려진 그림: 칸 너비에 맞춰 키움 */
+  #game.sci .mvis>.sci-hookrow>svg:not(.sk):only-child{flex:0 1 auto;width:100%!important;max-width:100%;height:auto;max-height:100%}
+  #game.sci .mvis>.sci-hookrow:has(>svg:not(.sk):nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:8px}
+  #game.sci .mvis>.sci-hookrow>svg:not(.sk):not(:only-child){width:100%!important;max-width:100%;height:auto;max-height:none}
+  /* 이름표 붙은 그림 여러 장(.sci-ch) */
+  #game.sci .mvis>.sci-hookrow:has(>.sci-ch){flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:8px;width:100%}
+  #game.sci .mvis>.sci-hookrow>.sci-ch{min-width:0}
+  #game.sci .mvis>.sci-hookrow>.sci-ch svg{width:100%!important;max-width:230px;height:auto}
+  #game.sci .mvis>.sci-hookrow>.sci-ch b{font-size:clamp(14px,min(1.9vw,3.6cqh),20px)}
   #game.sci .mhint-b{padding:4px 14px;font-size:16px}
   #game.sci .mvis .ss-bins{width:100%}
   /* 정답 뒤 설명 상자(.sci-why): 가로 줄바꿈용 flex-basis:100% 가 세로 flex 에서는 높이 100% 가 되므로 해제 */
