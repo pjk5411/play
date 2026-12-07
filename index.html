@@ -5457,34 +5457,68 @@ const stSVG = (k, px = 86) => `<svg viewBox="0 0 80 70" width="${px}">${{ stone:
 const stCh = k => `<span class="sci-ch">${stSVG(k, 78)}<b>${{ stone: '돌', water: '물', air: '풍선 속 공기', wood: '나무 블록', juice: '주스', ice: '얼음' }[k]}</b></span>`;
 
 function cupDraw(p, tilt, t, lab = 1) {
-  const topY = 24 + p * 68, rot = tilt * 46, cx = 180, rimY = topY + 76, depth = Math.max(0, rimY - 86), rise = depth * .05;
-  let o = `<rect width="360" height="200" fill="#f8fafc"/><rect x="60" y="86" width="240" height="94" fill="#7cc7f0" opacity=".72"/><path d="M60 86 q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M60 40 v140 h240 v-140" fill="none" stroke="#64748b" stroke-width="4"/><path d="M66 50 v120" stroke="#fff" stroke-width="3" opacity=".6"/>`;
-  o += `<g transform="rotate(${rot} ${cx - 32} ${rimY})"><path d="M${cx - 32} ${topY} h64 v76 h-64z" fill="#f8fbff" opacity=".95"/>`;
-  if (rimY > 90) { const wh = 4 + rise + Math.max(0, tilt * 72); o += `<rect x="${cx - 30}" y="${rimY - wh}" width="60" height="${wh}" fill="#7cc7f0" opacity=".9"/>`; }
-  o += `<path d="M${cx - 32} ${topY} v76 M${cx + 32} ${topY} v76 M${cx - 32} ${topY} h64" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/><path d="M${cx - 24} ${topY + 8} v50" stroke="#fff" stroke-width="3.5" opacity=".9" stroke-linecap="round"/>`;
-  o += `${handG(cx, topY - 9, 0)}</g>`;
-  if (lab && tilt < .05) o += `<g><path d="M${cx + 2} ${topY + 22} L${cx + 60} ${topY + 6}" stroke="#0369a1" stroke-width="1.6"/><text x="${cx + 64}" y="${topY + 8}" font-size="12.5" font-weight="700" fill="#0369a1">컵 속 공기</text></g>`;
-  if (p > .03 && p < .97 && tilt < .05) o += arrowG(cx + 54, topY - 44, cx + 54, topY - 8, '누르는 힘', '#dc2626', cx + 62, topY - 22);
-  if (tilt > .08 && tilt < 1) for (let i = 0; i < 6; i++) { const ph = ((t * 1.4 + i * .31) % 1); o += `<circle cx="${cx - 38 + Math.sin(i * 2 + t * 3) * 8}" cy="${rimY - 6 - ph * 62}" r="${3 + (i % 3)}" fill="#fff" stroke="#38bdf8" stroke-width="1.6" opacity="${(1 - ph).toFixed(2)}"/>`; }
+  /* 거꾸로 든 컵: 곧게 누르면 컵 속 공기가 물을 막고(물이 아주 조금만 올라옴), 기울이면 공기가 입구 위쪽 모서리로 기포가 되어 올라가고 아래쪽 모서리로 물이 들어가요 */
+  const cx = 180, CW = 54, CH = 64, SY = 86, FL = 180, th = tilt * 48, rad = th * Math.PI / 180, sn = Math.sin(rad), cs = Math.cos(rad);
+  const rim0 = 14 + p * 78 + CH, depth = Math.max(0, rim0 - SY), surf = SY - Math.min(5, depth * .05), py = rim0, topY = rim0 - CH;
+  /* 컵 속 물높이(세상 기준, 수평): 곧게 누르면 공기가 눌려 물이 조금 올라오고, 기울일수록 공기가 빠져나가 물로 채워짐 */
+  const wh = depth > 0 ? 3 + depth * .06 : 0, Ly0 = depth > 0 ? py - wh : py + 300, Lytop = py - (CW / 2) * sn - CH * cs, Ly = Math.max(surf, Ly0 + (Lytop + 2 - Ly0) * Math.pow(tilt, .9));
+  const wave = `M60 ${surf} q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0`;
+  let o = `<rect width="360" height="200" fill="#f8fafc"/><rect x="60" y="${surf}" width="240" height="${FL - surf}" fill="#7cc7f0" opacity=".62"/><path d="M60 40 v${FL - 40} h240 v-${FL - 40}" fill="none" stroke="#64748b" stroke-width="4"/><path d="M66 50 v120" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+  /* 컵(투명): 속은 공기(밝은색), 물이 찬 부분은 파란색 */
+  o += `<defs><clipPath id="cupin"><rect x="${-CW / 2}" y="${-CH}" width="${CW}" height="${CH}"/></clipPath></defs><g transform="translate(${cx} ${py}) rotate(${th})"><g clip-path="url(#cupin)"><rect x="${-CW / 2}" y="${-CH}" width="${CW}" height="${CH}" fill="#f4faff"/><g transform="rotate(${-th})"><rect x="-300" y="${(Ly - py).toFixed(1)}" width="600" height="400" fill="#7cc7f0" opacity=".9"/></g></g><path d="M${-CW / 2} 0 V${-CH} H${CW / 2} V0" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M${-CW / 2 + 7} ${-CH + 9} v${CH * .55}" stroke="#fff" stroke-width="3.5" opacity=".9" stroke-linecap="round"/></g>`;
+  /* 손: 컵 바닥을 잡고 함께 움직여요 */
+  o += `<g transform="translate(${(cx + CH * sn).toFixed(1)} ${(py - CH * cs).toFixed(1)}) rotate(${(th * .6).toFixed(1)})">${handG(0, -9, 0)}</g>`;
+  /* 물속 느낌: 물 위에 옅은 파란 막을 한 번 더 */
+  o += `<rect x="60" y="${surf}" width="240" height="${FL - surf}" fill="#7cc7f0" opacity=".16"/><path d="${wave}" stroke="#fff" stroke-width="2.5" fill="none" transform="translate(0 ${(surf - SY).toFixed(1)})"/>`;
+  /* 컵이 물에 들어가는 순간의 물결 */
+  if (tilt < .05 && Math.abs(rim0 - SY) < 16 && p > .02) { const k = (t * 1.2) % 1; for (let j = 0; j < 2; j++) { const q = (k + j * .5) % 1; o += `<ellipse cx="${cx}" cy="${surf}" rx="${CW / 2 + 4 + q * 26}" ry="${2 + q * 3}" fill="none" stroke="#fff" stroke-width="1.8" opacity="${(.8 - q * .8).toFixed(2)}"/>`; } }
+  if (lab && tilt < .05) o += `<g><path d="M${cx + 2} ${topY + 26} L${cx + 56} ${topY + 8}" stroke="#0369a1" stroke-width="1.6"/><text x="${cx + 60}" y="${topY + 10}" font-size="12.5" font-weight="700" fill="#0369a1">컵 속 공기</text></g>`;
+  if (p > .03 && p < .97 && tilt < .05) o += arrowG(cx + 50, topY - 46, cx + 50, topY - 10, '누르는 힘', '#dc2626', cx + 58, topY - 24);
+  /* 기울일 때: 위쪽 모서리에서 공기 방울이 위로, 아래쪽 모서리로 물이 들어가요 */
+  if (tilt > .06 && tilt < 1) {
+    const sx = cx - (CW / 2) * cs, sy = py - (CW / 2) * sn, ex = cx + (CW / 2) * cs, ey = py + (CW / 2) * sn;
+    for (let i = 0; i < 7; i++) { const ph = (t * .85 + i * .143) % 1, by = sy - 2 - ph * Math.max(10, sy - surf - 2), bx = sx - 3 + Math.sin(i * 2.3 + t * 3 + ph * 6) * 4 - ph * 3, r = 2.2 + (i % 3) * .9 + ph * 1.2; o += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" fill-opacity=".55" stroke="#0ea5e9" stroke-width="1.5" opacity="${(ph > .88 ? (1 - ph) * 8 : 1).toFixed(2)}"/>`; }
+    o += `<text x="${(sx - 8).toFixed(1)}" y="${(sy - 30).toFixed(1)}" font-size="12" font-weight="700" fill="#0369a1" text-anchor="end">공기 → 기포</text>` + arrowG(ex + 26, ey + 8, ex + 3, ey - 4, '물이 들어가요', '#1d4ed8', ex + 6, ey + 22);
+  }
   return o;
 }
 
+/* 풍선 불기: 펌프를 누르면 공기 알갱이가 호스 '안'을 따라 풍선으로 들어가고, 풍선 속 공기가 늘어 풍선이 커져요 */
+function balloonDraw(n, bA, on, t) {
+  const rr = 18 + (n + bA) * 11, cy = 108 - rr * .2, bx = 170, ky = cy + rr * 1.1 + 10;
+  const P0 = [246, 126], P1 = [206, 158], P2 = [bx, ky], bz = s => { const m = 1 - s; return [m * m * P0[0] + 2 * m * s * P1[0] + s * s * P2[0], m * m * P0[1] + 2 * m * s * P1[1] + s * s * P2[1]]; };
+  const push = on ? Math.abs(Math.sin(bA * Math.PI * 4)) * 24 : 0, hose = `M${P0[0]} ${P0[1]} Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}`;
+  let o = `<rect width="360" height="200" fill="#f8fafc"/><rect y="170" width="360" height="30" fill="#e2e8f0"/>`;
+  /* 호스(투명한 관): 바깥 테두리 + 안쪽 빈 공간 */
+  o += `<path d="${hose}" stroke="#64748b" stroke-width="11" fill="none" stroke-linecap="round"/><path d="${hose}" stroke="#eef2f7" stroke-width="7.5" fill="none" stroke-linecap="round"/>`;
+  /* 풍선 */
+  o += `<g transform="translate(${bx} ${cy})"><ellipse rx="${rr}" ry="${rr * 1.1}" fill="#fca5a5" stroke="#b91c1c" stroke-width="3"/><path d="M${-rr * .45} ${-rr * .5} q${rr * .2} ${-rr * .5} ${rr * .6} ${-rr * .5}" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>`;
+  /* 풍선 속 공기 알갱이: 풍선이 커질수록 더 많이, 풍선 안에서만 움직여요 */
+  const cnt = 4 + Math.round((n + bA) * 7); for (let i = 0; i < cnt; i++) { const a = i * 2.399 + t * (.6 + (i % 3) * .2), q = Math.sqrt(((i * 37) % 100) / 100) * .78; o += `<circle cx="${(Math.cos(a) * rr * q).toFixed(1)}" cy="${(Math.sin(a * 1.3) * rr * 1.1 * q).toFixed(1)}" r="1.9" fill="#0ea5e9" opacity=".85"/>`; }
+  o += `<path d="M0 ${rr * 1.1} l-6 10 h12z" fill="#b91c1c"/></g>`;
+  /* 펌프 */
+  o += `<g transform="translate(260 140)"><rect x="-14" y="-40" width="28" height="40" rx="5" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/><rect x="-5" y="${-74 + push}" width="10" height="36" rx="3" fill="#64748b"/><rect x="-20" y="${-80 + push}" width="40" height="8" rx="4" fill="#475569"/></g>`;
+  /* 공기 알갱이: 호스 안쪽을 따라 풍선으로 이동 */
+  if (on) for (let i = 0; i < 9; i++) { const sp = (bA * 2.4 + i / 9) % 1, [x, y] = bz(sp); o += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.9" fill="#0ea5e9"/>`; }
+  o += `<text x="262" y="${on ? 38 : 46}" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">공기 펌프</text>`;
+  return o;
+}
 function airSim() {
-  let mode = 'cup', ph = 0, tilt = 0, act = null, a0 = null, balloon = 0, bAnim = 0; const done = new Set();
+  let mode = 'cup', ph = 0, tilt = 0, ph0 = null, act = null, a0 = null, balloon = 0, bAnim = 0; const done = new Set();
   const el = h(`<div class="sk-wrap"><div class="sk-tabs md"></div><svg class="sk" viewBox="0 0 360 200"></svg><div class="sk-tabs ac"></div><div class="sk-note"></div></div>`);
   const note = $('.sk-note', el);
   const r = () => {
     $('.md', el).innerHTML = [['cup', '컵을 거꾸로 눌러요'], ['bal', '풍선을 불어요']].map(([a, n]) => `<button class="sk-tab ${a === mode ? 'on' : ''}" data-m="${a}">${n}</button>`).join('');
     $('.ac', el).innerHTML = mode === 'cup' ? `<button class="sk-tab" data-a="push">컵을 눌러 넣어요</button><button class="sk-tab" data-a="tilt">컵을 기울여요</button><button class="sk-tab" data-a="reset">처음으로</button>` : `<button class="sk-tab" data-a="inf">바람을 넣어요</button><button class="sk-tab" data-a="reset">처음으로</button>`;
     $$('.md .sk-tab', el).forEach(b => b.onclick = () => { mode = b.dataset.m; ph = 0; tilt = 0; balloon = 0; act = null; note.textContent = ''; r(); });
-    $$('.ac .sk-tab', el).forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'reset') { ph = 0; tilt = 0; balloon = 0; act = null; note.textContent = ''; return; } if (act) return; act = a; a0 = null; });
+    $$('.ac .sk-tab', el).forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'reset') { ph = 0; tilt = 0; balloon = 0; act = null; note.textContent = ''; return; } if (act) return; act = a; a0 = null; ph0 = null; });
   };
   animLoop(el, t => {
-    if (act) { if (a0 == null) a0 = t; const u = Math.min(1, (t - a0) / 1.8);
-      if (act === 'push') { ph = u; if (u >= 1) { act = null; done.add('push'); note.innerHTML = '컵을 눌러도 컵 속에 <b>물이 거의 들어오지 않아요.</b> 컵 속 <b>공기가 자리를 차지</b>하고 있기 때문이에요.'; } }
-      else if (act === 'tilt') { if (ph < .99) { ph = 1; } tilt = u; if (u >= 1) { act = null; done.add('tilt'); note.innerHTML = '컵을 기울이면 공기가 <b>기포</b>가 되어 빠져나오고, 그 자리에 물이 들어가요.'; } }
+    if (act) { if (a0 == null) a0 = t; const u = Math.min(1, (t - a0) / (act === 'tilt' ? 4 : act === 'inf' ? 2.6 : 2));
+      if (act === 'push') { ph = u; tilt = 0; if (u >= 1) { act = null; done.add('push'); note.innerHTML = '컵을 눌러도 컵 속에 <b>물이 거의 들어오지 않아요.</b> 컵 속 <b>공기가 자리를 차지</b>하고 있기 때문이에요.'; } }
+      else if (act === 'tilt') { if (ph0 == null) ph0 = ph; ph = Math.max(ph0, Math.min(1, u / .22)); tilt = Math.max(0, (u - .22) / .78); if (u >= 1) { act = null; done.add('tilt'); note.innerHTML = '컵을 기울이면 공기가 <b>기포</b>가 되어 빠져나오고, 그 자리에 물이 들어가요.'; } }
       else if (act === 'inf') { bAnim = u; if (u >= 1) { act = null; balloon = Math.min(4, balloon + 1); bAnim = 0; done.add('inf'); note.innerHTML = balloon >= 4 ? '풍선이 빵빵해요. 공기가 풍선 속 <b>공간을 차지</b>해요.' : '공기를 넣을수록 풍선이 <b>커져요</b>. 공기도 공간을 차지해요.'; } } }
-    $('svg', el).innerHTML = mode === 'cup' ? cupDraw(ph, tilt, t) : (() => { const rr = 18 + (balloon + (act === 'inf' ? bAnim : 0)) * 11; return `<rect width="360" height="200" fill="#f8fafc"/><rect y="170" width="360" height="30" fill="#e2e8f0"/><g transform="translate(170 ${108 - rr * .2})"><ellipse rx="${rr}" ry="${rr * 1.1}" fill="#fca5a5" stroke="#b91c1c" stroke-width="3"/><path d="M${-rr * .45} ${-rr * .5} q${rr * .2} ${-rr * .5} ${rr * .6} ${-rr * .5}" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/><path d="M0 ${rr * 1.1} l-6 10 h12z" fill="#b91c1c"/></g><g transform="translate(260 140)"><rect x="-14" y="-40" width="28" height="40" rx="5" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/><rect x="-5" y="${-74 + (act === 'inf' ? Math.abs(Math.sin(bAnim * Math.PI * 4)) * 24 : 0)}" width="10" height="36" rx="3" fill="#64748b"/><rect x="-20" y="${-80 + (act === 'inf' ? Math.abs(Math.sin(bAnim * Math.PI * 4)) * 24 : 0)}" width="40" height="8" rx="4" fill="#475569"/></g>${(act === 'inf') ? Array.from({ length: 4 }, (_, i) => `<circle cx="${250 - ((bAnim * 3 + i * .25) % 1) * 70}" cy="${132 - ((bAnim * 3 + i * .25) % 1) * 4}" r="3" fill="#38bdf8" opacity=".7"/>`).join('') : ''}<path d="M246 136 Q200 150 170 ${108 + rr * 1.0}" stroke="#334155" stroke-width="3" fill="none"/>`; })();
+    $('svg', el).innerHTML = mode === 'cup' ? cupDraw(ph, tilt, t) : balloonDraw(balloon, act === 'inf' ? bAnim : 0, act === 'inf', t);
   });
   r(); el.count = () => done.size; return el;
 }
