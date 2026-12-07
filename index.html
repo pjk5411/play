@@ -6072,6 +6072,319 @@ addSci({
   },
 });
 
+/* ═══════════ 3-2 ② 지구와 바다 (2022 개정 [4과06-01]~[4과06-03]) ═══════════ */
+// ── 공통 그림 도구: 곡선 윤곽으로 그린 구름·새·지구 ──
+const ES = { sea: '#52b6ea', seaD: '#2f8fd0', sand: '#f3dca6', sandD: '#d8b36f', mud: '#9a8671', mudD: '#6f5d4a', rock: '#9aa5b3', rockD: '#5f6b7a', grass: '#8fd17a', sky: '#dff3ff' };
+const esCloud = (x, y, s = 1, f = '#fff') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 9 C-42 9 -43 -6 -31 -8 C-32 -23 -11 -27 -3 -14 C6 -27 29 -23 28 -8 C43 -8 43 9 29 9Z" fill="${f}" stroke="#c7d6e6" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+const esBird = (x, y, s = 1, ph = 0) => { const w = Math.sin(ph) * 7; return `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0 C-6 ${(-8 - w).toFixed(1)} -14 ${(-8 - w).toFixed(1)} -21 ${(-3 - w * .5).toFixed(1)}"/><path d="M0 0 C6 ${(-8 - w).toFixed(1)} 14 ${(-8 - w).toFixed(1)} 21 ${(-3 - w * .5).toFixed(1)}"/></g>`; };
+const ES_LAND = `<g fill="#7fc86b" stroke="#4d9a3f" stroke-width="1.6" stroke-linejoin="round"><path d="M20 70 C30 48 58 40 82 52 C96 60 100 78 88 92 C80 104 84 118 70 130 C58 140 46 124 40 108 C32 96 14 90 20 70Z"/><path d="M130 54 C150 40 186 42 214 52 C240 60 262 56 280 70 C296 82 290 100 270 104 C250 108 244 124 224 122 C204 120 196 104 180 100 C160 96 138 92 128 78 C124 68 124 60 130 54Z"/><path d="M170 134 C186 128 204 136 208 150 C212 166 198 178 184 172 C172 166 164 146 170 134Z"/><path d="M302 126 C318 120 336 128 338 142 C340 154 324 160 310 154 C298 148 294 134 302 126Z"/><path d="M104 152 C112 148 124 152 122 162 C120 170 106 170 102 162 C100 158 100 154 104 152Z"/></g><ellipse cx="180" cy="-2" rx="190" ry="24" fill="#eef6fb"/><ellipse cx="180" cy="202" rx="190" ry="22" fill="#eef6fb"/>`;
+// 지구(자전하는 모습). 땅 모양은 이해를 돕는 간단한 그림이에요.
+function esGlobe(cx, cy, r, t, spin = 14) {
+  const s = (2 * r) / 200, off = (t * spin) % 360, id = `eg${Math.round(cx)}${Math.round(cy)}${Math.round(r)}`;
+  return `<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><radialGradient id="${id}s" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b2a4a" stop-opacity=".55"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="#3a9fe0"/><g clip-path="url(#${id})"><g transform="translate(${cx - r} ${cy - r}) scale(${s})"><g transform="translate(${-off.toFixed(1)} 0)"><g>${ES_LAND}</g><g transform="translate(360 0)">${ES_LAND}</g></g></g></g><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}s)"/>`;
+}
+const esAtm = (cx, cy, r, th = 12, a = .95) => `<defs><radialGradient id="ea${Math.round(r)}"><stop offset="${((r - 1) / (r + th)).toFixed(3)}" stop-color="#8bd8ff" stop-opacity="${a}"/><stop offset="1" stop-color="#8bd8ff" stop-opacity="0"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r + th}" fill="url(#ea${Math.round(r)})"/>`;
+const ES_STARS = [[20, 22], [58, 70], [96, 18], [140, 44], [214, 16], [262, 52], [300, 24], [336, 74], [24, 150], [70, 184], [320, 168], [290, 190], [350, 120], [10, 100], [250, 14]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.1 : 1.8}" fill="#fff" opacity=".85"/>`).join('');
+const esSpace = () => `<rect width="360" height="200" fill="#0f172a"/>${ES_STARS}`;
+
+// ① 지구를 둘러싼 대기 (훅·그림)
+function esAtmScene(t, lab = true) {
+  const cx = 180, cy = 108, r = 64;
+  return esSpace() + esAtm(cx, cy, r, 11) + esGlobe(cx, cy, r, t, 10)
+    + (lab ? `<path d="M96 36 L${cx - 46} ${cy - 52}" stroke="#bae6fd" stroke-width="1.8" fill="none"/><text x="12" y="24" font-size="14" font-weight="700" fill="#e0f2fe">푸른 띠 = 대기(공기층)</text><text x="180" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">실제로는 사과 껍질보다도 얇아요</text>` : '');
+}
+// ① 하늘에서 일어나는 일 (구름·비 / 새 / 바람)
+function esSkyScene(k, t) {
+  let o = `<rect width="360" height="200" fill="#cfeeff"/><rect width="360" height="200" fill="url(#esSk)"/><defs><linearGradient id="esSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8f5"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient></defs><rect y="168" width="360" height="32" fill="#9ad77a"/><path d="M0 168 C60 156 110 164 170 160 C240 156 300 164 360 158 V170 H0Z" fill="#7fc766"/>`;
+  if (k === 'rain') {
+    const dx = (t * 10) % 40; o += esCloud(110 + dx * .2, 52, 1.7, '#e8edf3') + esCloud(230 - dx * .2, 40, 1.4, '#eef2f7') + esCloud(180, 80, 1.5, '#d5dde8');
+    o += Array.from({ length: 18 }, (_, i) => { const ph = ((t * .9 + i * .137) % 1), x = 96 + (i * 37) % 170, y = 96 + ph * 70; return `<path d="M${x} ${y} q-2 6 0 10 q2 -4 0 -10z" fill="#3b9ae0" stroke="#2b7fc4" stroke-width="1" opacity="${(1 - ph * .6).toFixed(2)}"/>`; }).join('');
+  } else if (k === 'bird') {
+    const bx = 60 + ((t * 40) % 260), by = 70 + Math.sin(t * 2) * 8;
+    o += esCloud(70, 44, 1.1) + esCloud(280, 66, 1.3) + esBird(bx, by, 2.1, t * 9);
+    o += `<g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"><path d="M${bx - 60} ${by + 14} q14 -6 28 0 t28 0"/><path d="M${bx - 76} ${by + 28} q14 -6 28 0 t28 0"/></g>`;
+  } else {
+    const rot = t * 140; const hx = 180, hy = 76;
+    o += `<path d="M${hx - 5} ${hy + 4} L${hx - 9} 168 H${hx + 9} L${hx + 5} ${hy + 4}Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/><g transform="translate(${hx} ${hy}) rotate(${rot})">${[0, 120, 240].map(a => `<path transform="rotate(${a})" d="M0 0 C-7 -10 -6 -32 0 -52 C6 -32 7 -10 0 0Z" fill="#fff" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>`).join('')}<circle r="5" fill="#64748b"/></g>`;
+    o += [0, 1, 2].map(i => { const ph = ((t * .5 + i * .33) % 1); return `<path d="M${20 + ph * 80} ${60 + i * 28} q16 -8 32 0 t32 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="${(1 - ph).toFixed(2)}"/>`; }).join('');
+    o += esCloud(290, 40, 1.2);
+  }
+  return o;
+}
+const ES_SKY_N = { rain: '구름·비·눈은 대기 안에서 만들어져요. 날씨는 대기에서 일어나는 일이에요.', bird: '새와 비행기는 공기를 가르며 날아요. 공기가 있어서 날개로 떠 있을 수 있어요.', wind: '바람은 대기(공기)가 움직이는 거예요. 바람의 힘으로 풍차가 돌아요.' };
+function atmoSim() {
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs"><button class="sk-tab on" data-k="earth">지구 둘레</button><button class="sk-tab" data-k="rain">구름과 비</button><button class="sk-tab" data-k="bird">새가 날아요</button><button class="sk-tab" data-k="wind">바람이 불어요</button></div><svg class="sk" viewBox="0 0 360 200" style="width:min(94vw,480px)"></svg><div class="sk-note">탭을 눌러 대기가 하는 일을 살펴봐요.</div></div>`);
+  let k = 'earth'; const seen = new Set(['earth']), svg = $('svg', el), note = $('.sk-note', el);
+  note.innerHTML = '지구 둘레를 감싼 푸른 띠가 <b>대기</b>예요. 다른 탭도 눌러 봐요.';
+  $$('.sk-tab', el).forEach(b => b.onclick = () => { k = b.dataset.k; seen.add(k); SFX.tap(); $$('.sk-tab', el).forEach(x => x.classList.toggle('on', x === b)); note.innerHTML = k === 'earth' ? '지구 둘레를 감싼 푸른 띠가 <b>대기</b>예요. 대기는 공기로 이루어져 있어요.' : ES_SKY_N[k]; });
+  animLoop(el, t => { svg.innerHTML = k === 'earth' ? esAtmScene(t, true) : esSkyScene(k, t); });
+  el.seen = () => seen.size; return el;
+}
+// ② 땅과 바다 (100칸) · 지구본
+const ES_GRID = ['..##......', '.####..##.', '.###...###', '..##....#.', '...#......', '....##....', '...####...', '...###....', '....#....#', '..........'];
+function esGridG(hi) {
+  let o = `<rect width="360" height="200" fill="#f1f7fc"/>`;
+  ES_GRID.forEach((row, r) => [...row].forEach((c, k) => { const land = c === '#', on = hi === 'all' || (hi === 'sea' && !land) || (hi === 'land' && land); o += `<rect x="${60 + k * 24}" y="${4 + r * 19}" width="22" height="17" rx="4" fill="${land ? '#74c35f' : '#52b6ea'}" opacity="${on ? 1 : .18}" stroke="${on ? (land ? '#4d9a3f' : '#2f8fd0') : 'none'}" stroke-width="1.2"/>`; }));
+  return o;
+}
+function landSeaSim() {
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs"><button class="sk-tab on" data-k="globe">지구본 돌려 보기</button><button class="sk-tab" data-k="sea">바다 칸 세기</button><button class="sk-tab" data-k="land">땅 칸 세기</button></div><svg class="sk" viewBox="0 0 360 200" style="width:min(94vw,480px)"></svg><div class="sk-note"></div></div>`);
+  let k = 'globe'; const seen = new Set(['globe']), svg = $('svg', el), note = $('.sk-note', el);
+  const NT = { globe: '지구는 푸른 바다가 훨씬 많이 보여요. 다른 탭에서 칸으로 세어 봐요.', sea: '지구 표면을 100칸으로 나누어 봤어요. <b>바다는 약 71칸</b>이에요.', land: '<b>땅은 약 29칸</b>이에요. 바다가 땅보다 훨씬 넓어요.' };
+  note.innerHTML = NT.globe;
+  $$('.sk-tab', el).forEach(b => b.onclick = () => { k = b.dataset.k; seen.add(k); SFX.tap(); $$('.sk-tab', el).forEach(x => x.classList.toggle('on', x === b)); note.innerHTML = NT[k]; });
+  animLoop(el, t => { svg.innerHTML = k === 'globe' ? esSpace() + esAtm(180, 104, 78, 9, .55) + esGlobe(180, 104, 78, t, 16) : esGridG(k); });
+  el.seen = () => seen.size; return el;
+}
+// ③ 달걀과 소금물 · 증발
+function esCupG(x, w, ytop, ybot, wl, tint) {
+  const r = 10;
+  return `<path d="M${x} ${wl} H${x + w} V${ybot - r} Q${x + w} ${ybot} ${x + w - r} ${ybot} H${x + r} Q${x} ${ybot} ${x} ${ybot - r}Z" fill="${tint}" opacity=".85"/><path d="M${x} ${ytop} V${ybot - r} Q${x} ${ybot} ${x + r} ${ybot} H${x + w - r} Q${x + w} ${ybot} ${x + w} ${ybot - r} V${ytop}" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+const esEggG = (cx, cy, rot = 0) => `<g transform="translate(${cx} ${cy}) rotate(${rot})"><path d="M0 -17 C10 -17 15 -2 15 5 C15 14 8 19 0 19 C-8 19 -15 14 -15 5 C-15 -2 -10 -17 0 -17Z" fill="#fff4e0" stroke="#c08a4a" stroke-width="2.2" stroke-linejoin="round"/><path d="M-6 -8 C-4 -12 0 -13 3 -12" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+function esEggScene(sp, t) {
+  const top = 40, bot = 176, wl = 66, x = 110, w = 140, lv = Math.min(1, sp / 5);
+  const yEgg = (bot - 22) - lv * (bot - 22 - (wl + 4)) + Math.sin(t * 2.2) * (sp >= 5 ? 2.5 : 0.8);
+  const bub = sp > 0 ? Array.from({ length: 6 }, (_, i) => { const ph = (t * .5 + i * .17) % 1; return `<circle cx="${x + 16 + (i * 21) % 108}" cy="${bot - 6 - ph * 100}" r="${1.4 + (i % 2)}" fill="#fff" opacity="${(.7 * (1 - ph)).toFixed(2)}"/>`; }).join('') : '';
+  const tint = sp >= 4 ? '#8fd0f0' : sp >= 2 ? '#9bd7f3' : '#b6e2f7';
+  let o = `<rect width="360" height="200" fill="#f8fafc"/><rect x="40" y="184" width="280" height="8" rx="3" fill="#cbd5e1"/>` + esCupG(x, w, top, bot, wl, tint) + bub + esEggG(x + w / 2, yEgg);
+  o += `<path d="M${x - 3} ${wl} H${x + w + 3}" stroke="#2f8fd0" stroke-width="2" opacity=".6"/>`;
+  // 소금 스푼 개수
+  o += `<text x="290" y="70" text-anchor="middle" font-size="13" fill="#334155" font-weight="700">소금</text><text x="290" y="96" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="800">${sp}</text><text x="290" y="114" text-anchor="middle" font-size="12" fill="#475569">숟가락</text>`;
+  return o;
+}
+function esDishScene(p, t) {
+  // p: 0~1 증발 진행. 왼쪽 민물, 오른쪽 바닷물 접시
+  const dish = (cx, salty) => {
+    const w = 110, base = 150, wl = base - 4 - (1 - p) * 34;
+    let s = `<path d="M${cx - w / 2} ${base - 38} Q${cx - w / 2} ${base} ${cx - w / 2 + 20} ${base} H${cx + w / 2 - 20} Q${cx + w / 2} ${base} ${cx + w / 2} ${base - 38}" fill="#b6e2f7" opacity="0"/>`;
+    if (p < .98) s += `<path d="M${cx - w / 2 + 3} ${wl} H${cx + w / 2 - 3} V${base - 6} Q${cx + w / 2 - 6} ${base - 2} ${cx + w / 2 - 20} ${base - 2} H${cx - w / 2 + 20} Q${cx - w / 2 + 6} ${base - 2} ${cx - w / 2 + 3} ${base - 6}Z" fill="${salty ? '#7cc4ea' : '#a9ddf5'}"/>`;
+    if (salty && p > .55) { const n = Math.floor((p - .55) / .45 * 26); for (let i = 0; i < n; i++) { const a = (i * 37) % 80, bx = cx - 38 + a, by = base - 4 - ((i * 7) % 3) * 3; s += `<path d="M${bx} ${by} l4 -6 l4 6z" fill="#fff" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round"/>`; } }
+    s += `<path d="M${cx - w / 2} ${base - 38} Q${cx - w / 2} ${base} ${cx - w / 2 + 20} ${base} H${cx + w / 2 - 20} Q${cx + w / 2} ${base} ${cx + w / 2} ${base - 38}" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<text x="${cx}" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">${salty ? '바닷물' : '민물(맹물)'}</text>`;
+    if (p > 0 && p < .98) s += [0, 1, 2].map(i => { const ph = (t * .6 + i * .33) % 1; return `<path d="M${cx - 22 + i * 22} ${wl - 6 - ph * 22} q4 -5 0 -10 q-4 -5 0 -10" stroke="#94a3b8" stroke-width="2" fill="none" stroke-linecap="round" opacity="${(1 - ph).toFixed(2)}"/>`; }).join('');
+    return s;
+  };
+  const sun = `<g transform="translate(180 30)">${Array.from({ length: 10 }, (_, i) => `<path d="M0 0" transform="rotate(${i * 36})"/><path transform="rotate(${i * 36 + t * 10})" d="M0 -22 L0 -30" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>`).join('')}<circle r="16" fill="#fcd34d" stroke="#f59e0b" stroke-width="2.4"/></g>`;
+  return `<rect width="360" height="200" fill="#fffaf0"/><rect x="30" y="152" width="300" height="8" rx="3" fill="#e5d9c3"/>` + sun + dish(100, false) + dish(260, true);
+}
+function seawaterSim() {
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs"><button class="sk-tab on" data-k="egg">달걀 띄우기</button><button class="sk-tab" data-k="dry">물 말리기</button></div><svg class="sk" viewBox="0 0 360 200" style="width:min(94vw,480px)"></svg><input type="range" class="sk-range" min="0" max="5" step="1" value="0"><div class="sk-ends"><span></span><span></span></div><div class="sk-note"></div></div>`);
+  const svg = $('svg', el), rng = $('.sk-range', el), ends = $$('.sk-ends span', el), note = $('.sk-note', el);
+  let k = 'egg', sp = 0, pr = 0; const seen = new Set();
+  const setMode = m => { k = m; if (m === 'egg') { rng.max = 5; rng.step = 1; rng.value = sp; ends[0].textContent = '소금 0숟가락'; ends[1].textContent = '소금 5숟가락'; } else { rng.max = 100; rng.step = 1; rng.value = pr * 100; ends[0].textContent = '처음'; ends[1].textContent = '오래 말린 뒤'; } upd(); };
+  const upd = () => {
+    if (k === 'egg') { sp = +rng.value; seen.add('e' + sp); note.innerHTML = sp === 0 ? '맹물에서는 달걀이 <b>가라앉아요</b>. 소금을 넣어 봐요.' : sp < 5 ? `소금 ${sp}숟가락 — 달걀이 조금씩 <b>떠올라요</b>.` : '소금을 많이 넣으니 달걀이 <b>둥둥 떠요</b>! 소금물에서는 물체가 더 잘 떠요.'; }
+    else { pr = +rng.value / 100; if (pr > .97) seen.add('dry'); note.innerHTML = pr < .3 ? '해가 비추면 물이 <b>수증기</b>가 되어 공기 속으로 날아가요.' : pr < .97 ? '물이 줄어들어요. 바닷물 접시에는 무언가 보이기 시작해요.' : '물이 모두 날아간 뒤, <b>바닷물 접시에만 하얀 소금 알갱이</b>가 남았어요.'; }
+  };
+  $$('.sk-tab', el).forEach(b => b.onclick = () => { SFX.tap(); $$('.sk-tab', el).forEach(x => x.classList.toggle('on', x === b)); setMode(b.dataset.k); });
+  rng.oninput = upd; setMode('egg');
+  animLoop(el, t => { svg.innerHTML = k === 'egg' ? esEggScene(sp, t) : esDishScene(pr, t); });
+  el.done = () => seen.has('e5') && seen.has('e0') && seen.has('dry'); return el;
+}
+// ④ 바닷가 지형
+function esCoastG(kind, t) {
+  const w = Math.sin(t * 1.6) * 4;
+  let o = `<defs><linearGradient id="esCk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3fa"/><stop offset="1" stop-color="#e8f7ff"/></linearGradient></defs><rect width="360" height="200" fill="url(#esCk)"/>${esCloud(70, 36, 1)}${esCloud(250, 26, .8)}`;
+  const sea = (y) => `<path d="M0 ${y + w * .3} Q40 ${y - 6 + w} 80 ${y + w * .3} T160 ${y + w * .3} T240 ${y + w * .3} V200 H0Z" fill="${ES.sea}" opacity=".92"/>`;
+  if (kind === 'flat') {
+    o += sea(150) + `<path d="M120 168 Q200 150 260 144 Q320 138 360 132 V200 H120Z" fill="${ES.mud}" stroke="${ES.mudD}" stroke-width="2.4" stroke-linejoin="round"/><path d="M130 160 Q160 152 190 150 M200 156 Q230 148 262 146" stroke="#b8a48c" stroke-width="2" fill="none" stroke-linecap="round"/>` + [[210, 156], [236, 150], [268, 148], [296, 142], [318, 140], [190, 160]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="1.8" fill="${ES.mudD}"/>`).join('') + `<path d="M326 132 V100" stroke="#6f5d4a" stroke-width="0"/><path d="M0 168 Q50 160 100 168 T120 170 V200 H0Z" fill="${ES.sea}"/>`;
+    o += esBird(200 + Math.sin(t * .8) * 30, 62, 1.1, t * 6) + `<text x="240" y="108" font-size="15" font-weight="700" fill="#4a3b2b">갯벌</text>`;
+  } else if (kind === 'sand') {
+    o += sea(144) + `<path d="M130 174 Q200 150 250 126 Q300 104 360 98 V200 H130Z" fill="${ES.sand}" stroke="${ES.sandD}" stroke-width="2.4" stroke-linejoin="round"/>` + Array.from({ length: 22 }, (_, i) => { const x = 160 + (i * 37) % 190, y = 150 - (x - 160) * .27 + 14 + (i * 11) % 20; return `<circle cx="${x}" cy="${y}" r="1.4" fill="${ES.sandD}"/>`; }).join('') + `<path d="M0 174 Q50 164 100 172 T140 176 V200 H0Z" fill="${ES.sea}"/>`;
+    o += `<path d="M300 98 q8 -34 24 -30 q4 14 -8 30z" fill="#7fc86b" stroke="#4d9a3f" stroke-width="1.8" stroke-linejoin="round"/><text x="236" y="92" font-size="15" font-weight="700" fill="#7c5a1e">모래사장</text>`;
+  } else {
+    o += sea(150) + `<path d="M150 200 V120 C150 96 170 84 196 82 C214 70 246 64 268 76 C290 70 322 78 330 100 C346 106 360 114 360 130 V200Z" fill="${ES.rock}" stroke="${ES.rockD}" stroke-width="2.6" stroke-linejoin="round"/><path d="M180 130 q14 -10 30 -2 M240 110 q16 -10 34 0 M290 150 q14 -8 28 0" stroke="${ES.rockD}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M150 148 q-18 -4 -30 6 M150 176 q-22 -2 -34 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="${(.5 + Math.sin(t * 3) * .4).toFixed(2)}"/>`;
+    o += `<text x="206" y="188" font-size="15" font-weight="700" fill="#fff">바위 해안</text>`;
+  }
+  return o;
+}
+const ES_CO = { flat: '<b>갯벌</b>: 고운 흙(펄)이 넓고 평평하게 쌓인 곳이에요. 바닷물이 빠지면 넓게 드러나요.', sand: '<b>모래사장</b>: 모래가 쌓인 바닷가예요. 갯벌보다 모래 알갱이가 굵어요.', rock: '<b>바위 해안</b>: 단단한 바위가 많고 파도가 부딪혀 하얗게 부서져요.' };
+function coastSim() {
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs"><button class="sk-tab on" data-k="flat">갯벌</button><button class="sk-tab" data-k="sand">모래사장</button><button class="sk-tab" data-k="rock">바위 해안</button></div><svg class="sk" viewBox="0 0 360 200" style="width:min(94vw,480px)"></svg><div class="sk-note"></div></div>`);
+  let k = 'flat'; const seen = new Set(['flat']), svg = $('svg', el), note = $('.sk-note', el);
+  note.innerHTML = ES_CO.flat;
+  $$('.sk-tab', el).forEach(b => b.onclick = () => { k = b.dataset.k; seen.add(k); SFX.tap(); $$('.sk-tab', el).forEach(x => x.classList.toggle('on', x === b)); note.innerHTML = ES_CO[k]; });
+  animLoop(el, t => { svg.innerHTML = esCoastG(k, t); });
+  el.seen = () => seen.size; return el;
+}
+// ⑤ 밀물과 썰물
+const esGround = x => x <= 40 ? 168 : x <= 260 ? 168 - (x - 40) * 50 / 220 : 118 - (x - 260) * .48;
+const esTideY = hr => 135 - 23 * Math.cos(2 * Math.PI * (hr - 3) / 12.4);
+function esTideScene(hr, t) {
+  const wy = esTideY(hr), w = Math.sin(t * 2) * 1.6, bx = 110;
+  const gp = (() => { let d = 'M0 200 V168 H40'; for (let x = 60; x <= 360; x += 20) d += ` L${x} ${esGround(x).toFixed(1)}`; return d + ' V200Z'; })();
+  const sn = Math.sin(2 * Math.PI * (hr - 3) / 12.4), rising = sn < 0, ex = Math.abs(sn) < .1 ? (wy < 135 ? '만조(가장 높아요)' : '간조(가장 낮아요)') : '';
+  const gy = esGround(bx), kk = Math.max(0, Math.min(1, (wy + 3 - gy + 6) / 6)), by = Math.min(wy + 3, gy) + w * (1 - kk), grounded = kk > 0;
+  let o = `<defs><linearGradient id="esTk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3fa"/><stop offset="1" stop-color="#e8f7ff"/></linearGradient></defs><rect width="360" height="200" fill="url(#esTk)"/>${esCloud(80, 30, 1)}`;
+  o += `<path d="M0 ${wy + w} Q45 ${wy - 4 + w} 90 ${wy + w} T180 ${wy + w} T270 ${wy + w} T360 ${wy + w} V200 H0Z" fill="${ES.sea}" opacity=".95"/>`;
+  o += `<path d="${gp}" fill="${ES.mud}" stroke="${ES.mudD}" stroke-width="2.4" stroke-linejoin="round"/><path d="M296 ${esGround(296) - 1} q8 -30 24 -26 q4 12 -8 26z" fill="#7fc86b" stroke="#4d9a3f" stroke-width="1.8" stroke-linejoin="round"/>`;
+  // 배 (곡선 선체, 바닥이 물/갯벌에 정확히 닿음)
+  o += `<g transform="translate(${bx} ${by.toFixed(1)}) rotate(${(-12.8 * kk + (1 - kk) * Math.sin(t * 1.7) * 2).toFixed(1)})"><path d="M-26 -14 L26 -14 C24 -4 16 0 8 0 H-8 C-16 0 -24 -4 -26 -14Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.2" stroke-linejoin="round"/><path d="M0 -14 V-44" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"/><path d="M2 -42 C18 -36 20 -24 2 -18Z" fill="#fff" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/></g>`;
+  // 눈금 말뚝
+  o += `<path d="M230 ${esGround(230)} V${esGround(230) - 48}" stroke="#7c4a1e" stroke-width="5" stroke-linecap="round"/>` + [0, 1, 2, 3, 4].map(i => `<path d="M230 ${esGround(230) - 8 - i * 10} h8" stroke="#7c4a1e" stroke-width="2"/>`).join('');
+  const hh = Math.floor(hr) % 24, ap = hh < 12 ? '오전' : '오후', h12 = hh % 12 === 0 ? 12 : hh % 12;
+  o += `<rect x="8" y="8" width="150" height="46" rx="12" fill="#fff" opacity=".92"/><text x="18" y="29" font-size="15" font-weight="700" fill="#0f172a">${ap} ${h12}시</text><text x="18" y="48" font-size="14" font-weight="700" fill="${ex ? '#334155' : rising ? '#0369a1' : '#b45309'}">${ex || (rising ? '⬆ 밀물(물이 들어와요)' : '⬇ 썰물(물이 나가요)')}</text>`;
+  return o;
+}
+function tideSim() {
+  const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 200" style="width:min(94vw,520px)"></svg><input type="range" class="sk-range" min="0" max="24" step="0.25" value="0"><div class="sk-ends"><span>하루의 시작</span><span>24시간 뒤</span></div><button class="bigbtn sk-go">▶ 하루를 재생해요</button><div class="sk-note">슬라이더를 움직이거나 재생해서 바닷물 높이를 살펴봐요.</div></div>`);
+  const svg = $('svg', el), rng = $('.sk-range', el), note = $('.sk-note', el), go = $('.sk-go', el); let hr = 0, play = false, lo = 99, hi = 0, hiC = 0, loC = 0, t0 = null; const seen = new Set();
+  const note0 = () => { const y = esTideY(hr); lo = Math.min(lo, y); hi = Math.max(hi, y); if (y < 114) { seen.add('hi'); hiC++; } if (y > 156) { seen.add('lo'); loC++; } if (y < 114) note.innerHTML = '<b>밀물</b>이 가장 많이 들어왔어요. 이때를 <b>만조</b>라고 해요. 배가 떠 있어요.'; else if (y > 156) note.innerHTML = '<b>썰물</b>로 물이 가장 많이 빠졌어요. 이때를 <b>간조</b>라고 해요. 배가 갯벌에 앉았어요.'; else note.innerHTML = '바닷물 높이가 계속 바뀌어요. 하루에 <b>두 번</b>씩 높아졌다 낮아져요.'; };
+  rng.oninput = () => { hr = +rng.value; note0(); };
+  go.onclick = () => { if (play) return; play = true; SFX.tap(); hr = 0; t0 = null; };
+  animLoop(el, t => { if (play) { if (t0 == null) t0 = t; hr = (t - t0) * 3.2; if (hr >= 24) { hr = 24; play = false; } rng.value = hr; note0(); } svg.innerHTML = esTideScene(hr, t); });
+  el.done = () => seen.has('hi') && seen.has('lo'); return el;
+}
+// ⑥ 갯벌의 가치와 보호
+function esFlatLife(t) {
+  let o = `<defs><linearGradient id="esFk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3fa"/><stop offset="1" stop-color="#e8f7ff"/></linearGradient></defs><rect width="360" height="200" fill="url(#esFk)"/>${esCloud(80, 34, 1)}${esCloud(270, 24, .8)}`;
+  o += `<path d="M0 124 Q60 116 130 122 T260 120 T360 116 V200 H0Z" fill="${ES.mud}" stroke="${ES.mudD}" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 150 Q90 140 180 150 T360 146 V200 H0Z" fill="#8a7560" opacity=".5"/>`;
+  o += [[40, 134], [92, 140], [150, 132], [210, 138], [262, 132], [316, 138], [120, 158], [236, 160]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="${4 + i % 2}" ry="2" fill="${ES.mudD}"/>`).join('');
+  o += esBird(70 + (t * 22) % 230, 54 + Math.sin(t * 2) * 6, 1.4, t * 8) + esBird(150 + (t * 16) % 200, 86, 1, t * 7 + 1);
+  o += `<path d="M0 150 Q40 142 90 150" stroke="#fff" stroke-width="0"/>`;
+  return o;
+}
+const TV_CARDS = [['생물이 많이 살아요', 'a', '갯벌에는 조개·게·새 같은 많은 생물이 살아요. 갯벌이 주는 도움이에요.'], ['쓰레기를 주워요', 'b', '쓰레기를 줍는 것은 갯벌을 지키는 행동이에요.'], ['갯벌을 메워 땅으로 만들어요', 'c', '갯벌을 메우면 그곳에 살던 생물이 사라져요. 갯벌을 해치는 행동이에요.'], ['물을 깨끗하게 해 줘요', 'a', '갯벌의 생물이 물속 오염 물질을 줄여 줘요. 갯벌이 주는 도움이에요.'], ['오염된 물을 흘려보내요', 'c', '오염된 물은 갯벌 생물에게 해로워요. 갯벌을 해치는 행동이에요.'], ['갯벌 보호 캠페인을 해요', 'b', '다른 사람에게 갯벌의 소중함을 알리는 것은 갯벌을 지키는 행동이에요.']];
+function flatValueSim() {
+  const el = h(`<div class="sk-wrap" style="width:100%;max-width:640px"><div class="tv-grid">${TV_CARDS.map((c, i) => `<div class="tv-card" data-i="${i}"><div class="tv-t">${c[0]}</div><div class="tv-bs"><button data-k="a">도움</button><button data-k="b">지키기</button><button data-k="c">해침</button></div></div>`).join('')}</div><div class="sk-note">도움 = 갯벌이 주는 것 · 지키기 = 지키는 행동 · 해침 = 해치는 행동</div></div>`);
+  if (!$('#esTvCss')) { const st = document.createElement('style'); st.id = 'esTvCss'; st.textContent = '.tv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;width:100%}.tv-card{background:#fff;border:3px solid #cbd5e1;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:5px;align-items:center}.tv-card.ok{border-color:#16a34a;background:#f0fdf4}.tv-card.no{border-color:#dc2626;animation:tvsh .3s}.tv-t{font-size:clamp(14px,3.8vw,18px);font-weight:700;text-align:center;color:#0f172a;word-break:keep-all}.tv-bs{display:flex;gap:4px}.tv-bs button{white-space:nowrap;padding:5px 6px;border-radius:10px;border:2px solid #c7d2fe;background:#eef2ff;font-size:clamp(13px,3.4vw,16px)}.tv-card.ok .tv-bs button{opacity:.5}@keyframes tvsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}'; document.head.appendChild(st); }
+  const note = $('.sk-note', el), ok = new Set();
+  $$('.tv-card', el).forEach(c => { const i = +c.dataset.i; $$('button', c).forEach(b => b.onclick = () => { if (ok.has(i)) return; if (b.dataset.k === TV_CARDS[i][1]) { ok.add(i); c.classList.remove('no'); c.classList.add('ok'); SFX.ok && SFX.ok(); note.innerHTML = TV_CARDS[i][2]; } else { c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); SFX.no && SFX.no(); note.innerHTML = '다시 생각해 봐요. 이 카드는 다른 곳이에요.'; } }); });
+  el.count = () => ok.size; return el;
+}
+const esV = (inner, w = 260) => h(`<div class="sci-hookrow"><svg class="sk" viewBox="0 0 360 200" width="${w}">${inner}</svg></div>`);
+const esNote = s => h(`<div class="sci-note">${s}</div>`);
+const esTxt = (x, y, s, f = '#0f172a', sz = 15) => `<text x="${x}" y="${y}" font-size="${sz}" font-weight="700" fill="${f}">${s}</text>`;
+const esQ = (prompt, vis, c, ans, hints) => ({ prompt, visual: vis, kind: 'choice', choices: shuffle(c), answer: ans, hints });
+const esCh = (t, ok, fb) => ({ t, ok, fb });
+
+addSci({
+  id: 's3301', g: 3, s: 2, unit: '지구와 바다', no: 1, name: '지구를 둘러싼 대기', icon: '🌍',
+  mis: ['하늘에는 아무것도 없다', '구름과 비는 땅속에서 생긴다', '바람은 공기가 아니라 따로 있는 힘이다'],
+  hook: { e: () => sceneEl('0 0 360 200', t => esAtmScene(t, false) + esTxt(180, 24, '지구를 감싼 푸른 띠, 이것은 무엇일까?', '#e0f2fe', 14).replace('<text ', '<text text-anchor="middle" ')), t: '우주에서 보면 지구 둘레에 푸른 띠가 있어요. 그 안에는 무엇이 있을까요?', who: '🦉' },
+  predict: { q: '지구를 둘러싼 푸른 띠 안에는 무엇이 있을까?', c: ['공기가 있어서 구름·바람 같은 날씨가 생겨요', '아무것도 없는 빈 공간이에요'], ans: '공기가 있어서 구름·바람 같은 날씨가 생겨요' },
+  explore() { const sim = atmoSim(); return { prompt: '탭을 눌러 지구 둘레와 하늘에서 일어나는 일을 살펴봐요.', visual: sim, kind: 'check', checkLabel: '다 살펴봤어요 ✔', check: () => sim.seen() >= 4, hints: ['위의 탭을 하나씩 눌러 봐요.', '구름과 비, 새, 바람 탭을 모두 눌러야 해요.', '네 탭을 모두 눌러 보면 다음으로 갈 수 있어요.'] }; },
+  explain: { q: '대기에 대해 알맞은 것은?', c: [esCh('지구를 둘러싼 공기층이고, 구름·비·바람 같은 날씨가 여기서 일어나요', true, '맞아요! <b>대기</b>는 지구를 둘러싼 공기예요. 구름, 비, 바람이 모두 대기에서 일어나요.'), esCh('아무것도 없는 빈 공간이에요', false, '하늘에는 공기가 있어서 새가 날고 바람이 불어요.'), esCh('구름과 비는 땅속에서 만들어져요', false, '구름과 비는 하늘, 즉 대기에서 만들어져요.')] },
+  gen(lv, i) {
+    const t = i % 6;
+    if (t === 0) return esQ('지구를 둘러싸고 있는 공기층을 무엇이라고 할까요?', esV(esSpace() + esAtm(180, 104, 64, 11) + esGlobe(180, 104, 64, 0, 0)), ['대기', '바다', '땅'], '대기', ['푸른 띠 모양으로 지구를 감싸고 있어요.', '공기로 이루어진 층이에요.']);
+    if (t === 1) return esQ('바람은 무엇이 움직이는 걸까요?', esV(esSkyScene('wind', 0.4)), ['대기(공기)', '바닷물', '구름만'], '대기(공기)', ['풍차를 돌리는 것은 공기예요.', '눈에 보이지 않아도 공기가 움직여요.']);
+    if (t === 2) return esQ('구름과 비가 만들어지는 곳은?', esV(esSkyScene('rain', 1)), ['대기', '땅속', '바닷속'], '대기', ['비는 하늘에서 내려와요.', '구름은 하늘에 떠 있어요.']);
+    if (t === 3) return esQ('새가 하늘을 날 수 있는 것은 하늘에 무엇이 있기 때문일까요?', esV(esSkyScene('bird', 1)), ['공기', '아무것도 없는 빈 공간', '물'], '공기', ['새는 날개로 공기를 가르며 날아요.']);
+    if (t === 4) return esQ('대기에서 일어나는 일이 아닌 것은?', esV(esSkyScene('rain', 2)), ['땅이 흔들리는 지진', '구름이 생겨요', '바람이 불어요'], '땅이 흔들리는 지진', ['구름·비·바람은 하늘(대기)에서 일어나요.', '땅 속에서 일어나는 일을 찾아요.']);
+    return esQ('대기에 대해 알맞은 것은?', esNote('눈에 보이지 않지만 지구를 감싸고 있어요.'), ['공기로 이루어져 지구를 감싸고 있어요', '물로만 이루어져 있어요'], '공기로 이루어져 지구를 감싸고 있어요', ['푸른 띠를 다시 떠올려요.']);
+  },
+  boss(k) {
+    if (k === 0) return esQ('날씨(구름·비·바람)가 나타나는 곳은?', esV(esSkyScene('rain', 3)), ['대기', '땅속'], '대기', ['하늘에서 일어나는 일이에요.']);
+    return esQ('풍차가 돌아가는 까닭은?', esV(esSkyScene('wind', 1.2)), ['대기(공기)가 움직여서', '풍차가 스스로 돌아서'], '대기(공기)가 움직여서', ['바람은 공기가 움직이는 거예요.']);
+  },
+});
+addSci({
+  id: 's3302', g: 3, s: 2, unit: '지구와 바다', no: 2, name: '땅과 바다 비교하기', icon: '🗺️',
+  mis: ['땅이 바다보다 더 넓다', '바다와 땅은 비슷한 넓이다', '지구에는 바다가 거의 없다'],
+  hook: { e: () => sceneEl('0 0 360 200', t => esSpace() + esAtm(180, 108, 74, 9, .55) + esGlobe(180, 108, 74, t, 16) + esTxt(180, 20, '우주에서 본 지구는 무슨 색이 많을까?', '#e0f2fe', 14).replace('<text ', '<text text-anchor="middle" ')), t: '지구본을 돌려 보세요. 푸른색과 초록·갈색 중 어느 것이 더 넓어 보이나요?', who: '🦉' },
+  predict: { q: '지구 표면에서 바다와 땅 중 어느 쪽이 더 넓을까?', c: ['바다가 더 넓어요', '땅이 더 넓어요', '비슷해요'], ans: '바다가 더 넓어요' },
+  explore() { const sim = landSeaSim(); return { prompt: '지구를 100칸으로 나누어 바다 칸과 땅 칸을 세어 봐요.', visual: sim, kind: 'check', checkLabel: '다 세어 봤어요 ✔', check: () => sim.seen() >= 3, hints: ['[바다 칸 세기] 탭을 눌러요.', '[땅 칸 세기] 탭도 눌러요.', '세 탭을 모두 눌러 보면 돼요.'] }; },
+  explain: { q: '100칸으로 세어 보니 어떤 결과가 나왔나요?', c: [esCh('바다가 약 71칸, 땅이 약 29칸으로 바다가 더 넓어요', true, '맞아요! 지구 표면의 약 <b>71 %는 바다</b>, 약 29 %는 땅이에요.'), esCh('땅이 바다보다 더 넓어요', false, '칸을 세어 보면 땅은 29칸 정도뿐이에요.'), esCh('바다와 땅이 같아요', false, '바다 칸이 훨씬 많았어요.')] },
+  gen(lv, i) {
+    const t = i % 6;
+    if (t === 0) return esQ('지구 표면에서 더 넓은 곳은?', esV(esGridG('all')), ['바다', '땅'], '바다', ['파란 칸과 초록 칸의 수를 비교해요.']);
+    if (t === 1) return esQ('지구를 100칸으로 나누면 바다는 약 몇 칸일까요?', esV(esGridG('sea')), ['약 71칸', '약 29칸', '약 50칸'], '약 71칸', ['파란 칸이 훨씬 많아요.', '100칸의 반이 넘어요.']);
+    if (t === 2) return esQ('지구를 100칸으로 나누면 땅은 약 몇 칸일까요?', esV(esGridG('land')), ['약 29칸', '약 71칸', '약 90칸'], '약 29칸', ['초록 칸만 세어 봐요.', '바다보다 적어요.']);
+    if (t === 3) return esQ('바다와 땅의 넓이를 바르게 비교한 것은?', esNote('지구 표면의 약 71 %가 바다예요.'), ['바다가 땅보다 훨씬 넓어요', '땅이 바다보다 훨씬 넓어요'], '바다가 땅보다 훨씬 넓어요', ['100칸 중 바다 칸이 더 많아요.']);
+    if (t === 4) return esQ('우주에서 본 지구가 푸르게 보이는 까닭은?', esV(esSpace() + esGlobe(180, 104, 66, 0, 0)), ['바다가 넓기 때문이에요', '하늘이 푸르기 때문이에요', '땅이 파랗기 때문이에요'], '바다가 넓기 때문이에요', ['지구 표면에서 가장 넓은 부분이 무엇인지 떠올려요.']);
+    return esQ('바다와 땅 중 더 좁은 곳은?', esV(esGridG('all')), ['땅', '바다'], '땅', ['칸이 적은 쪽이에요.']);
+  },
+  boss(k) {
+    if (k === 0) return esQ('지구 표면의 약 몇 %가 바다일까요?', esV(esGridG('sea')), ['약 71 %', '약 29 %'], '약 71 %', ['100칸 중 파란 칸의 수예요.']);
+    return esQ('바다와 땅을 비교한 설명으로 알맞은 것은?', esV(esGridG('all')), ['바다가 땅보다 넓어요', '땅이 바다보다 넓어요'], '바다가 땅보다 넓어요', ['바다 칸이 더 많았어요.']);
+  },
+});
+addSci({
+  id: 's3303', g: 3, s: 2, unit: '지구와 바다', no: 3, name: '바닷물과 민물', icon: '🧂',
+  mis: ['바닷물과 민물은 똑같은 물이다', '바닷물은 마셔도 괜찮다', '소금물에서도 달걀이 똑같이 가라앉는다'],
+  hook: { e: () => sceneEl('0 0 360 200', t => { const cup = (x, sp) => esCupG(x, 100, 54, 170, 80, sp ? '#9bd7f3' : '#b6e2f7') + esEggG(x + 50, sp ? 84 + Math.sin(t * 2.2) * 2.5 : 148); return `<rect width="360" height="200" fill="#f8fafc"/><rect x="30" y="178" width="300" height="8" rx="3" fill="#cbd5e1"/>` + cup(50, 0) + cup(210, 1) + esTxt(100, 40, 'A 컵', '#334155', 16).replace('<text ', '<text text-anchor="middle" ') + esTxt(260, 40, 'B 컵', '#334155', 16).replace('<text ', '<text text-anchor="middle" ') + esTxt(180, 196, '한 컵은 맹물, 한 컵은 소금물이에요', '#475569', 12).replace('<text ', '<text text-anchor="middle" '); }), t: '같은 달걀을 넣었는데 모습이 달라요. 한 컵은 맹물, 한 컵은 소금물이에요. 어느 쪽이 소금물일까요?', who: '🦉' },
+  predict: { q: '달걀이 떠 있는 B 컵은 어떤 물일까?', c: ['소금물이에요', '맹물이에요'], ans: '소금물이에요' },
+  explore() { const sim = seawaterSim(); return { prompt: '소금을 늘려 가며 달걀이 어떻게 되는지 보고, 물을 말려 무엇이 남는지도 확인해 봐요.', visual: sim, kind: 'check', checkLabel: '다 해 봤어요 ✔', check: () => sim.done(), hints: ['달걀 띄우기 탭에서 슬라이더를 0부터 5까지 움직여요.', '물 말리기 탭에서 슬라이더를 끝까지 움직여요.', '소금 5숟가락까지, 말리기를 끝까지 해야 해요.'] }; },
+  explain: { q: '실험 결과로 알 수 있는 것은?', c: [esCh('바닷물에는 소금 같은 물질이 녹아 있어서 짜고, 물체가 더 잘 떠요', true, '맞아요! 바닷물은 <b>짠맛이 나고</b> 물이 증발하면 <b>소금이 남아요</b>. 그래서 바닷물은 마시지 않아요.'), esCh('바닷물과 민물은 똑같아요', false, '소금물에서는 달걀이 떠오르고, 바닷물을 말리면 소금이 남았어요.'), esCh('물을 말리면 소금이 저절로 생겨요', false, '소금은 처음부터 바닷물 속에 녹아 있었어요.')] },
+  gen(lv, i) {
+    const t = i % 6;
+    if (t === 0) return esQ('소금을 많이 넣은 물에 달걀을 넣으면?', esV(esEggScene(5, 0)), ['달걀이 떠올라요', '달걀이 더 빨리 가라앉아요'], '달걀이 떠올라요', ['실험에서 소금 5숟가락일 때를 떠올려요.']);
+    if (t === 1) return esQ('바닷물을 접시에 담아 오래 말리면 무엇이 남을까요?', esV(esDishScene(1, 0)), ['하얀 소금 알갱이', '아무것도 안 남아요', '설탕'], '하얀 소금 알갱이', ['오른쪽 접시를 봐요.']);
+    if (t === 2) return esQ('맹물 접시에는 무엇이 남았나요?', esV(esDishScene(1, 0)), ['거의 아무것도 남지 않았어요', '소금이 많이 남았어요'], '거의 아무것도 남지 않았어요', ['왼쪽 접시를 봐요.']);
+    if (t === 3) return esQ('바닷물에 대한 설명으로 알맞은 것은?', esNote('바닷물은 짠맛이 나요.'), ['소금 같은 물질이 녹아 있어요', '아무것도 녹아 있지 않아요'], '소금 같은 물질이 녹아 있어요', ['말리면 소금이 남았어요.']);
+    if (t === 4) return esQ('목이 말라요. 바닷물을 마셔도 될까요?', esNote('짠 물이에요.'), ['마시지 않아요', '많이 마셔요'], '마시지 않아요', ['짠 바닷물은 마시기에 알맞지 않아요.']);
+    return esQ('달걀이 가장 잘 뜨는 물은?', esV(esEggScene(5, 0)), ['소금을 많이 녹인 물', '맹물'], '소금을 많이 녹인 물', ['소금이 많을수록 달걀이 떠올랐어요.']);
+  },
+  boss(k) {
+    if (k === 0) return esQ('바닷물을 말렸을 때 소금이 남는 까닭은?', esV(esDishScene(1, 0)), ['소금이 처음부터 녹아 있었어서', '물이 소금으로 변해서'], '소금이 처음부터 녹아 있었어서', ['증발하는 것은 물이에요.']);
+    return esQ('소금물에서 달걀이 맹물보다 잘 뜨는 것을 알맞게 말한 것은?', esV(esEggScene(5, 0)), ['소금물에서는 물체가 더 잘 떠요', '소금물에서는 달걀이 더 무거워져요'], '소금물에서는 물체가 더 잘 떠요', ['실험에서 달걀이 떠올랐어요.']);
+  },
+});
+addSci({
+  id: 's3304', g: 3, s: 2, unit: '지구와 바다', no: 4, name: '바닷가의 여러 모습', icon: '🏖️',
+  mis: ['바닷가는 어디나 똑같은 모습이다', '갯벌은 모래로 되어 있다', '바위 해안에서도 바닷물이 빠지면 갯벌이 드러난다'],
+  hook: { e: () => sceneEl('0 0 360 200', t => { const k = ['flat', 'sand', 'rock'][Math.floor(t / 2.6) % 3]; return esCoastG(k, t).replace(/<text [^>]*>[^<]*<\/text>/, '') + `<rect x="60" y="6" width="240" height="26" rx="13" fill="#fff" opacity=".92"/><text x="180" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">바닷가는 어디나 똑같을까?</text>`; }), t: '바닷가 모습이 계속 바뀌어요. 바닷가는 어디를 가도 똑같을까요?', who: '🦉' },
+  predict: { q: '바닷가의 모습은 어떨까?', c: ['곳에 따라 달라요', '어디나 똑같아요'], ans: '곳에 따라 달라요' },
+  explore() { const sim = coastSim(); return { prompt: '세 가지 바닷가를 눌러서 모습을 살펴봐요.', visual: sim, kind: 'check', checkLabel: '다 살펴봤어요 ✔', check: () => sim.seen() >= 3, hints: ['위의 탭을 눌러요.', '갯벌, 모래사장, 바위 해안을 모두 눌러야 해요.', '세 탭을 모두 눌러 봐요.'] }; },
+  explain: { q: '바닷가에 대해 알맞은 것은?', c: [esCh('갯벌·모래사장·바위 해안처럼 곳에 따라 모습이 달라요', true, '맞아요! 흙이 쌓인 <b>갯벌</b>, 모래가 쌓인 <b>모래사장</b>, 단단한 <b>바위 해안</b>이 있어요.'), esCh('어디나 똑같은 모래사장이에요', false, '갯벌은 고운 흙, 바위 해안은 바위로 되어 있었어요.'), esCh('갯벌은 바위로 되어 있어요', false, '갯벌은 고운 흙(펄)이 쌓인 곳이에요.')] },
+  gen(lv, i) {
+    const t = i % 6, K = { flat: '갯벌', sand: '모래사장', rock: '바위 해안' };
+    if (t === 0) return esQ('고운 흙이 넓고 평평하게 쌓여 있어요. 어디일까요?', esV(esCoastG('flat', 0).replace(/<text [^>]*>[^<]*<\/text>/, '')), ['갯벌', '모래사장', '바위 해안'], '갯벌', ['갈색 흙이 평평해요.']);
+    if (t === 1) return esQ('이 바닷가의 이름은?', esV(esCoastG('sand', 0).replace(/<text [^>]*>[^<]*<\/text>/, '')), ['갯벌', '모래사장', '바위 해안'], '모래사장', ['노란 모래가 쌓여 있어요.']);
+    if (t === 2) return esQ('이 바닷가의 이름은?', esV(esCoastG('rock', 0).replace(/<text [^>]*>[^<]*<\/text>/, '')), ['갯벌', '모래사장', '바위 해안'], '바위 해안', ['단단한 바위가 있고 파도가 부딪혀요.']);
+    if (t === 3) return esQ('단단한 바위가 많고 파도가 부딪혀 부서지는 곳은?', esNote('하얀 물보라가 일어나요.'), ['바위 해안', '갯벌', '모래사장'], '바위 해안', ['바위 해안이에요.']);
+    if (t === 4) return esQ('바닷물이 빠지면 넓게 드러나는 평평한 흙 땅은?', esNote('발이 푹푹 빠질 수 있어요.'), ['갯벌', '바위 해안'], '갯벌', ['고운 흙이 쌓여 있어요.']);
+    return esQ('바닷가에 대해 알맞은 것은?', esNote('세 곳을 비교해요.'), ['곳에 따라 모습이 달라요', '모두 똑같은 모습이에요'], '곳에 따라 모습이 달라요', ['탭으로 본 모습을 떠올려요.']);
+  },
+  boss(k) {
+    if (k === 0) return esQ('모래가 쌓여 있는 바닷가는?', esNote('노란 모래가 쌓였어요.'), ['모래사장', '바위 해안'], '모래사장', ['모래가 쌓인 곳이에요.']);
+    return esQ('고운 흙(펄)이 쌓여 있는 바닷가는?', esNote('갈색 흙이 넓게 있어요.'), ['갯벌', '모래사장'], '갯벌', ['갈색 흙이 평평한 곳이에요.']);
+  },
+});
+addSci({
+  id: 's3305', g: 3, s: 2, unit: '지구와 바다', no: 5, name: '밀물과 썰물', icon: '🌊',
+  mis: ['바닷물이 증발해서 줄었다가 다시 생긴다', '바닷물 높이는 늘 똑같다', '밀물과 썰물은 하루에 한 번만 일어난다'],
+  hook: { e: () => sceneEl('0 0 360 200', t => esTideScene((t * 2.2) % 24, t)), t: '아침에는 배가 바다에 떠 있었어요. 한참 뒤에 보니 배가 갯벌 위에 앉아 있어요. 어떻게 된 걸까요?', who: '🦉' },
+  predict: { q: '배가 갯벌 위에 앉게 된 까닭은?', c: ['바닷물 높이가 낮아졌어요', '바닷물이 모두 증발해 버렸어요'], ans: '바닷물 높이가 낮아졌어요' },
+  explore() { const sim = tideSim(); return { prompt: '슬라이더를 움직이거나 하루를 재생해서 바닷물 높이가 어떻게 변하는지 살펴봐요.', visual: sim, kind: 'check', checkLabel: '다 살펴봤어요 ✔', check: () => sim.done(), hints: ['[하루를 재생해요]를 눌러 봐요.', '바닷물이 가장 높을 때와 가장 낮을 때를 모두 봐요.', '슬라이더로 배가 떠 있는 때와 갯벌에 앉은 때를 찾아요.'] }; },
+  explain: { q: '관찰 결과로 알 수 있는 것은?', c: [esCh('바닷물 높이가 하루에 두 번쯤 높아졌다 낮아져요', true, '맞아요! 바닷물이 들어오는 것이 <b>밀물</b>, 빠져나가는 것이 <b>썰물</b>이에요. 썰물 때는 갯벌이 드러나요.'), esCh('바닷물 높이는 늘 똑같아요', false, '배가 떴다가 갯벌에 앉았어요. 높이가 변했어요.'), esCh('바닷물이 증발해서 다시는 안 돌아와요', false, '시간이 지나면 바닷물이 다시 들어왔어요.')] },
+  gen(lv, i) {
+    const t = i % 6;
+    if (t === 0) return esQ('바닷물이 육지 쪽으로 밀려 들어오는 것을 무엇이라고 할까요?', esV(esTideScene(12, 0)), ['밀물', '썰물'], '밀물', ['물이 들어오면 바닷물 높이가 높아져요.']);
+    if (t === 1) return esQ('바닷물이 바다 쪽으로 빠져나가는 것은?', esV(esTideScene(6, 0)), ['썰물', '밀물'], '썰물', ['물이 빠지면 갯벌이 드러나요.']);
+    if (t === 2) return esQ('갯벌이 넓게 드러나는 때는?', esV(esTideScene(9.2, 0)), ['썰물 때', '밀물 때'], '썰물 때', ['바닷물이 가장 낮은 때예요.']);
+    if (t === 3) return esQ('배가 물 위에 둥둥 떠 있는 때는?', esV(esTideScene(3, 0)), ['바닷물이 높을 때', '바닷물이 낮을 때'], '바닷물이 높을 때', ['물이 많이 들어와 있어요.']);
+    if (t === 4) return esQ('밀물과 썰물은 하루에 대략 몇 번씩 일어날까요?', esNote('실험에서 하루를 재생해 봤어요.'), ['두 번씩', '한 번씩', '열 번씩'], '두 번씩', ['높아졌다 낮아지는 것이 두 번 반복돼요.']);
+    return esQ('바닷물의 높이는 어떻게 변할까요?', esNote('하루 동안 관찰했어요.'), ['높아졌다 낮아졌다 해요', '늘 똑같아요'], '높아졌다 낮아졌다 해요', ['배의 높이가 바뀌었어요.']);
+  },
+  boss(k) {
+    if (k === 0) return esQ('바닷물이 들어와 바닷물 높이가 높아지는 것은?', esV(esTideScene(12, 0)), ['밀물', '썰물'], '밀물', ['들어오는 쪽이에요.']);
+    return esQ('썰물 때 갯벌에서 일어나는 일은?', esV(esTideScene(9.2, 0)), ['갯벌이 넓게 드러나요', '갯벌이 모두 물에 잠겨요'], '갯벌이 넓게 드러나요', ['물이 빠져나가요.']);
+  },
+});
+addSci({
+  id: 's3306', g: 3, s: 2, unit: '지구와 바다', no: 6, name: '갯벌의 가치와 보호', icon: '🦀',
+  mis: ['갯벌은 쓸모없는 진흙땅이다', '갯벌은 메워서 써야 더 좋다', '갯벌은 우리와 관계없다'],
+  hook: { e: () => sceneEl('0 0 360 200', t => esFlatLife(t) + `<rect x="30" y="6" width="300" height="26" rx="13" fill="#fff" opacity=".92"/><text x="180" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">갯벌을 메워 땅으로 쓰자는 의견이 있어요</text>`), t: '썰물 때 드러난 갯벌이에요. 어떤 사람은 메워서 땅으로 쓰자고 해요. 갯벌은 어떤 곳일까요?', who: '🦉' },
+  predict: { q: '갯벌은 어떤 곳일까?', c: ['많은 생물이 살고 물을 깨끗하게 해 주는 소중한 곳이에요', '쓸모없는 진흙땅이에요'], ans: '많은 생물이 살고 물을 깨끗하게 해 주는 소중한 곳이에요' },
+  explore() { const sim = flatValueSim(); return { prompt: '카드를 알맞은 곳에 눌러서 분류해요. 갯벌이 주는 도움, 지키는 행동, 해치는 행동이에요.', visual: sim, kind: 'check', checkLabel: '다 분류했어요 ✔', check: () => sim.count() >= 6, hints: ['카드 아래 세 버튼 중 하나를 눌러요.', '틀리면 카드가 빨갛게 흔들려요. 다시 눌러요.', '여섯 카드를 모두 초록색으로 만들어요.'] }; },
+  explain: { q: '친구들에게 갯벌을 지키자고 알린다면 어떤 말이 알맞을까요?', c: [esCh('갯벌에는 많은 생물이 살고 물을 깨끗하게 해 줘요. 함께 지켜요!', true, '맞아요! 갯벌의 <b>소중한 점</b>을 알려 주고 <b>지키는 행동</b>을 함께 하자고 하면 사람들을 설득할 수 있어요.'), esCh('갯벌은 쓸모없으니 메우자!', false, '갯벌에는 생물이 살고 있어요. 메우면 그 생물이 사라져요.'), esCh('갯벌은 우리와 관계없어요', false, '갯벌은 생물의 집이고 우리에게도 도움을 줘요.')] },
+  gen(lv, i) {
+    const t = i % 6, F = () => esV(esFlatLife(0));
+    if (t === 0) return esQ('갯벌이 주는 도움이 아닌 것은?', F(), ['오염된 물을 만들어 내요', '많은 생물이 살아요', '물을 깨끗하게 해 줘요'], '오염된 물을 만들어 내요', ['갯벌의 생물이 오염 물질을 줄여 줘요.']);
+    if (t === 1) return esQ('갯벌을 지키는 행동은?', F(), ['갯벌에서 쓰레기 줍기', '갯벌을 메워 건물 짓기', '오염된 물 흘려보내기'], '갯벌에서 쓰레기 줍기', ['갯벌이 깨끗해지는 행동을 찾아요.']);
+    if (t === 2) return esQ('갯벌을 해치는 행동은?', F(), ['쓰레기를 버려요', '캠페인을 해요', '쓰레기를 주워요'], '쓰레기를 버려요', ['갯벌 생물에게 해로운 행동이에요.']);
+    if (t === 3) return esQ('갯벌 보호를 알리는 홍보 문구로 가장 알맞은 것은?', esNote('사람들을 설득하는 글이에요.'), ['갯벌은 생물의 집! 함께 지켜요', '갯벌은 진흙일 뿐이야'], '갯벌은 생물의 집! 함께 지켜요', ['소중함을 알리는 문구를 찾아요.']);
+    if (t === 4) return esQ('갯벌을 메우면 어떤 일이 생길까요?', F(), ['그곳에 살던 생물이 사라져요', '생물이 더 늘어나요'], '그곳에 살던 생물이 사라져요', ['갯벌 생물의 집이 없어져요.']);
+    return esQ('갯벌에 대해 알맞은 것은?', F(), ['생물이 살고 우리에게 도움을 줘요', '쓸모없는 땅이에요'], '생물이 살고 우리에게 도움을 줘요', ['분류 활동을 떠올려요.']);
+  },
+  boss(k) {
+    if (k === 0) return esQ('갯벌을 지키기 위해 할 수 있는 일은?', esV(esFlatLife(0)), ['쓰레기를 줍고 소중함을 알려요', '갯벌을 메워요'], '쓰레기를 줍고 소중함을 알려요', ['갯벌에 도움이 되는 행동이에요.']);
+    return esQ('갯벌 보호 포스터에 들어갈 말로 알맞은 것은?', esNote('설득하는 문구를 골라요.'), ['갯벌은 생물의 집이에요', '갯벌에는 아무것도 없어요'], '갯벌은 생물의 집이에요', ['갯벌의 가치를 알리는 말이에요.']);
+  },
+});
 SCI_UNITS.forEach(u => { const k = `${u.g}-${u.s}`, pi = (SCI_PLAN[k] || []).indexOf(u.unit); u._o = pi < 0 ? 50 : pi; });
 SCI_UNITS.sort((a, b) => a.g - b.g || a.s - b.s || a._o - b._o || a.no - b.no);
 
