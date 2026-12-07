@@ -479,6 +479,34 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
 .choices.mch{margin-top:8px;padding-bottom:0}
 .choices.mch.mone{grid-template-columns:1fr;max-width:520px}
 .choices.mch .choice{font-size:clamp(18px,4.8vw,26px)}
+/* ===== 과학섬: 한 화면 맞춤(태블릿 가로 2단) · 슬라이더 · 선택지 넘침 ===== */
+.choices.mch{grid-template-columns:repeat(2,minmax(0,1fr))}.choices.mch.mone{grid-template-columns:minmax(0,1fr)}
+.choices.mch .choice{min-width:0;overflow:hidden}.choices.mch .choice svg{max-width:100%;height:auto}
+.sk-range{-webkit-appearance:none;appearance:none;background:transparent;height:46px;touch-action:pan-y;cursor:pointer;margin:0}
+.sk-range::-webkit-slider-runnable-track{height:14px;border-radius:8px;background:linear-gradient(#a5b4fc,#818cf8)}
+.sk-range::-moz-range-track{height:14px;border-radius:8px;background:#a5b4fc}
+.sk-range::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#f59e0b;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);margin-top:-12px}
+.sk-range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#f59e0b;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+#game.sci .mscene-e svg.sk-hook{max-height:calc(100vh - 330px);width:min(94vw,620px)}
+@media (orientation:landscape) and (max-height:900px) and (min-width:640px){
+  #game.sci #gbody:has(.mvis > *){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:18px;row-gap:6px;align-content:start;align-items:center;justify-items:stretch;padding:4px 16px 8px 72px}
+  #game.sci #gbody:has(.mvis > *)>.mstep{grid-column:1/-1}
+  #game.sci #gbody:has(.mvis > *)>.mvis{grid-column:1;grid-row:1 / span 9;align-self:start;margin:0}
+  #game.sci #gbody:has(.mvis > *)>.qprompt,#game.sci #gbody:has(.mvis > *)>.mhint-area,#game.sci #gbody:has(.mvis > *)>.mans,#game.sci #gbody:has(.mvis > *)>.mhint-row,#game.sci #gbody:has(.mvis > *)>.mpred-note,#game.sci #gbody:has(.mvis > *)>.mreflect,#game.sci #gbody:has(.mvis > *)>.row,#game.sci #gbody:has(.mvis > *)>.choices{grid-column:2}
+  #game.sci .qprompt{font-size:clamp(18px,2.5vw,27px);margin:0 0 4px}
+  #game.sci .choices.mch{margin-top:2px;max-width:none}
+  #game.sci .choices.mch .choice{font-size:clamp(16px,2.1vw,24px);min-height:58px;padding:8px 6px}
+  #game.sci .choices.mch .choice svg{max-height:130px;width:auto}
+  #game.sci .mvis .sk-wrap{gap:5px}
+  #game.sci .mvis .sk-wrap>svg.sk,#game.sci .mvis>svg.sk,#game.sci .mvis .sk-svg>svg{width:100%!important;max-height:calc(100vh - 440px)}
+  #game.sci .mvis .sk-note{font-size:clamp(14px,1.7vw,19px);min-height:0;line-height:1.3}
+  #game.sci .mvis .sk-steps .sk-tab,#game.sci .mvis .sk-tabs .sk-tab{padding:4px 8px}
+  #game.sci .mvis .sk-tab{padding:6px 10px;font-size:clamp(14px,1.8vw,19px)}
+  #game.sci .mvis .bigbtn,#game.sci #gbody .mans .bigbtn{padding:8px 18px;font-size:clamp(16px,2vw,22px)}
+  #game.sci .mhint-row{margin:0}
+  #game.sci .mscene{margin:4px auto;gap:6px}
+  #game.sci .mvis .sk-svg{width:100%}
+}
 .choice.sel{background:#ede9fe;border-color:#a78bfa}
 .mcnt{font-size:14px;color:#aaa}
 .mbig{font-size:clamp(30px,8vw,48px);letter-spacing:2px;text-align:center;line-height:1.3}
@@ -987,7 +1015,24 @@ function bgmStop() { if (bgm) { bgm.stop(); bgm = null; } }
 let voices = [];
 function loadVoices() { try { voices = speechSynthesis.getVoices(); } catch (e) { } }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+/* 조사 자동 교정: "사과을(를)" → "사과를" (받침 여부로 을/를·은/는·이/가·과/와·으로/로) */
+function josaFix(s) {
+  return String(s).replace(/([가-힣A-Za-z0-9])(을\(를\)|은\(는\)|이\(가\)|과\(와\)|\(으\)로|으로\(로\)|와\(과\))/g, (m, c, j) => {
+    const k = c.charCodeAt(0); let b = 0;
+    if (k >= 0xAC00 && k <= 0xD7A3) b = (k - 0xAC00) % 28; else if (/[013678]/.test(c)) b = 1;
+    const has = b > 0;
+    if (j === '을(를)') return c + (has ? '을' : '를'); if (j === '은(는)') return c + (has ? '은' : '는'); if (j === '이(가)') return c + (has ? '이' : '가');
+    if (j === '과(와)' || j === '와(과)') return c + (has ? '과' : '와'); return c + (has && b !== 8 ? '으로' : '로');
+  });
+}
+(function () {
+  const RE = /\((를|는|가|와|과|으)\)|(을|은|이|과|와)\(/;
+  const fixNode = n => { const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) { if (RE.test(t.nodeValue)) { const v = josaFix(t.nodeValue); if (v !== t.nodeValue) t.nodeValue = v; } } };
+  const start = () => { if (!document.body) return; new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') { if (RE.test(m.target.nodeValue)) m.target.nodeValue = josaFix(m.target.nodeValue); } else m.addedNodes.forEach(n => { if (n.nodeType === 1) fixNode(n); else if (n.nodeType === 3 && RE.test(n.nodeValue)) n.nodeValue = josaFix(n.nodeValue); }); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
 function say(text, lang = 'ko-KR', force = false) {
+  text = josaFix(text);
   if (!('speechSynthesis' in window)) return;
   if (!S.set.voice && !force) return;
   try {
@@ -2454,7 +2499,7 @@ function startGame(g, again) {
   clearInterval(timerIv); bgmStop();
   show('game');
   const scr = $('#game'); scr.classList.remove('fever'); scr.style.setProperty('--g-bg', g.bg || '#fff8ec');
-  scr.style.color = g.dark ? '#fff' : ''; scr.classList.toggle('eng-col', g.isl === 'eng');
+  scr.style.color = g.dark ? '#fff' : ''; scr.classList.toggle('eng-col', g.isl === 'eng'); scr.classList.toggle('sci', g.isl === 'sci');
   $('#gTitle').textContent = `${g.icon} ${g.name}`;
   $('#gbody').innerHTML = ''; $('#gbody').style.overflow = ''; $('#gbody').style.justifyContent = ''; $('#combo').textContent = ''; $('#gTimer').style.display = 'none';
   $('#gProg').style.display = 'block'; setProg(0, 1);
@@ -4398,7 +4443,7 @@ const LIFE = {
     { n: '알', d: t => `<rect y="52" width="100" height="28" fill="#7dd3fc" opacity=".55"/><path d="M10 52 q4 -6 8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0" stroke="#fff" stroke-width="2" fill="none"/>${Array.from({ length: 16 }, (_, i) => { const x = 30 + (i % 5) * 9 + (Math.floor(i / 5) % 2) * 4, y = 50 + Math.floor(i / 5) * 8 + Math.sin(t * 2 + i) * 1; return `<circle cx="${x}" cy="${y}" r="5.6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="2.2" fill="#1f2937"/>`; }).join('')}` },
     { n: '올챙이', d: t => { const x = 44 + Math.sin(t * 1.2) * 10; return `<rect width="100" height="80" fill="#bae6fd" opacity=".5"/><g transform="translate(${x} 40)"><g transform="rotate(${Math.sin(t * 9) * 22} -10 0)"><path d="M-10 0 Q-26 -9 -40 0 Q-26 9 -10 0z" fill="#334155"/></g><ellipse rx="13" ry="10" fill="#1f2937"/><circle cx="7" cy="-3" r="2.2" fill="#fff"/></g>`; } },
     { n: '뒷다리가 나온 올챙이', d: t => { const x = 44 + Math.sin(t * 1.1) * 8; return `<rect width="100" height="80" fill="#bae6fd" opacity=".5"/><g transform="translate(${x} 40)"><g transform="rotate(${Math.sin(t * 8) * 18} -12 0)"><path d="M-12 0 Q-24 -7 -32 0 Q-24 7 -12 0z" fill="#475569"/></g><path d="M-10 6 l-8 10 l6 4 M-4 8 l-4 12 l7 2" stroke="#65a30d" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse rx="14" ry="11" fill="#4d7c0f"/><circle cx="8" cy="-4" r="2.4" fill="#fff"/></g>`; } },
-    { n: '어린 개구리', d: t => `<rect y="56" width="100" height="24" fill="#7dd3fc" opacity=".6"/><g transform="translate(0 ${-Math.abs(Math.sin(t * 3)) * 5})"><path d="M36 52 q-14 -2 -17 10 l-9 2 M36 54 q-8 6 -12 12" stroke="#15803d" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 54 l6 10 M56 56 l2 9" stroke="#15803d" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="46" rx="22" ry="13" fill="#4ade80" stroke="#15803d" stroke-width="2.4"/><ellipse cx="70" cy="40" rx="13" ry="10" fill="#4ade80" stroke="#15803d" stroke-width="2.4"/><circle cx="72" cy="30" r="5.4" fill="#fff" stroke="#15803d" stroke-width="2"/><circle cx="73.5" cy="30" r="2.4" fill="#111"/><path d="M76 44 q6 1 9 -2" stroke="#15803d" stroke-width="2" fill="none"/><circle cx="44" cy="42" r="2.6" fill="#16a34a"/><circle cx="54" cy="48" r="2.2" fill="#16a34a"/></g>` },
+    { n: '어린 개구리', d: t => `<rect width="100" height="58" fill="#e0f2fe"/><rect y="58" width="100" height="22" fill="#7dd3fc" opacity=".7"/><ellipse cx="44" cy="66.5" rx="37" ry="4.6" fill="#16a34a"/><ellipse cx="44" cy="65.6" rx="37" ry="4.2" fill="#4ade80"/><path d="M44 65.6 L72 63.4" stroke="#e0f2fe" stroke-width="1.6"/><ellipse cx="44" cy="71" rx="${40 + Math.sin(t * 3) * 1.5}" ry="1.3" fill="none" stroke="#fff" stroke-width=".9" opacity=".7"/><g transform="translate(0 ${-Math.abs(Math.sin(t * 3)) * 5})"><path d="M36 52 q-14 -2 -17 10 l-9 2 M36 54 q-8 6 -12 12" stroke="#15803d" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 54 l6 10 M56 56 l2 9" stroke="#15803d" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="46" rx="22" ry="13" fill="#4ade80" stroke="#15803d" stroke-width="2.4"/><ellipse cx="70" cy="40" rx="13" ry="10" fill="#4ade80" stroke="#15803d" stroke-width="2.4"/><circle cx="72" cy="30" r="5.4" fill="#fff" stroke="#15803d" stroke-width="2"/><circle cx="73.5" cy="30" r="2.4" fill="#111"/><path d="M76 44 q6 1 9 -2" stroke="#15803d" stroke-width="2" fill="none"/><circle cx="44" cy="42" r="2.6" fill="#16a34a"/><circle cx="54" cy="48" r="2.2" fill="#16a34a"/></g>` },
   ] },
   bean: { n: '강낭콩', st: [
     { n: '씨앗', d: t => `<rect y="54" width="100" height="26" fill="#a16207"/><path d="M0 54 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0" fill="#92400e"/><path d="M36 50 q4 -10 16 -6 q8 6 -2 10 q-10 4 -14 -4z" fill="#be123c" stroke="#881337" stroke-width="2"/><path d="M42 46 q4 3 8 1" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/>` },
