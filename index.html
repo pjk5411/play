@@ -528,6 +528,7 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
   #game.sci .mvis .sci-sort .sk-zones{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:4px;width:100%}
   #game.sci .mvis .sci-sort .sk-z{min-height:0;height:auto;padding:4px 4px;font-size:clamp(12px,1.8vw,16px)}
   #game.sci .mvis .sci-sort .ss-msg{font-size:clamp(11px,1.6vw,14px)}
+  #game.sci .mreflect .blink{font-size:clamp(12px,min(1.9vw,3.4cqh),19px);line-height:1.4;text-align:left;display:flex;flex-direction:column;gap:4px}
   #game.sci .mvis .mo-stage{min-height:0!important;padding:4px!important;flex:0 0 auto;gap:4px!important}
   #game.sci .mvis .sci-rec,#game.sci .mvis .sci-bars2{width:100%}
   #game.sci .mvis .mo-stage{flex-wrap:nowrap!important}
@@ -3729,10 +3730,17 @@ function mRunUnit(u, ui) {
     body.innerHTML = stepBadge(3) + `<div class="qprompt">${X.q}</div><div class="mhint-area"></div><div class="choices mch mone"></div>`;
     const ch = $('.choices', body), ha = $('.mhint-area', body);
     shuffle(X.c.slice()).forEach(o => { const b = h(`<button class="choice">${o.t}</button>`); b.onclick = () => {
-      if (o.ok) { SFX.ok(); b.classList.add('ok'); ha.innerHTML = `<div class="mhint">👍 ${o.fb || '좋은 생각이에요!'}</div>`; say((o.fb || '좋은 생각이에요!').replace(/<[^>]+>/g, '')); ch.querySelectorAll('button').forEach(x => x.disabled = true); const nb = h(`<button class="bigbtn mnext">다음으로 ▶</button>`); nb.onclick = () => { SFX.pop(); practice(); }; const nr = h(`<div class="row mnext-row"></div>`); nr.appendChild(nb); body.appendChild(nr); setTimeout(() => nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150); }
+      if (o.ok) { SFX.ok(); b.classList.add('ok'); ha.innerHTML = `<div class="mhint">👍 ${o.fb || '좋은 생각이에요!'}</div>`; say((o.fb || '좋은 생각이에요!').replace(/<[^>]+>/g, '')); ch.querySelectorAll('button').forEach(x => x.disabled = true); const nb = h(`<button class="bigbtn mnext">다음으로 ▶</button>`); nb.onclick = () => { SFX.pop(); u.link ? link() : practice(); }; const nr = h(`<div class="row mnext-row"></div>`); nr.appendChild(nb); body.appendChild(nr); setTimeout(() => nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150); }
       else { SFX.no(); b.classList.add('no'); ha.innerHTML = `<div class="mhint mis">🤔 ${o.fb}</div>`; say(o.fb.replace(/<[^>]+>/g, '')); setTimeout(() => b.classList.remove('no'), 700); }
     }; ch.appendChild(b); });
     say(X.q.replace(/<[^>]+>/g, '')); setRepeat(() => say(X.q.replace(/<[^>]+>/g, '')));
+  };
+  // 4-2) 이어서 생각하기 (이미 해 본 실험과 연결)
+  const link = () => {
+    prog(3); const Lk = u.link;
+    body.innerHTML = stepBadge(3) + `<div class="mvis"></div><div class="mreflect">${Lk.html}</div><div class="row"><button class="bigbtn mnext" id="mGo">${Lk.btn || '다음으로 ▶'}</button></div>`;
+    $('.mvis', body).appendChild(Lk.vis()); const tx = Lk.html.replace(/<[^>]+>/g, ' '); say(tx); setRepeat(() => say(tx));
+    $('#mGo', body).onclick = () => { SFX.pop(); practice(); };
   };
   // 5) 연습 (점점 어렵게) → 6) 보스
   const N = u.n || 6; let i = 0;
@@ -4721,7 +4729,7 @@ const SCI_PLAN = { // 2022 개정 교과서 단원(출판사 공통): 지도서�
   '5-1': ['지층과 화석', '빛의 성질', '용해와 용액', '우리 몸의 구조와 기능'], '5-2': ['혼합물의 분리', '날씨와 우리 생활', '열과 우리 생활', '자원과 에너지'],
   '6-1': ['산과 염기', '물체의 운동', '식물의 구조와 기능', '지구의 운동'], '6-2': ['계절의 변화', '물질의 연소', '전기의 이용', '과학과 나의 진로'],
 };
-function sciOpen(ui) { if (S.set.unlockAll || ui === 0) return true; return !!S.best[SCI_UNITS[ui - 1].id]; }
+function sciOpen(ui) { if (S.set.unlockAll || ui === 0) return true; const u = SCI_UNITS[ui]; if (u.after) return !!S.best[u.after]; let j = ui - 1; while (j > 0 && SCI_UNITS[j].after) j--; return !!S.best[SCI_UNITS[j].id]; }
 function pilotiSVG(kind) {
   const bikes = `<g stroke="#64748b" stroke-width="2.5" fill="none"><circle cx="30" cy="84" r="8"/><circle cx="54" cy="84" r="8"/><path d="M30 84 L40 70 L52 70 L54 84 M40 70 L44 84"/></g>`;
   return `<svg viewBox="0 0 360 100" class="sci-pil"><rect width="360" height="100" fill="#e8edf3"/><rect y="88" width="360" height="12" fill="#cbd5e1"/>${[40, 140, 240, 330].map(x => `<rect x="${x - 9}" y="6" width="18" height="84" fill="#94a3b8"/><rect x="${x - 12}" y="6" width="24" height="6" fill="#7b8794"/>`).join('')}
@@ -5356,12 +5364,105 @@ addSci({
     if (t === 1) return { prompt: '<b>가장 높은 소리</b>가 나는 자는 어느 것일까요?', visual: h('<div class="sci-note">책상 밖으로 나온 길이를 비교해 봐요.</div>'), kind: 'choice', choices: shuffle(['20', '15', '11']), label: rl, answer: '11', hints: ['짧을수록 빠르게 떨려요.', '빠르게 떨리면 높은 소리예요.'] };
     if (t === 2) return { prompt: '<b>높은 소리</b>의 파형은 어느 것일까요? (물결이 촘촘해요)', visual: h('<div class="sci-note">같은 시간 동안 물결 수를 세어 봐요.</div>'), kind: 'choice', choices: shuffle(['12/2', '12/6']), label: waveCh, answer: '12/6', hints: ['물결 수가 많으면 빠르게 떨리는 거예요.', '빠르게 떨리면 높은 소리예요.'] };
     if (t === 3) return { prompt: '기타 줄을 더 팽팽하게 당기면 소리는 어떻게 될까요?', visual: h(`<div class="sci-hookrow">${objIcon('string', true, 120)}</div>`), kind: 'choice', choices: ['높아져요', '낮아져요', '그대로예요'], answer: '높아져요', hints: ['팽팽한 줄은 더 빠르게 떨려요.', '빠르게 떨리면 높은 소리예요.'] };
-    if (t === 4) return { prompt: '같은 유리병을 두드릴 때 <b>가장 높은 소리</b>가 나는 것은? (물이 적을수록 높아요)', visual: h('<div class="sci-note">병을 숟가락으로 두드려요.</div>'), kind: 'choice', choices: shuffle(['20', '50', '80']), label: o => `<span class="sci-ch"><svg viewBox="0 0 70 90" width="70"><path d="M20 10 h30 v12 q8 6 8 16 v40 q0 8 -8 8 h-30 q-8 0 -8 -8 v-40 q0 -10 8 -16z" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/><rect x="14" y="${78 - o * .56}" width="42" height="${o * .56 + 0}" fill="#7cc7f0" opacity=".85"/><text x="35" y="86" text-anchor="middle" font-size="9" fill="#334155">물 ${o}%</text></svg></span>`, answer: '20', hints: ['물이 적으면 병이 더 빠르게 떨려요.', '빠르게 떨리면 높은 소리예요.'] };
+    if (t === 4) return { prompt: '같은 유리병을 두드릴 때 <b>가장 높은 소리</b>가 나는 것은?', visual: h('<div class="sci-note">병을 숟가락으로 두드려요.</div>'), kind: 'choice', choices: shuffle(['20', '50', '80']), label: o => `<span class="sci-ch"><svg viewBox="0 0 70 90" width="70"><path d="M20 10 h30 v12 q8 6 8 16 v40 q0 8 -8 8 h-30 q-8 0 -8 -8 v-40 q0 -10 8 -16z" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/><rect x="14" y="${78 - o * .56}" width="42" height="${o * .56 + 0}" fill="#7cc7f0" opacity=".85"/><text x="35" y="86" text-anchor="middle" font-size="9" fill="#334155">물 ${o}%</text></svg></span>`, answer: '20', hints: ['물이 적으면 병이 더 빠르게 떨려요.', '빠르게 떨리면 높은 소리예요.'] };
     return { prompt: '소리의 높낮이는 무엇과 관계가 있을까요?', visual: h(`<div class="sci-hookrow">${waveThumb(14, 2)}${waveThumb(14, 6)}</div>`), kind: 'choice', choices: ['물체가 떨리는 빠르기', '물체가 떨리는 크기', '물체의 색깔'], answer: '물체가 떨리는 빠르기', hints: ['두 파형은 높이는 같고 물결 수가 달라요.', '물결 수는 떨리는 빠르기를 나타내요.'] };
   },
   boss(k) {
     if (k === 0) return { prompt: '낮은 소리가 나는 자는 어느 것일까요?', visual: h('<div class="sci-note">책상 밖으로 나온 길이를 비교해 봐요.</div>'), kind: 'choice', choices: shuffle(['20', '11']), label: o => `<span class="sci-ch"><svg viewBox="0 0 130 60" width="130"><rect x="4" y="30" width="40" height="22" fill="#d6b88a" stroke="#92400e" stroke-width="2"/><rect x="44" y="34" width="${o * 4}" height="6" rx="3" fill="#2563eb"/><text x="${44 + o * 2}" y="26" text-anchor="middle" font-size="11" fill="#b91c1c">${o} cm</text></svg></span>`, answer: '20', hints: ['길수록 느리게 떨려요.', '느리게 떨리면 낮은 소리예요.'] };
     return { prompt: '<b>낮은 소리</b>의 파형은 어느 것일까요?', visual: h('<div class="sci-note">물결이 듬성듬성한 파형이에요.</div>'), kind: 'choice', choices: shuffle(['12/2', '12/6']), label: waveCh, answer: '12/2', hints: ['물결 수가 적으면 느리게 떨려요.'] };
+  },
+});
+/* ---------- 도전: 물병 소리 탐정 (병을 숟가락으로 '두드릴' 때만! 입으로 불지 않아요) ----------
+   모델: 병 벽이 떨리는 빠르기(진동수)는 물이 많을수록 낮아져요 (물이 벽과 함께 움직이며 질량이 늘어나는 효과).
+   f = F0 / sqrt(1 + K·수위).  화면의 떨림은 실제 진동수 ÷ SLOW 로 느리게(모든 병에 같은 비율) 보여 줘요. */
+const BT = { lv: [.1, .25, .5, .75, .9], nm: ['적음', '조금', '반쯤', '많이', '가득'], F0: 2400, K: 5, SLOW: 300 };
+const btF = lv => BT.F0 / Math.sqrt(1 + BT.K * lv);
+const BT_VIB = ['아주 빠르게 떨려요', '빠르게 떨려요', '보통 빠르기로 떨려요', '느리게 떨려요', '아주 느리게 떨려요'];
+const BT_PITCH = ['아주 높은 소리', '높은 소리', '중간 소리', '낮은 소리', '아주 낮은 소리'];
+function btShape(cx, w, top = 36) {   // 같은 재질·크기·모양의 유리병 윤곽 (w = 몸통 반지름)
+  return `M${cx - 8} ${top} L${cx - 8} ${top + 32} C${cx - 8} ${top + 46} ${cx - w} ${top + 44} ${cx - w} ${top + 62} L${cx - w} ${top + 150} Q${cx - w} ${top + 158} ${cx - w + 8} ${top + 158} L${cx + w - 8} ${top + 158} Q${cx + w} ${top + 158} ${cx + w} ${top + 150} L${cx + w} ${top + 62} C${cx + w} ${top + 44} ${cx + 8} ${top + 46} ${cx + 8} ${top + 32} L${cx + 8} ${top}Z`;
+}
+function btG(cx, lv, a = 0, rip = 0, ph = 0, id = 'b', glow = false) {  // a: 벽이 안팎으로 움직인 정도, rip: 물 표면 출렁임
+  const w = 22 + a, top = 36, bot = top + 158, surf = bot - 6 - (bot - 6 - (top + 66)) * lv;
+  const wave = Array.from({ length: 9 }, (_, i) => { const x = cx - w + (2 * w) * i / 8; return `${i ? 'L' : 'M'}${x.toFixed(1)} ${(surf - rip * Math.cos(Math.PI * (i / 8 - .5) * 2) * Math.sin(ph)).toFixed(1)}`; }).join(' ');
+  return `<defs><clipPath id="bc${id}"><path d="${btShape(cx, w - 2.5)}"/></clipPath></defs>
+  <path d="${btShape(cx, w)}" fill="#eef7fb" fill-opacity=".85" stroke="${glow ? '#f59e0b' : '#64748b'}" stroke-width="${glow ? 3.4 : 2.6}" stroke-linejoin="round"/>
+  <g clip-path="url(#bc${id})"><path d="${wave} L${cx + w} ${bot} L${cx - w} ${bot}Z" fill="#6cc3ee" opacity=".9"/><path d="${wave}" stroke="#2b9bd1" stroke-width="2" fill="none"/></g>
+  <path d="M${cx - w + 5} ${top + 70} v60" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <rect x="${cx - 10}" y="${top - 4}" width="20" height="6" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>`;
+}
+function spoonG(hx, hy, rot = 0) {   // 숟가락: 머리(hx,hy)가 병에 닿는 부분
+  return `<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${rot})"><path d="M2 0 L44 -28" stroke="#94a3b8" stroke-width="5.5" stroke-linecap="round"/><path d="M2 0 L44 -28" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><ellipse cx="-2" cy="1" rx="9" ry="6.5" transform="rotate(-34 -2 1)" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/></g>`;
+}
+function bottleSim() {
+  const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 282"></svg><div class="sk-btns"><button class="bigbtn sk-go">🥄 차례로 두드려 비교해요</button></div><div class="sk-note"></div></div>`);
+  const svg = $('svg', el), note = $('.sk-note', el);
+  const CX = i => 36 + i * 72, st = [null, null, null, null, null]; const tried = new Set(), shownBar = {}; let T = 0, last = -1;
+  const strike = i => { st[i] = { t0: T, snd: false }; };
+  const sound = i => {   // 실제 모델의 진동수로 소리를 만들어요 (병 몸통 떨림 + 위음 하나, 짧게 사라짐)
+    const f = btF(BT.lv[i]), tau = 1.1 - .5 * BT.lv[i];
+    tone(f, tau * 2.2, 'sine', .22); tone(f * 2.76, tau * .8, 'sine', .05); noise(.03, .12, 3000);
+    tried.add(i); last = i; shownBar[i] = 1; const L = 'ABCDE'[i];
+    note.innerHTML = `<b>${L}병</b>: ${BT_VIB[i]} → <b>${BT_PITCH[i]}</b>이 나요.`;
+  };
+  svg.style.touchAction = 'manipulation';
+  svg.onpointerdown = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 360, y = (e.clientY - r.top) / r.height * 282; const i = Math.round((x - 36) / 72); if (y < 205 && i >= 0 && i < 5 && Math.abs(x - CX(i)) < 36) strike(i); };
+  $('.sk-go', el).onclick = () => { if (el._seq) return; el._seq = 1; [0, 1, 2, 3, 4].forEach(i => setTimeout(() => { if (el.isConnected) strike(i); if (i === 4) setTimeout(() => { el._seq = 0; }, 900); }, i * 1500)); };
+  animLoop(el, t => {
+    T = t; let o = `<rect width="360" height="282" fill="#f8fafc"/><rect y="196" width="360" height="22" fill="#e2e8f0"/>`;
+    for (let i = 0; i < 5; i++) {
+      const cx = CX(i), s = st[i], f = btF(BT.lv[i]), fv = f / BT.SLOW; let a = 0, rip = 0, ph = 0, sp = '';
+      if (s) {
+        const u = t - s.t0, tau = 1.5;
+        if (u < .22) { const e = Math.sin(Math.PI * (u / .22) / 2); sp = spoonG(cx + 60 + 14 * e, 100 - 24 * e, 0); }
+        else if (u < .34) { const e = (u - .22) / .12; sp = spoonG(cx + 74 + (25 - 74) * e, 76 + (120 - 76) * e, 0); }
+        else { const e = Math.min(1, (u - .34) / .4); sp = spoonG(cx + 25 + 35 * e, 120 - 20 * e, 0); }
+        if (u >= .34 && !s.snd) { s.snd = true; sound(i); }
+        if (u >= .34) { const vt = u - .34, env = Math.exp(-vt / tau); a = 3.2 * env * Math.sin(2 * Math.PI * fv * vt); rip = 1.6 * env; ph = 2 * Math.PI * fv * vt; if (vt > 4.5) st[i] = null; }
+      }
+      o += btG(cx, BT.lv[i], a, rip, ph, 'b' + i, last === i) + sp;
+      if (s && s.snd && Math.abs(a) > .25) o += `<path d="M${cx - 31} 118 q-5 6 0 12 M${cx - 36} 112 q-9 12 0 24 M${cx + 31} 118 q5 6 0 12 M${cx + 36} 112 q9 12 0 24" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="${Math.min(1, Math.abs(a) / 2).toFixed(2)}"/>`;
+      o += `<text x="${cx}" y="212" text-anchor="middle" font-size="15" font-weight="800" fill="#334155">${'ABCDE'[i]}</text>`;
+      if (shownBar[i]) { const hh = 6 + (f - 950) / (btF(.1) - 950) * 22; o += `<rect x="${cx - 17}" y="${(278 - hh).toFixed(1)}" width="34" height="${hh.toFixed(1)}" rx="4" fill="${['#f59e0b', '#fb923c', '#a78bfa', '#6366f1', '#2563eb'][i]}"/><text x="${cx}" y="${(275 - hh).toFixed(1)}" text-anchor="middle" font-size="9" fill="#334155" font-weight="700">${['아주 높음', '높음', '중간', '낮음', '아주 낮음'][i]}</text>`; }
+    }
+    o += `<line x1="8" y1="278" x2="352" y2="278" stroke="#94a3b8" stroke-width="1.5"/><text x="6" y="232" font-size="9" fill="#64748b">소리 높이 비교 (막대가 길수록 높은 소리)</text>`;
+    o += `<text x="180" y="16" text-anchor="middle" font-size="11" fill="#64748b">병을 눌러 숟가락으로 두드려 봐요 · 떨림은 느린 화면</text>`;
+    svg.innerHTML = o;
+  });
+  el.done = () => tried.size; return el;
+}
+function bottleStatic(levels, names, hlNone = true) {
+  const n = levels.length, W = 72 * n; let o = `<rect width="${W}" height="232" fill="#f8fafc"/><rect y="196" width="${W}" height="36" fill="#e2e8f0"/>`;
+  levels.forEach((lv, i) => { const cx = 36 + i * 72; o += btG(cx, lv, 0, 0, 0, 'q' + i) + `<text x="${cx}" y="220" text-anchor="middle" font-size="17" font-weight="800" fill="#334155">${names[i]}</text>`; });
+  return `<svg class="sk" viewBox="0 0 ${W} 232" style="width:min(88vw,${Math.min(420, 150 * n)}px)">${o}</svg>`;
+}
+function hookBottle() {
+  return sceneEl('0 0 360 232', t => { let o = `<rect width="360" height="232" fill="#f8fafc"/><rect y="196" width="360" height="36" fill="#e2e8f0"/>`; BT.lv.forEach((lv, i) => { o += btG(36 + i * 72, lv, 0, 0, 0, 'h' + i) + `<text x="${36 + i * 72}" y="220" text-anchor="middle" font-size="17" font-weight="800" fill="#334155">${'ABCDE'[i]}</text>`; }); o += spoonG(300 + 6 * Math.sin(t * 2), 90 + 4 * Math.cos(t * 2), 0); return o; });
+}
+const btWave = (o, hl) => o;
+addSci({
+  id: 's3225', g: 3, s: 2, unit: '소리 탐정 도전', no: 1, name: '물병 소리 탐정', icon: '🍾', after: 's3223',
+  mis: ['물이 많으면 더 크게 울려서 높은 소리가 난다', '물이 많으면 병이 더 빨리 떨린다', '물병도 자와 똑같이 길이가 짧아져서 소리가 높아진다'],
+  hook: { e: hookBottle, t: '똑같은 유리병 다섯 개에 물이 서로 다르게 들어 있어요. 숟가락으로 두드리면 소리는 모두 같을까요?', who: '🕵️' },
+  predict: { q: '물이 가장 적은 병(A)과 가장 많은 병(E)을 두드리면, 어느 쪽이 더 높은 소리가 날까?', vis: () => h(bottleStatic([.1, .9], ['A', 'E'])), c: ['물이 가장 적은 병(A)', '물이 가장 많은 병(E)', '둘이 똑같아요'], ans: '물이 가장 적은 병(A)' },
+  explore() { const sim = bottleSim(); return { prompt: '병을 눌러 숟가락으로 두드려 봐요. 병이 떨리는 모습을 보고, 소리의 높낮이를 비교해 봐요. (병 다섯 개를 모두!)', visual: sim, kind: 'check', checkLabel: '다섯 병을 다 두드려 봤어요 ✔', check: () => sim.done() >= 5, hints: ['병을 손가락으로 톡 눌러요. [차례로 두드려 비교]를 누르면 A부터 E까지 이어서 들려요.', '병이 떨리는 빠르기를 보세요. 물이 많은 병과 적은 병은 어떻게 다른가요?', '빠르게 떨리는 병이 더 높은 소리를 내요.'], wrong: () => '다섯 병을 모두 두드려 봐요!' }; },
+  explain: { q: '물이 많은 병은 왜 낮은 소리가 날까요?', c: [
+    { t: '물이 무거워서 병이 더 느리게 떨려요', ok: true, fb: '맞아요! 물이 많으면 <b>느리게</b> 떨려요. 1초 동안 떨리는 횟수를 <b>진동수</b>라 하고, 진동수가 적으면 <b>낮은 소리</b>가 나요.' },
+    { t: '물이 많으면 병이 더 크게 떨려서 높아요', ok: false, fb: '떨림이 큰 것은 소리의 <b>크기</b>와 관계있어요. 높낮이는 떨리는 <b>빠르기</b>로 정해져요.' },
+    { t: '물이 많으면 병이 더 빨리 떨려요', ok: false, fb: '실험에서 물이 많은 병은 오히려 <b>천천히</b> 떨렸어요. 다시 떠올려 봐요.' }] },
+  link: { html: '<div class="blink"><div><b>🪄 자 실험</b> ↔ <b>🍾 물병 실험</b></div><div>✅ 같은 점: <b>빠르게 떨리면 높은 소리!</b></div><div>🔎 다른 점: 자는 <b>나온 길이</b>, 물병은 <b>물의 무게</b>가 떨림을 바꿔요.</div><div>💡 "짧으면 빠르다"로 둘을 똑같이 설명할 수는 없어요.</div></div>', vis: () => h(`<svg class="sk" viewBox="0 0 360 200" style="width:min(88vw,420px)"><rect width="360" height="200" fill="#f8fafc"/><rect x="14" y="96" width="92" height="50" fill="#d6b88a" stroke="#92400e" stroke-width="2"/><rect x="40" y="88" width="120" height="8" rx="3" fill="#2563eb"/><text x="86" y="72" text-anchor="middle" font-size="13" fill="#1d4ed8" font-weight="700">자 → 길이</text><path d="M240 66 L240 98 C240 108 228 108 228 120 L228 176 Q228 182 234 182 L278 182 Q284 182 284 176 L284 120 C284 108 272 108 272 98 L272 66Z" fill="#eef7fb" stroke="#64748b" stroke-width="2.4"/><path d="M229 140 L283 140 L283 176 Q283 181 278 181 L234 181 Q229 181 229 176Z" fill="#6cc3ee" opacity=".9"/><text x="256" y="56" text-anchor="middle" font-size="13" fill="#0369a1" font-weight="700">병 → 물의 무게</text><text x="180" y="196" text-anchor="middle" font-size="12" fill="#b45309" font-weight="700">둘 다: 빠르게 떨림 → 높은 소리</text></svg>`) },
+  gen(lv, i) {
+    const t = i % 6, three = () => { const base = shuffle([.15, .5, .85]); return base; }, nm = ['가', '나', '다'];
+    if (t === 0) return { prompt: '물이 <b>가장 많이</b> 든 병을 두드리면 소리는 어떻게 들릴까요?', visual: h(bottleStatic([.9], ['E'])), kind: 'choice', choices: ['낮은 소리', '높은 소리'], answer: '낮은 소리', hints: ['물이 많은 병은 어떻게 떨렸나요?', '느리게 떨리면 낮은 소리예요.'] };
+    if (t === 1) { const L = three(), best = L.indexOf(Math.min(...L)); return { prompt: '같은 병 세 개를 두드렸어요. <b>가장 높은 소리</b>가 나는 병은?', visual: h(bottleStatic(L, nm)), kind: 'choice', choices: nm.slice(), answer: nm[best], hints: ['물이 적은 병은 더 빠르게 떨려요.', '빠르게 떨리면 높은 소리예요.'] }; }
+    if (t === 2) return { prompt: '병에 물을 <b>더 부어서</b> 두드리면 소리는 어떻게 될까요?', visual: h(bottleStatic([.25, .6], ['처음', '더 부은 뒤'])), kind: 'choice', choices: ['더 낮아져요', '더 높아져요', '그대로예요'], answer: '더 낮아져요', hints: ['물이 늘면 병이 더 느리게 떨려요.', '느리게 떨리면 낮은 소리예요.'] };
+    if (t === 3) return { prompt: '<b>진동수</b>는 무엇을 나타낼까요?', visual: h('<div class="sci-note">자와 병이 떨리는 모습을 떠올려 봐요.</div>'), kind: 'choice', choices: ['1초 동안 떨리는 횟수', '물체의 무게', '소리가 퍼지는 거리'], answer: '1초 동안 떨리는 횟수', hints: ['떨림이 빠르면 이 횟수가 많아요.', '높은 소리는 이 횟수가 많은 소리예요.'] };
+    if (t === 4) return { prompt: '자 실험과 물병 실험의 <b>같은 점</b>은?', visual: h('<div class="sci-note">두 실험에서 높은 소리가 날 때를 떠올려 봐요.</div>'), kind: 'choice', choices: ['빠르게 떨릴수록 높은 소리가 나요', '둘 다 물의 양으로 소리가 달라져요', '둘 다 길이가 짧아져서 소리가 높아져요'], answer: '빠르게 떨릴수록 높은 소리가 나요', hints: ['자는 길이, 병은 물의 무게로 떨림이 달라졌어요.', '그래도 소리가 높을 때는 둘 다 같은 모습이었어요.'] };
+    return { prompt: '물병 실험에서 소리가 달라지게 만든 것은?', visual: h(bottleStatic([.2, .8], ['A', 'B'])), kind: 'choice', choices: ['병 속 물의 양', '병의 색깔', '병의 모양'], answer: '병 속 물의 양', hints: ['병의 재질·크기·모양은 모두 같았어요.', '달랐던 것은 무엇이었나요?'] };
+  },
+  boss(k) {
+    if (k === 0) { const L = shuffle([.3, .55, .8]), nm = ['가', '나', '다'], lo = L.indexOf(Math.max(...L)); return { prompt: '세 병을 두드렸을 때 <b>가장 낮은 소리</b>가 나는 병은?', visual: h(bottleStatic(L, nm)), kind: 'choice', choices: nm.slice(), answer: nm[lo], hints: ['물이 많을수록 느리게 떨려요.', '느리게 떨리면 낮은 소리예요.'] }; }
+    return { prompt: '자 실험과 물병 실험에서 소리의 높낮이를 정하는 것은 둘 다 무엇일까요?', visual: h('<div class="sci-note">떨림의 어떤 점이 소리를 높거나 낮게 할까요?</div>'), kind: 'choice', choices: ['떨리는 빠르기(1초 동안 떨리는 횟수)', '떨리는 크기', '물체의 색깔'], answer: '떨리는 빠르기(1초 동안 떨리는 횟수)', hints: ['빠르면 높은 소리, 느리면 낮은 소리였어요.'] };
   },
 });
 addSci({
