@@ -4245,6 +4245,19 @@ const ANM = {
 };
 const ANM_N = { dog: '개', bird: '새', fish: '물고기', ant: '개미', spider: '거미', snake: '뱀', frog: '개구리', butterfly: '나비', bee: '벌', worm: '지렁이', snail: '달팽이' };
 const ANM_LEGS = { dog: 4, bird: 2, fish: 0, ant: 6, spider: 8, snake: 0, frog: 4, butterfly: 6, bee: 6, worm: 0, snail: 0 };
+/* ---------- 새 동물 그림: 환경(강·바다·사막·극지방) ---------- */
+Object.assign(ANM, {
+  carp: t => ANM.fish(t, ['#c4a35a', '#8a6d2f']),
+  duck: t => { const b = Math.sin(3 * t) * 1.2; return `<g transform="translate(0 ${b})"><path d="M18 40 q-10 -8 -12 -18 q12 2 20 10z" fill="#fde68a" stroke="#ca8a04" stroke-width="1.6"/><ellipse cx="46" cy="42" rx="28" ry="15" fill="#fef3c7" stroke="#ca8a04" stroke-width="1.8"/><path d="M34 40 q12 -10 26 0 q-12 8 -26 0z" fill="#fde68a" stroke="#ca8a04" stroke-width="1.4"/><circle cx="70" cy="22" r="10" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/><path d="M78 22 q12 0 14 4 q-10 4 -14 0z" fill="#fb923c" stroke="#c2410c" stroke-width="1.4"/><circle cx="72" cy="19" r="2.2" fill="#111"/></g><path d="M20 58 q26 6 52 0" stroke="#7dd3fc" stroke-width="2" fill="none" opacity=".9"/>`; },
+  whale: t => `<g transform="rotate(${swing(t, 0, 9, 3)} 14 40)"><path d="M20 40 Q6 34 3 20 Q14 22 22 32 Q28 22 38 20 Q32 34 28 42z" fill="#2563eb"/></g><ellipse cx="54" cy="44" rx="40" ry="20" fill="#3b82f6"/><path d="M18 48 Q54 68 94 48 Q80 58 54 60 Q34 60 18 48z" fill="#bfdbfe"/><g transform="rotate(${swing(t, 1, 12, 3)} 60 52)"><path d="M60 52 q8 12 20 9 q-4 -6 -9 -12z" fill="#1d4ed8"/></g><circle cx="84" cy="38" r="3" fill="#fff"/><circle cx="85" cy="38" r="1.6" fill="#111"/><path d="M82 46 q6 4 12 0" stroke="#1e3a8a" stroke-width="1.6" fill="none"/><g stroke="#93c5fd" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="${(.5 + .5 * Math.sin(t * 2.4)).toFixed(2)}"><path d="M68 24 q-4 -9 -10 -11 M68 24 q4 -9 10 -11 M68 24 v-12"/></g>`,
+  crab: t => { const c = swing(t, 0, 16, 4), L = (x, s, ph) => `<g transform="rotate(${swing(t, ph, 14, 8)} ${x} 46)"><path d="M${x} 46 l${s * 11} 6 l${s * 3} 13" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`, claw = (x, s) => `<path d="M${x} 40 L${x + s * 9} 26" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><g transform="translate(${x + s * 9} 26) scale(${s} 1) rotate(${-c})"><path d="M0 0 q-9 -2 -5 -15 q9 3 10 12z" fill="#ef4444" stroke="#b91c1c" stroke-width="1.8"/></g><g transform="translate(${x + s * 9} 26) scale(${s} 1) rotate(${c})"><path d="M0 0 q6 -2 8 -12 q-9 0 -10 10z" fill="#ef4444" stroke="#b91c1c" stroke-width="1.8"/></g>`; return `${[0, 1, 2].map(i => L(36 + i * 5, -1, (i % 2) * Math.PI) + L(68 - i * 5, 1, ((i + 1) % 2) * Math.PI)).join('')}<ellipse cx="52" cy="46" rx="26" ry="15" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>${claw(30, -1)}${claw(74, 1)}<path d="M46 33 v-6 M58 33 v-6" stroke="#b91c1c" stroke-width="2"/><circle cx="46" cy="25" r="4" fill="#fff" stroke="#b91c1c"/><circle cx="58" cy="25" r="4" fill="#fff" stroke="#b91c1c"/><circle cx="46" cy="25" r="1.8" fill="#111"/><circle cx="58" cy="25" r="1.8" fill="#111"/>`; },
+  camel: t => { const L = (x, ph) => `<g transform="rotate(${swing(t, ph, 13, 5)} ${x + 3} 42)"><rect x="${x}" y="42" width="6" height="24" rx="2.5" fill="#c99a5b"/><ellipse cx="${x + 3}" cy="66" rx="6" ry="2.6" fill="#a37840"/></g>`, by = Math.abs(Math.sin(5 * t)) * -1; return `<g transform="translate(0 ${by + 5})">${L(26, 0)}${L(34, Math.PI)}${L(60, Math.PI)}${L(68, 0)}<path d="M74 34 q14 -4 14 -22" stroke="#c99a5b" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="90" cy="11" rx="10" ry="6.5" fill="#c99a5b"/><circle cx="91" cy="8" r="1.8" fill="#111"/><path d="M83 5 l-2 -5" stroke="#a37840" stroke-width="2.2" stroke-linecap="round"/><path d="M20 40 q-4 -2 -6 10" stroke="#a37840" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="40" rx="30" ry="12" fill="#d8aa6a"/><path d="M30 34 q5 -18 15 -2z M52 34 q5 -18 15 -2z" fill="#d8aa6a"/></g>`; },
+  lizard: t => { let d = 'M30 40'; for (let x = 30; x >= 4; x -= 3) d += ` L${x} ${40 + 5 * Math.sin((30 - x) * .22 + t * 6)}`; const L = (x, y, ph, dir) => `<g transform="rotate(${swing(t, ph, 22, 8)} ${x} ${y})"><path d="M${x} ${y} l${dir * 5} ${dir * 7} l${4} ${dir * 3}" stroke="#65a30d" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`; return `<path d="${d}" stroke="#84cc16" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${L(40, 42, 0, 1)}${L(70, 42, Math.PI, 1)}${L(46, 38, Math.PI, -1)}${L(66, 38, 0, -1)}<ellipse cx="54" cy="40" rx="24" ry="8" fill="#a3e635" stroke="#65a30d" stroke-width="1.6"/><path d="M40 36 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3" stroke="#65a30d" stroke-width="1.6" fill="none"/><ellipse cx="80" cy="38" rx="10" ry="7" fill="#a3e635" stroke="#65a30d" stroke-width="1.6"/><circle cx="83" cy="35" r="2.2" fill="#111"/>`; },
+  polarbear: t => { const L = (x, ph) => `<g transform="rotate(${swing(t, ph, 12, 5)} ${x + 5} 42)"><rect x="${x}" y="42" width="10" height="22" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/><ellipse cx="${x + 5}" cy="64" rx="6.5" ry="3" fill="#e2e8f0" stroke="#cbd5e1"/></g>`, by = Math.abs(Math.sin(5 * t)) * -1; return `<g transform="translate(0 ${by})">${L(20, 0)}${L(30, Math.PI)}${L(56, Math.PI)}${L(66, 0)}<ellipse cx="48" cy="38" rx="32" ry="17" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/><ellipse cx="82" cy="30" rx="13" ry="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/><ellipse cx="93" cy="34" rx="7" ry="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4"/><circle cx="98" cy="32" r="2.8" fill="#111"/><circle cx="84" cy="26" r="2" fill="#111"/><circle cx="76" cy="21" r="3.6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/><circle cx="88" cy="20" r="3.6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/></g>`; },
+  penguin: t => { const w = swing(t, 0, 5, 6), fl = swing(t, 0, 14, 6); return `<g transform="rotate(${w} 50 62)"><ellipse cx="50" cy="62" rx="9" ry="4" fill="#fb923c" transform="translate(-9 0)"/><ellipse cx="50" cy="62" rx="9" ry="4" fill="#fb923c" transform="translate(9 0)"/><ellipse cx="50" cy="36" rx="19" ry="26" fill="#1e293b"/><ellipse cx="53" cy="40" rx="12" ry="19" fill="#f8fafc"/><g transform="rotate(${-fl} 32 32)"><path d="M32 28 q-12 10 -8 24 q8 -4 10 -20z" fill="#0f172a"/></g><g transform="rotate(${fl} 68 32)"><path d="M68 28 q12 10 8 24 q-8 -4 -10 -20z" fill="#0f172a"/></g><circle cx="46" cy="18" r="3.2" fill="#fff"/><circle cx="47" cy="18" r="1.6" fill="#111"/><circle cx="58" cy="18" r="3.2" fill="#fff"/><circle cx="59" cy="18" r="1.6" fill="#111"/><path d="M48 24 l5 -2 l5 2 l-5 5z" fill="#f59e0b"/></g>`; },
+});
+Object.assign(ANM_N, { carp: '붕어', duck: '오리', whale: '고래', crab: '게', camel: '낙타', lizard: '도마뱀', polarbear: '북극곰', penguin: '펭귄' });
+Object.assign(ANM_LEGS, { carp: 0, duck: 2, whale: 0, crab: 8, camel: 4, lizard: 4, polarbear: 4, penguin: 2 });
 const GOLD = ['#fb923c', '#ea580c'];
 const aniStatic = (k, px = 64, t = .35) => `<svg class="sci-ani" viewBox="0 0 104 70" height="${px}" width="${Math.round(px * 104 / 70)}">${ANM[k](t)}</svg>`;
 // 움직이는 동물 한 마리를 담은 요소
@@ -4794,6 +4807,87 @@ addSci({
   boss(k) {
     if (k === 0) return { prompt: '사는 곳에 알맞은 몸을 잘 짝지은 것은?', visual: h('<div class="sci-note">몸의 부분과 사는 곳이 알맞게 연결된 것을 고르세요.</div>'), kind: 'choice', choices: ['물고기 – 지느러미 – 물', '새 – 지느러미 – 하늘', '개 – 날개 – 땅'], answer: '물고기 – 지느러미 – 물', hints: ['날개는 하늘, 지느러미는 물에서 필요해요.', '새는 날개, 물고기는 지느러미가 있어요.'] };
     return { prompt: '땅에서 사는 동물끼리 짝지은 것은?', visual: h('<div class="sci-note">다리로 땅 위를 걸어 다니는 동물이에요.</div>'), kind: 'choice', choices: ['dog+ant', 'dog+fish', 'bird+ant'], label: o => `<span style="display:flex;gap:4px">${o.split('+').map(aniCh).join('')}</span>`, answer: 'dog+ant', hints: ['땅 위에서 살아가는 동물은 다리가 있어요.', '물고기는 물, 새는 하늘에서도 살아요.'] };
+  },
+});
+
+
+/* ---------- 3-1 동물의 생활: 사는 환경(강·호수·바다·사막·극지방) ---------- */
+const waveP = (x0, x1, y, a = 5) => { let d = `M${x0} ${y}`; for (let x = x0; x < x1; x += 30) d += ` q15 ${-a} 30 0`; return d; };
+const ENV = {
+  pond: { n: '강·호수', bg: t => `<rect width="360" height="200" fill="#d3ecff"/><rect y="70" width="290" height="130" fill="#7cc7f0"/><path d="${waveP(0, 300, 70)}" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><path d="M290 64 q30 -8 70 -2 v140 h-70z" fill="#86d072"/><rect y="184" width="290" height="16" fill="#a98b5d"/><path d="M30 184 v-70 M42 184 v-88 M54 184 v-60" stroke="#4d9a3b" stroke-width="4" stroke-linecap="round"/><ellipse cx="190" cy="71" rx="18" ry="4" fill="#4ade80"/>`,
+    an: [{ k: 'carp', x: 70, y: 112, s: .9, amp: 70, sp: .7, feat: '지느러미로 헤엄치고, 아가미로 물속에서 숨을 쉬어요.' }, { k: 'duck', x: 140, y: 29, s: .7, amp: 50, sp: .4, feat: '발에 물갈퀴가 있어서 물 위에서 잘 헤엄쳐요. 깃털에는 물이 잘 묻지 않아요.' }, { k: 'frog', x: 296, y: 30, s: .55, feat: '뒷다리가 길어서 폴짝 뛰어요. 발가락 사이 물갈퀴로 헤엄도 쳐서 물과 땅 둘 다에서 살아요.' }] },
+  sea: { n: '바다', bg: t => `<rect width="360" height="200" fill="#bfe6ff"/><rect y="24" width="360" height="176" fill="#38a0e8"/><rect y="90" width="360" height="110" fill="#1d6fb8" opacity=".55"/><path d="${waveP(0, 360, 24, 4)}" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><path d="M0 178 q60 -14 120 0 t120 0 t120 0 v22 h-360z" fill="#e8d3a0"/>${[40, 300].map((x, i) => `<path d="M${x} 180 q${6 * Math.sin(t * 2 + i)} -20 0 -40 q${-6 * Math.sin(t * 2 + i)} -20 0 -40" stroke="#16a34a" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}`,
+    an: [{ k: 'whale', x: 40, y: 44, s: 1.1, amp: 90, sp: .3, feat: '물고기가 아니에요. 새끼를 낳아 젖을 먹이고, 숨은 물 위로 올라와서 쉬어요.' }, { k: 'fish', x: 90, y: 118, s: .7, amp: 100, sp: .6, feat: '지느러미로 헤엄치고, 아가미로 물속에서 숨을 쉬어요.' }, { k: 'fish', col: ['#fbbf24', '#d97706'], x: 200, y: 92, s: .5, amp: 60, sp: .8, deco: 1 }, { k: 'crab', x: 150, y: 128, s: .6, amp: 50, sp: .9, feat: '단단한 껍데기와 집게다리가 있어요. 다리가 여러 개이고 옆으로 걸어요.' }] },
+  desert: { n: '사막', bg: t => `<rect width="360" height="200" fill="#fde9c0"/><circle cx="300" cy="38" r="22" fill="#fbbf24"/><path d="M0 120 q60 -34 130 -6 q70 28 140 -8 q50 -16 90 0 v94 h-360z" fill="#f2cd86"/><path d="M0 160 q90 -24 180 0 t180 0 v40 h-360z" fill="#e8b96a"/><g fill="#4c9f50" stroke="#2f7a38" stroke-width="1.5"><rect x="318" y="96" width="14" height="56" rx="7"/><path d="M318 118 h-10 q-6 0 -6 -8 v-8 h8 v8 h8z"/></g>`,
+    an: [{ k: 'camel', x: 100, y: 82, s: 1, amp: 90, sp: .3, feat: '등의 혹에 양분(지방)을 저장해요. 발바닥이 넓어서 모래에 덜 빠지고, 긴 속눈썹이 모래바람을 막아 줘요.' }, { k: 'lizard', x: 220, y: 128, s: .9, amp: 40, sp: .9, feat: '몸이 작고 빨라서 뜨거운 모래 위를 재빨리 다녀요. 한낮의 더위를 피해 땅속에 숨기도 해요.' }] },
+  polar: { n: '극지방', bg: t => `<rect width="360" height="200" fill="#e0f2fe"/><path d="M0 112 l50 -42 l40 30 l50 -34 l60 46 l50 -28 l110 40 v88 h-360z" fill="#f1f5f9"/><rect y="124" width="360" height="76" fill="#fff"/><path d="M0 160 q90 -16 180 0 t180 0 v40 h-360z" fill="#e2e8f0"/><ellipse cx="300" cy="176" rx="40" ry="8" fill="#bfe3f7"/>`,
+    an: [{ k: 'polarbear', x: 60, y: 78, s: 1.1, amp: 70, sp: .3, feat: '두꺼운 털과 두꺼운 지방층이 추위를 막아 줘요. 발바닥이 넓어서 눈과 얼음 위를 잘 걸어요. (북극에 살아요)' }, { k: 'penguin', x: 240, y: 90, s: .9, amp: 30, sp: .5, feat: '빽빽한 깃털과 두꺼운 지방층으로 추위를 견뎌요. 날개는 하늘을 나는 대신 물속에서 헤엄칠 때 써요. (남극 쪽에 살아요)' }] },
+};
+const envPos = (a, t) => { if (!a.amp) return { x: a.x, flip: false }; const ph = a.sp * t + (a.ph || 0); return { x: a.x + a.amp * Math.sin(ph), flip: Math.cos(ph) < 0 }; };
+function envDraw(key, t, sel) {
+  const sc = ENV[key]; let o = sc.bg(t);
+  sc.an.forEach(a => { const p = envPos(a, t); o += (p.flip ? mvf : mv)(a.k, p.x, a.y, a.s, t, a.col); if (sel === a.k) o += `<ellipse cx="${p.x + 52 * a.s}" cy="${a.y + 36 * a.s}" rx="${62 * a.s}" ry="${44 * a.s}" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="6 4"/>`; });
+  return o;
+}
+const envThumb = (key, w = 120) => `<svg viewBox="0 0 360 200" width="${w}" style="border-radius:10px">${envDraw(key, .5)}</svg>`;
+const envCh = key => `<span class="sci-ch">${envThumb(key, 104)}<b>${ENV[key].n}</b></span>`;
+function envSim(keys) {
+  let cur = keys[0], sel = null; const seen = new Set(), all = []; keys.forEach(k => ENV[k].an.forEach(a => { if (!a.deco && !all.includes(a.k)) all.push(a.k); }));
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs"></div><svg class="sk" viewBox="0 0 360 200"></svg><div class="sk-tabs an"></div><div class="sk-note">동물을 눌러서 몸의 특징을 알아봐요.</div></div>`);
+  const svg = $('svg', el), note = $('.sk-note', el), tabs = $('.sk-tabs', el), an = $('.an', el);
+  const render = () => {
+    tabs.innerHTML = keys.map(k => `<button class="sk-tab ${k === cur ? 'on' : ''}" data-k="${k}">${ENV[k].n}</button>`).join('');
+    an.innerHTML = ENV[cur].an.filter(a => !a.deco).map(a => `<button class="sk-tab ${sel === a.k ? 'on' : ''}" data-a="${a.k}" style="display:flex;flex-direction:column;align-items:center">${aniStatic(a.k, 46)}<span>${ANM_N[a.k]}${seen.has(a.k) ? ' ✔' : ''}</span></button>`).join('');
+    $$('.sk-tab[data-k]', tabs).forEach(b => b.onclick = () => { cur = b.dataset.k; sel = null; note.textContent = '동물을 눌러서 몸의 특징을 알아봐요.'; render(); });
+    $$('.sk-tab[data-a]', an).forEach(b => b.onclick = () => { sel = b.dataset.a; seen.add(sel); const a = ENV[cur].an.find(x => x.k === sel); note.innerHTML = `<b>${ANM_N[sel]}</b>: ${a.feat}`; render(); });
+  };
+  render(); animLoop(el, t => { svg.innerHTML = envDraw(cur, t, sel); });
+  el.seen = () => seen.size; el.total = all.length; return el;
+}
+function hookEnv(keys, q = '여기에 사는 동물은 누구일까?') { return sceneEl('0 0 360 200', t => { const i = Math.floor(t / 3.5) % keys.length; return `${envDraw(keys[i], t)}<rect x="90" y="4" width="180" height="26" rx="13" fill="#fff" opacity=".85"/><text x="180" y="22" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">${ENV[keys[i]].n}!</text>`; }); }
+const envOf = k => Object.keys(ENV).find(e => ENV[e].an.some(a => a.k === k && !a.deco));
+const pairLbl = o => `<span style="display:flex;gap:4px">${o.split('+').map(aniCh).join('')}</span>`;
+
+addSci({
+  id: 's3124', g: 3, s: 1, unit: '동물의 생활', no: 4, name: '강·호수와 바다에 사는 동물', icon: '🐋',
+  mis: ['물에 사는 동물은 모두 물고기다', '물에 사는 동물은 모두 지느러미가 있다', '고래는 물고기다'],
+  hook: { e: () => hookEnv(['pond', 'sea']), t: '강과 호수, 그리고 넓은 바다! 물속에도 동물들이 살아요. 모두 물고기일까요?', who: '🦉' },
+  predict: { q: '물에서 사는 동물은 모두 물고기일까?', c: ['모두 물고기예요', '물고기가 아닌 동물도 있어요'], ans: '물고기가 아닌 동물도 있어요' },
+  explore() { const sim = envSim(['pond', 'sea']); return { prompt: '강·호수와 바다 그림을 번갈아 보며 동물을 눌러 봐요. 어떤 몸으로 살아가는지 알아봐요.', visual: sim, kind: 'check', checkLabel: '다 알아봤어요 ✔', check: () => sim.seen() >= sim.total, hints: ['위의 탭으로 강·호수와 바다를 바꿀 수 있어요.', '동물을 눌러서 몸의 특징을 읽어 봐요.', `아직 ${sim.total}마리 중 일부를 안 눌렀어요. 모두 눌러 봐요.`], wrong: () => `아직 ${sim.total - sim.seen()}마리가 남았어요!` }; },
+  explain: { q: '물에서 사는 동물에 대해 알맞은 설명은?', c: [{ t: '물고기뿐 아니라 오리·게·고래 같은 동물도 물에서 살아요', ok: true, fb: '맞아요! 몸이 사는 곳에 알맞게 생겼어요. 물고기는 <b>지느러미</b>, 오리는 <b>물갈퀴</b>, 게는 <b>집게다리</b>가 있어요.' }, { t: '물에서 사는 동물은 모두 물고기예요', ok: false, fb: '고래는 새끼를 낳아 젖을 먹이고, 게는 단단한 껍데기가 있어요. 물고기가 아니에요.' }, { t: '물에서 사는 동물은 모두 똑같이 생겼어요', ok: false, fb: '동물마다 몸이 달랐어요. 그림을 다시 비교해 봐요.' }] },
+  gen(lv, i) {
+    const t = i % 6, P = ['carp', 'duck', 'frog', 'whale', 'crab', 'fish'];
+    if (t === 0) { const a = pick(P), ans = envOf(a); return { prompt: `${ANM_N[a]}은(는) 주로 어디에서 살까요?`, visual: h(`<div class="sci-hookrow">${aniStatic(a, 96)}</div>`), kind: 'choice', choices: ['pond', 'sea', 'desert'], label: envCh, answer: ans, hints: ['몸의 모양을 잘 봐요.', '강·호수와 바다는 물이 흐르거나 고여 있고, 사막은 모래뿐이에요.'] }; }
+    if (t === 1) return { prompt: '<b>바다</b>에서 사는 동물끼리 짝지은 것은?', visual: h(`<div class="sci-hookrow">${envThumb('sea', 200)}</div>`), kind: 'choice', choices: ['whale+crab', 'carp+duck', 'crab+frog'], label: pairLbl, answer: 'whale+crab', hints: ['바다 그림 속에 있는 동물을 찾아봐요.', '붕어와 오리는 강·호수에서 살아요.'] };
+    if (t === 2) return { prompt: '물에서 사는 동물은 모두 물고기일까요?', visual: h(`<div class="sci-hookrow">${['whale', 'crab', 'duck'].map(k => aniStatic(k, 70)).join('')}</div>`), kind: 'choice', choices: ['아니요, 게·고래·오리처럼 물고기가 아닌 동물도 있어요', '네, 물에서 사는 동물은 모두 물고기예요'], answer: '아니요, 게·고래·오리처럼 물고기가 아닌 동물도 있어요', hints: ['그림 속 동물을 봐요. 모두 지느러미가 있나요?', '게는 집게다리, 오리는 날개와 물갈퀴가 있어요.'] };
+    if (t === 3) return { prompt: '뒷다리가 길어 폴짝 뛰고, <b>물과 땅</b> 둘 다에서 사는 동물은?', visual: h(`<div class="sci-hookrow">${envThumb('pond', 200)}</div>`), kind: 'choice', choices: ['frog', 'carp', 'whale'], label: aniCh, answer: 'frog', hints: ['강가에서 폴짝 뛰는 동물이에요.', '물고기와 고래는 물속에서만 살아요.'] };
+    if (t === 4) return { prompt: '<b>강·호수</b>에서 사는 동물은 누구일까요?', visual: h(`<div class="sci-hookrow">${envThumb('pond', 220)}</div>`), kind: 'choice', choices: ['duck', 'camel', 'penguin'], label: aniCh, answer: 'duck', hints: ['그림 속 물 위에 떠 있는 동물을 찾아봐요.', '낙타는 사막, 펭귄은 극지방에서 살아요.'] };
+    return { prompt: '바다 그림이에요. <b>바다에서 볼 수 없는</b> 동물은?', visual: h(`<div class="sci-hookrow">${envThumb('sea', 220)}</div>`), kind: 'choice', choices: ['camel', 'whale', 'crab'], label: aniCh, answer: 'camel', hints: ['바다 그림에 있는 동물을 먼저 찾아봐요.', '모래뿐인 곳에서 사는 동물은 누구일까요?'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '고래는 어떤 동물일까요?', visual: h(`<div class="sci-hookrow">${aniStatic('whale', 100)}</div>`), kind: 'choice', choices: ['물고기는 아니지만 바다에서 사는 동물이에요', '물고기예요'], answer: '물고기는 아니지만 바다에서 사는 동물이에요', hints: ['고래는 새끼를 낳아 젖을 먹여요.', '물에서 산다고 모두 물고기는 아니에요.'] };
+    return { prompt: '<b>강·호수</b>에서 사는 동물끼리 짝지은 것은?', visual: h(`<div class="sci-hookrow">${envThumb('pond', 200)}</div>`), kind: 'choice', choices: ['carp+duck', 'whale+duck', 'carp+crab'], label: pairLbl, answer: 'carp+duck', hints: ['그림 속 동물을 찾아봐요.', '고래와 게는 바다에서 살아요.'] };
+  },
+});
+addSci({
+  id: 's3125', g: 3, s: 1, unit: '동물의 생활', no: 5, name: '사막과 극지방에 사는 동물', icon: '🐪',
+  mis: ['사막·극지방에는 동물이 살 수 없다', '낙타 혹에는 물이 들어 있다', '펭귄은 날개로 하늘을 난다'],
+  hook: { e: () => hookEnv(['desert', 'polar']), t: '뜨겁고 메마른 사막, 꽁꽁 언 극지방! 이런 곳에도 동물이 살아요. 어떻게 살 수 있을까요?', who: '🦉' },
+  predict: { q: '아주 덥고 메마른 사막이나 아주 추운 극지방에서도 동물이 살 수 있을까?', c: ['살 수 없어요', '그곳에 알맞은 몸을 가진 동물은 살 수 있어요'], ans: '그곳에 알맞은 몸을 가진 동물은 살 수 있어요' },
+  explore() { const sim = envSim(['desert', 'polar']); return { prompt: '사막과 극지방 그림을 번갈아 보며 동물을 눌러 봐요. 몸이 어떻게 알맞은지 알아봐요.', visual: sim, kind: 'check', checkLabel: '다 알아봤어요 ✔', check: () => sim.seen() >= sim.total, hints: ['위의 탭으로 사막과 극지방을 바꿀 수 있어요.', '동물을 눌러서 몸의 특징을 읽어 봐요.', '네 마리를 모두 눌러 봐요.'], wrong: () => `아직 ${sim.total - sim.seen()}마리가 남았어요!` }; },
+  explain: { q: '사막이나 극지방에서 사는 동물에 대해 알맞은 설명은?', c: [{ t: '그곳에서 살기에 알맞은 몸을 가지고 있어요', ok: true, fb: '맞아요! 낙타는 <b>혹의 지방</b>과 넓은 발바닥, 북극곰과 펭귄은 <b>두꺼운 털·깃털과 지방층</b>으로 살아가요.' }, { t: '동물은 그런 곳에서 살 수 없어요', ok: false, fb: '그림에서 낙타, 도마뱀, 북극곰, 펭귄이 살고 있었어요.' }, { t: '모든 동물이 똑같은 방법으로 살아요', ok: false, fb: '동물마다 몸의 특징이 달랐어요.' }] },
+  gen(lv, i) {
+    const t = i % 6, P = ['camel', 'lizard', 'polarbear', 'penguin'];
+    if (t === 0) { const a = pick(P), ans = envOf(a); return { prompt: `${ANM_N[a]}은(는) 주로 어디에서 살까요?`, visual: h(`<div class="sci-hookrow">${aniStatic(a, 96)}</div>`), kind: 'choice', choices: ['desert', 'polar', 'pond'], label: envCh, answer: ans, hints: ['몸이 어떻게 생겼는지 봐요.', '털이 두꺼우면 추운 곳, 발바닥이 넓으면 모래나 눈 위에서 잘 걸어요.'] }; }
+    if (t === 1) return { prompt: '<b>사막</b>에서 사는 동물끼리 짝지은 것은?', visual: h(`<div class="sci-hookrow">${envThumb('desert', 200)}</div>`), kind: 'choice', choices: ['camel+lizard', 'camel+penguin', 'polarbear+lizard'], label: pairLbl, answer: 'camel+lizard', hints: ['사막 그림 속 동물을 찾아봐요.', '북극곰과 펭귄은 추운 곳에서 살아요.'] };
+    if (t === 2) return { prompt: '낙타 등의 혹에는 무엇이 저장되어 있을까요?', visual: h(`<div class="sci-hookrow">${aniStatic('camel', 100)}</div>`), kind: 'choice', choices: ['양분(지방)', '물', '모래'], answer: '양분(지방)', hints: ['먹을 것이 부족할 때 쓰는 에너지예요.', '혹은 물주머니가 아니에요.'] };
+    if (t === 3) return { prompt: '북극곰이 아주 추운 곳에서도 살 수 있는 까닭은?', visual: h(`<div class="sci-hookrow">${aniStatic('polarbear', 100)}</div>`), kind: 'choice', choices: ['두꺼운 털과 지방층이 추위를 막아 줘요', '지느러미가 있어서 물속에서만 살아요', '날개로 따뜻한 곳으로 날아가요'], answer: '두꺼운 털과 지방층이 추위를 막아 줘요', hints: ['그림 속 북극곰의 털을 봐요.', '북극곰에게는 날개도 지느러미도 없어요.'] };
+    if (t === 4) return { prompt: '펭귄의 날개는 어디에서 쓰일까요?', visual: h(`<div class="sci-hookrow">${aniStatic('penguin', 100)}</div>`), kind: 'choice', choices: ['물속에서 헤엄칠 때', '하늘을 날 때'], answer: '물속에서 헤엄칠 때', hints: ['펭귄은 하늘을 날지 못해요.', '날개를 노처럼 저어요.'] };
+    return { prompt: '<b>극지방</b>에서 사는 동물은 누구일까요?', visual: h(`<div class="sci-hookrow">${envThumb('polar', 220)}</div>`), kind: 'choice', choices: ['polarbear', 'camel', 'crab'], label: aniCh, answer: 'polarbear', hints: ['눈과 얼음이 가득한 곳이에요.', '낙타는 사막, 게는 바다에서 살아요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '뜨겁고 메마른 사막에서 사는 동물은 누구일까요?', visual: h(`<div class="sci-hookrow">${envThumb('desert', 200)}</div>`), kind: 'choice', choices: ['camel', 'penguin', 'whale'], label: aniCh, answer: 'camel', hints: ['모래 언덕 그림 속 동물을 찾아봐요.', '펭귄은 추운 곳, 고래는 바다에서 살아요.'] };
+    return { prompt: '<b>극지방</b>에서 사는 동물끼리 짝지은 것은?', visual: h(`<div class="sci-hookrow">${envThumb('polar', 200)}</div>`), kind: 'choice', choices: ['polarbear+penguin', 'camel+penguin', 'polarbear+lizard'], label: pairLbl, answer: 'polarbear+penguin', hints: ['눈 덮인 그림 속 동물을 찾아봐요.', '낙타와 도마뱀은 사막에서 살아요.'] };
   },
 });
 
