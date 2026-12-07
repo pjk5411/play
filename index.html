@@ -4615,22 +4615,26 @@ const anPic = (k, px = 100) => MAM[k] ? MAM[k][0] : aniStatic(k, px);
 /* 식물 몸 그림 (viewBox 200×210): hl = root|stem|leaf|flower, p = 물 흡수 진행 0~1 */
 function plantG(t, hl, p = 0, drops = false) {
   const dim = k => hl && hl !== k ? .55 : 1, sw = Math.sin(t * 1.5) * 2, ring = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="7 5"/>`;
-  const wet = p > 0 ? '#38bdf8' : '#92400e', rt = (d, w) => `<path d="${d}" stroke="#92400e" stroke-width="${w}" fill="none" stroke-linecap="round"/>${p > 0 ? `<path d="${d}" stroke="#38bdf8" stroke-width="${w - 1.6}" fill="none" stroke-linecap="round" stroke-dasharray="${p * 90} 200"/>` : ''}`;
+  // 물의 이동 순서: ① 비가 땅에 스며듦(0~.12) ② 뿌리 끝에서 빨아들여 뿌리를 따라 올라감(.12~.52) ③ 줄기를 타고 위로(.52~.88) ④ 잎맥으로(.88~1)
+  const cl = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a))), rp = cl(p, .12, .52), sp = cl(p, .52, .88), lp = cl(p, .88, 1), lph = cl(rp, 0, .6), mph = cl(rp, .35, 1);
+  const rt = (d, w, ph) => `<path d="${d}" stroke="#92400e" stroke-width="${w}" fill="none" stroke-linecap="round"/>${rp > 0 ? `<path d="${d}" pathLength="100" stroke="#38bdf8" stroke-width="${w - 1.6}" fill="none" stroke-linecap="round" stroke-dasharray="${ph * 100} 200"/>` : ''}`;
+  const tipGlow = rp > 0 && rp < 1 ? [[66, 174], [134, 174], [78, 192], [124, 192], [100, 200]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${(5 + Math.sin(t * 8) * 1.3).toFixed(1)}" fill="#7dd3fc" opacity=".85"/>`).join('') : '';
+  const soilWet = p > 0 ? `<rect y="130" width="200" height="80" fill="#422006" opacity="${(.3 * Math.min(1, p / .12)).toFixed(2)}"/>` : '';
   return `<rect width="200" height="210" fill="#e0f2fe"/><rect y="130" width="200" height="80" fill="#a16207"/><path d="M0 130 q12 -7 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="#854d0e"/>
-  <g opacity="${dim('root')}">${rt('M100 132 V178', 5)}${rt('M100 148 Q80 156 66 174', 3.6)}${rt('M100 148 Q120 156 134 174', 3.6)}${rt('M100 164 Q86 172 78 192', 3)}${rt('M100 164 Q114 172 124 192', 3)}${rt('M100 180 V200', 3)}</g>
+  ${soilWet}<g opacity="${dim('root')}">${rt('M100 178 V132', 5, mph)}${rt('M66 174 Q80 156 100 148', 3.6, lph)}${rt('M134 174 Q120 156 100 148', 3.6, lph)}${rt('M78 192 Q86 172 100 164', 3, lph)}${rt('M124 192 Q114 172 100 164', 3, lph)}${rt('M100 200 V180', 3, lph)}${tipGlow}</g>
   ${drops ? Array.from({ length: 6 }, (_, i) => { const y = ((t * 55 + i * 28) % 130); return `<path d="M${34 + i * 26} ${y - 6} q-4 8 0 10 q4 -2 0 -10z" fill="#38bdf8" opacity="${y > 118 ? 0 : 1}"/>`; }).join('') : ''}
-  <g transform="rotate(${sw} 100 130)"><g opacity="${dim('stem')}"><path d="M100 130 V58" stroke="#65a30d" stroke-width="9" stroke-linecap="round"/>${p > 0 ? `<path d="M100 130 V${130 - p * 70}" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round" opacity=".9"/>` : ''}</g>
-  <g opacity="${dim('leaf')}"><path d="M100 108 C80 108 56 96 50 80 C74 76 94 90 100 108z M100 90 C120 90 144 78 150 62 C126 58 106 72 100 90z" fill="#4ade80" stroke="#15803d" stroke-width="2.4"/><path d="M100 108 L58 84 M100 90 L142 66" stroke="#15803d" stroke-width="1.6"/></g>
+  <g transform="rotate(${sw} 100 130)"><g opacity="${dim('stem')}"><path d="M100 130 V58" stroke="#65a30d" stroke-width="9" stroke-linecap="round"/>${sp > 0 ? `<path d="M100 130 V${130 - sp * 70}" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round" opacity=".9"/>` : ''}</g>
+  <g opacity="${dim('leaf')}"><path d="M100 108 C80 108 56 96 50 80 C74 76 94 90 100 108z M100 90 C120 90 144 78 150 62 C126 58 106 72 100 90z" fill="#4ade80" stroke="#15803d" stroke-width="2.4"/><path d="M100 108 L58 84 M100 90 L142 66" stroke="#15803d" stroke-width="1.6"/>${lp > 0 ? `<path d="M100 108 L58 84" pathLength="100" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${lp * 100} 200"/><path d="M100 90 L142 66" pathLength="100" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${lp * 100} 200"/>` : ''}</g>
   <g opacity="${dim('flower')}">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="100" cy="36" rx="12" ry="20" fill="#f9a8d4" stroke="#db2777" stroke-width="2" transform="rotate(${a} 100 54)"/>`).join('')}<circle cx="100" cy="54" r="9" fill="#fde047" stroke="#ca8a04" stroke-width="2"/></g>
   ${hl === 'leaf' ? ring(70, 88, 28) : hl === 'stem' ? ring(100, 100, 18) : hl === 'flower' ? ring(100, 40, 32) : ''}</g>${hl === 'root' ? ring(100, 168, 40) : ''}`;
 }
 const plantSVG = (hl, px = 200, p = 0) => `<svg viewBox="0 0 200 210" width="${px}" height="${Math.round(px * 1.05)}" class="sci-ani">${plantG(.4, hl, p)}</svg>`;
 function plantSim() {
-  const INFO = { leaf: ['잎', '햇빛을 받아 식물이 자라는 데 필요한 양분을 만들어요.'], stem: ['줄기', '몸을 받쳐 주고, 물이 이동하는 길이에요.'], root: ['뿌리', '몸이 쓰러지지 않게 땅에 붙잡고, 땅속의 물을 빨아들여요.'], flower: ['꽃', '꽃이 지고 나면 열매와 씨가 생겨요.'] };
+  const INFO = { leaf: ['잎', '햇빛을 받아 식물이 자라는 데 필요한 양분을 만들어요.'], stem: ['줄기', '몸을 받쳐 주고, 물이 이동하는 길이에요.'], root: ['뿌리', '몸이 쓰러지지 않게 땅에 붙잡고, 땅속의 물을 뿌리 끝 쪽으로 빨아들여요.'], flower: ['꽃', '꽃이 지고 나면 열매와 씨가 생겨요.'] };
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 200 210" style="width:min(70vw,330px)"></svg><div class="sk-tabs"></div><div class="sk-note">식물의 부분을 눌러 봐요. 💧 물주기를 눌러 물이 어디로 가는지도 봐요.</div></div>`);
   const svg = $('svg', el), tabs = $('.sk-tabs', el), note = $('.sk-note', el); let hl = null, p = 0, wat = 0, seen = new Set();
-  const tr = () => { tabs.innerHTML = Object.keys(INFO).map(k => `<button class="sk-tab ${hl === k ? 'on' : ''}" data-k="${k}">${INFO[k][0]}${seen.has(k) ? ' ✔' : ''}</button>`).join('') + `<button class="sk-tab sk-go" data-k="water">💧 물주기${seen.has('water') ? ' ✔' : ''}</button>`; $$('.sk-tab', tabs).forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'water') { wat = 1; p = 0; seen.add('water'); hl = null; note.innerHTML = '비가 오면 물이 땅속으로 스며들어요. 파란색이 어디로 올라가는지 봐요!'; } else { hl = k; seen.add(k); note.innerHTML = `<b>${INFO[k][0]}</b>: ${INFO[k][1]}`; } tr(); }); };
-  animLoop(el, t => { if (wat) { p = Math.min(1, p + .006); if (p >= 1) { wat = 0; p = 1; note.innerHTML = '물이 <b>뿌리</b>로 들어가서 <b>줄기</b>를 타고 올라가요!'; } } svg.innerHTML = plantG(t, hl, p, wat === 1 && p < .15); });
+  const tr = () => { tabs.innerHTML = Object.keys(INFO).map(k => `<button class="sk-tab ${hl === k ? 'on' : ''}" data-k="${k}">${INFO[k][0]}${seen.has(k) ? ' ✔' : ''}</button>`).join('') + `<button class="sk-tab sk-go" data-k="water">💧 물주기${seen.has('water') ? ' ✔' : ''}</button>`; $$('.sk-tab', tabs).forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'water') { wat = 1; p = 0; seen.add('water'); hl = null; note.innerHTML = '비가 오면 물이 땅속으로 스며들어요. 뿌리 끝에서 파란 물이 어디로 올라가는지 봐요!'; } else { hl = k; seen.add(k); note.innerHTML = `<b>${INFO[k][0]}</b>: ${INFO[k][1]}`; } tr(); }); };
+  animLoop(el, t => { if (wat) { p = Math.min(1, p + .0042); if (p >= 1) { wat = 0; p = 1; note.innerHTML = '물은 <b>뿌리 끝</b>으로 들어가서 뿌리를 따라 모인 뒤, <b>줄기</b>를 타고 <b>잎</b>까지 올라가요!'; } } svg.innerHTML = plantG(t, hl, p, wat === 1 && p < .15); });
   tr(); el.seen = () => seen.size; return el;
 }
 
@@ -5689,7 +5693,7 @@ function hookLeaves() {
   return sceneEl('0 0 360 190', t => `<rect width="360" height="190" fill="#fef3c7"/><rect y="150" width="360" height="40" fill="#a3e635"/><rect x="40" y="50" width="16" height="106" fill="#92400e"/><ellipse cx="48" cy="40" rx="48" ry="34" fill="#86efac" stroke="#15803d" stroke-width="3"/>
   ${K.map((k, i) => { const T = 6.5, ph = ((t + i * 1.1) % T) / T, x = 70 + ph * 250 + Math.sin(t * 2 + i) * 14, y = 40 + ph * 120 + Math.abs(Math.sin(t * 2.4 + i)) * 6; return `<g transform="translate(${x} ${y}) rotate(${Math.sin(t * 2.2 + i * 2) * 50 + ph * 120}) scale(.62) translate(-30 -30)" opacity="${ph > .94 ? 0 : 1}">${LF[k].d}</g>`; }).join('')}`);
 }
-function hookPlantParts() { return sceneEl('0 0 200 210', t => plantG(t, null, (Math.sin(t * .8) * .5 + .5), true), 'hk-plant'); }
+function hookPlantParts() { return sceneEl('0 0 200 210', t => plantG(t, null, Math.min(1, (t * .2) % 1.4), ((t * .2) % 1.4) < .2), 'hk-plant'); }
 function hookPlantHab() {
   return sceneEl('0 0 360 160', t => `<rect width="360" height="160" fill="#e0f2fe"/><rect x="0" y="0" width="120" height="160" fill="#7dd3fc"/><rect x="120" y="0" width="120" height="160" fill="#fde68a"/><rect x="240" y="0" width="120" height="160" fill="#bbf7d0"/>
   <path d="M0 112 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#fff" stroke-width="2.5" fill="none" transform="translate(0 ${Math.sin(t * 2) * 2})"/>
