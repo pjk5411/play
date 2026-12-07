@@ -289,6 +289,9 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .sci-rec{width:min(92vw,420px);display:flex;flex-direction:column;gap:4px}.sci-bar{display:flex;align-items:center;gap:6px;font-size:14px}.sci-bar span{width:54px}.sci-bar i{height:14px;border-radius:7px;display:block}.sci-bar b{font-weight:400;color:#475569}
 .sci-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.sci-surf-c{padding:10px 14px;border-radius:10px;border:3px solid;font-size:clamp(16px,4.4vw,20px)}.sci-note{background:#eef6ff;border:2px dashed #93c5fd;border-radius:14px;padding:10px 14px;font-size:clamp(16px,4.3vw,21px);text-align:center;max-width:480px;word-break:keep-all}
 .sci-bars2{width:min(92vw,420px);display:flex;flex-direction:column;gap:8px}.sci-bars2 div{display:flex;align-items:center;gap:8px}.sci-bars2 span{width:60px;font-size:16px}.sci-bars2 i{height:20px;border-radius:10px;background:#8b5cf6;display:block}.sci-hook{width:min(90vw,360px)}.sci-pil{width:100%;border-radius:10px;display:block}.mfloor.pil{background:#eef1f5;border-color:#cbd5e1;box-shadow:0 6px 0 #94a3b8}.mfloor.pil .mf-n{color:#64748b}
+.sci-ani{display:block}.sci-ani.flash{animation:shake .4s 2;filter:drop-shadow(0 0 6px #f87171)}.sci-hookrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.sci-sort{display:flex;flex-direction:column;gap:8px;align-items:center;width:100%}.ss-pool{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:90px}.ss-a{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid #cbd5e1;border-radius:14px;padding:4px 6px;font-size:14px}.ss-a.on{border-color:#2563eb;background:#eff6ff}.ss-msg{font-size:clamp(15px,4vw,19px);color:#334155;text-align:center;min-height:26px}.ss-done{font-size:22px}
+.ss-bins{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(96vw,560px)}.ss-b{background:#f1f5f9;border:3px dashed #94a3b8;border-radius:12px;min-height:110px;padding:4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}.ss-b b{font-weight:400;color:#334155}.ss-b div{display:flex;flex-direction:column;gap:2px;align-items:center}
 /* 잠긴 섬 */
 .island.locked,.w3-lbl.locked{filter:grayscale(.85) brightness(.9)}.island.locked .nm::after{content:' 🔒'}
 /* 영어섬 ② */
@@ -4035,6 +4038,60 @@ addSci({
     return { prompt: '같은 힘으로 밀 때 상자가 가장 <b>빨리 멈추는</b> 곳은?', visual: h(`<div class="sci-chips">${['glass', 'wood', 'carpet', 'sand'].map(surfCard).join('')}</div>`), kind: 'choice', choices: ['유리판', '나무판', '카펫', '사포'], answer: '사포', hints: ['빨리 멈춘다 = 마찰력이 크다는 뜻이에요.', '가장 거친 바닥은 무엇일까요?'] };
   },
 });
+
+/* ───── 동물 그림(다리 수가 눈에 보이게 그린 또렷한 2D) ───── */
+const ANI = {
+  dog: { n: '개', legs: 4, d: `<path d="M26 34 q-14 -8 -10 -20" stroke="#c48a45" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="26" y="28" width="44" height="20" rx="9" fill="#d6a05b"/><rect x="30" y="46" width="6" height="20" rx="2" fill="#c48a45"/><rect x="41" y="46" width="6" height="20" rx="2" fill="#c48a45"/><rect x="57" y="46" width="6" height="20" rx="2" fill="#c48a45"/><rect x="65" y="46" width="6" height="20" rx="2" fill="#c48a45"/><circle cx="78" cy="28" r="11" fill="#d6a05b"/><rect x="84" y="27" width="10" height="8" rx="3" fill="#c48a45"/><circle cx="93" cy="29" r="2.2" fill="#292524"/><ellipse cx="72" cy="21" rx="4" ry="8" fill="#a16207"/><circle cx="81" cy="25" r="1.8" fill="#111"/>` },
+  bird: { n: '새', legs: 2, d: `<polygon points="32,34 10,26 12,44" fill="#78350f"/><ellipse cx="50" cy="36" rx="22" ry="15" fill="#a16207"/><circle cx="72" cy="26" r="9" fill="#a16207"/><polygon points="80,25 93,28 80,31" fill="#f59e0b"/><circle cx="74" cy="24" r="1.8" fill="#111"/><ellipse cx="46" cy="37" rx="14" ry="8" fill="#78350f"/><path d="M47 50 V64 M57 50 V64" stroke="#f59e0b" stroke-width="3"/><path d="M42 64 h10 M52 64 h10" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>` },
+  fish: { n: '물고기', legs: 0, d: `<polygon points="18,35 2,20 2,50" fill="#0ea5e9"/><ellipse cx="46" cy="35" rx="29" ry="17" fill="#38bdf8"/><path d="M36 20 q10 -12 22 0z" fill="#0ea5e9"/><path d="M44 50 q6 10 14 6 q-4 -4 -6 -8z" fill="#0ea5e9"/><circle cx="64" cy="31" r="3.6" fill="#fff"/><circle cx="65" cy="31" r="1.8" fill="#111"/><path d="M54 24 q-5 11 0 22" stroke="#0284c7" stroke-width="2" fill="none"/><g stroke="#7dd3fc" stroke-width="1.5" fill="none"><path d="M30 30 q4 3 0 6 M38 30 q4 3 0 6 M30 40 q4 3 0 6"/></g>` },
+  ant: { n: '개미', legs: 6, d: `<g stroke="#7c2d12" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">${[52, 60, 68].map((x, i) => `<path d="M${x} 31 L${x - 4 + i * 2} 17 L${x - 10 + i * 3} 7"/><path d="M${x} 39 L${x - 4 + i * 2} 53 L${x - 10 + i * 3} 63"/>`).join('')}<path d="M86 32 q6 -8 12 -6 M86 38 q6 8 12 6"/></g><ellipse cx="32" cy="35" rx="17" ry="10" fill="#92400e"/><ellipse cx="60" cy="35" rx="10" ry="7" fill="#78350f"/><circle cx="80" cy="35" r="7.5" fill="#7c2d12"/>` },
+  spider: { n: '거미', legs: 8, d: `<g stroke="#44403c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[0, 1, 2, 3].map(i => { const bx = 56 + i * 5, dx = (i - 1.5) * 9; return `<path d="M${bx} 29 L${bx + dx} 12 L${bx + dx * 1.6} 3"/><path d="M${bx} 41 L${bx + dx} 58 L${bx + dx * 1.6} 67"/>`; }).join('')}</g><ellipse cx="34" cy="35" rx="17" ry="13" fill="#57534e"/><circle cx="62" cy="35" r="9" fill="#44403c"/><circle cx="68" cy="32" r="1.6" fill="#fff"/><circle cx="68" cy="38" r="1.6" fill="#fff"/>` },
+  snake: { n: '뱀', legs: 0, d: `<path d="M8 52 C20 18 36 60 52 36 S80 22 88 30" stroke="#16a34a" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M8 52 C20 18 36 60 52 36 S80 22 88 30" stroke="#86efac" stroke-width="3" fill="none" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="90" cy="30" r="7" fill="#15803d"/><circle cx="92" cy="28" r="1.6" fill="#fff"/><path d="M96 31 l6 -3 M96 31 l6 3" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/>` },
+  frog: { n: '개구리', legs: 4, d: `<g stroke="#22c55e" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M62 28 L76 16 L84 22"/><path d="M62 42 L76 54 L84 48"/><path d="M36 26 L22 8 L38 6"/><path d="M36 44 L22 62 L38 64"/></g><ellipse cx="50" cy="35" rx="20" ry="15" fill="#4ade80"/><circle cx="64" cy="24" r="5.5" fill="#bbf7d0"/><circle cx="64" cy="46" r="5.5" fill="#bbf7d0"/><circle cx="65.5" cy="24" r="2.4" fill="#111"/><circle cx="65.5" cy="46" r="2.4" fill="#111"/>` },
+};
+function aniSVG(k, hpx = 64) { return `<svg viewBox="0 0 104 70" height="${hpx}" width="${Math.round(hpx * 104 / 70)}" class="sci-ani">${ANI[k].d}</svg>`; }
+function legSortSim() {
+  const keys = shuffle(Object.keys(ANI)), bins = [0, 2, 4, 6, 8]; let sel = null; const placed = {}; let miss = 0;
+  const el = h(`<div class="sci-sort"><div class="ss-pool"></div><div class="ss-msg">동물을 누르고, 다리 수가 맞는 칸을 눌러요.</div><div class="ss-bins"></div></div>`);
+  const pool = $('.ss-pool', el), bd = $('.ss-bins', el), msg = $('.ss-msg', el);
+  const draw = () => {
+    pool.innerHTML = keys.filter(k => placed[k] == null).map(k => `<button class="ss-a ${sel === k ? 'on' : ''}" data-k="${k}">${aniSVG(k, 56)}<span>${ANI[k].n}</span></button>`).join('') || '<div class="ss-done">모두 나눴어요! 🎉</div>';
+    bd.innerHTML = bins.map(n => `<button class="ss-b" data-n="${n}"><b>다리 ${n}개</b><div>${keys.filter(k => placed[k] === n).map(k => aniSVG(k, 34)).join('')}</div></button>`).join('');
+    $$('.ss-a', pool).forEach(b => b.onclick = () => { sel = b.dataset.k; SFX.tap(); draw(); });
+    $$('.ss-b', bd).forEach(b => b.onclick = () => {
+      if (!sel) { msg.textContent = '먼저 동물을 눌러요!'; return; } const n = +b.dataset.n, k = sel;
+      if (ANI[k].legs === n) { placed[k] = n; sel = null; SFX.ok(); msg.textContent = `${ANI[k].n}: 다리가 ${n}개 맞아요!`; }
+      else { miss++; SFX.no(); msg.innerHTML = `다시 세어 봐요! ${ANI[k].n}의 다리를 하나씩 짚어 보세요.`; const sv = $(`.ss-a[data-k=${k}] svg`, pool); sv && sv.classList.add('flash'); setTimeout(() => sv && sv.classList.remove('flash'), 900); }
+      draw();
+    });
+  };
+  el.placedCount = () => Object.keys(placed).length; el.miss = () => miss; draw(); return el;
+}
+addSci({
+  id: 's312', g: 3, s: 1, name: '동물의 생활', icon: '🐾',
+  mis: ['곤충은 다리가 8개다(거미도 곤충이다)', '물에 사는 동물은 모두 물고기다(고래, 돌고래 등은 아님)', '다리가 없으면 걷거나 움직일 수 없다'],
+  hook: { e: `<div class="sci-hookrow">${['dog', 'bird', 'fish', 'ant', 'spider', 'snake', 'frog'].map(k => aniSVG(k, 44)).join('')}</div>`, t: '동물원에 새로 온 친구들이에요! 사육사 아저씨가 비슷한 친구끼리 한 우리에 넣으려고 해요. 어떻게 나누면 좋을까요?', who: '🦉' },
+  predict: { q: '동물을 나눌 때 어떤 기준이 좋을까?', c: ['다리 수처럼 누구나 세어 볼 수 있는 것', '내가 귀엽다고 생각하는 정도', '이름이 몇 글자인지'], ans: '다리 수처럼 누구나 세어 볼 수 있는 것' },
+  explore() {
+    const sim = legSortSim();
+    return { prompt: '동물의 <b>다리 수</b>를 세어서 알맞은 칸에 넣어 봐요.', visual: sim, kind: 'check', checkLabel: '다 나눴어요 ✔', check: () => sim.placedCount() >= 7, hints: ['동물을 눌러 고른 다음, 칸을 눌러요.', '다리를 손가락으로 짚으며 하나, 둘, 셋… 세어 봐요.', '물고기와 뱀은 다리가 없어서 0개예요.'], wrong: () => `아직 ${7 - sim.placedCount()}마리가 남았어요!` };
+  },
+  explain: { q: '동물을 나눌 때 좋은 기준은 어떤 것일까요?', c: [{ t: '누가 세어 봐도 같은 결과가 나오는 것 (예: 다리 수)', ok: true, fb: '맞아요! 다리 수는 누가 세어도 같아서 좋은 기준이에요.' }, { t: '사람마다 다르게 느끼는 것 (예: 귀여운 정도)', ok: false, fb: '귀여운 정도는 사람마다 달라서 같은 결과가 나오지 않아요.' }, { t: '그때그때 마음대로 정하는 것', ok: false, fb: '기준이 바뀌면 같은 동물이 다른 무리에 들어가요. 기준은 분명해야 해요.' }] },
+  gen(lv, i) {
+    const t = i % 6, A = Object.keys(ANI), lab = o => `<span class="sci-ch">${aniSVG(o, 46)}<b>${ANI[o].n}</b></span>`;
+    if (t === 0) { const a = pick(A); const opts = [...new Set([ANI[a].legs, 0, 2, 4, 6, 8])].slice(0, 4); if (!opts.includes(ANI[a].legs)) opts[0] = ANI[a].legs; return { prompt: `${ANI[a].n}의 다리는 모두 몇 개일까요?`, visual: h(`<div class="sci-hookrow">${aniSVG(a, 80)}</div>`), kind: 'choice', choices: shuffle(opts).map(n => `${n}개`), answer: `${ANI[a].legs}개`, hints: ['다리를 하나씩 짚으며 세어 봐요.', '그림의 위쪽과 아래쪽 다리를 모두 세요.'] }; }
+    if (t === 1) return { prompt: '개미와 거미 중에서 <b>곤충</b>은 누구일까요?', visual: h(`<div class="sci-hookrow">${aniSVG('ant', 70)}${aniSVG('spider', 70)}</div>`), kind: 'choice', choices: ['개미', '거미'], answer: '개미', hints: ['곤충은 다리가 6개예요.', '각각 다리를 세어 봐요. 개미는 몇 개, 거미는 몇 개?'], wrong: v => v === '거미' ? '거미 다리는 8개예요. 곤충은 다리가 6개랍니다.' : null };
+    if (t === 2) return { prompt: '물고기가 물속에서 헤엄칠 때 쓰는 몸의 부분은?', visual: h(`<div class="sci-hookrow">${aniSVG('fish', 80)}</div>`), kind: 'choice', choices: ['지느러미', '다리', '깃털'], answer: '지느러미', hints: ['물고기에게는 다리가 있나요?', '그림에서 물결치듯 움직이는 부분을 찾아봐요.'] };
+    if (t === 3) { const a = pick(['dog', 'frog']), others = shuffle(['bird', 'ant', 'spider', 'fish', 'snake']).slice(0, 3); return { prompt: '다리가 <b>4개</b>인 동물은?', visual: h(`<div class="sci-note">그림을 보고 다리를 세어 봐요.</div>`), kind: 'choice', choices: [a, ...others], label: lab, answer: a, hints: ['각 동물의 다리를 세어 봐요.', '4개는 둘 더하기 둘이에요.'] }; }
+    if (t === 4) return { prompt: '깃털이 있는 동물은?', visual: h(`<div class="sci-note">몸이 깃털로 덮인 동물을 찾아봐요.</div>`), kind: 'choice', choices: ['bird', 'dog', 'fish', 'snake'], label: lab, answer: 'bird', hints: ['하늘을 날거나 알을 품는 동물을 떠올려 봐요.', '날개와 깃털이 함께 있어요.'] };
+    return { prompt: '다리 수가 <b>같은</b> 짝은?', visual: h(`<div class="sci-note">다리를 세어 비교해 봐요.</div>`), kind: 'choice', choices: ['개와 개구리', '개미와 거미', '새와 뱀', '물고기와 새'], answer: '개와 개구리', hints: ['개는 4개, 개구리는 몇 개일까요?', '다리 수가 같은 짝은 한 쌍뿐이에요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '거미는 곤충일까요?', visual: h(`<div class="sci-hookrow">${aniSVG('spider', 80)}</div>`), kind: 'choice', choices: ['곤충이 아니에요 (다리가 8개)', '곤충이에요 (다리가 8개)'], answer: '곤충이 아니에요 (다리가 8개)', hints: ['곤충은 다리가 몇 개였죠?', '거미의 다리를 세어 봐요.'] };
+    return { prompt: '다리가 <b>적은 것부터</b> 많은 순서로 맞는 것은?', visual: h(`<div class="sci-hookrow">${['spider', 'bird', 'snake', 'ant'].map(k => aniSVG(k, 52)).join('')}</div>`), kind: 'choice', choices: ['뱀 → 새 → 개미 → 거미', '새 → 뱀 → 거미 → 개미', '거미 → 개미 → 새 → 뱀'], answer: '뱀 → 새 → 개미 → 거미', hints: ['뱀은 0개, 새는 2개예요.', '개미는 6개, 거미는 8개예요.'] };
+  },
+});
+
 SCI_UNITS.forEach((u, ui) => regGame({ id: u.id, isl: 'sci', hidden: true, name: `${u.g}-${u.s} ${u.name}`, icon: u.icon, color: '#d9f5ef', desc: u.name, need: 0, parent: 'stower', start() { mRunUnit(u, ui); } }));
 
 /* =========================================================
