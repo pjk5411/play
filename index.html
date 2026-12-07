@@ -5127,6 +5127,300 @@ addSci({
 });
 
 
+/* ---------- 3-2 물체와 물질 키트 ---------- */
+const MATS = { wood: { n: '나무', f: '#d99a56', s: '#92400e' }, metal: { n: '금속(철)', f: '#cbd5e1', s: '#475569' }, plastic: { n: '플라스틱', f: '#38bdf8', s: '#0369a1' }, glass: { n: '유리', f: '#cfeefc', s: '#64748b', op: .78 }, paper: { n: '종이', f: '#ffffff', s: '#94a3b8' }, rubber: { n: '고무', f: '#374151', s: '#111827' }, cloth: { n: '천', f: '#fca5a5', s: '#b91c1c' } };
+const SHP = {
+  cup: '<path d="M28 16 h40 l-5 50 q-1 6 -7 6 h-16 q-6 0 -7 -6z"/>', spoon: '<ellipse cx="26" cy="40" rx="16" ry="12"/><path d="M40 38 L90 34 q4 6 0 12 L40 44z"/>',
+  chair: '<rect x="26" y="8" width="8" height="46"/><rect x="26" y="40" width="48" height="8"/><rect x="26" y="48" width="7" height="26"/><rect x="67" y="48" width="7" height="26"/>',
+  pencil: '<path d="M10 40 L24 32 H80 V48 H24z"/><rect x="80" y="32" width="12" height="16" rx="3"/>', key: '<circle cx="24" cy="40" r="14"/><rect x="36" y="36" width="52" height="8"/><rect x="72" y="44" width="6" height="12"/><rect x="82" y="44" width="6" height="9"/>',
+  ruler: '<rect x="8" y="26" width="84" height="26" rx="3"/>', bottle: '<path d="M42 8 h16 v14 q14 8 14 22 v22 q0 6 -6 6 h-32 q-6 0 -6 -6 v-22 q0 -14 14 -22z"/>', block: '<rect x="24" y="22" width="52" height="40" rx="3"/>',
+};
+const O_N = { cup: '컵', spoon: '숟가락', chair: '의자', pencil: '연필', key: '열쇠', ruler: '자', bottle: '병', block: '블록' };
+let _cp = 0;
+function objArt(o, m, px = 84) {
+  const M = MATS[m], id = 'cp' + (++_cp);
+  const deco = { wood: '<path d="M0 18 H100 M0 30 H100 M0 42 H100 M0 54 H100 M0 66 H100" stroke="#b8742f" stroke-width="1.4" opacity=".6"/>', metal: '<path d="M-10 90 L50 -10 M14 90 L74 -10" stroke="#fff" stroke-width="7" opacity=".55"/>', glass: '<path d="M-10 90 L50 -10 M14 90 L74 -10" stroke="#fff" stroke-width="6" opacity=".8"/>', plastic: '<path d="M30 0 L16 90" stroke="#fff" stroke-width="6" opacity=".4"/>', cloth: '<path d="M0 20 H100 M0 40 H100 M0 60 H100 M20 0 V80 M40 0 V80 M60 0 V80 M80 0 V80" stroke="#f87171" stroke-width="1.6" opacity=".7"/>', paper: '', rubber: '' }[m];
+  const ex = o === 'key' ? '<circle cx="24" cy="40" r="5" fill="#fff" stroke="' + M.s + '" stroke-width="1.6"/>' : o === 'ruler' ? '<path d="M18 26 v8 M28 26 v6 M38 26 v8 M48 26 v6 M58 26 v8 M68 26 v6 M78 26 v8" stroke="' + M.s + '" stroke-width="1.6"/>' : o === 'cup' ? '<path d="M68 26 q16 0 14 16 q-2 10 -12 10" fill="none" stroke="' + M.s + '" stroke-width="5"/>' : '';
+  return `<svg viewBox="0 0 100 80" width="${px}" height="${Math.round(px * .8)}"><defs><clipPath id="${id}">${SHP[o]}</clipPath></defs><g fill="${M.f}" stroke="${M.s}" stroke-width="2.4" stroke-linejoin="round" opacity="${M.op || 1}">${SHP[o]}</g><g clip-path="url(#${id})">${deco}</g>${ex}</svg>`;
+}
+const matSwatch = (m, px = 56) => `<svg viewBox="0 0 60 50" width="${px}" height="${Math.round(px * .83)}"><rect x="4" y="6" width="52" height="38" rx="6" fill="${MATS[m].f}" stroke="${MATS[m].s}" stroke-width="2.4" opacity="${MATS[m].op || 1}"/>${m === 'wood' ? '<path d="M6 16 H54 M6 26 H54 M6 36 H54" stroke="#b8742f" stroke-width="1.4"/>' : m === 'glass' || m === 'metal' ? '<path d="M14 44 L40 6 M30 44 L56 6" stroke="#fff" stroke-width="5" opacity=".7"/>' : m === 'cloth' ? '<path d="M6 16 H54 M6 26 H54 M6 36 H54 M18 6 V44 M30 6 V44 M42 6 V44" stroke="#f87171" stroke-width="1.4"/>' : ''}</svg>`;
+const matCh = m => `<span class="sci-ch">${matSwatch(m)}<b>${MATS[m].n}</b></span>`;
+const objCh2 = o => { const [k, m] = o.split('-'); return `<span class="sci-ch">${objArt(k, m, 78)}</span>`; };
+
+function matObjSim() {
+  const A = { cup: ['glass', 'plastic', 'paper', 'metal'], spoon: ['wood', 'metal', 'plastic'] }, B = { wood: ['chair', 'pencil', 'spoon', 'ruler'], metal: ['key', 'spoon', 'cup'], plastic: ['cup', 'ruler', 'bottle'] };
+  let mode = 'A', obj = 'cup', mat = 'glass'; const seen = new Set();
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs md"></div><div class="mo-stage" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;background:#fff;border-radius:16px;padding:10px;min-height:110px;align-items:center"></div><div class="sk-tabs it"></div><div class="sk-note"></div></div>`);
+  const st = $('.mo-stage', el), note = $('.sk-note', el);
+  const r = () => {
+    $('.md', el).innerHTML = `<button class="sk-tab ${mode === 'A' ? 'on' : ''}" data-m="A">같은 물체, 다른 물질</button><button class="sk-tab ${mode === 'B' ? 'on' : ''}" data-m="B">같은 물질, 다른 물체</button>`;
+    if (mode === 'A') { st.innerHTML = `<div style="text-align:center">${objArt(obj, mat, 150)}</div>`; $('.it', el).innerHTML = Object.keys(A).map(o => `<button class="sk-tab ${o === obj ? 'on' : ''}" data-o="${o}">${O_N[o]}</button>`).join('') + '<span style="width:12px"></span>' + A[obj].map(m => `<button class="sk-tab ${m === mat ? 'on' : ''}" data-t="${m}">${MATS[m].n}${seen.has(obj + m) ? ' ✔' : ''}</button>`).join(''); note.innerHTML = `이것은 <b>${MATS[mat].n}</b>(물질)으로 만든 <b>${O_N[obj]}</b>(물체)예요.`; seen.add(obj + mat); }
+    else { st.innerHTML = B[mat].map(o => `<div style="text-align:center">${objArt(o, mat, 92)}<div style="font-size:13px;font-weight:700">${O_N[o]}</div></div>`).join(''); $('.it', el).innerHTML = Object.keys(B).map(m => `<button class="sk-tab ${m === mat ? 'on' : ''}" data-t="${m}">${MATS[m].n}${seen.has('B' + m) ? ' ✔' : ''}</button>`).join(''); note.innerHTML = `모두 <b>${MATS[mat].n}</b>(물질)으로 만들었지만 모양과 쓰임이 다른 <b>물체</b>예요.`; seen.add('B' + mat); }
+    $$('.md .sk-tab', el).forEach(b => b.onclick = () => { mode = b.dataset.m; if (mode === 'A') { obj = 'cup'; mat = 'glass'; } else mat = 'wood'; r(); });
+    $$('.it .sk-tab', el).forEach(b => b.onclick = () => { if (b.dataset.o) { obj = b.dataset.o; mat = A[obj][0]; } else mat = b.dataset.t; r(); });
+  };
+  r(); el.count = () => seen.size; return el;
+}
+
+const PTEST = { press: '눌러 보기', bend: '구부려 보기', light: '빛 비추기', water: '물 붓기' };
+const PSAMP = { wood: { n: '나무 막대', m: 'wood', press: '단단해요', bend: '구부러지지 않아요', light: '빛이 통과하지 못해요', water: '물이 스며들지 않아요', soft: 0, bendA: 0, clear: 0, wet: 0 }, metal: { n: '철 막대', m: 'metal', press: '단단해요', bend: '구부러지지 않아요', light: '빛이 통과하지 못해요', water: '물이 스며들지 않아요', soft: 0, bendA: 0, clear: 0, wet: 0 }, glass: { n: '유리판', m: 'glass', press: '단단해요', bend: '구부러지지 않아요', light: '빛이 통과해요', water: '물이 스며들지 않아요', soft: 0, bendA: 0, clear: 1, wet: 0 }, plastic: { n: '플라스틱 자', m: 'plastic', press: '단단해요', bend: '조금 휘어져요', light: '빛이 통과해요', water: '물이 스며들지 않아요', soft: 0, bendA: 18, clear: 1, wet: 0 }, rubber: { n: '고무판', m: 'rubber', press: '눌리고 말랑해요', bend: '잘 휘어져요', light: '빛이 통과하지 못해요', water: '물이 스며들지 않아요', soft: 1, bendA: 50, clear: 0, wet: 0 }, cloth: { n: '천 조각', m: 'cloth', press: '눌리고 말랑해요', bend: '잘 휘어져요', light: '빛이 통과하지 못해요', water: '물이 스며들어요', soft: 1, bendA: 50, clear: 0, wet: 1 } };
+function propSim() {
+  let test = 'press', cur = null, busy = false; const done = {}, trial = new Set();
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs tt"></div><svg class="sk" viewBox="0 0 360 190"></svg><div class="sk-tabs ss" style="flex-wrap:wrap"></div><div class="sk-note"></div></div>`);
+  const svg = $('svg', el), note = $('.sk-note', el); let t0 = null, sel = null;
+  const r = () => {
+    $('.tt', el).innerHTML = Object.keys(PTEST).map(k => `<button class="sk-tab ${k === test ? 'on' : ''}" data-t="${k}">${PTEST[k]}</button>`).join('');
+    $('.ss', el).innerHTML = Object.keys(PSAMP).map(k => `<button class="sk-tab ${k === sel ? 'on' : ''}" data-s="${k}" style="display:flex;flex-direction:column;align-items:center">${matSwatch(k, 40)}<span style="font-size:11px">${PSAMP[k].n}${done[test + k] ? ' ✔' : ''}</span></button>`).join('');
+    $$('.tt .sk-tab', el).forEach(b => b.onclick = () => { if (busy) return; test = b.dataset.t; sel = null; note.textContent = ''; r(); });
+    $$('.ss .sk-tab', el).forEach(b => b.onclick = () => { if (busy) return; sel = b.dataset.s; busy = true; t0 = null; note.textContent = ''; r(); });
+  };
+  animLoop(el, t => {
+    const S = sel && PSAMP[sel]; let o = `<rect width="360" height="190" fill="#f8fafc"/><rect y="150" width="360" height="40" fill="#e2e8f0"/>`;
+    if (!S) { o += `<text x="180" y="90" text-anchor="middle" font-size="14" fill="#64748b">아래에서 재료를 골라 "${PTEST[test]}"를 해 봐요</text>`; svg.innerHTML = o; return; }
+    if (busy && t0 == null) t0 = t; const u = busy ? Math.min(1, (t - t0) / 2.2) : 1, M = MATS[S.m], fill = `fill="${M.f}" stroke="${M.s}" stroke-width="3" opacity="${M.op || 1}"`;
+    if (test === 'press') { const dy = S.soft ? 26 * Math.sin(Math.min(1, u * 2) * Math.PI / 2) * (u < .75 ? 1 : 1 - (u - .75) * 4 * .0) : 2 * Math.min(1, u * 2); const hy = 40 + 40 * Math.min(1, u * 2.2) * (u < .8 ? 1 : 1 - (u - .8) * 5); const hh = 50 - dy; o += `<rect x="130" y="${150 - hh}" width="100" height="${hh}" rx="6" ${fill}/>${handG(180, 20 + hy * 0 + Math.min(150 - hh - 20, hy), 0)}`; }
+    else if (test === 'bend') { const ang = S.bendA * Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) * (u < .85 ? 1 : 1 - (u - .85) / .15 * 0), sag = S.bendA ? ang : 3 * Math.sin(u * 40) * (u < .6 ? 1 : 0); let d = ''; for (let i = 0; i <= 16; i++) { const x = 70 + i * 13.75, c = (i / 16 - .5), y = 110 - sag * 1.1 * (1 - 4 * c * c) * (S.bendA ? 1 : .15) * .6; d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)} `; } o += `<rect x="52" y="110" width="22" height="40" fill="#cbd5e1"/><rect x="286" y="110" width="22" height="40" fill="#cbd5e1"/><path d="${d}" stroke="${M.s}" stroke-width="16" fill="none" stroke-linecap="round" opacity="${M.op || 1}"/><path d="${d}" stroke="${M.f}" stroke-width="11" fill="none" stroke-linecap="round"/>${handG(180, 70 + sag * .6 * (S.bendA ? 1 : 0) * 0 + Math.min(40, u * 40) * (S.bendA ? 1 : .5), 0)}`; }
+    else if (test === 'light') { o += `<g transform="translate(24 70)"><rect width="46" height="30" rx="6" fill="#475569"/><path d="M46 4 l16 -8 v42 l-16 -8z" fill="#fde047" stroke="#ca8a04" stroke-width="2"/></g><rect x="296" y="30" width="48" height="120" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>`; const bw = Math.min(1, u * 1.6); o += `<path d="M86 85 L${86 + 205 * Math.min(1, bw)} ${85}" stroke="#fde047" stroke-width="8" opacity=".85"/><rect x="170" y="48" width="30" height="76" ${fill}/>`; if (S.clear) { o += `<path d="M200 85 L296 85" stroke="#fde047" stroke-width="8" opacity="${bw > .6 ? .8 : 0}"/>${bw > .8 ? '<ellipse cx="320" cy="85" rx="16" ry="28" fill="#fde047" opacity=".75"/>' : ''}`; } else if (bw > .6) o += `<rect x="296" y="30" width="48" height="120" fill="#475569" opacity=".25"/>`; if (!S.clear) o += `<path d="M170 85 L86 85" stroke="none"/>`; }
+    else { const dr = [0, 1, 2, 3, 4].map(i => { const ph = ((u * 3 + i * .27) % 1), y = 30 + ph * 82; return u < .95 && y < 112 ? `<path d="M${150 + i * 14} ${y} l-2 8" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>` : ''; }).join(''); const wet = S.wet ? Math.min(1, u * 1.2) : 0; o += `<rect x="130" y="112" width="100" height="38" rx="5" ${fill}/>${S.wet ? `<rect x="130" y="112" width="100" height="38" rx="5" fill="#1d4ed8" opacity="${(wet * .35).toFixed(2)}"/><ellipse cx="180" cy="130" rx="${10 + wet * 38}" ry="${4 + wet * 12}" fill="#1e40af" opacity="${(wet * .35).toFixed(2)}"/>` : [0, 1, 2].map(i => `<ellipse cx="${156 + i * 18}" cy="111" rx="6" ry="3" fill="#60a5fa" opacity=".9"/>`).join('')}${dr}`; }
+    svg.innerHTML = o;
+    if (busy && u >= 1) { busy = false; done[test + sel] = 1; trial.add(test + sel); note.innerHTML = `<b>${PSAMP[sel].n}</b>: ${S[test]}`; r(); }
+  });
+  r(); el.count = () => trial.size; el.tests = () => new Set([...trial].map(x => x.replace(/(wood|metal|glass|plastic|rubber|cloth)$/, ''))).size; return el;
+}
+
+
+/* ---------- 3-2 물체와 물질: 상태·공기·설계 ---------- */
+const nest = (s, x, y) => s.replace('<svg ', `<svg x="${x}" y="${y}" `);
+function stCont(x, y, w, h, lid) { return `<path d="M${x} ${y} v${h} h${w} v${-h}" fill="none" stroke="#64748b" stroke-width="4" stroke-linejoin="round"/>${lid ? `<rect x="${x - 6}" y="${y - 10}" width="${w + 12}" height="9" rx="3" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>` : ''}`; }
+function stateDraw(k, t) {
+  const A = { x: 50, y: 52, w: 70, h: 118 }, B = { x: 180, y: 112, w: 140, h: 58 };
+  let o = `<rect width="360" height="200" fill="#f8fafc"/><rect y="170" width="360" height="30" fill="#e2e8f0"/>`;
+  [A, B].forEach((c, ci) => {
+    const lid = k === 'air';
+    if (k === 'water') { const hh = 4200 / c.w; o += `<rect x="${c.x}" y="${c.y + c.h - hh}" width="${c.w}" height="${hh}" fill="#7cc7f0" opacity=".85"/><path d="M${c.x} ${c.y + c.h - hh} q${c.w / 8} -4 ${c.w / 4} 0 t${c.w / 4} 0 t${c.w / 4} 0 t${c.w / 4} 0" stroke="#fff" stroke-width="2" fill="none"/>`; }
+    if (k === 'stone') o += `<path d="M${c.x + c.w / 2 - 22} ${c.y + c.h} l-6 -18 l12 -14 l24 -2 l14 16 l-4 18z" fill="#9ca3af" stroke="#4b5563" stroke-width="2.5"/><path d="M${c.x + c.w / 2 - 8} ${c.y + c.h - 24} l14 4" stroke="#fff" stroke-width="2" opacity=".6"/>`;
+    if (k === 'air') { o += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="#e0f2fe" opacity=".55"/>`; for (let i = 0; i < 26; i++) { const px = c.x + 6 + ((i * 37 + Math.sin(t * 2 + i) * 6 + 500) % (c.w - 12)), py = c.y + 8 + ((i * 53 + Math.cos(t * 2.3 + i * 1.7) * 6 + 500) % (c.h - 16)); o += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="#38bdf8" opacity=".8"/>`; } }
+    o += stCont(c.x, c.y, c.w, c.h, lid);
+  });
+  const lab = { stone: ['돌(고체)', '모양이 그대로예요'], water: ['물(액체)', '그릇 모양이 되고 양(100 mL)은 같아요'], air: ['공기(기체)', '그릇 안을 가득 채워요'] }[k];
+  o += `<text x="180" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="#334155">${lab[0]}</text><text x="180" y="42" text-anchor="middle" font-size="13" fill="#b45309">${lab[1]}</text>`;
+  return o;
+}
+function stateSim() {
+  let k = 'stone'; const seen = new Set(['stone']);
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs"></div><svg class="sk" viewBox="0 0 360 200"></svg><div class="sk-note"></div></div>`);
+  const r = () => { $('.sk-tabs', el).innerHTML = [['stone', '돌'], ['water', '물'], ['air', '공기']].map(([a, n]) => `<button class="sk-tab ${a === k ? 'on' : ''}" data-k="${a}">${n}${seen.has(a) ? ' ✔' : ''}</button>`).join(''); $$('.sk-tab', el).forEach(b => b.onclick = () => { k = b.dataset.k; seen.add(k); r(); }); $('.sk-note', el).innerHTML = { stone: '좁은 그릇에서도 넓은 그릇에서도 돌의 <b>모양과 부피</b>는 그대로예요.', water: '물은 그릇에 따라 <b>모양</b>이 변하지만, 양(<b>부피</b>)은 그대로예요.', air: '공기는 눈에 보이지 않지만 그릇을 <b>가득</b> 채우고, 그릇에 따라 모양이 변해요.' }[k]; };
+  animLoop(el, t => { $('svg', el).innerHTML = stateDraw(k, t); }); r(); el.count = () => seen.size; return el;
+}
+const stSVG = (k, px = 86) => `<svg viewBox="0 0 80 70" width="${px}">${{ stone: '<path d="M18 56 l-8 -20 l14 -16 l28 -3 l16 18 l-6 21z" fill="#9ca3af" stroke="#4b5563" stroke-width="3"/>', water: '<path d="M16 10 v46 h48 v-46" fill="none" stroke="#64748b" stroke-width="3.5"/><rect x="17" y="30" width="46" height="26" fill="#7cc7f0" opacity=".85"/>', air: '<ellipse cx="40" cy="30" rx="22" ry="26" fill="#fca5a5" stroke="#b91c1c" stroke-width="3"/><path d="M40 56 l-4 8 h8z" fill="#b91c1c"/><path d="M40 64 q-6 4 0 6" stroke="#475569" stroke-width="2" fill="none"/><path d="M30 18 q4 -6 10 -6" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>', wood: '<rect x="12" y="20" width="56" height="34" rx="3" fill="#d99a56" stroke="#92400e" stroke-width="3"/><path d="M14 30 H66 M14 40 H66" stroke="#b8742f" stroke-width="1.6"/>', juice: '<path d="M22 6 h36 l-4 54 q0 4 -4 4 h-20 q-4 0 -4 -4z" fill="none" stroke="#64748b" stroke-width="3.5"/><path d="M25 26 h30 l-2 34 h-26z" fill="#fb923c" opacity=".9"/>', ice: '<rect x="14" y="16" width="52" height="40" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/><path d="M22 24 l14 -4" stroke="#fff" stroke-width="4" opacity=".8"/>' }[k]}</svg>`;
+const stCh = k => `<span class="sci-ch">${stSVG(k, 78)}<b>${{ stone: '돌', water: '물', air: '풍선 속 공기', wood: '나무 블록', juice: '주스', ice: '얼음' }[k]}</b></span>`;
+
+function cupDraw(p, tilt, t) {
+  const sw = 96, topY = 18 + p * 74, rot = tilt * 46, cx = 180;
+  let o = `<rect width="360" height="200" fill="#f8fafc"/><rect x="60" y="86" width="240" height="94" fill="#7cc7f0" opacity=".7"/><path d="M60 86 q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M60 40 v140 h240 v-140" fill="none" stroke="#64748b" stroke-width="4"/>`;
+  const rimY = topY + 76, inW = Math.max(0, 86 - (rimY - 86 > 0 ? 0 : 0));
+  o += `<g transform="rotate(${rot} ${cx - 32} ${rimY})">`;
+  const wl = tilt > .15 ? Math.max(topY + 2, rimY - 4 - tilt * 0) : (rimY > 90 ? rimY - 4 : -999);
+  o += `<path d="M${cx - 32} ${topY} h64 v76 h-64z" fill="#f8fbff" opacity=".93" stroke="#475569" stroke-width="3"/>`;
+  if (rimY > 90) o += `<rect x="${cx - 30}" y="${rimY - 4 - Math.max(0, tilt * 70)}" width="60" height="${4 + Math.max(0, tilt * 70)}" fill="#7cc7f0" opacity=".8"/>`;
+  o += `</g>`;
+  if (tilt > .08 && tilt < 1) for (let i = 0; i < 6; i++) { const ph = ((t * 1.6 + i * .31) % 1); o += `<circle cx="${cx - 38 + Math.sin(i * 2 + t * 3) * 8}" cy="${rimY - 6 - ph * 62}" r="${3 + (i % 3)}" fill="#fff" stroke="#38bdf8" stroke-width="1.6" opacity="${(1 - ph).toFixed(2)}"/>`; }
+  o += `<rect x="${cx - 14}" y="${topY - 22}" width="28" height="22" rx="5" fill="#fcd9b6" stroke="#d6a77a" stroke-width="2" transform="rotate(${rot} ${cx - 32} ${rimY})"/>`;
+  return o;
+}
+function airSim() {
+  let mode = 'cup', ph = 0, tilt = 0, act = null, a0 = null, balloon = 0, bAnim = 0; const done = new Set();
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs md"></div><svg class="sk" viewBox="0 0 360 200"></svg><div class="sk-tabs ac"></div><div class="sk-note"></div></div>`);
+  const note = $('.sk-note', el);
+  const r = () => {
+    $('.md', el).innerHTML = [['cup', '컵을 거꾸로 눌러요'], ['bal', '풍선을 불어요']].map(([a, n]) => `<button class="sk-tab ${a === mode ? 'on' : ''}" data-m="${a}">${n}</button>`).join('');
+    $('.ac', el).innerHTML = mode === 'cup' ? `<button class="sk-tab" data-a="push">컵을 눌러 넣어요</button><button class="sk-tab" data-a="tilt">컵을 기울여요</button><button class="sk-tab" data-a="reset">처음으로</button>` : `<button class="sk-tab" data-a="inf">바람을 넣어요</button><button class="sk-tab" data-a="reset">처음으로</button>`;
+    $$('.md .sk-tab', el).forEach(b => b.onclick = () => { mode = b.dataset.m; ph = 0; tilt = 0; balloon = 0; act = null; note.textContent = ''; r(); });
+    $$('.ac .sk-tab', el).forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'reset') { ph = 0; tilt = 0; balloon = 0; act = null; note.textContent = ''; return; } if (act) return; act = a; a0 = null; });
+  };
+  animLoop(el, t => {
+    if (act) { if (a0 == null) a0 = t; const u = Math.min(1, (t - a0) / 1.8);
+      if (act === 'push') { ph = u; if (u >= 1) { act = null; done.add('push'); note.innerHTML = '컵을 눌러도 컵 속에 <b>물이 거의 들어오지 않아요.</b> 컵 속 <b>공기가 자리를 차지</b>하고 있기 때문이에요.'; } }
+      else if (act === 'tilt') { if (ph < .99) { ph = 1; } tilt = u; if (u >= 1) { act = null; done.add('tilt'); note.innerHTML = '컵을 기울이면 공기가 <b>기포</b>가 되어 빠져나오고, 그 자리에 물이 들어가요.'; } }
+      else if (act === 'inf') { bAnim = u; if (u >= 1) { act = null; balloon = Math.min(4, balloon + 1); bAnim = 0; done.add('inf'); note.innerHTML = balloon >= 4 ? '풍선이 빵빵해요. 공기가 풍선 속 <b>공간을 차지</b>해요.' : '공기를 넣을수록 풍선이 <b>커져요</b>. 공기도 공간을 차지해요.'; } } }
+    $('svg', el).innerHTML = mode === 'cup' ? cupDraw(ph, tilt, t) : (() => { const rr = 18 + (balloon + (act === 'inf' ? bAnim : 0)) * 11; return `<rect width="360" height="200" fill="#f8fafc"/><rect y="170" width="360" height="30" fill="#e2e8f0"/><g transform="translate(170 ${108 - rr * .2})"><ellipse rx="${rr}" ry="${rr * 1.1}" fill="#fca5a5" stroke="#b91c1c" stroke-width="3"/><path d="M${-rr * .45} ${-rr * .5} q${rr * .2} ${-rr * .5} ${rr * .6} ${-rr * .5}" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/><path d="M0 ${rr * 1.1} l-6 10 h12z" fill="#b91c1c"/></g><g transform="translate(260 140)"><rect x="-14" y="-40" width="28" height="40" rx="5" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/><rect x="-5" y="${-74 + (act === 'inf' ? Math.abs(Math.sin(bAnim * Math.PI * 4)) * 24 : 0)}" width="10" height="36" rx="3" fill="#64748b"/><rect x="-20" y="${-80 + (act === 'inf' ? Math.abs(Math.sin(bAnim * Math.PI * 4)) * 24 : 0)}" width="40" height="8" rx="4" fill="#475569"/></g>${(act === 'inf') ? Array.from({ length: 4 }, (_, i) => `<circle cx="${250 - ((bAnim * 3 + i * .25) % 1) * 70}" cy="${132 - ((bAnim * 3 + i * .25) % 1) * 4}" r="3" fill="#38bdf8" opacity=".7"/>`).join('') : ''}<path d="M246 136 Q200 150 170 ${108 + rr * 1.0}" stroke="#334155" stroke-width="3" fill="none"/>`; })();
+  });
+  r(); el.count = () => done.size; return el;
+}
+
+const DSC = {
+  umb: { n: '우산', q: '비 오는 날 쓸 우산', need: '비가 새지 않고 가벼워야 해요', mats: { paper: ['종이', '비에 젖어 찢어져요', 0], cloth: ['천', '물이 스며들어요', 0], plastic: ['비닐(플라스틱)', '물이 스며들지 않고 가벼워요', 1] } },
+  bot: { n: '물병', q: '들고 다니는 물병', need: '떨어뜨려도 깨지지 않고, 가벼워야 해요', mats: { glass: ['유리', '떨어뜨리면 깨져요', 0], paper: ['종이', '물에 젖어 약해져요', 0], plastic: ['플라스틱', '깨지지 않고 가벼워요', 1] } },
+  sole: { n: '신발 밑창', q: '미끄럽지 않고 푹신한 신발 밑창', need: '바닥에 잘 붙고 눌리는 재료여야 해요', mats: { wood: ['나무', '딱딱하고 미끄러워요', 0], metal: ['금속', '무겁고 딱딱해요', 0], rubber: ['고무', '푹신하고 잘 미끄러지지 않아요', 1] } },
+};
+function dsItem(sc, m, t, test) {
+  const M = MATS[m], fill = `fill="${M.f}" stroke="${M.s}" stroke-width="3" opacity="${M.op || 1}"`; let o = `<rect width="360" height="200" fill="#f8fafc"/><rect y="168" width="360" height="32" fill="#e2e8f0"/>`;
+  const u = test ? Math.min(1, test) : 0;
+  if (sc === 'umb') { const dr = Array.from({ length: 9 }, (_, i) => { const ph = ((t * 1.3 + i * .113) % 1), x = 80 + i * 25, y = 10 + ph * 150; return (m === 'plastic' && y > 62 && y < 120 && false) ? '' : `<path d="M${x} ${y} l-2 9" stroke="#2563eb" stroke-width="3" stroke-linecap="round" opacity="${(m === 'plastic' && y > 70) ? 0 : 1}"/>`; }).join(''); const leak = test && m !== 'plastic' ? Array.from({ length: 6 }, (_, i) => `<path d="M${130 + i * 20} ${96 + ((t * 1.4 + i * .17) % 1) * 66} l-1 8" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>`).join('') : ''; o += `<path d="M90 90 Q180 -10 270 90 Q250 80 230 92 Q205 78 180 92 Q155 78 130 92 Q110 80 90 90z" ${fill}/><path d="M180 92 V150 q0 12 -12 12 q-10 0 -10 -10" stroke="#475569" stroke-width="5" fill="none"/>${test ? dr + leak : ''}${m === 'paper' && test ? '<path d="M150 62 l8 10 l-6 8 M210 56 l-6 12" stroke="#64748b" stroke-width="2.5" fill="none"/>' : ''}<g transform="translate(180 150)"><circle cx="0" cy="12" r="0" /></g>`; }
+  else if (sc === 'bot') { const fall = test ? Math.min(1, u * 1.4) : 0, y = 10 + fall * 68, brk = test && fall >= 1; const bw = m === 'plastic' ? 1 : 1; if (!brk || m !== 'glass') { const sq = test && fall >= 1 && m === 'plastic' ? Math.sin((u - .7) * 20) * 4 : 0; o += `<g transform="translate(180 ${y + (m === 'plastic' && fall >= 1 ? 0 : 0)})"><path d="M-12 0 h24 v14 q16 8 16 26 v42 q0 8 -8 8 h-40 q-8 0 -8 -8 v-42 q0 -18 16 -26z" ${fill}/><rect x="-14" y="-8" width="28" height="9" rx="2" fill="#f87171" stroke="#b91c1c" stroke-width="2"/></g>`; if (test && fall >= 1 && m === 'paper') o += '<path d="M150 168 q30 10 60 0" stroke="#60a5fa" stroke-width="6" fill="none"/>'; if (test && fall >= 1 && m === 'plastic') o += `<path d="M140 168 l-10 -6 M220 168 l10 -6" stroke="#94a3b8" stroke-width="3"/>`; } else o += `<path d="M146 168 l12 -22 l8 12 l10 -26 l12 22 l10 -10 l12 24z" fill="#cfeefc" stroke="#64748b" stroke-width="2.5"/><path d="M130 150 l-12 -12 M230 150 l14 -14 M180 126 v-18" stroke="#f59e0b" stroke-width="3"/>`; }
+  else { const p = test ? Math.sin(Math.min(1, u * 1.2) * Math.PI) : 0, sq = (m === 'rubber' ? 14 : m === 'wood' ? 2 : 0) * p; o += `<path d="M70 168 H300" stroke="#94a3b8" stroke-width="4"/><g transform="translate(${180 + (test && m !== 'rubber' && u > .5 ? (u - .5) * 90 : 0)} ${60 + 100 * (test ? Math.min(1, u * 2) : 0)})"><path d="M-60 -50 q0 -30 30 -30 h60 q30 0 40 30 q8 20 -10 30 h-120z" fill="#60a5fa" stroke="#1d4ed8" stroke-width="3"/><rect x="-62" y="-20" width="130" height="${28 - sq}" rx="6" ${fill}/></g>`; if (test && m !== 'rubber') o += `<path d="M230 150 l16 12 M246 150 l12 8" stroke="#94a3b8" stroke-width="2.5"/><path d="M${130 + u * 70} 168 l-10 -4" stroke="none"/>`; }
+  return o;
+}
+function designSim() {
+  let sc = 'umb', m = null, test = 0, t0 = null; const tried = new Set(), good = new Set();
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs sc"></div><svg class="sk" viewBox="0 0 360 200"></svg><div class="sk-tabs mt" style="flex-wrap:wrap"></div><div class="sk-note"></div></div>`);
+  const note = $('.sk-note', el);
+  const r = () => {
+    $('.sc', el).innerHTML = Object.keys(DSC).map(k => `<button class="sk-tab ${k === sc ? 'on' : ''}" data-s="${k}">${DSC[k].n}${good.has(k) ? ' ✔' : ''}</button>`).join('');
+    $('.mt', el).innerHTML = Object.keys(DSC[sc].mats).map(k => `<button class="sk-tab ${k === m ? 'on' : ''}" data-m="${k}" style="display:flex;flex-direction:column;align-items:center">${matSwatch(k, 44)}<span style="font-size:12px">${DSC[sc].mats[k][0]}</span></button>`).join('');
+    $$('.sc .sk-tab', el).forEach(b => b.onclick = () => { sc = b.dataset.s; m = null; test = 0; t0 = null; note.innerHTML = `<b>${DSC[sc].q}</b>를 만들 재료를 골라요. (${DSC[sc].need})`; r(); });
+    $$('.mt .sk-tab', el).forEach(b => b.onclick = () => { m = b.dataset.m; test = 1e-6; t0 = null; note.innerHTML = ''; r(); });
+  };
+  animLoop(el, t => {
+    if (test > 0 && test < 1) { if (t0 == null) t0 = t; test = Math.max(1e-6, Math.min(1, (t - t0) / 2.4)); if (test >= 1) { const d = DSC[sc].mats[m]; tried.add(sc + m); if (d[2]) good.add(sc); note.innerHTML = `${d[2] ? '⭕' : '❌'} <b>${d[0]}</b>: ${d[1]}`; r(); } }
+    $('svg', el).innerHTML = m ? dsItem(sc, m, t, test) : `<rect width="360" height="200" fill="#f8fafc"/><text x="180" y="96" text-anchor="middle" font-size="15" fill="#475569" font-weight="700">${DSC[sc].q}</text><text x="180" y="124" text-anchor="middle" font-size="13" fill="#64748b">${DSC[sc].need}</text><text x="180" y="150" text-anchor="middle" font-size="13" fill="#64748b">아래에서 재료를 골라 시험해 봐요</text>`;
+  });
+  note.innerHTML = `<b>${DSC[sc].q}</b>를 만들 재료를 골라요. (${DSC[sc].need})`; r(); el.tried = () => tried.size; el.good = () => good.size; return el;
+}
+
+/* 물체와 물질 첫 화면 모션 */
+function hookMatObj() { const L = ['glass', 'plastic', 'paper', 'metal']; return sceneEl('0 0 360 200', t => { const i = Math.floor(t / 2.2) % 4, m = L[i], f = (t % 2.2) / 2.2, s = 1 + Math.sin(f * Math.PI) * .06; return `<rect width="360" height="200" fill="#e0f2fe"/><rect y="150" width="360" height="50" fill="#e2e8f0"/><g transform="translate(180 ${96}) scale(${s}) translate(-90 -72)">${nest(objArt('cup', m, 180), 0, 0)}</g><rect x="80" y="8" width="200" height="34" rx="17" fill="#fff" opacity=".92"/><text x="180" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">${MATS[m].n} 컵</text><text x="180" y="184" text-anchor="middle" font-size="14" fill="#475569">같은 컵인데 무엇으로 만들었을까?</text>`; }); }
+function hookProp() { return sceneEl('0 0 360 200', t => { const w = Math.floor(t / 3.5) % 2, ph = t % 3.5, bw = Math.min(1, ph / 1.2), M = MATS[w ? 'wood' : 'glass']; return `<rect width="360" height="200" fill="#f8fafc"/><rect x="0" y="30" width="360" height="0" fill="none"/><g transform="translate(18 76)"><rect width="46" height="30" rx="6" fill="#475569"/><path d="M46 4 l16 -8 v42 l-16 -8z" fill="#fde047" stroke="#ca8a04" stroke-width="2"/></g><rect x="296" y="30" width="48" height="130" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M82 91 H${82 + 100 * bw}" stroke="#fde047" stroke-width="8" opacity=".85"/><rect x="180" y="52" width="30" height="78" fill="${M.f}" stroke="${M.s}" stroke-width="3" opacity="${M.op || 1}"/>${!w && bw > .95 ? '<path d="M210 91 H296" stroke="#fde047" stroke-width="8" opacity=".8"/><ellipse cx="320" cy="91" rx="16" ry="30" fill="#fde047" opacity=".75"/>' : ''}${w && bw > .95 ? '<rect x="296" y="30" width="48" height="130" fill="#475569" opacity=".22"/>' : ''}<text x="180" y="22" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">${w ? '나무' : '유리'}에 빛을 비추면?</text>`; }); }
+function hookSort() { const L = [['chair', 'wood'], ['key', 'metal'], ['ruler', 'plastic'], ['cup', 'glass']]; return sceneEl('0 0 360 200', t => { const i = Math.floor(t / 1.8) % 4; return `<rect width="360" height="200" fill="#f1f5f9"/>${L.map(([o, m], k) => `<g opacity="${k === i ? 1 : .5}" transform="translate(${k * 88 + 4} ${k === i ? 40 + Math.sin(t * 6) * 3 : 50})">${nest(objArt(o, m, 80), 0, 0)}</g>`).join('')}<text x="180" y="150" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">${MATS[L[i][1]].n}</text><text x="180" y="180" text-anchor="middle" font-size="13" fill="#475569">모양은 달라도 같은 물질로 묶을 수 있어요</text>`; }); }
+function hookState() { return sceneEl('0 0 360 200', t => { const c = (t % 6) / 6, wide = c > .5, f = c < .5 ? c * 2 : (c - .5) * 2, x = 40, mix = Math.min(1, f * 1.5); const hh = wide ? 4200 / 140 : 4200 / 70; return `<rect width="360" height="200" fill="#f8fafc"/><rect y="170" width="360" height="30" fill="#e2e8f0"/>${stateDraw(wide ? 'water' : 'water', t).replace(/<text[^>]*>[^<]*<\/text>/g, '')}<text x="180" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">물은 그릇 모양이 되어요</text><path d="M126 110 q26 -26 50 0" stroke="#f59e0b" stroke-width="4" fill="none"/>`; }); }
+function hookAir() { return sceneEl('0 0 360 200', t => { const c = (t % 5) / 5, p = Math.min(1, c / .4), tl = c > .6 ? Math.min(1, (c - .6) / .35) : 0; return cupDraw(p, tl, t) + `<text x="180" y="18" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">빈 컵에는 정말 아무것도 없을까?</text>`; }); }
+function hookDesign() { return sceneEl('0 0 360 200', t => { const m = Math.floor(t / 3) % 2 ? 'plastic' : 'cloth'; return dsItem('umb', m, t, 1).replace('<rect width="360" height="200" fill="#f8fafc"/>', '<rect width="360" height="200" fill="#e2e8f0"/>') + `<rect x="70" y="2" width="220" height="26" rx="13" fill="#fff" opacity=".92"/><text x="180" y="21" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">${MATS[m].n} 우산 — 비가 오면?</text>`; }); }
+
+
+/* ---------- 3-2 물체와 물질 (4과05-01~03) ---------- */
+const mq = (txt, svg) => h(`<div class="sci-hookrow">${svg || ''}</div>`);
+const mkMat = (m, o = 'cup', px = 120) => h(`<div class="sci-hookrow">${objArt(o, m, px)}</div>`);
+addSci({
+  id: 's3201', g: 3, s: 2, unit: '물체와 물질', no: 1, name: '물체와 물질', icon: '🥤',
+  mis: ['물체와 물질은 같은 말이다', '모양이 같으면 같은 물질이다', '같은 물질로는 한 가지 물체만 만들 수 있다'],
+  hook: { e: hookMatObj, t: '모양은 같은 컵인데 어떤 컵은 투명하고, 어떤 컵은 종이 같아요. 무엇이 다를까요?', who: '🦉' },
+  predict: { q: '컵, 숟가락, 의자처럼 모양이 있고 쓰임이 있는 것을 무엇이라고 부를까?', c: ['물체', '물질'], ans: '물체' },
+  explore() { const sim = matObjSim(); return { prompt: '같은 물체가 여러 물질로 만들어진 것을 보고, 같은 물질로 만든 여러 물체도 살펴봐요.', visual: sim, kind: 'check', checkLabel: '다 살펴봤어요 ✔', check: () => sim.count() >= 6, hints: ['위 탭으로 [같은 물체, 다른 물질]과 [같은 물질, 다른 물체]를 바꿔요.', '컵·숟가락을 이루는 물질을 바꿔 봐요.', '아래 버튼을 여섯 가지 이상 눌러 봐요.'], wrong: () => '여러 가지를 더 눌러 봐요!' }; },
+  explain: { q: '물체와 물질은 어떻게 다른가요?', c: [{ t: '물체는 모양과 쓰임이 있는 것, 물질은 물체를 이루는 재료예요', ok: true, fb: '맞아요! 컵은 <b>물체</b>이고, 컵을 만든 유리·플라스틱은 <b>물질</b>이에요.' }, { t: '물체와 물질은 똑같은 말이에요', ok: false, fb: '컵(물체)은 유리나 플라스틱(물질)으로 만들어요. 서로 달라요.' }, { t: '모양이 같으면 항상 같은 물질이에요', ok: false, fb: '같은 모양의 컵도 유리·플라스틱·종이로 만들 수 있었어요.' }] },
+  gen(lv, i) {
+    const t = i % 6;
+    if (t === 0) return { prompt: '그림의 컵은 무엇으로 만들었나요?', visual: mkMat('glass', 'cup', 130), kind: 'choice', choices: shuffle(['glass', 'plastic', 'wood']), label: matCh, answer: 'glass', hints: ['투명하고 반짝이는 재료예요.', '속이 비쳐 보여요.'] };
+    if (t === 1) return { prompt: '<b>컵</b>은 물체일까요, 물질일까요?', visual: mkMat('plastic', 'cup', 110), kind: 'choice', choices: ['물체', '물질'], answer: '물체', hints: ['모양이 있고 쓰임이 있어요.', '컵을 이루는 재료는 따로 있어요.'] };
+    if (t === 2) return { prompt: '<b>나무</b>로 만든 물체는 어느 것일까요?', visual: h('<div class="sci-note">재료의 모양과 무늬를 봐요.</div>'), kind: 'choice', choices: shuffle(['chair-wood', 'key-metal', 'cup-glass']), label: objCh2, answer: 'chair-wood', hints: ['나뭇결 무늬가 있어요.', '갈색 물체를 찾아요.'] };
+    if (t === 3) return { prompt: '<b>유리</b>는 물체일까요, 물질일까요?', visual: h(`<div class="sci-hookrow">${matSwatch('glass', 90)}</div>`), kind: 'choice', choices: ['물체', '물질'], answer: '물질', hints: ['유리로 컵, 창문, 병을 만들 수 있어요.', '물체를 이루는 재료를 물질이라고 해요.'] };
+    if (t === 4) return { prompt: '모두 <b>금속</b>으로 만든 물체끼리 짝 지은 것은?', visual: h('<div class="sci-note">반짝이는 은색 재료예요.</div>'), kind: 'choice', choices: shuffle(['A', 'B']), label: o => o === 'A' ? `<span class="sci-ch">${objArt('key', 'metal', 76)}${objArt('spoon', 'metal', 76)}</span>` : `<span class="sci-ch">${objArt('key', 'metal', 76)}${objArt('ruler', 'plastic', 76)}</span>`, answer: 'A', hints: ['두 물체의 재료가 모두 같아야 해요.', '은색으로 반짝이는 것을 찾아요.'] };
+    return { prompt: '<b>숟가락</b>은 여러 물질로 만들 수 있어요. 이 숟가락은?', visual: mkMat('wood', 'spoon', 130), kind: 'choice', choices: shuffle(['wood', 'metal', 'plastic']), label: matCh, answer: 'wood', hints: ['나뭇결이 보여요.', '갈색 재료예요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '다음 중 <b>물질</b>의 이름은?', visual: h('<div class="sci-note">물체를 이루는 재료를 찾아요.</div>'), kind: 'choice', choices: ['플라스틱', '의자', '컵'], answer: '플라스틱', hints: ['의자와 컵은 모양과 쓰임이 있는 물체예요.'] };
+    return { prompt: '<b>같은 물질</b>으로 만든 물체는 어느 쪽일까요?', visual: h('<div class="sci-note">나무로 만든 연필과 같은 물질을 찾아요.</div>'), kind: 'choice', choices: shuffle(['chair-wood', 'key-metal']), label: objCh2, answer: 'chair-wood', hints: ['연필은 나무예요.'] };
+  },
+});
+addSci({
+  id: 's3202', g: 3, s: 2, unit: '물체와 물질', no: 2, name: '물질의 성질 비교하기', icon: '🔍',
+  mis: ['플라스틱은 절대 휘어지지 않는다', '모든 물질은 단단하다', '유리는 구부러진다'],
+  hook: { e: hookProp, t: '같은 빛을 비춰도 유리와 나무는 반응이 달라요. 물질마다 성질이 다를까요?', who: '🦉' },
+  predict: { q: '플라스틱 자를 두 손으로 구부리면 어떻게 될까?', c: ['조금 휘어져요', '전혀 휘어지지 않아요', '바로 부러져요'], ans: '조금 휘어져요' },
+  explore() { const sim = propSim(); return { prompt: '눌러 보기·구부려 보기·빛 비추기·물 붓기를 여러 물질로 해 보고 성질을 비교해 봐요.', visual: sim, kind: 'check', checkLabel: '충분히 비교했어요 ✔', check: () => sim.count() >= 8 && sim.tests() >= 4, hints: ['위 탭으로 실험을 고르고, 아래 재료를 눌러요.', '네 가지 실험을 모두 해 봐요.', '재료를 8번 이상 시험해 봐요.'], wrong: () => '네 가지 실험을 여러 재료로 해 봐요!' }; },
+  explain: { q: '물질의 성질에 대해 알맞은 것은?', c: [{ t: '물질마다 단단한 정도, 휘어짐, 빛 통과, 물 스며듦 같은 성질이 달라요', ok: true, fb: '맞아요! 유리는 <b>빛이 통과</b>하고, 고무는 <b>잘 휘어지고</b>, 천은 <b>물이 스며들어요</b>.' }, { t: '모든 물질의 성질은 똑같아요', ok: false, fb: '실험에서 물질마다 결과가 달랐어요.' }, { t: '모양이 같으면 성질도 같아요', ok: false, fb: '성질은 모양이 아니라 <b>물질</b>에 따라 달라요.' }] },
+  gen(lv, i) {
+    const t = i % 6;
+    if (t === 0) return { prompt: '창문을 만들기에 알맞은 물질은? (빛이 통과해야 해요)', visual: h('<div class="sci-note">빛이 통과하는 물질을 골라요.</div>'), kind: 'choice', choices: shuffle(['glass', 'wood', 'metal']), label: matCh, answer: 'glass', hints: ['실험에서 빛이 그대로 지나간 재료는?'] };
+    if (t === 1) return { prompt: '눌렀을 때 <b>말랑하게 눌리는</b> 물질은?', visual: h('<div class="sci-note">손으로 꾹 눌러 본 결과를 떠올려요.</div>'), kind: 'choice', choices: shuffle(['rubber', 'wood', 'metal']), label: matCh, answer: 'rubber', hints: ['실험에서 눌렀더니 쑥 들어간 재료는?'] };
+    if (t === 2) return { prompt: '물을 부으면 <b>물이 스며드는</b> 물질은?', visual: h('<div class="sci-note">젖어서 색이 변하는 재료예요.</div>'), kind: 'choice', choices: shuffle(['cloth', 'glass', 'plastic']), label: matCh, answer: 'cloth', hints: ['실험에서 물이 번진 재료를 떠올려요.'] };
+    if (t === 3) return { prompt: '나무와 철의 <b>공통된 성질</b>은?', visual: h(`<div class="sci-hookrow">${matSwatch('wood', 80)}${matSwatch('metal', 80)}</div>`), kind: 'choice', choices: ['눌러도 단단해요', '빛이 통과해요', '물이 스며들어요'], answer: '눌러도 단단해요', hints: ['눌러 보기 실험 결과를 떠올려요.', '두 재료 모두 빛은 통과하지 못했어요.'] };
+    if (t === 4) return { prompt: '<b>잘 휘어지는</b> 물질은 어느 것일까요?', visual: h('<div class="sci-note">구부려 보기 실험을 떠올려요.</div>'), kind: 'choice', choices: shuffle(['rubber', 'glass', 'metal']), label: matCh, answer: 'rubber', hints: ['구부렸더니 크게 휘어진 재료는?'] };
+    return { prompt: '유리는 어떤 성질이 있을까요?', visual: mkMat('glass', 'bottle', 110), kind: 'choice', choices: ['단단하고 빛이 통과해요', '말랑하고 물이 스며들어요', '잘 휘어지고 빛이 통과하지 못해요'], answer: '단단하고 빛이 통과해요', hints: ['투명해서 속이 비쳐 보여요.', '눌러도 말랑하지 않아요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '다음 중 <b>빛이 통과하는</b> 물질을 모두 포함한 것은?', visual: h('<div class="sci-note">나무·철은 빛을 통과시키지 못했어요.</div>'), kind: 'choice', choices: ['유리, 플라스틱', '나무, 철', '고무, 천'], answer: '유리, 플라스틱', hints: ['빛 비추기 실험 결과를 떠올려요.'] };
+    return { prompt: '물질의 성질을 알아보는 방법으로 알맞은 것은?', visual: h('<div class="sci-note">눈으로 보고 손으로 해 봐요.</div>'), kind: 'choice', choices: ['눌러 보고 구부려 보고 물을 부어 봐요', '이름만 외워요'], answer: '눌러 보고 구부려 보고 물을 부어 봐요', hints: ['직접 실험하면 성질을 알 수 있어요.'] };
+  },
+});
+(() => {
+  const SI = [['chair', 'wood', '의자'], ['pencil', 'wood', '연필'], ['key', 'metal', '열쇠'], ['spoon', 'metal', '숟가락'], ['ruler', 'plastic', '자'], ['bottle', 'plastic', '물병'], ['cup', 'glass', '유리컵'], ['block', 'glass', '유리 블록']];
+  addSci({
+    id: 's3203', g: 3, s: 2, unit: '물체와 물질', no: 3, name: '물질의 종류로 물체 분류하기', icon: '🗂️',
+    mis: ['모양이 같은 것끼리 묶는 것이 물질에 따른 분류다', '분류 기준이 달라도 결과는 항상 같다', '같은 물질이면 색깔도 모두 같다'],
+    hook: { e: hookSort, t: '모양은 달라도 재료가 같은 물체들이 있어요. 같은 물질끼리 묶어 볼까요?', who: '🦉' },
+    predict: { q: '나무 의자와 나무 연필은 같은 물질로 만들었어요. 같은 무리로 묶을 수 있을까?', c: ['묶을 수 있어요', '모양이 달라서 묶을 수 없어요'], ans: '묶을 수 있어요' },
+    explore() { const sim = sortSim(SI.map(([o, m, n]) => ({ k: o + m, n, z: m, svg: objArt(o, m, 70), mini: objArt(o, m, 38), why: `${n}은(는) <b>${MATS[m].n}</b>으로 만들었어요.`, hint: `${n}을(를) 만든 물질을 다시 생각해 봐요. 색과 무늬를 봐요.` })), [{ z: 'wood', n: '나무' }, { z: 'metal', n: '금속' }, { z: 'plastic', n: '플라스틱' }, { z: 'glass', n: '유리' }], '물체를 누르고, 만든 물질 칸을 눌러요.'); return { prompt: '물체를 이루는 물질에 따라 분류해 봐요.', visual: sim, kind: 'check', checkLabel: '다 분류했어요 ✔', check: () => sim.placed() >= 8, hints: ['물체를 먼저 누르고 칸을 눌러요.', '나뭇결·반짝이는 은색·투명함을 봐요.', '틀리면 힌트를 읽고 다시 해 봐요.'], wrong: () => '8개를 모두 분류해 봐요!' }; },
+    explain: { q: '물체를 물질에 따라 분류하면 어떻게 되나요?', c: [{ t: '모양이 달라도 같은 물질로 만든 물체끼리 묶여요', ok: true, fb: '맞아요! 의자와 연필은 모양이 달라도 <b>나무</b>로 만들어 같은 무리예요.' }, { t: '모양이 같은 것끼리만 묶여요', ok: false, fb: '물질로 분류하는 것은 <b>재료</b>를 기준으로 해요.' }, { t: '분류할 수 없어요', ok: false, fb: '재료라는 기준으로 분류할 수 있었어요.' }] },
+    gen(lv, i) {
+      const t = i % 6;
+      if (t === 0) return { prompt: '<b>금속</b>으로 만든 물체를 골라요.', visual: h('<div class="sci-note">반짝이는 은색 물체예요.</div>'), kind: 'choice', choices: shuffle(['key-metal', 'chair-wood', 'ruler-plastic']), label: objCh2, answer: 'key-metal', hints: ['단단하고 반짝여요.'] };
+      if (t === 1) return { prompt: '<b>플라스틱</b>으로 만든 물체를 골라요.', visual: h('<div class="sci-note">가볍고 색이 있어요.</div>'), kind: 'choice', choices: shuffle(['ruler-plastic', 'spoon-metal', 'pencil-wood']), label: objCh2, answer: 'ruler-plastic', hints: ['파란색 가벼운 재료예요.'] };
+      if (t === 2) return { prompt: '같은 <b>유리</b>로 만든 것끼리 짝 지은 것은?', visual: h('<div class="sci-note">투명하게 비쳐 보이는 재료예요.</div>'), kind: 'choice', choices: shuffle(['A', 'B']), label: o => o === 'A' ? `<span class="sci-ch">${objArt('cup', 'glass', 76)}${objArt('bottle', 'glass', 76)}</span>` : `<span class="sci-ch">${objArt('cup', 'glass', 76)}${objArt('key', 'metal', 76)}</span>`, answer: 'A', hints: ['두 물체 모두 유리여야 해요.'] };
+      if (t === 3) return { prompt: '다음 물체를 <b>물질</b>에 따라 분류하면 어느 무리일까요?', visual: mkMat('wood', 'pencil', 130), kind: 'choice', choices: shuffle(['wood', 'metal', 'glass']), label: matCh, answer: 'wood', hints: ['나뭇결이 보여요.'] };
+      if (t === 4) return { prompt: '<b>나무</b> 무리에 넣을 수 없는 것은?', visual: h('<div class="sci-note">나무가 아닌 물체를 찾아요.</div>'), kind: 'choice', choices: shuffle(['chair-wood', 'pencil-wood', 'key-metal']), label: objCh2, answer: 'key-metal', hints: ['나뭇결이 없는 물체를 찾아요.'] };
+      return { prompt: '물체를 물질에 따라 분류할 때 기준은 무엇인가요?', visual: h('<div class="sci-note">무엇으로 만들었는지 봐요.</div>'), kind: 'choice', choices: ['물체를 이루는 물질', '물체의 이름 글자 수'], answer: '물체를 이루는 물질', hints: ['나무·금속·플라스틱·유리로 나눴어요.'] };
+    },
+    boss(k) {
+      if (k === 0) return { prompt: '<b>금속</b> 무리로 알맞게 묶은 것은?', visual: h('<div class="sci-note">두 물체 모두 금속이어야 해요.</div>'), kind: 'choice', choices: shuffle(['A', 'B']), label: o => o === 'A' ? `<span class="sci-ch">${objArt('key', 'metal', 76)}${objArt('spoon', 'metal', 76)}</span>` : `<span class="sci-ch">${objArt('key', 'metal', 76)}${objArt('cup', 'glass', 76)}</span>`, answer: 'A', hints: ['은색 물체 둘을 찾아요.'] };
+      return { prompt: '의자(나무)와 숟가락(나무)은 같은 무리일까요?', visual: h(`<div class="sci-hookrow">${objArt('chair', 'wood', 80)}${objArt('spoon', 'wood', 80)}</div>`), kind: 'choice', choices: ['같은 무리예요(둘 다 나무)', '다른 무리예요'], answer: '같은 무리예요(둘 다 나무)', hints: ['재료가 같으면 같은 물질로 묶어요.'] };
+    },
+  });
+})();
+addSci({
+  id: 's3204', g: 3, s: 2, unit: '물체와 물질', no: 4, name: '고체·액체·기체', icon: '🧊',
+  mis: ['공기는 아무것도 없는 빈 것이다', '액체는 부피도 그릇에 따라 변한다', '고체는 그릇에 따라 모양이 변한다'],
+  hook: { e: hookState, t: '돌은 모양이 그대로인데, 물은 담은 그릇 모양이 돼요. 공기는 어떨까요?', who: '🦉' },
+  predict: { q: '물을 좁은 그릇에서 넓은 그릇으로 옮기면 물의 모양은?', c: ['그릇 모양을 따라 변해요', '그대로예요'], ans: '그릇 모양을 따라 변해요' },
+  explore() { const sim = stateSim(); return { prompt: '돌·물·공기를 좁은 그릇과 넓은 그릇에 담아 모양과 부피를 비교해 봐요.', visual: sim, kind: 'check', checkLabel: '세 가지를 다 봤어요 ✔', check: () => sim.count() >= 3, hints: ['돌, 물, 공기를 차례로 눌러 봐요.', '그릇이 달라지면 모양이 변하나요?', '물은 높이가 변해도 100 mL로 같아요.'], wrong: () => '돌·물·공기를 모두 눌러 봐요!' }; },
+  explain: { q: '고체·액체·기체의 성질로 알맞은 것은?', c: [{ t: '고체는 모양이 일정하고, 액체는 그릇 모양이 되며 부피는 일정하고, 기체는 그릇을 가득 채워요', ok: true, fb: '맞아요! 돌(고체)은 모양이 그대로, 물(액체)은 그릇 모양이 되고, 공기(기체)는 그릇을 <b>가득</b> 채워요.' }, { t: '물질은 모두 그릇에 따라 모양이 변해요', ok: false, fb: '고체인 돌은 그릇이 달라도 모양이 그대로였어요.' }, { t: '공기는 아무것도 없어서 그릇을 채우지 않아요', ok: false, fb: '공기는 눈에 안 보여도 그릇 안을 가득 채워요.' }] },
+  gen(lv, i) {
+    const t = i % 6;
+    if (t === 0) return { prompt: '<b>고체</b>는 어느 것일까요?', visual: h('<div class="sci-note">모양이 그릇에 따라 변하지 않아요.</div>'), kind: 'choice', choices: shuffle(['stone', 'juice', 'air']), label: stCh, answer: 'stone', hints: ['손으로 잡아도 모양이 그대로인 것은?'] };
+    if (t === 1) return { prompt: '<b>액체</b>는 어느 것일까요?', visual: h('<div class="sci-note">그릇에 따라 모양이 변해요.</div>'), kind: 'choice', choices: shuffle(['juice', 'wood', 'air']), label: stCh, answer: 'juice', hints: ['컵에 따르면 컵 모양이 되는 것은?'] };
+    if (t === 2) return { prompt: '<b>기체</b>는 어느 것일까요?', visual: h('<div class="sci-note">눈에 보이지 않지만 공간을 채워요.</div>'), kind: 'choice', choices: shuffle(['air', 'stone', 'water']), label: stCh, answer: 'air', hints: ['풍선을 부풀리는 것은?'] };
+    if (t === 3) return { prompt: '물 100 mL를 넓은 접시에 옮겨 담으면 양(부피)은?', visual: h(`<div class="sci-hookrow">${stSVG('water', 90)}</div>`), kind: 'choice', choices: ['그대로 100 mL예요', '늘어나요', '줄어들어요'], answer: '그대로 100 mL예요', hints: ['모양은 변하지만 물의 양은 같아요.'] };
+    if (t === 4) return { prompt: '돌을 좁은 그릇에서 넓은 그릇에 옮기면 돌의 모양은?', visual: h(`<div class="sci-hookrow">${stSVG('stone', 90)}</div>`), kind: 'choice', choices: ['그대로예요', '그릇 모양이 돼요'], answer: '그대로예요', hints: ['고체는 모양이 일정해요.'] };
+    return { prompt: '뚜껑을 닫은 그릇 안의 공기는 어떻게 있을까요?', visual: h(`<div class="sci-hookrow">${stSVG('air', 90)}</div>`), kind: 'choice', choices: ['그릇 안을 가득 채워요', '아래쪽에만 가라앉아 있어요'], answer: '그릇 안을 가득 채워요', hints: ['기체는 퍼져서 그릇 전체를 채워요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '그릇에 따라 모양이 변하지만 부피는 일정한 것은?', visual: h('<div class="sci-note">물을 떠올려 봐요.</div>'), kind: 'choice', choices: ['액체', '고체', '기체'], answer: '액체', hints: ['물은 그릇 모양이 되지만 양은 같아요.'] };
+    return { prompt: '눈에 보이지 않지만 그릇을 가득 채우는 것은?', visual: h('<div class="sci-note">풍선 속에 들어 있어요.</div>'), kind: 'choice', choices: ['공기(기체)', '돌(고체)', '물(액체)'], answer: '공기(기체)', hints: ['풍선을 부풀리는 것이에요.'] };
+  },
+});
+addSci({
+  id: 's3205', g: 3, s: 2, unit: '물체와 물질', no: 5, name: '공기는 공간을 차지해요', icon: '🎈',
+  mis: ['빈 컵 속에는 아무것도 없다', '공기는 무게도 공간도 없다', '컵을 거꾸로 눌러도 물이 가득 들어온다'],
+  hook: { e: hookAir, t: '빈 컵을 거꾸로 물에 눌러 넣었어요. 컵 속에는 물이 가득 찰까요?', who: '🦉' },
+  predict: { q: '빈 컵을 거꾸로 물에 눌러 넣으면 컵 속은 어떻게 될까?', c: ['물이 가득 들어와요', '공기가 자리를 차지해 물이 거의 못 들어와요'], ans: '공기가 자리를 차지해 물이 거의 못 들어와요' },
+  explore() { const sim = airSim(); return { prompt: '컵을 눌러 넣고 기울여 보고, 풍선에 공기를 넣어 보며 공기가 공간을 차지하는지 확인해 봐요.', visual: sim, kind: 'check', checkLabel: '다 해 봤어요 ✔', check: () => sim.count() >= 3, hints: ['[컵을 눌러 넣어요] 다음 [컵을 기울여요]를 눌러요.', '풍선 탭에서 [바람을 넣어요]를 눌러요.', '세 가지 모두 해 봐요.'], wrong: () => '컵 누르기, 기울이기, 풍선 불기를 모두 해 봐요!' }; },
+  explain: { q: '실험 결과로 알 수 있는 것은?', c: [{ t: '공기는 눈에 안 보여도 공간을 차지해요', ok: true, fb: '맞아요! 컵 속 공기가 <b>자리를 차지</b>해서 물이 못 들어왔고, 풍선은 공기가 들어가 <b>커졌어요</b>.' }, { t: '빈 컵에는 아무것도 없어요', ok: false, fb: '빈 컵 속에는 공기가 가득 들어 있어요.' }, { t: '공기는 공간을 차지하지 않아요', ok: false, fb: '풍선이 커진 것은 공기가 공간을 차지하기 때문이에요.' }] },
+  gen(lv, i) {
+    const t = i % 6, cup = (p, tl) => h(`<div class="sci-hookrow"><svg viewBox="0 0 360 200" width="260">${cupDraw(p, tl, 0)}</svg></div>`);
+    if (t === 0) return { prompt: '컵을 거꾸로 눌렀을 때 컵 속에 물이 거의 못 들어오는 까닭은?', visual: cup(1, 0), kind: 'choice', choices: ['컵 속 공기가 공간을 차지하고 있어서', '컵이 무거워서', '물이 차가워서'], answer: '컵 속 공기가 공간을 차지하고 있어서', hints: ['빈 컵 안에는 공기가 있어요.'] };
+    if (t === 1) return { prompt: '컵을 기울이면 기포가 올라와요. 이 기포는 무엇일까요?', visual: cup(1, .5), kind: 'choice', choices: ['컵 속에 있던 공기', '물이 변한 것', '컵에서 나온 먼지'], answer: '컵 속에 있던 공기', hints: ['컵 속 공기가 빠져나오는 모습이에요.'] };
+    if (t === 2) return { prompt: '풍선에 공기를 넣으면 풍선이 커져요. 까닭은?', visual: h(`<div class="sci-hookrow">${stSVG('air', 100)}</div>`), kind: 'choice', choices: ['공기가 공간을 차지해서', '풍선이 저절로 늘어나서', '물이 들어가서'], answer: '공기가 공간을 차지해서', hints: ['풍선 속에 공기가 가득 들어가요.'] };
+    if (t === 3) return { prompt: '빈 병 속에는 무엇이 들어 있을까요?', visual: mkMat('glass', 'bottle', 120), kind: 'choice', choices: ['공기', '아무것도 없어요', '물'], answer: '공기', hints: ['눈에 보이지 않아도 있어요.'] };
+    if (t === 4) return { prompt: '물에 거꾸로 넣은 컵을 기울였더니 그 자리에 무엇이 들어갈까요?', visual: cup(1, .6), kind: 'choice', choices: ['물', '돌', '아무것도 안 들어가요'], answer: '물', hints: ['공기가 나온 자리를 채워요.'] };
+    return { prompt: '공기에 대해 알맞은 것은?', visual: h(`<div class="sci-hookrow">${stSVG('air', 100)}</div>`), kind: 'choice', choices: ['눈에 보이지 않아도 공간을 차지해요', '공간을 차지하지 않아요'], answer: '눈에 보이지 않아도 공간을 차지해요', hints: ['컵과 풍선 실험을 떠올려요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '풍선에 공기를 더 넣으면?', visual: h(`<div class="sci-hookrow">${stSVG('air', 100)}</div>`), kind: 'choice', choices: ['더 커져요', '작아져요'], answer: '더 커져요', hints: ['공기가 차지하는 공간이 늘어요.'] };
+    return { prompt: '거꾸로 눌러 넣은 컵 속에 물이 거의 못 들어오는 까닭은?', visual: h('<div class="sci-note">컵 속에는 무엇이 있었나요?</div>'), kind: 'choice', choices: ['공기가 자리를 차지해서', '물이 무거워서'], answer: '공기가 자리를 차지해서', hints: ['빈 컵 속 공기가 자리를 차지해요.'] };
+  },
+});
+addSci({
+  id: 's3206', g: 3, s: 2, unit: '물체와 물질', no: 6, name: '쓰임에 알맞은 물체 설계하기', icon: '☂️',
+  mis: ['어떤 물질로 만들어도 쓰임은 같다', '가장 단단한 물질이 항상 가장 좋다', '쓰임과 물질의 성질은 관계없다'],
+  hook: { e: hookDesign, t: '비 오는 날 천 우산과 비닐 우산 중 어느 것이 좋을까요? 쓰임에 맞는 재료가 있을까요?', who: '🦉' },
+  predict: { q: '우산을 만들 때 물이 스며드는 물질을 쓰면?', c: ['비가 새서 젖어요', '비를 잘 막아요'], ans: '비가 새서 젖어요' },
+  explore() { const sim = designSim(); return { prompt: '우산·물병·신발 밑창에 알맞은 재료를 골라 시험해 봐요.', visual: sim, kind: 'check', checkLabel: '모두 설계했어요 ✔', check: () => sim.good() >= 3, hints: ['위 탭으로 물체를 고르고 재료를 눌러요.', '시험 결과 ⭕가 나오는 재료를 찾아요.', '우산·물병·신발 밑창 모두 ⭕를 찾아야 해요.'], wrong: () => '세 가지 물체 모두 알맞은 재료를 찾아요!' }; },
+  explain: { q: '쓰임이 있는 물체를 만들 때는 어떻게 하나요?', c: [{ t: '쓰임에 필요한 성질을 가진 물질을 골라요', ok: true, fb: '맞아요! 우산은 <b>물이 스며들지 않는</b> 비닐, 신발 밑창은 <b>푹신한</b> 고무가 알맞아요.' }, { t: '아무 물질이나 골라도 돼요', ok: false, fb: '시험에서 재료마다 결과가 달랐어요.' }, { t: '가장 무거운 물질을 골라요', ok: false, fb: '쓰임에 맞는 성질이 중요해요.' }] },
+  gen(lv, i) {
+    const t = i % 6;
+    if (t === 0) return { prompt: '비 오는 날 쓸 우산에 알맞은 재료는?', visual: h(`<div class="sci-hookrow">${stSVG('water', 70)}</div>`), kind: 'choice', choices: shuffle(['plastic', 'cloth', 'paper']), label: m => `<span class="sci-ch">${matSwatch(m)}<b>${m === 'plastic' ? '비닐(물이 안 스며듦)' : MATS[m].n}</b></span>`, answer: 'plastic', hints: ['물이 스며들지 않는 재료예요.'] };
+    if (t === 1) return { prompt: '떨어뜨려도 깨지지 않는 물병의 재료는?', visual: h('<div class="sci-note">가볍고 깨지지 않아야 해요.</div>'), kind: 'choice', choices: shuffle(['plastic', 'glass', 'paper']), label: matCh, answer: 'plastic', hints: ['유리는 떨어지면 깨져요.'] };
+    if (t === 2) return { prompt: '미끄럽지 않고 푹신한 신발 밑창의 재료는?', visual: h('<div class="sci-note">바닥에 잘 붙고 눌려야 해요.</div>'), kind: 'choice', choices: shuffle(['rubber', 'wood', 'metal']), label: matCh, answer: 'rubber', hints: ['말랑하게 눌리는 재료예요.'] };
+    if (t === 3) return { prompt: '창문 유리를 쓰는 까닭은?', visual: mkMat('glass', 'block', 110), kind: 'choice', choices: ['빛이 통과해서 밖이 보여요', '물이 스며들어서', '말랑해서'], answer: '빛이 통과해서 밖이 보여요', hints: ['유리는 투명해요.'] };
+    if (t === 4) return { prompt: '냄비 손잡이에 쓰면 좋은 재료는? (열이 잘 전해지지 않아야 해요)', visual: h('<div class="sci-note">손이 뜨겁지 않아야 해요.</div>'), kind: 'choice', choices: shuffle(['wood', 'metal']), label: matCh, answer: 'wood', hints: ['금속은 열이 잘 전해져 뜨거워져요.'] };
+    return { prompt: '물체를 설계할 때 재료는 어떻게 고를까요?', visual: h('<div class="sci-note">쓰임을 먼저 생각해요.</div>'), kind: 'choice', choices: ['쓰임에 필요한 성질을 가진 재료를 골라요', '색이 예쁜 재료만 골라요'], answer: '쓰임에 필요한 성질을 가진 재료를 골라요', hints: ['우산은 물이 새지 않아야 해요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '비를 막는 우산에 가장 알맞은 성질은?', visual: h('<div class="sci-note">물과 관련된 성질이에요.</div>'), kind: 'choice', choices: ['물이 스며들지 않아요', '물이 잘 스며들어요'], answer: '물이 스며들지 않아요', hints: ['비가 새면 안 돼요.'] };
+    return { prompt: '깨지지 않는 물병을 만들 재료는?', visual: h('<div class="sci-note">유리는 깨질 수 있어요.</div>'), kind: 'choice', choices: ['플라스틱', '유리'], answer: '플라스틱', hints: ['떨어뜨려도 깨지지 않는 재료예요.'] };
+  },
+});
+
+
 /* ---------- 3-1 식물의 생활 · 생물의 한살이: 첫 화면 모션 ---------- */
 function hookLeaves() {
   const K = ['maple', 'heart', 'round', 'oval', 'grass', 'needle'];
