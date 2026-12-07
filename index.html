@@ -505,6 +505,22 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
   #game.sci .mvis .bigbtn,#game.sci #gbody .mans .bigbtn{padding:8px 18px;font-size:clamp(16px,2vw,22px)}
   #game.sci .mhint-row{margin:0}
   #game.sci .mscene{margin:4px auto;gap:6px}
+  #game.sci .mvis .ss-pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));min-height:0;gap:5px;width:100%}
+  #game.sci .mvis .ss-a{padding:2px 4px;font-size:13px}
+  #game.sci .mvis .ss-a svg{height:clamp(40px,9vh,62px);width:auto;max-width:100%}
+  #game.sci .mvis .ss-b{min-height:0}
+  #game.sci .mvis .sk-wrap>.ss-pool+svg.sk{max-height:max(130px,calc(100vh - 610px))!important}
+  #game.sci .mvis .sk-wrap:has(.sk-go) svg.sk{max-height:calc(100vh - 640px)!important}
+  #game.sci #gbody:has(>.mscene){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:18px;row-gap:10px;align-content:center;align-items:center;justify-items:stretch;padding:4px 16px 8px 72px}
+  #game.sci #gbody:has(>.mscene)>.mstep{grid-column:1/-1}
+  #game.sci #gbody:has(>.mscene)>.mscene{display:contents}
+  #game.sci #gbody:has(>.mscene) .mscene-e{grid-column:1;grid-row:2 / span 2;align-self:center}
+  #game.sci #gbody:has(>.mscene) .mscene-e{min-width:0}
+  #game.sci #gbody:has(>.mscene) .mscene-e .sk-wrap{min-width:0;width:100%}
+  #game.sci #gbody:has(>.mscene) .mscene-e .sk-wrap>svg{width:100%!important;max-width:100%;height:auto;max-height:calc(100vh - 220px)}
+  #game.sci #gbody:has(>.mscene) .mscene-e>svg,#game.sci #gbody:has(>.mscene) .mscene-e svg.sk-hook{width:100%!important;max-width:100%;min-width:0;height:auto;max-height:calc(100vh - 220px)}
+  #game.sci #gbody:has(>.mscene) .mbub{grid-column:2;grid-row:2;font-size:clamp(18px,2.4vw,26px);align-self:end}
+  #game.sci #gbody:has(>.mscene)>.row{grid-column:2;grid-row:3;align-self:start;margin:0}
   #game.sci .mvis .sk-svg{width:100%}
 }
 .choice.sel{background:#ede9fe;border-color:#a78bfa}
