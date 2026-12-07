@@ -5098,7 +5098,7 @@ addSci({
 
 
 /* ---------- 3-2 소리의 성질 키트 ---------- */
-const wavePath = (A, f, w = 120, h = 40, ph = 0) => { let d = ''; for (let x = 0; x <= w; x += 2) d += `${x ? 'L' : 'M'}${x} ${(h / 2 - A * Math.sin(x / w * f * 2 * Math.PI + ph)).toFixed(1)} `; return d; };
+const wavePath = (A, f, w = 120, h = 40, ph = 0) => { let d = ''; for (let x = 0; x <= w; x += 1) d += `${x ? 'L' : 'M'}${x} ${(h / 2 - A * Math.sin(x / w * f * 2 * Math.PI + ph)).toFixed(1)} `; return d; };
 const waveThumb = (A, f, w = 130, h = 56, col = '#2563eb') => `<svg viewBox="0 0 ${w} ${h}" width="${w}" style="background:#f8fafc;border-radius:8px"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#cbd5e1"/><path d="${wavePath(A, f, w, h)}" stroke="${col}" stroke-width="3" fill="none"/></svg>`;
 const scopeG = (x, y, w, h, A, f, t, lab = '소리 파형') => `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="8" fill="#0f172a"/><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#334155"/><path d="${wavePath(A, f, w, h, -t * 6)}" stroke="#4ade80" stroke-width="2.4" fill="none"/><text x="${w - 6}" y="${h - 5}" text-anchor="end" font-size="9" fill="#94a3b8">${lab}</text></g>`;
 const arcsG = (x, y, n, col = '#f59e0b', t = 0, dir = 1) => Array.from({ length: n }, (_, i) => { const ph = ((t * 1.4 + i * .33) % 1), r = 8 + ph * 26 + i * 6; return `<path d="M${x + dir * r * .5} ${y - r * .85} A${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${x + dir * r * .5} ${y + r * .85}" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round" opacity="${(1 - ph).toFixed(2)}"/>`; }).join('');
@@ -5176,17 +5176,46 @@ function loudSim() {
 }
 
 function pitchSim() {
-  const Ls = { long: { n: '길게', L: 20, f: 2.0, tone: 180 }, mid: { n: '보통', L: 15, f: 3.6, tone: 320 }, short: { n: '짧게', L: 11, f: 6.6, tone: 590 } };
-  let cur = 'long', A = 0, held = false; const tried = new Set();
-  const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 210"></svg><div class="sk-tabs"></div><div class="sk-btns"><button class="bigbtn sk-go">🪄 자를 튕겨요</button></div><div class="sk-note"></div></div>`);
+  // 책상(고정) 위에 자(전체 24 cm)를 올리고, 책상 밖으로 나온 길이만 바꿔요. 바뀌는 건 자의 위치뿐!
+  const Ls = { long: { n: '길게', L: 16, f: 2.0, tone: 180 }, mid: { n: '보통', L: 12, f: 3.6, tone: 320 }, short: { n: '짧게', L: 8, f: 6.6, tone: 590 } };
+  const TOT = 24, PX = 7, EX = 150, Y0 = 70, D = 14;
+  let cur = 'long', fl = null, shown = false; const tried = new Set();
+  const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 216"></svg><div class="sk-tabs"></div><div class="sk-btns"><button class="bigbtn sk-go">🪄 자를 튕겨요</button></div><div class="sk-note"></div></div>`);
   const svg = $('svg', el), tabs = $('.sk-tabs', el), note = $('.sk-note', el), log = trialLog(el);
-  const rt = () => { tabs.innerHTML = Object.keys(Ls).map(k => `<button class="sk-tab ${k === cur ? 'on' : ''}" data-k="${k}">책상 밖으로 ${Ls[k].n} (${Ls[k].L} cm)${tried.has(k) ? ' ✔' : ''}</button>`).join(''); $$('.sk-tab', tabs).forEach(b => b.onclick = () => { cur = b.dataset.k; A = 0; note.textContent = ''; rt(); }); };
-  $('.sk-go', el).onclick = () => { A = 14; tried.add(cur); rt(); const c = Ls[cur]; log(cur, `${c.n} (${c.L} cm)`, c.f < 3 ? '느리게 떨려요 → 낮은 소리' : c.f < 5 ? '보통 빠르기 → 중간 소리' : '빠르게 떨려요 → 높은 소리', c.f / 6.6 * 100, '#2563eb'); tone(c.tone, 1.1, 'triangle', .2); note.innerHTML = c.f < 3 ? '<b>느리게 떨리니</b> <b>낮은 소리</b>가 나요.' : c.f < 5 ? '<b>보통 빠르기로 떨려요.</b> 중간 높이의 소리가 나요.' : '<b>빠르게 떨리니</b> <b>높은 소리</b>가 나요.'; };
+  const rt = () => { tabs.innerHTML = Object.keys(Ls).map(k => `<button class="sk-tab ${k === cur ? 'on' : ''}" data-k="${k}">책상 밖으로 ${Ls[k].n} (${Ls[k].L} cm)${tried.has(k) ? ' ✔' : ''}</button>`).join(''); $$('.sk-tab', tabs).forEach(b => b.onclick = () => { cur = b.dataset.k; fl = null; shown = false; note.textContent = ''; rt(); }); };
+  $('.sk-go', el).onclick = () => { if (fl) return; fl = { t0: null, k: cur, done: 0 }; note.textContent = ''; };
+  const ease = x => x * x * (3 - 2 * x), lerp = (a, b, x) => a + (b - a) * x, cl = x => Math.max(0, Math.min(1, x));
   animLoop(el, t => {
-    const dt = Math.min(.033, t - (el._lt || t)); el._lt = t; A *= Math.exp(-dt / 1.8); if (A < .1) A = 0; const c = Ls[cur], PX = 8, ex = 40 + (30 - c.L) * PX;  // 자 전체 길이(30 cm)와 끝 위치는 그대로, 책상 모서리가 움직여요
-    let pts = '', n = 24; for (let i = 0; i <= n; i++) { const u = i / n, y = A * Math.sin(2 * Math.PI * c.f * t) * (u * u * (3 - u) / 2); pts += `${i ? 'L' : 'M'}${(ex + u * c.L * PX).toFixed(1)} ${(96 - y).toFixed(1)} `; }
-    const pitchPos = 20 + (c.f - 2) / 4.6 * 110;
-    svg.innerHTML = `<rect width="360" height="210" fill="#f8fafc"/><rect x="20" y="104" width="${ex - 20}" height="70" fill="#d6b88a" stroke="#92400e" stroke-width="2"/><rect x="14" y="174" width="8" height="30" fill="#92400e"/><rect x="40" y="92" width="${ex - 40}" height="8" rx="3" fill="#2563eb"/><text x="${(20 + ex) / 2}" y="138" text-anchor="middle" font-size="11.5" fill="#78350f" font-weight="700">자 전체 길이</text><text x="${(20 + ex) / 2}" y="154" text-anchor="middle" font-size="11.5" fill="#78350f" font-weight="700">30 cm (그대로)</text><path d="${pts}" stroke="#2563eb" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${ex - 60} 92 h76" stroke="none"/>${handG(ex - 36, 82, 0)}<line x1="${ex}" y1="190" x2="${ex + c.L * PX}" y2="190" stroke="#dc2626" stroke-width="3"/><path d="M${ex} 184 v12 M${ex + c.L * PX} 184 v12" stroke="#dc2626" stroke-width="3"/><text x="${ex + c.L * PX / 2}" y="206" text-anchor="middle" font-size="12" fill="#b91c1c" font-weight="700">${c.L} cm</text>${A > .5 ? arcsG(ex + c.L * PX + 14, 96, 2, '#f59e0b', t) : ''}<text x="210" y="30" font-size="11" fill="#64748b">※ 느린 화면으로 보여 줘요</text>${scopeG(210, 40, 140, 44, 14, c.f * 1.4, t, '떨림')}<g transform="translate(200 104)"><rect width="150" height="56" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="10" y="17" font-size="11" fill="#475569">소리의 높낮이</text><rect x="10" y="26" width="130" height="10" rx="5" fill="#e2e8f0"/><circle cx="${pitchPos}" cy="31" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="2"/><text x="10" y="52" font-size="10" fill="#64748b">낮음</text><text x="140" y="52" text-anchor="end" font-size="10" fill="#64748b">높음</text></g>`;
+    const c = Ls[cur], tipx = EX + c.L * PX, xl = EX - (TOT - c.L) * PX;
+    let disp = 0, hx = tipx + 20, hy = 24, vt = -1;   // 손가락 위치, 자 끝의 처짐(아래가 +)
+    if (fl) {
+      if (fl.t0 == null) fl.t0 = t; const u = t - fl.t0;
+      if (u < .3) { const e = ease(u / .3); hx = lerp(tipx + 20, tipx - 4, e); hy = lerp(24, Y0 - 5, e); }
+      else if (u < .8) { const e = ease((u - .3) / .5); disp = D * e; hx = tipx - 4; hy = Y0 - 5 + disp; }
+      else {
+        vt = u - .8; disp = D * Math.exp(-vt / 1.8) * Math.cos(2 * Math.PI * c.f * vt);
+        const e = ease(cl(vt / .3)), e2 = ease(cl((vt - .3) / .6)); hx = lerp(tipx - 4, tipx + 34, e); hy = lerp(Y0 - 5 + D, 40, e); if (vt > .3) { hx = lerp(tipx + 34, tipx + 20, e2); hy = lerp(40, 24, e2); }
+        if (!fl.hit) { fl.hit = 1; shown = true; tried.add(fl.k); rt(); log(cur, `${c.n} (${c.L} cm)`, c.f < 3 ? '느리게 떨려요 → 낮은 소리' : c.f < 5 ? '보통 빠르기 → 중간 소리' : '빠르게 떨려요 → 높은 소리', c.f / 6.6 * 100, '#2563eb'); tone(c.tone, 1.4, 'triangle', .2); note.innerHTML = c.f < 3 ? '<b>느리게 떨리니</b> <b>낮은 소리</b>가 나요.' : c.f < 5 ? '<b>보통 빠르기로 떨려요.</b> 중간 높이의 소리가 나요.' : '<b>빠르게 떨리니</b> <b>높은 소리</b>가 나요.'; }
+        if (vt > 6) fl = null;
+      }
+    }
+    let pts = ''; const n = 28;
+    for (let i = 0; i <= n; i++) { const s = i / n, y = disp * (s * s * (3 - s) / 2); pts += `${i ? 'L' : 'M'}${(EX + s * c.L * PX).toFixed(1)} ${(Y0 + y).toFixed(1)} `; }
+    const amp = vt >= 0 ? 14 * Math.exp(-vt / 1.8) : 0, on = vt >= 0 && amp > .6;
+    let o = `<rect width="360" height="216" fill="#f8fafc"/>`;
+    o += `<rect x="8" y="74" width="${EX - 8}" height="66" fill="#d6b88a" stroke="#92400e" stroke-width="2"/><rect x="12" y="140" width="8" height="72" fill="#92400e"/>`;
+    o += `<text x="${(8 + EX) / 2}" y="102" text-anchor="middle" font-size="11" fill="#78350f" font-weight="700">책상 (그대로)</text><text x="${(8 + EX) / 2}" y="120" text-anchor="middle" font-size="11" fill="#78350f" font-weight="700">자 전체 ${TOT} cm (그대로)</text>`;
+    o += `<rect x="${xl}" y="${Y0 - 4}" width="${EX - xl}" height="8" rx="3" fill="#2563eb"/><path d="${pts}" stroke="#2563eb" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += handG(EX - 26, Y0 - 13, 0);
+    o += handG(hx, hy - 9 + 9 - 9, 0);
+    o += `<line x1="${EX}" y1="100" x2="${tipx}" y2="100" stroke="#dc2626" stroke-width="3"/><path d="M${EX} 94 v12 M${tipx} 94 v12" stroke="#dc2626" stroke-width="3"/><text x="${(EX + tipx) / 2}" y="120" text-anchor="middle" font-size="12" fill="#b91c1c" font-weight="700">${c.L} cm</text>`;
+    if (on) o += arcsG(tipx + 16, Y0, 2, '#f59e0b', t);
+    if (shown) {
+      o += `<text x="196" y="136" font-size="10" fill="#64748b">※ 느린 화면으로 보여 줘요</text>${scopeG(196, 140, 156, 32, 5 + 9 * (amp / 14), c.f * .8, t, '떨림')}`;
+      const pp = 14 + (c.f - 2) / 4.6 * 112;
+      o += `<g transform="translate(196 176)"><rect width="156" height="38" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="8" y="13" font-size="10" fill="#475569">소리의 높낮이</text><rect x="10" y="19" width="136" height="8" rx="4" fill="#e2e8f0"/><circle cx="${pp}" cy="23" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="2"/><text x="10" y="36" font-size="8" fill="#64748b">낮음</text><text x="146" y="36" text-anchor="end" font-size="8" fill="#64748b">높음</text></g>`;
+    } else o += `<text x="274" y="176" text-anchor="middle" font-size="11" fill="#94a3b8">자를 튕겨 보세요 👆</text>`;
+    svg.innerHTML = o;
   });
   rt(); el.done = () => tried.size; return el;
 }
@@ -5944,7 +5973,7 @@ function scaleAnim(el, getL, getR, onT) {
 }
 function scaleSim(mode) {
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 210" style="width:min(90vw,520px)"></svg><div class="sk-tabs ob"></div><div class="sk-tabs wt"></div><div class="sk-note"></div></div>`);
-  const note = $('.sk-note', el); let L = ['apple'], R = mode === 'compare' ? ['egg'] : [], seen = new Set(), solved = new Set(), cur = 'apple';
+  const note = $('.sk-note', el); let L = ['apple'], R = [], seen = new Set(), solved = new Set(), cur = 'apple';
   const keys = mode === 'compare' ? ['apple', 'egg', 'pencil', 'stone', 'wood', 'nail'] : ['apple', 'egg', 'pencil', 'stone'];
   const ob = $('.ob', el), wt = $('.wt', el);
   const tr = () => {
@@ -5959,7 +5988,7 @@ function scaleSim(mode) {
       $$('.wt .sk-tab', el).forEach(b => b.onclick = () => { const g = +b.dataset.g; if (!g) R = []; else if (R.length < 6) R = [...R, g]; say(); });
     }
   };
-  const say = () => { const a = massOf(L), b = massOf(R); if (mode === 'compare') note.innerHTML = a === b ? '수평이에요! 두 물체의 무게가 같아요.' : a > b ? `<b>${MNAME[L[0]]}</b>이(가) 더 무거워서 왼쪽이 내려가요.` : `<b>${MNAME[R[0]]}</b>이(가) 더 무거워서 오른쪽이 내려가요.`; else note.innerHTML = R.length ? `오른쪽 추: <b>${b} g</b>` + (a === b ? ` · 수평! <b>${MNAME[L[0]]}의 무게는 ${a} g</b>` : a > b ? ' · 아직 왼쪽이 무거워요. 추를 더 넣어요.' : ' · 추가 너무 무거워요. 비우고 다시 해요.') : '오른쪽 접시에 추를 올려서 수평을 만들어 봐요.'; if (mode !== 'compare' && R.length && a === b) { solved.add(L[0]); tr(); } };
+  const say = () => { const a = massOf(L), b = massOf(R); if (mode === 'compare') note.innerHTML = !R.length ? '오른쪽 접시에도 물건을 올려서 견줘 봐요.' : a === b ? '수평이에요! 두 물체의 무게가 같아요.' : a > b ? `<b>${MNAME[L[0]]}</b>이(가) 더 무거워서 왼쪽이 내려가요.` : `<b>${MNAME[R[0]]}</b>이(가) 더 무거워서 오른쪽이 내려가요.`; else note.innerHTML = R.length ? `오른쪽 추: <b>${b} g</b>` + (a === b ? ` · 수평! <b>${MNAME[L[0]]}의 무게는 ${a} g</b>` : a > b ? ' · 아직 왼쪽이 무거워요. 추를 더 넣어요.' : ' · 추가 너무 무거워요. 비우고 다시 해요.') : '오른쪽 접시에 추를 올려서 수평을 만들어 봐요.'; if (mode !== 'compare' && R.length && a === b) { solved.add(L[0]); tr(); } };
   scaleAnim(el, () => L, () => R); tr(); say();
   el.seen = () => seen.size; el.solved = () => solved.size; return el;
 }
@@ -5967,40 +5996,40 @@ function scaleSim(mode) {
 const effW = F => { const r = F / 30; return r < .25 ? '아주 적게 들어요' : r < .6 ? '적게 들어요' : r < .95 ? '조금 적게 들어요' : r < 1.1 ? '똑같이 들어요' : r < 1.7 ? '많이 들어요' : '아주 많이 들어요'; };
 /* 지레: 받침점 위치에 따라 필요한 힘이 달라져요. 총 길이 60 cm (내부 계산: 짐 30) */
 function leverG(dL, p = 0, hl = false) {
-  const x0 = 30, sc = 5, fx = x0 + dL * sc, fy = 150, dE = 60 - dL, rot = p * 12, rad = rot * Math.PI / 180, ex = fx + dE * sc * Math.cos(rad), ey = fy + dE * sc * Math.sin(rad), F = Math.round(30 * dL / dE * 10) / 10;
+  const x0 = 30, sc = 5, fx = x0 + dL * sc, fy = 150, dE = 60 - dL, rot = p * 12, rad = rot * Math.PI / 180, ex = fx + dE * sc * Math.cos(rad), ey = fy + dE * sc * Math.sin(rad), F = hl ? 30 : Math.round(30 * dL / dE * 10) / 10;
   return `<rect width="360" height="200" fill="#f1f5f9" rx="12"/><rect x="10" y="172" width="340" height="10" rx="3" fill="#cbd5e1"/><path d="M${fx - 20} 172 L${fx} ${fy + 4} L${fx + 20} 172z" fill="#64748b" stroke="#334155" stroke-width="2"/>
   <g transform="rotate(${rot} ${fx} ${fy})"><rect x="${x0}" y="${fy - 6}" width="300" height="10" rx="4" fill="#b45309" stroke="#78350f" stroke-width="2"/><g transform="translate(${x0 + 4} ${fy - 6})"><rect y="-34" width="38" height="34" rx="4" fill="#475569" stroke="#1e293b" stroke-width="2"/><text x="19" y="-12" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">짐</text></g></g>
   <line x1="${x0}" y1="190" x2="${fx}" y2="190" stroke="#16a34a" stroke-width="3"/><line x1="${fx}" y1="190" x2="${x0 + 300}" y2="190" stroke="#dc2626" stroke-width="3"/><text x="${(x0 + fx) / 2}" y="198" text-anchor="middle" font-size="12" fill="#166534" font-weight="700">${Math.round(dL)} cm</text><text x="${(fx + x0 + 300) / 2}" y="198" text-anchor="middle" font-size="12" fill="#991b1b" font-weight="700">${Math.round(dE)} cm</text>
-  <g><line x1="${ex}" y1="${ey - 12 - F * .7 - 14}" x2="${ex}" y2="${ey - 6}" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><path d="M${ex - 8} ${ey - 14} L${ex} ${ey - 4} L${ex + 8} ${ey - 14}" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/><text x="${Math.min(ex, 290)}" y="${ey - 12 - F * .7 - 20}" text-anchor="middle" font-size="14" fill="#991b1b" font-weight="700">${hl ? '?' : '힘 ' + effW(F)}</text></g>`;
+  <g><line x1="${ex}" y1="${ey - 12 - F * .7 - 14}" x2="${ex}" y2="${ey - 6}" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><path d="M${ex - 8} ${ey - 14} L${ex} ${ey - 4} L${ex + 8} ${ey - 14}" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/><text x="${Math.min(ex, 290)}" y="${ey - 12 - F * .7 - 20}" text-anchor="middle" font-size="14" fill="#991b1b" font-weight="700">${hl === true ? '?' : hl ? '' : '힘 ' + effW(F)}</text></g>`;
 }
 const leverSVG = (dL, hl = false, px = 330) => `<svg class="sk" viewBox="0 0 360 200" style="width:min(88vw,${px}px)">${leverG(dL, 0, hl)}</svg>`;
 function leverSim() {
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 200" style="width:min(92vw,520px)"></svg><input type="range" class="sk-range" min="10" max="40" step="5" value="30"><div class="sk-ends"><span>받침점이 짐 가까이</span><span>받침점이 손 가까이</span></div><button class="bigbtn sk-go">⬇ 눌러서 들어 올리기</button><div class="sk-note"></div></div>`);
-  const rng = $('.sk-range', el), note = $('.sk-note', el), svg = $('svg', el), log = trialLog(el, '해 본 받침점'); let dL = 30, shown = 30, p = 0, dir = 0, seen = new Set();
-  const say = () => { const F = 30 * dL / (60 - dL); note.innerHTML = `받침점에서 짐까지 <b>${dL} cm</b>, 손까지 <b>${60 - dL} cm</b> → 짐을 곧장 들 때보다 힘이 <b>${effW(F)}</b>`; };
+  const rng = $('.sk-range', el), note = $('.sk-note', el), svg = $('svg', el), log = trialLog(el, '해 본 받침점'); let dL = 30, shown = 30, p = 0, dir = 0, seen = new Set(), fin = new Set();
+  const say = () => { if (!fin.has(dL)) { note.innerHTML = ''; return; } const F = 30 * dL / (60 - dL); note.innerHTML = `받침점에서 짐까지 <b>${dL} cm</b>, 손까지 <b>${60 - dL} cm</b> → 짐을 곧장 들 때보다 힘이 <b>${effW(F)}</b>`; };
   rng.oninput = () => { dL = +rng.value; seen.add(dL); say(); };
   svg.style.touchAction = 'pan-y'; const drag = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 360, v = Math.max(10, Math.min(40, Math.round((x - 30) / 5 / 5) * 5)); if (v !== dL) { rng.value = v; rng.oninput(); } }; let dn = false; svg.onpointerdown = e => { dn = true; try { svg.setPointerCapture(e.pointerId); } catch (_) {} drag(e); }; svg.onpointermove = e => { if (dn) drag(e); }; svg.onpointerup = svg.onpointercancel = () => { dn = false; };
-  $('.sk-go', el).onclick = () => { dir = 1; const F = 30 * dL / (60 - dL); log('d' + dL, `짐까지 ${dL} cm`, effW(F), F / 60 * 100, F < 28 ? '#16a34a' : F > 32 ? '#dc2626' : '#64748b'); };
-  animLoop(el, t => { if (dir === 1) { p = Math.min(1, p + .03); if (p >= 1) dir = -1; } else if (dir === -1) { p = Math.max(0, p - .03); if (p <= 0) dir = 0; } shown += (dL - shown) * .25; if (Math.abs(dL - shown) < .05) shown = dL; svg.innerHTML = leverG(shown, p); });
+  $('.sk-go', el).onclick = () => { dir = 1; fin.add(dL); say(); const F = 30 * dL / (60 - dL); log('d' + dL, `짐까지 ${dL} cm`, effW(F), F / 60 * 100, F < 28 ? '#16a34a' : F > 32 ? '#dc2626' : '#64748b'); };
+  animLoop(el, t => { if (dir === 1) { p = Math.min(1, p + .03); if (p >= 1) dir = -1; } else if (dir === -1) { p = Math.max(0, p - .03); if (p <= 0) dir = 0; } shown += (dL - shown) * .25; if (Math.abs(dL - shown) < .05) shown = dL; svg.innerHTML = leverG(shown, p, fin.has(dL) ? false : 'hide'); });
   seen.add(30); say(); el.seen = () => seen.size; return el;
 }
 /* 빗면: 높이 30 cm. 마찰은 무시. 화살표 길이만 내부 값 F로 그려요(화면에는 N·식을 쓰지 않아요) */
 function rampG(Lc, p = 0, hl = false) {
-  const hh = 30, run = Math.sqrt(Lc * Lc - hh * hh), sc = 2.9, x0 = 24, gy = 176, H = hh * sc, R = run * sc, ang = Math.atan2(H, R), F = Math.round(900 / Lc * 10) / 10;
+  const hh = 30, run = Math.sqrt(Lc * Lc - hh * hh), sc = 2.9, x0 = 24, gy = 176, H = hh * sc, R = run * sc, ang = Math.atan2(H, R), F = hl ? 30 : Math.round(900 / Lc * 10) / 10;
   const px = x0 + R * p, py = gy - H * p, a = ang * 180 / Math.PI;
   return `<rect width="360" height="200" fill="#f1f5f9" rx="12"/><rect x="10" y="${gy}" width="340" height="8" rx="3" fill="#cbd5e1"/><path d="M${x0} ${gy} L${x0 + R} ${gy} L${x0 + R} ${gy - H}z" fill="#d6a76b" stroke="#92400e" stroke-width="2.5"/>
   <line x1="${x0 + R + 12}" y1="${gy}" x2="${x0 + R + 12}" y2="${gy - H}" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/><text x="${x0 + R + 16}" y="${gy - H / 2}" font-size="12" fill="#334155" font-weight="700">30 cm</text>
   <text x="${x0 + R / 2 - 6}" y="${gy + 14}" font-size="12" fill="#334155" font-weight="700" text-anchor="middle">빗면 길이 ${Lc} cm</text>
-  <g transform="translate(${px} ${py}) rotate(${-a})"><rect x="-17" y="-32" width="34" height="32" rx="4" fill="#475569" stroke="#1e293b" stroke-width="2"/><text x="0" y="-11" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">짐</text><g transform="translate(26 -14)"><line x1="0" y1="0" x2="${-6 - F * 1.1}" y2="0" stroke="#dc2626" stroke-width="${3 + F / 8}" stroke-linecap="round" transform="scale(-1 1)"/><text x="0" y="-9" font-size="13" fill="#991b1b" font-weight="700" text-anchor="start">${hl ? '?' : '힘 ' + effW(F)}</text></g></g>`;
+  <g transform="translate(${px} ${py}) rotate(${-a})"><rect x="-17" y="-32" width="34" height="32" rx="4" fill="#475569" stroke="#1e293b" stroke-width="2"/><text x="0" y="-11" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">짐</text><g transform="translate(26 -14)"><line x1="0" y1="0" x2="${-6 - F * 1.1}" y2="0" stroke="#dc2626" stroke-width="${3 + F / 8}" stroke-linecap="round" transform="scale(-1 1)"/><text x="0" y="-9" font-size="13" fill="#991b1b" font-weight="700" text-anchor="start">${hl === true ? '?' : hl ? '' : '힘 ' + effW(F)}</text></g></g>`;
 }
 const rampSVG = (Lc, hl = false, px = 330) => `<svg class="sk" viewBox="0 0 360 200" style="width:min(88vw,${px}px)">${rampG(Lc, .5, hl)}</svg>`;
 function rampSim() {
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 200" style="width:min(92vw,520px)"></svg><div class="sk-tabs"></div><button class="bigbtn sk-go">▶ 올려 보기</button><div class="sk-note"></div></div>`);
-  const svg = $('svg', el), note = $('.sk-note', el), log = trialLog(el, '해 본 빗면'); let Lc = 45, p = 0, run = 0, seen = new Set([45]);
+  const svg = $('svg', el), note = $('.sk-note', el), log = trialLog(el, '해 본 빗면'); let Lc = 45, p = 0, run = 0, seen = new Set([45]), fin = new Set();
   const tabs = () => { $('.sk-tabs', el).innerHTML = [45, 60, 90].map(l => `<button class="sk-tab ${l === Lc ? 'on' : ''}" data-l="${l}">${l === 45 ? '가파른' : l === 60 ? '보통' : '완만한'} 빗면 (${l} cm)</button>`).join(''); $$('.sk-tab', el).forEach(b => b.onclick = () => { Lc = +b.dataset.l; seen.add(Lc); p = 0; run = 0; tabs(); say(); }); };
-  const say = () => { const F = 900 / Lc; note.innerHTML = `빗면 ${Lc} cm로 밀어 올리면 곧장 들어 올릴 때보다 힘이 <b>${effW(F)}</b> · 대신 더 멀리 움직여야 해요.`; };
+  const say = () => { if (!fin.has(Lc)) { note.innerHTML = ''; note.style.display = ''; return; } const F = 900 / Lc; note.innerHTML = `빗면 ${Lc} cm로 밀어 올리면 곧장 들어 올릴 때보다 힘이 <b>${effW(F)}</b> · 대신 더 멀리 움직여야 해요.`; };
   $('.sk-go', el).onclick = () => { run = 1; p = 0; };
-  animLoop(el, t => { if (run) { p = Math.min(1, p + .012 * 45 / Lc * 1.2); if (p >= 1) { run = 0; note.style.display = 'none'; const F = Math.round(900 / Lc * 10) / 10; log('lift', '곧장 들어 올리기', '기준(많이 들어요)', 100, '#94a3b8'); log('l' + Lc, `빗면 ${Lc} cm`, effW(F), F / 30 * 100, '#7c3aed'); } } svg.innerHTML = rampG(Lc, p); });
+  animLoop(el, t => { if (run) { p = Math.min(1, p + .012 * 45 / Lc * 1.2); if (p >= 1) { run = 0; fin.add(Lc); note.style.display = 'none'; const F = Math.round(900 / Lc * 10) / 10; log('lift', '곧장 들어 올리기', '기준(많이 들어요)', 100, '#94a3b8'); log('l' + Lc, `빗면 ${Lc} cm`, effW(F), F / 30 * 100, '#7c3aed'); } } svg.innerHTML = rampG(Lc, p, fin.has(Lc) ? false : 'hide'); });
   tabs(); say(); el.seen = () => seen.size; return el;
 }
 
