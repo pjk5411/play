@@ -542,6 +542,20 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
   #game.sci .choices.mch .choice svg{max-height:clamp(48px,16cqh,110px)}
   #game.sci .mhint-b{padding:4px 14px;font-size:16px}
   #game.sci .mvis .ss-bins{width:100%}
+  #game.sci .mvis .tv-grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:4px}
+  #game.sci .mvis .tv-card{padding:3px 4px;gap:2px}
+  #game.sci .mvis .tv-t{font-size:clamp(13px,1.7vw,17px)}
+  @container (max-height:430px){
+    #game.sci .mstep{display:none}
+    #game.sci .qprompt{font-size:clamp(16px,min(2.1vw,5cqh),22px)}
+    #game.sci .mhint-b{padding:2px 12px;font-size:15px}
+    #game.sci .mvis .sk-tab{padding:2px 8px;font-size:14px;border-width:2px}
+    #game.sci .mvis .sk-tabs{gap:4px}
+    #game.sci .mvis .sk-wrap{gap:3px}
+    #game.sci .mvis .sk-note{font-size:14px;min-height:0}
+    #game.sci .choices.mch .choice{min-height:36px}
+    #game.sci #gbody:has(.mvis > *){row-gap:3px;padding-top:2px;padding-bottom:4px}
+  }
 }
 .choice.sel{background:#ede9fe;border-color:#a78bfa}
 .mcnt{font-size:14px;color:#aaa}
