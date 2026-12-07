@@ -3988,42 +3988,46 @@ const picSVG = (k, px = 56, cls = '') => `<svg class="sk-pic ${cls}" viewBox="0 
 // vol: 부피(mL=cm³), rho: 물체의 평균 밀도(g/cm³). 떠 있을 때 잠긴 비율 = ρ, 물이 올라간 양 = 잠긴 부피
 const FLT = {
   wood: { n: '나무토막', mat: '나무', vol: 50, rho: .5 }, ice: { n: '얼음', mat: '얼음', vol: 30, rho: .92 }, duck: { n: '고무 오리', mat: '속이 빈 고무', vol: 100, rho: .3 },
-  apple: { n: '사과', mat: '사과', vol: 150, rho: .8 }, ball: { n: '공기 든 공', mat: '속이 빈 공', vol: 300, rho: .1 }, pencil: { n: '연필', mat: '나무', vol: 15, rho: .6 },
+  apple: { n: '사과', mat: '사과', vol: 150, rho: .8 }, ball: { n: '공기 든 공', mat: '속이 빈 공', vol: 150, rho: .1 }, pencil: { n: '연필', mat: '나무', vol: 15, rho: .6 },
   stone: { n: '돌멩이', mat: '돌', vol: 60, rho: 2.6 }, nail: { n: '쇠못', mat: '철', vol: 6, rho: 7.8 }, egg: { n: '달걀', mat: '속이 꽉 찬 달걀', vol: 55, rho: 1.08 }, clay: { n: '찰흙 공', mat: '찰흙', vol: 60, rho: 1.8 }, bowl: { n: '찰흙 그릇', mat: '찰흙(그릇 모양)', vol: 300, rho: .36 }, marble: { n: '유리구슬', mat: '유리', vol: 12, rho: 2.5 },
 };
+const PBB = {};
+function picBB(k) { if (!PBB[k]) { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', '0 0 60 60'); sv.style.cssText = 'position:absolute;left:-9999px;width:60px;height:60px'; sv.innerHTML = `<g>${PIC[k]}</g>`; document.body.appendChild(sv); let b = { x: 0, y: 0, width: 60, height: 60 }; try { b = sv.firstChild.getBBox(); } catch (e) { } sv.remove(); PBB[k] = { x: b.x - 1, y: b.y - 1, w: b.width + 2, h: b.height + 2 }; } return PBB[k]; }
 function floatSim(k0, opt = {}) {
-  const S = 50, X = 160, BOT = 222, KP = .2, BASE = 500, Y0 = 34, G0 = 520; let k = k0, it = FLT[k], y = Y0, v = 0, sub = 0, st = 'idle', rip = [], amp = 0, calm = 0, tAcc = 0, last = 0, bub = [], started = false;
+  const S = 50, X = 160, BOT = 222, KP = .2, BASE = 500, G0 = 520, SC = S / 60; const HH = () => picBB(k).h * SC, y0 = () => BOT - KP * BASE - HH() - 26; let k = k0, it = FLT[k], y = 0, v = 0, sub = 0, st = 'idle', rip = [], amp = 0, calm = 0, tAcc = 0, last = 0, bub = [], started = false;
   const el = h(`<div class="sk-wrap"><svg class="sk sk-tank" viewBox="0 0 330 244"><rect x="60" y="30" width="200" height="193" rx="7" fill="#f5fcff" stroke="#7dbfe3" stroke-width="4"/><g class="tk"></g><g class="itg"></g><path class="wat" fill="#4db8ee" opacity=".5"/><path class="wl" fill="none" stroke="#1d8fd0" stroke-width="2.5"/><g class="rp" fill="none" stroke="#fff" stroke-width="2"></g><g class="bb" fill="#fff" opacity=".85"></g><g class="ptr"></g></svg><div class="sk-note"></div></div>`);
   const $s = q => el.querySelector(q), note = $s('.sk-note');
   $s('.tk').innerHTML = Array.from({ length: 10 }, (_, i) => { const ml = i * 100, yy = BOT - KP * ml; return `<line x1="60" x2="${i % 2 ? 68 : 74}" y1="${yy}" y2="${yy}" stroke="#64748b" stroke-width="1.6"/>${i % 2 ? '' : `<text x="55" y="${yy + 4}" text-anchor="end" font-size="11" fill="#475569">${ml}</text>`}`; }).join('') + `<text x="22" y="26" font-size="12" fill="#475569">mL</text>`;
-  const yL = () => BOT - KP * (BASE + sub);
-  const drawItem = () => { $s('.itg').innerHTML = `<g transform="translate(${X - S / 2} ${y}) scale(${S / 60})">${PIC[k]}</g>`; };
+  let lv = 0; const yL = () => BOT - KP * (BASE + lv);
+  const drawItem = () => { const b = picBB(k); $s('.itg').innerHTML = `<g transform="translate(${X - (b.x + b.w / 2) * SC} ${y - b.y * SC}) scale(${SC})">${PIC[k]}</g>`; };
   const drawWater = t => {
     const yw = yL(), A = amp * Math.exp(-(t - calm) * 1.6) * (t > calm ? 1 : 1); let d = `M62 ${yw + 0} `;
     for (let x = 62; x <= 258; x += 8) d += `L${x} ${yw + Math.sin(x * .09 + t * 7) * Math.min(3.5, A)} `;
     d += `L258 ${BOT} L62 ${BOT}z`; $s('.wat').setAttribute('d', d);
     $s('.wl').setAttribute('d', d.split('L258 ')[0].replace('Z', ''));
-    $s('.ptr').innerHTML = `<path d="M262 ${yw} l12 -6 v12z" fill="#ef4444"/><text x="277" y="${yw + 4}" font-size="13" fill="#b91c1c" font-weight="700">${Math.round((BASE + sub) * 10) / 10}</text>`;
+    $s('.ptr').innerHTML = `<path d="M262 ${yw} l12 -6 v12z" fill="#ef4444"/><text x="277" y="${yw + 4}" font-size="13" fill="#b91c1c" font-weight="700">${Math.round((BASE + lv) * 10) / 10}</text>`;
     $s('.rp').innerHTML = rip.map(r => `<ellipse cx="${X}" cy="${yw}" rx="${8 + r.t * 70}" ry="${2 + r.t * 8}" opacity="${Math.max(0, 1 - r.t)}"/>`).join('');
     $s('.bb').innerHTML = bub.map(b => `<circle cx="${b.x}" cy="${b.y}" r="${b.r}"/>`).join('');
   };
-  const reset = k2 => { if (k2) { k = k2; it = FLT[k]; } y = Y0; v = 0; sub = 0; st = 'idle'; rip = []; bub = []; amp = 0; calm = 0; drawItem(); drawWater(0); note.textContent = ''; };
+  const reset = k2 => { if (k2) { k = k2; it = FLT[k]; } y = y0(); v = 0; sub = 0; lv = 0; st = 'idle'; rip = []; bub = []; amp = 0; calm = 0; drawItem(); drawWater(0); note.textContent = ''; };
   const step = t => {
     const dt = Math.min(.033, t - last); last = t; if (st === 'idle' || st === 'done') { drawWater(t); return; }
-    const yw = yL(); let sf = Math.max(0, Math.min(1, (y + S - yw) / S));
-    const sink = it.rho > 1;
-    let a = G0 * (1 - sf / it.rho) - (sf > 0 ? (sink ? 1.15 : 2.4) * v : 0);
-    v += a * dt; y += v * dt;
-    if (y > BOT - S) { y = BOT - S; v = 0; }
-    sf = Math.max(0, Math.min(1, (y + S - yL()) / S)); sub = it.vol * sf;
+    const H = HH(), sink = it.rho > 1, rho = it.rho, yw = yL(); let sf = Math.max(0, Math.min(1, (y + H - yw) / H));
+    // 부력 − 중력 (질량 + 물이 따라 움직이는 효과), 물속에서는 점성 저항
+    const w0 = Math.sqrt(G0 / ((rho + .6) * H) * (1 + KP * it.vol / H)), gs = sink ? 2.2 : 1;
+    let acc = gs * G0 * (rho - sf) / (rho + .6);
+    if (sf > 0) acc -= (sink ? 2.2 : 1.3 * w0 * Math.max(.7, sf)) * v;
+    v += acc * dt; v = Math.max(-170, Math.min(sink ? 170 : 130, v)); y += v * dt;
+    if (y + H > BOT) { y = BOT - H; v = 0; }
+    sf = Math.max(0, Math.min(1, (y + H - yL()) / H)); sub = it.vol * sf; lv += (sub - lv) * Math.min(1, dt * 12);
     if (sf > 0 && !started) { started = true; rip.push({ t: 0 }); amp = Math.min(3.5, 1 + Math.abs(v) / 90); calm = t; }
     rip.forEach(r => r.t += dt * .9); rip = rip.filter(r => r.t < 1);
-    if (sink && sf > 0 && Math.random() < .25) bub.push({ x: X - S / 3 + Math.random() * S * .66, y: y + 6, r: 1.5 + Math.random() * 2 });
+    if (sink && sf > 0 && y + H < BOT - 2 && Math.random() < .25) bub.push({ x: X - 14 + Math.random() * 28, y: y + 6, r: 1.5 + Math.random() * 2 });
     bub.forEach(b => { b.y -= 38 * dt; }); bub = bub.filter(b => b.y > yL());
     drawItem(); drawWater(t);
-    const eq = sink ? BOT - S : yL() - it.rho * S;
-    if (sink ? y >= BOT - S - .5 : (Math.abs(v) < 5 && Math.abs(y + it.rho * S - yL()) < 1.2)) { tAcc += dt; } else tAcc = 0;
-    if (tAcc > .5 || t - calm > 9) { st = 'done'; const rise = Math.round(sub * 10) / 10; note.innerHTML = `물이 <b>${BASE} mL → ${Math.round((BASE + sub) * 10) / 10} mL</b> (${rise} mL 올라감) · ${sink ? '<b>가라앉았어요</b>' : `<b>떠올랐어요</b> (몸의 ${Math.round(it.rho * 100)}%가 물에 잠겨요)`}`; opt.onDone && opt.onDone({ rise, sink }); }
+    const atRest = sink ? y + H >= BOT - .3 : (Math.abs(v) < 10 && Math.abs(y + (1 - rho) * H - yL()) < 3);
+    if (atRest) tAcc += dt; else tAcc = 0;
+    if (tAcc > .6 || (started && t - calm > 6)) { if (!sink) { sub = it.vol * rho; lv = sub; y = yL() - (1 - rho) * H; } else { sub = it.vol; lv = sub; y = BOT - H; } v = 0; drawItem(); drawWater(t); st = 'done'; const rise = Math.round(sub * 10) / 10; note.innerHTML = `물이 <b>${BASE} mL → ${Math.round((BASE + sub) * 10) / 10} mL</b> (${rise} mL 올라감) · ${sink ? '<b>가라앉았어요</b>' : `<b>떠올랐어요</b> (몸의 ${Math.round(rho * 100)}%가 물에 잠겨요)`}`; opt.onDone && opt.onDone({ rise, sink }); }
   };
   el.drop = () => { if (st === 'run') return; reset(); st = 'run'; started = false; tAcc = 0; };
   el.reset = reset; el.item = () => k; el.busy = () => st === 'run';
@@ -4042,13 +4046,13 @@ function magSim(cfg) {
   let S0;
   if (type === 'item') { const m = MAGM[cfg.k]; S0 = { mx: 30, ix: 285 }; }
   if (type === 'poles') S0 = { lx: 38, rx: 252, vr: 0 };
-  if (type === 'paper') S0 = { mx: 40, cx: 190 };
+  if (type === 'paper') S0 = { mx: 80, cx: 190 };
   let S1 = Object.assign({}, S0);
   const draw = () => {
     if (type === 'item') {
-      const m = MAGM[cfg.k], gap = Math.max(0, S1.ix - 20 - (S1.mx + 78));
-      svg.innerHTML = `${table()}<g>${magnetSVG(S1.mx, 82, 78, 34)}<rect x="${S1.mx - 38}" y="94" width="40" height="10" rx="5" fill="#fcd9b6" stroke="#d6a77a"/></g>
-        <g transform="translate(${S1.ix - 20} ${120 - 40}) scale(.67)">${PIC[cfg.k]}</g><text x="${S1.ix}" y="${150}" text-anchor="middle" font-size="13" fill="#334155" font-weight="700">${m.n}</text><text x="${S1.ix}" y="${164}" text-anchor="middle" font-size="11" fill="#64748b">재료: ${m.mat}</text>
+      const m = MAGM[cfg.k], bb = picBB(cfg.k), sc = .67, Wi = bb.w * sc, gap = Math.max(0, S1.ix - Wi / 2 - (S1.mx + 78));
+      svg.innerHTML = `${table()}<g>${magnetSVG(S1.mx, 86, 78, 34)}<rect x="${S1.mx - 38}" y="97" width="40" height="10" rx="5" fill="#fcd9b6" stroke="#d6a77a"/></g>
+        <g transform="translate(${S1.ix - (bb.x + bb.w / 2) * sc} ${120 - (bb.y + bb.h) * sc}) scale(${sc})">${PIC[cfg.k]}</g><text x="${S1.ix}" y="${150}" text-anchor="middle" font-size="13" fill="#334155" font-weight="700">${m.n}</text><text x="${S1.ix}" y="${164}" text-anchor="middle" font-size="11" fill="#64748b">재료: ${m.mat}</text>
         <text x="${W / 2}" y="22" text-anchor="middle" font-size="13" fill="#334155">자석과 물체 사이의 거리: <tspan font-weight="700" fill="#dc2626">${(gap / 10).toFixed(1)} cm</tspan></text>`;
     } else if (type === 'poles') {
       const gap = S1.rx - (S1.lx + 78);
@@ -4056,8 +4060,9 @@ function magSim(cfg) {
         ${[0, 1].map(i => { const x = i ? S1.rx : S1.lx; return `<g><circle cx="${x + 14}" cy="104" r="6" fill="#475569"/><circle cx="${x + 64}" cy="104" r="6" fill="#475569"/><rect x="${x - 2}" y="92" width="82" height="9" rx="3" fill="#e2e8f0" stroke="#94a3b8"/></g>${magnetSVG(x, 58, 78, 34, i ? !cfg.same : true)}`; }).join('')}
         <text x="${W / 2}" y="26" text-anchor="middle" font-size="13" fill="#334155">두 자석 사이의 거리: <tspan font-weight="700" fill="#dc2626">${(Math.max(0, gap) / 10).toFixed(1)} cm</tspan></text><text x="${S1.lx + 39}" y="146" text-anchor="middle" font-size="12" fill="#64748b">고정</text><text x="${S1.rx + 39}" y="146" text-anchor="middle" font-size="12" fill="#64748b">굴러가는 수레</text>`;
     } else {
-      svg.innerHTML = `<rect x="6" y="100" width="${W - 12}" height="12" rx="3" fill="#fef3c7" stroke="#d6b86a"/><text x="${W - 16}" y="96" text-anchor="end" font-size="11" fill="#92400e">종이(탁자 위)</text><rect x="6" y="112" width="${W - 12}" height="8" fill="#cbd5e1"/>
-        <g transform="translate(${S1.cx - 17} ${100 - 34}) scale(.57)">${PIC.clip}</g>${magnetSVG(S1.mx - 39, 124, 78, 30)}<text x="${W / 2}" y="22" text-anchor="middle" font-size="13" fill="#334155">종이 아래에서 자석을 움직여요</text>`;
+      const bb = picBB('clip'), sc = .57;
+      svg.innerHTML = `<rect x="6" y="108" width="26" height="40" fill="#94a3b8"/><rect x="${W - 32}" y="108" width="26" height="40" fill="#94a3b8"/><rect x="6" y="100" width="${W - 12}" height="8" rx="2" fill="#fef3c7" stroke="#d6b86a"/><text x="${W - 40}" y="94" text-anchor="end" font-size="11" fill="#92400e">종이</text>
+        <g transform="translate(${S1.cx - (bb.x + bb.w / 2) * sc} ${100 - (bb.y + bb.h) * sc}) scale(${sc})">${PIC.clip}</g>${magnetSVG(S1.mx - 39, 108, 78, 30)}<text x="${W / 2}" y="22" text-anchor="middle" font-size="13" fill="#334155">종이 아래에서 자석을 움직여요</text><text x="${W / 2}" y="160" text-anchor="middle" font-size="11" fill="#64748b">자석과 클립 사이에는 종이가 있어요</text>`;
     }
   };
   const done = msg => { busy = false; did = true; note.innerHTML = msg; go.textContent = '↺ 다시 하기'; cfg.onDone && cfg.onDone(); };
@@ -4066,17 +4071,17 @@ function magSim(cfg) {
     animLoop(el, t => {
       const dt = last == null ? 0 : Math.min(.033, t - last); last = t;
       if (type === 'item') {
-        const m = MAGM[cfg.k], gap = S1.ix - 20 - (S1.mx + 78);
-        if (ph === 0) { S1.mx += 52 * dt; if (m.st && gap < 70) { S1.vi = (S1.vi || 0) - 9e4 / Math.pow(gap + 12, 2) * dt * 5; } S1.ix += (S1.vi || 0) * dt; const g2 = S1.ix - 20 - (S1.mx + 78); if (g2 <= 0) { S1.ix = S1.mx + 78 + 20; S1.vi = 0; ph = 1; hold = 0; } }
-        else if (ph === 1) { hold += dt; if (hold > .6) { ph = 2; note.innerHTML = m.st ? `<b>끌려와서 붙었어요!</b> ${m.mat}은(는) 자석에 붙어요.` : `<b>아무 일도 없어요.</b> ${m.mat}은(는) 자석에 붙지 않아요.`; } }
-        else if (ph === 2) { S1.mx -= 60 * dt; if (m.st) S1.ix = S1.mx + 78 + 20; if (S1.mx <= 30) { done(note.innerHTML); return false; } }
+        const m = MAGM[cfg.k], bb = picBB(cfg.k), Wi = bb.w * .67, left = S1.ix - Wi / 2;
+        if (ph === 0) { S1.mx += 52 * dt; if (S1.mx + 78 >= left) { S1.mx = left - 78; ph = 1; hold = 0; } }
+        else if (ph === 1) { hold += dt; if (hold > .7) { ph = 2; note.innerHTML = m.st ? `<b>자석에 붙었어요!</b> 자석을 당기니 같이 딸려 와요. (재료: ${m.mat})` : `<b>붙지 않아요.</b> 자석을 당겨도 그대로 있어요. (재료: ${m.mat})`; } }
+        else if (ph === 2) { S1.mx -= 60 * dt; if (m.st) S1.ix = S1.mx + 78 + Wi / 2; if (S1.mx <= 30) { done(note.innerHTML); return false; } }
       } else if (type === 'poles') {
         const gap = Math.max(4, S1.rx - (S1.lx + 78)); const sgn = cfg.same ? 1 : -1; // 같은 극: 밀어냄(+x), 다른 극: 끌어당김(-x)
         if (ph === 0) { S1.rx -= 45 * dt; if (gap <= 46) { ph = 1; S1.vr = 0; } }
         else if (ph === 1) { const F = 2.4e5 / Math.pow(gap + 10, 2); S1.vr += sgn * F * dt; S1.vr -= Math.sign(S1.vr) * Math.min(Math.abs(S1.vr), 16 * dt); S1.rx += S1.vr * dt; if (S1.rx - (S1.lx + 78) <= 0) { S1.rx = S1.lx + 78; ph = 2; } if (S1.rx > 270 && sgn > 0) { S1.rx = 270; S1.vr = 0; } if (ph === 1 && sgn > 0 && Math.abs(S1.vr) < 3 && S1.rx > 130) { ph = 2; } }
         else if (ph === 2) { hold += dt; if (hold > .4) { done(cfg.same ? '<b>서로 밀어냈어요!</b> 같은 극끼리는 밀어내요.' : '<b>찰싹 붙었어요!</b> 다른 극끼리는 끌어당겨요.'); return false; } }
       } else {
-        if (ph === 0) { S1.mx += 50 * dt; const dx = S1.mx - S1.cx; if (Math.abs(dx) < 70) { S1.cv = (S1.cv || 0) + (dx * 30 - (S1.cv || 0) * 6) * dt; S1.cx += S1.cv * dt; } if (S1.mx > 300) ph = 1; }
+        if (ph === 0) { S1.mx += 50 * dt; const dx = S1.mx - S1.cx; if (Math.abs(dx) < 70) { S1.cv = (S1.cv || 0) + (dx * 30 - (S1.cv || 0) * 6) * dt; S1.cx += S1.cv * dt; } if (S1.mx >= 270) ph = 1; }
         else { done('<b>종이를 사이에 두어도</b> 클립이 자석을 따라와요. 자석의 힘은 종이를 통과해요.'); return false; }
       }
       draw();
@@ -4125,35 +4130,41 @@ function fsArrow(x1, y1, x2, y2, lab, col = '#16a34a', sw = 5) {
 }
 const fsHand = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-26" y="-12" width="52" height="24" rx="12" fill="#fcd9b6" stroke="#d6a77a" stroke-width="2"/><rect x="-14" y="-28" width="28" height="18" rx="6" fill="#fcd9b6" stroke="#d6a77a" stroke-width="2"/></g>`;
 const FS_GROUND = `<rect x="10" y="146" width="340" height="10" rx="3" fill="#cbd5e1"/>`;
-const fsBall = (x, rot) => `<g transform="translate(${x} 130) rotate(${rot})"><g transform="translate(-16 -16) scale(.533)">${PIC.ball}</g></g>`;
+const fsR = () => picBB('ball').w * .533 / 2;
+const fsBall = (x, rot) => { const b = picBB('ball'), R = fsR(); return `<g transform="translate(${x} ${146 - R}) rotate(${rot})"><g transform="translate(${-(b.x + b.w / 2) * .533} ${-(b.y + b.h / 2) * .533}) scale(.533)">${PIC.ball}</g></g>`; };
 const fsFoot = (x, arrow, lab) => `<g transform="translate(${x} 134)"><rect x="-40" y="-8" width="40" height="19" rx="9" fill="#2563eb"/><rect x="-14" y="-24" width="14" height="18" fill="#2563eb"/></g>${arrow ? fsArrow(x + 6, 108, x + 56, 108, lab || '차는 힘') : ''}`;
 // kind: clay | band | ball | stop. p: 0~1 진행
 function forceFrame(kind, p = 0, o = {}) {
-  if (kind === 'clay') { const sy = 1 - .5 * p, sx = 1 / sy, hy = 36 + 64 * p; return `${FS_GROUND}<g transform="translate(180 146)"><ellipse rx="${34 * sx}" ry="${30 * sy}" cy="${-30 * sy}" fill="#b45309" stroke="#78350f" stroke-width="2.5"/></g>${fsHand(180, hy)}${p > .02 ? fsArrow(250, 52, 250, 104, '누르는 힘') : ''}`; }
-  if (kind === 'band') { const L = 70 + 110 * p, hx = 118 + L; return `${FS_GROUND}<rect x="104" y="96" width="14" height="50" rx="3" fill="#94a3b8"/><path d="M118 112 L${hx} 112 M118 130 L${hx} 130" stroke="#ef4444" stroke-width="${6 - 2.4 * p}" stroke-linecap="round"/><ellipse cx="${hx}" cy="121" rx="6" ry="10" fill="none" stroke="#ef4444" stroke-width="${6 - 2.4 * p}"/>${fsHand(hx + 24, 121, 90)}${p > .02 ? fsArrow(hx + 56, 121, hx + 104, 121, '당기는 힘') : ''}`; }
+  if (kind === 'clay') { const lift = o.lift || 0, c = Math.max(0, (p - .3) / .7), sy = 1 - .5 * c, sx = 1 / sy, top = 146 - 60 * sy, hb = p < .3 ? 48 + (top - 48) * (p / .3) : top, hy = hb - 12 - lift * 56; return `${FS_GROUND}<g transform="translate(180 146)"><ellipse rx="${34 * sx}" ry="${30 * sy}" cy="${-30 * sy}" fill="#b45309" stroke="#78350f" stroke-width="2.5"/></g>${fsHand(180, hy)}${p > .3 && !lift ? fsArrow(250, 52, 250, 104, '누르는 힘') : ''}`; }
+  if (kind === 'band') { const L = 70 + 70 * p, hx = 118 + L; return `${FS_GROUND}<rect x="104" y="96" width="14" height="50" rx="3" fill="#94a3b8"/><path d="M118 112 L${hx} 112 M118 130 L${hx} 130" stroke="#ef4444" stroke-width="${6 - 2.4 * p}" stroke-linecap="round"/><ellipse cx="${hx}" cy="121" rx="6" ry="10" fill="none" stroke="#ef4444" stroke-width="${6 - 2.4 * p}"/>${fsHand(hx + 24, 121, 90)}${p > .02 && !o.rel ? fsArrow(hx + 40, 96, hx + 80, 96, '당기는 힘') : ''}`; }
   if (kind === 'ball') return `${FS_GROUND}${fsBall(o.x != null ? o.x : 130, o.rot || 0)}${fsFoot(o.foot != null ? o.foot : 78, o.f, '차는 힘')}`;
-  if (kind === 'stop') return `${FS_GROUND}${fsBall(o.x != null ? o.x : 250, o.rot || 0)}<g transform="translate(${o.hx != null ? o.hx : 120} 124)"><rect x="-8" y="-30" width="16" height="60" rx="8" fill="#fcd9b6" stroke="#d6a77a" stroke-width="2"/></g>${o.f ? fsArrow(o.hx + 14 > 0 ? (o.hx || 120) + 10 : 130, 90, (o.hx || 120) - 42, 90, '막는 힘') : ''}${o.v ? fsArrow(300, 94, 252, 94, '', '#94a3b8', 3) : ''}`;
+  if (kind === 'stop') { const hx = o.hx != null ? o.hx : 120, bx = o.x != null ? o.x : 250; return `${FS_GROUND}${fsBall(bx, o.rot || 0)}<g transform="translate(${hx} 114)"><rect x="-8" y="-30" width="16" height="60" rx="8" fill="#fcd9b6" stroke="#d6a77a" stroke-width="2"/></g>${o.f ? fsArrow(hx + 20, 92, hx + 74, 92, '막는 힘') : ''}${o.v ? fsArrow(bx + 46, 100, bx, 100, '', '#94a3b8', 3) : ''}`; }
   return '';
 }
+// 공 차기: 발이 다가가 닿는 순간 공이 출발(충돌), 발은 곧 멈춰요
+function kickAt(c) { const R = fsR(), x0 = 130, f0 = 70, fv = 100, tc = (x0 - R - f0) / fv; if (c < tc) return { x: x0, foot: f0 + fv * c, rot: 0, f: false, end: false }; const s = c - tc, v0 = 135, a = 50, ts = v0 / a, ss = Math.min(s, ts), x = x0 + v0 * ss - .5 * a * ss * ss, fs = Math.min(s, .25); return { x, foot: x0 - R + fv * fs - 200 * fs * fs, rot: (x - x0) / R * 57.3, f: s < .3, end: s >= ts + .1 }; }
+// 굴러오는 공 막기: 손은 가만히 있고, 공이 부딪히면 손이 조금 밀리며 함께 멈춰요
+function stopAt(c) { const R = fsR(), x0 = 300, v0 = 140, hx0 = 140, xc = hx0 + 8 + R, tc = (x0 - xc) / v0; if (c < tc) return { x: x0 - v0 * c, hx: hx0, rot: -(v0 * c) / R * 57.3, f: false, v: true, end: false }; const s = Math.min(c - tc, .3), a = 480, ss = Math.min(s, v0 / a), d = v0 * ss - .5 * a * ss * ss; return { x: xc - d, hx: hx0 - d, rot: -((x0 - xc) + d) / R * 57.3, f: s < .3, v: false, end: c - tc > .8 }; }
 function forceSim(opt = {}) {
   const kinds = opt.kinds || ['clay', 'band', 'ball'], N = { clay: '찰흙 누르기', band: '고무줄 당기기', ball: '공 차기', stop: '굴러오는 공 막기' };
   let cur = kinds[0], busy = false; const tried = new Set();
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 180"></svg><div class="sk-tabs"></div><div class="sk-note"></div><button class="bigbtn sk-go">▶ 힘을 줘 봐요</button></div>`);
   const svg = $('svg', el), note = $('.sk-note', el), tabs = $('.sk-tabs', el);
   const renderTabs = () => { tabs.innerHTML = kinds.map(k => `<button class="sk-tab ${k === cur ? 'on' : ''}" data-k="${k}">${N[k]}${tried.has(k) ? ' ✔' : ''}</button>`).join(''); $$('.sk-tab', tabs).forEach(b => b.onclick = () => { if (busy) return; cur = b.dataset.k; note.textContent = ''; renderTabs(); show0(); }); };
-  const show0 = () => { svg.innerHTML = forceFrame(cur, 0, { x: cur === 'stop' ? 250 : 130, foot: 78, hx: 120, v: cur === 'stop' }); };
+  const show0 = () => { svg.innerHTML = cur === 'ball' ? forceFrame('ball', 0, kickAt(0)) : cur === 'stop' ? forceFrame('stop', 0, stopAt(0)) : forceFrame(cur, 0); };
   const fin = (k, msg) => { busy = false; tried.add(k); renderTabs(); note.innerHTML = msg; opt.onTry && opt.onTry(k, tried); };
   $('.sk-go', el).onclick = () => {
     if (busy) return; busy = true; const k = cur; note.textContent = ''; let l2 = 0;
     if (k === 'clay' || k === 'band') {
-      const T = k === 'clay' ? 1.3 : 2.6;
-      animLoop(el, t => { const u = Math.min(1, t / T); let p = k === 'clay' ? Math.min(1, u * 1.4) : (u < .5 ? u * 2 : u < .65 ? 1 : 1 - (u - .65) / .35); p = p * p * (3 - 2 * p); svg.innerHTML = forceFrame(k, p); if (u >= 1) { fin(k, k === 'clay' ? '<b>힘을 주니 찰흙의 모양이 변했어요.</b> 손을 떼도 그대로예요.' : '<b>당기는 동안 고무줄의 모양이 변했어요.</b> 힘을 빼니 원래대로 돌아왔어요.'); return false; } });
-    } else if (k === 'ball') {
-      let x = 130, v = 0, foot = 78, ph = 0, rot = 0;
-      animLoop(el, t => { const dt = Math.min(.033, t - l2); l2 = t; let f = false; if (ph === 0) { foot += 80 * dt; if (foot >= x - 16) { ph = 1; v = 150; } } else { f = v > 140; x += v * dt; foot += Math.min(v, 160) * dt * (v > 140 ? 1 : 0); v = Math.max(0, v - 60 * dt); rot += v * dt / 16 * 57.3; if (v <= 0) { svg.innerHTML = forceFrame('ball', 0, { x, rot, foot: 110 }); fin(k, '<b>멈춰 있던 공이 움직이기 시작했어요.</b> 힘이 움직임을 바꿨어요.'); return false; } } svg.innerHTML = forceFrame('ball', 0, { x: Math.min(x, 335), rot, foot: Math.min(foot, 118), f }); });
+      const T = k === 'clay' ? 3.2 : 3.0;
+      animLoop(el, t => { const u = Math.min(1, t / T); let p, o = {};
+        if (k === 'clay') { p = Math.min(1, u / .55); p = p * p * (3 - 2 * p); o.lift = u > .7 ? Math.min(1, (u - .7) / .25) : 0; }
+        else { p = u < .5 ? u * 2 : u < .65 ? 1 : 1 - (u - .65) / .35; p = p * p * (3 - 2 * p); o.rel = u > .65; }
+        svg.innerHTML = forceFrame(k, p, o);
+        if (u >= 1) { fin(k, k === 'clay' ? '<b>힘을 주니 찰흙의 모양이 변했어요.</b> 손을 떼도 그대로예요.' : '<b>당기는 동안 고무줄의 모양이 변했어요.</b> 힘을 빼니 원래대로 돌아왔어요.'); return false; } });
     } else {
-      let x = 300, v = -150, rot = 0, ph = 0, hx = 120;
-      animLoop(el, t => { const dt = Math.min(.033, t - l2); l2 = t; if (ph === 0) { x += v * dt; rot += v * dt / 16 * 57.3; if (x <= 150) ph = 1; } else { v = Math.min(0, v + 560 * dt); x += v * dt; rot += v * dt / 16 * 57.3; if (v >= 0) { svg.innerHTML = forceFrame('stop', 0, { x, rot, hx: x - 24 }); fin(k, '<b>움직이던 공이 멈췄어요.</b> 힘이 움직임을 바꿔요.'); return false; } } svg.innerHTML = forceFrame('stop', 0, { x, rot, hx: x - 24, f: ph === 1, v: ph === 0 }); });
+      const fn = k === 'ball' ? kickAt : stopAt;
+      animLoop(el, t => { const o = fn(t); svg.innerHTML = forceFrame(k, 0, o); if (o.end) { fin(k, k === 'ball' ? '<b>멈춰 있던 공이 움직이기 시작했어요.</b> 힘이 움직임을 바꿨어요.' : '<b>움직이던 공이 멈췄어요.</b> 힘이 움직임을 바꿔요.'); return false; } });
     }
   };
   el.tried = () => tried.size; renderTabs(); show0(); return el;
@@ -4253,8 +4264,8 @@ function hookZoo() {
 function hookForce() {
   return sceneEl('0 0 360 180', t => {
     const c = t % 9;
-    if (c < 4.4) { const tc = .5; let x = 130, foot = 78, rot = 0, f = false; if (c < tc) foot = 78 + 80 * c; else { const s = Math.min(c - tc, 2.5); x = 130 + 150 * s - 30 * s * s; rot = (x - 130) / 16 * 57.3; foot = 118 + (c - tc < .15 ? (c - tc) * 160 : 24); f = c - tc < .25; } return `${forceFrame('ball', 0, { x, rot, foot: Math.min(foot, 148), f })}<text x="180" y="30" text-anchor="middle" font-size="16" fill="#334155">발로 차면?</text>`; }
-    const u = (c - 4.4) / 4.6, p = u < .35 ? u / .35 : u < .75 ? 1 : 0, q = p * p * (3 - 2 * p); return `${forceFrame('clay', q)}<text x="180" y="30" text-anchor="middle" font-size="16" fill="#334155">꾹 누르면?</text>`;
+    if (c < 4.4) { const o = kickAt(c); return `${forceFrame('ball', 0, o)}<text x="180" y="30" text-anchor="middle" font-size="16" fill="#334155">발로 차면?</text>`; }
+    const u = (c - 4.4) / 4.6, p0 = Math.min(1, u / .4), p = p0 * p0 * (3 - 2 * p0), lift = u > .6 ? Math.min(1, (u - .6) / .25) : 0; return `${forceFrame('clay', p, { lift })}<text x="180" y="30" text-anchor="middle" font-size="16" fill="#334155">꾹 누르면?</text>`;
   });
 }
 function hookSlide() {
@@ -4337,7 +4348,7 @@ const mvf = (k, x, y, s, t, c) => `<g transform="translate(${x + 104 * s} ${y}) 
 /* ---------- 문제용 그림 도구 ---------- */
 const qSVG = (inner, vb = '0 0 360 180', w = 'min(94vw,480px)') => `<svg class="sk" viewBox="${vb}" style="width:${w}">${inner}</svg>`;
 const arrIco = (d, col = '#16a34a') => `<svg viewBox="0 0 60 60" width="60" height="60"><g transform="rotate(${{ R: 0, D: 90, L: 180, U: 270 }[d]} 30 30)"><line x1="8" y1="30" x2="46" y2="30" stroke="${col}" stroke-width="7" stroke-linecap="round"/><path d="M36 18 L50 30 L36 42" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
-const thumbForce = (kind, w = 168) => { const o = { clay: forceFrame('clay', 1), band: forceFrame('band', 1), ball: forceFrame('ball', 0, { x: 134, foot: 118, f: true }), stop: forceFrame('stop', 0, { x: 150, hx: 126, f: true }) }[kind]; return `<svg viewBox="0 0 360 180" width="${w}">${o}</svg>`; };
+const thumbForce = (kind, w = 168) => { const o = { clay: forceFrame('clay', 1), band: forceFrame('band', 1), ball: forceFrame('ball', 0, { x: 134, foot: 134 - fsR(), f: true }), stop: forceFrame('stop', 0, { x: 150, hx: 142 - fsR(), f: true }) }[kind]; return `<svg viewBox="0 0 360 180" width="${w}">${o}</svg>`; };
 const surfSVG = (k, w = 112) => { const s = SURF[k]; const tex = k === 'glass' ? `<path d="M10 22 l40 -4 M60 40 l44 -5" stroke="#fff" stroke-width="3" opacity=".85"/>` : k === 'wood' ? `<g stroke="#a86f35" stroke-width="1.5" opacity=".75"><path d="M4 22 q30 -5 56 0 t52 0"/><path d="M4 38 q30 5 56 0 t52 0"/></g>` : k === 'carpet' ? `<g stroke="#9b5f74" stroke-width="2" opacity=".85">${Array.from({ length: 13 }, (_, i) => `<path d="M${8 + i * 8} 14 v10 M${12 + i * 8} 32 v10"/>`).join('')}</g>` : `<g fill="#7a6847">${Array.from({ length: 50 }, (_, i) => `<circle cx="${6 + (i * 37) % 104}" cy="${10 + (i * 11) % 38}" r="1.5"/>`).join('')}</g>`; return `<svg viewBox="0 0 120 60" width="${w}" height="${Math.round(w / 2)}"><rect x="2" y="6" width="116" height="48" rx="7" fill="${s.c}" stroke="${s.col}" stroke-width="3"/>${tex}</svg>`; };
 const surfCh = k => `<span class="sci-ch">${surfSVG(k, 108)}<b>${SURF[k].n}</b></span>`;
 const roadSVG = (k, car = true, w = 150) => { const R = ROADS[k]; const tx = k === 'sand' ? Array.from({ length: 22 }, (_, i) => `<circle cx="${8 + (i * 37) % 144}" cy="${34 + (i * 11) % 20}" r="1.8" fill="#8a7650"/>`).join('') : k === 'snow' ? Array.from({ length: 22 }, (_, i) => `<circle cx="${8 + (i * 37) % 144}" cy="${34 + (i * 11) % 20}" r="2.2" fill="#fff"/>`).join('') : k === 'ice' ? `<path d="M14 42 l40 -5 M80 52 l50 -5" stroke="#fff" stroke-width="3"/>` : `<path d="M10 46 h24 M60 46 h24 M110 46 h24" stroke="#e5e7eb" stroke-width="3"/>`; return `<svg viewBox="0 0 160 64" width="${w}" height="${Math.round(w * .4)}"><rect x="2" y="26" width="156" height="32" rx="5" fill="${R.c}" stroke="#64748b" stroke-width="1.5"/>${tx}${car ? `<g transform="translate(86 52) scale(.7)">${carSVG(0, 0)}</g>` : ''}</svg>`; };
@@ -4383,7 +4394,7 @@ const WX = {
   rain: { n: '비가 와요', d: t => `<rect width="120" height="90" fill="#cbd5e1"/>${CLOUD.replace('M26 54', 'M26 44')}<g transform="translate(0 -10)">${Array.from({ length: 12 }, (_, i) => { const x = 18 + (i % 6) * 17 + (i >= 6 ? 8 : 0), y = 56 + ((t * 70 + i * 13) % 40); return `<path d="M${x} ${y} l-3 9" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>`; }).join('')}</g>` },
   snow: { n: '눈이 펑펑 와요', d: t => `<rect width="120" height="90" fill="#dbeafe"/>${CLOUD.replace('M26 54', 'M26 44')}<g fill="#fff" stroke="#93c5fd" stroke-width="1.2">${Array.from({ length: 14 }, (_, i) => { const x = 14 + (i % 7) * 15 + Math.sin(t * 2 + i) * 4, y = 50 + ((t * 25 + i * 11) % 38); return `<circle cx="${x}" cy="${y}" r="3.2"/>`; }).join('')}</g><rect y="80" width="120" height="10" fill="#fff"/>` },
   wind: { n: '바람이 세게 불어요', d: t => { const b = 10 + Math.sin(t * 3) * 3; return `<rect width="120" height="90" fill="#d9f2ff"/><rect y="78" width="120" height="12" fill="#86efac"/><g transform="rotate(${b} 78 78)"><rect x="75" y="40" width="7" height="38" fill="#92400e"/><circle cx="78" cy="32" r="18" fill="#4ade80" stroke="#16a34a" stroke-width="2"/></g><g stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round">${[22, 40, 58].map((y, i) => { const x = ((t * 60 + i * 30) % 90) - 10; return `<path d="M${x} ${y} h28 q10 0 10 -7 q0 -5 -6 -5"/>`; }).join('')}</g>`; } },
-  hot: { n: '아주 더운 여름이에요', d: t => `<rect width="120" height="90" fill="#ffe9c7"/>${sunDraw(32, 30, t, 15)}${thermo(86, 16, 40, '#ef4444', '33 °C')}<rect y="80" width="120" height="10" fill="#fcd34d"/>` },
+  hot: { n: '아주 더운 여름이에요', d: t => `<rect width="120" height="90" fill="#ffe9c7"/>${sunDraw(28, 30, t, 15)}${thermo(70, 16, 40, '#ef4444', '33 °C')}<rect y="80" width="120" height="10" fill="#fcd34d"/>` },
   cold: { n: '아주 추운 겨울이에요', d: t => `<rect width="120" height="90" fill="#dbeafe"/><g fill="#fff" stroke="#93c5fd" stroke-width="1.2">${Array.from({ length: 8 }, (_, i) => `<circle cx="${12 + i * 14 + Math.sin(t * 2 + i) * 3}" cy="${((t * 18 + i * 17) % 76) + 4}" r="2.8"/>`).join('')}</g>${thermo(60, 10, 8, '#3b82f6', '−8 °C').replace('x="14"', 'x="-58"')}<rect y="82" width="120" height="8" fill="#fff"/>` },
 };
 const WXI = {
@@ -4593,8 +4604,8 @@ addSci({
     const t = i % 6;
     if (t === 0) { const Q = [['clay', '찰흙을 손으로 꾹 눌렀어요.', '모양이 변해요'], ['band', '고무줄을 쭉 당겼어요.', '모양이 변해요'], ['ball', '멈춰 있는 공을 발로 찼어요.', '움직임이 변해요'], ['stop', '굴러오는 공을 손으로 막았어요.', '움직임이 변해요']], q = pick(Q); return { prompt: `${q[1]} 힘이 작용해서 무엇이 변했나요?`, visual: thumbForce(q[0], 300), kind: 'choice', choices: ['모양이 변해요', '움직임이 변해요'], label: kindCh, answer: q[2], hints: ['그림에서 화살표(힘)가 닿은 물체를 봐요.', '찌그러지거나 늘어났으면 모양, 멈췄다 움직이거나 움직이다 멈췄으면 움직임이에요.'] }; }
     if (t === 1) { const wantMove = Math.random() < .5, mv = ['ball', 'stop'], sh = ['clay', 'band'], ans = pick(wantMove ? mv : sh), other = shuffle((wantMove ? sh : mv).slice()), ch = shuffle([ans, ...other]); return { prompt: `힘이 작용해서 <b>${wantMove ? '움직임' : '모양'}</b>이 변하는 것은?`, visual: h('<div class="sci-note">그림을 보고 알맞은 것을 골라요.</div>'), kind: 'choice', choices: ch, label: o => thumbForce(o, 138), answer: ans, hints: [wantMove ? '공이 멈추거나 굴러가는 그림을 찾아봐요.' : '찰흙이나 고무줄처럼 모양이 바뀌는 그림을 찾아봐요.', '화살표가 닿은 물체가 어떻게 변하는지 봐요.'] }; }
-    if (t === 2) return { prompt: '멈춰 있는 공을 왼쪽에서 오른쪽으로 찼어요. 공은 어느 쪽으로 굴러갈까요?', visual: sceneImg('ball', { x: 140, foot: 116, f: true }), kind: 'choice', choices: ['R', 'L', 'U'], label: o => `<span class="sci-ch">${arrIco(o, '#2563eb')}<b>${{ R: '오른쪽', L: '왼쪽', U: '위쪽' }[o]}</b></span>`, answer: 'R', hints: ['발이 공을 어느 쪽으로 미는지 화살표를 봐요.', '공은 힘을 받은 방향으로 움직여요.'], wrong: v => v === 'L' ? '발은 공을 왼쪽으로 당기지 않아요. 미는 방향을 봐요.' : null };
-    if (t === 3) return { prompt: '오른쪽에서 굴러오던 공을 손으로 막았어요. 공은 어떻게 될까요?', visual: sceneImg('stop', { x: 175, hx: 151, f: true }), kind: 'choice', choices: ['멈춰요', '더 빨리 굴러가요', '그대로 계속 굴러가요'], answer: '멈춰요', hints: ['손이 공에게 어떤 일을 하는지 화살표를 봐요.', '손이 공을 막는 힘으로 밀면 공의 움직임이 변해요.'], wrong: v => v === '그대로 계속 굴러가요' ? '막는 힘이 공에 작용했으니 움직임이 변해요!' : null };
+    if (t === 2) return { prompt: '멈춰 있는 공을 왼쪽에서 오른쪽으로 찼어요. 공은 어느 쪽으로 굴러갈까요?', visual: sceneImg('ball', { x: 140, foot: 140 - fsR(), f: true }), kind: 'choice', choices: ['R', 'L', 'U'], label: o => `<span class="sci-ch">${arrIco(o, '#2563eb')}<b>${{ R: '오른쪽', L: '왼쪽', U: '위쪽' }[o]}</b></span>`, answer: 'R', hints: ['발이 공을 어느 쪽으로 미는지 화살표를 봐요.', '공은 힘을 받은 방향으로 움직여요.'], wrong: v => v === 'L' ? '발은 공을 왼쪽으로 당기지 않아요. 미는 방향을 봐요.' : null };
+    if (t === 3) return { prompt: '오른쪽에서 굴러오던 공을 손으로 막았어요. 공은 어떻게 될까요?', visual: sceneImg('stop', { x: 175, hx: 167 - fsR(), f: true }), kind: 'choice', choices: ['멈춰요', '더 빨리 굴러가요', '그대로 계속 굴러가요'], answer: '멈춰요', hints: ['손이 공에게 어떤 일을 하는지 화살표를 봐요.', '손이 공을 막는 힘으로 밀면 공의 움직임이 변해요.'], wrong: v => v === '그대로 계속 굴러가요' ? '막는 힘이 공에 작용했으니 움직임이 변해요!' : null };
     if (t === 4) { const mk = (len, lab) => `<svg viewBox="0 0 360 150" style="width:min(44vw,250px)">${FS_GROUND.replace('y="146"', 'y="126"')}<g transform="translate(0 -20)">${fsBall(130, 0).replace('130)', '130)')}${fsFoot(116, false)}${fsArrow(122, 88, 122 + len, 88, lab, len > 50 ? '#dc2626' : '#16a34a', len > 50 ? 8 : 4)}</g></svg>`; return { prompt: '같은 공을 <b>약한 힘</b>과 <b>센 힘</b>으로 찼어요. 더 멀리 굴러가는 것은?', visual: h(`<div class="sci-hookrow">${mk(34, '약한 힘')}${mk(96, '센 힘')}</div>`), kind: 'choice', choices: ['약한 힘으로 찬 공', '센 힘으로 찬 공', '둘이 똑같아요'], answer: '센 힘으로 찬 공', hints: ['두 화살표의 길이를 비교해 봐요.', '힘이 클수록 공이 더 빠르게 출발해요.'] }; }
     return { prompt: '풍선을 손으로 꾹 눌렀더니 납작해졌어요. 힘이 무엇을 변하게 했나요?', visual: qSVG(`<rect x="10" y="146" width="340" height="10" rx="3" fill="#cbd5e1"/><ellipse cx="180" cy="118" rx="48" ry="27" fill="#f472b6" stroke="#be185d" stroke-width="3"/>${fsHand(180, 62)}${fsArrow(250, 38, 250, 86, '누르는 힘')}`), kind: 'choice', choices: ['모양이 변해요', '움직임이 변해요'], label: kindCh, answer: '모양이 변해요', hints: ['풍선의 동그란 모양이 어떻게 됐나요?', '움직이지는 않고 찌그러졌어요.'] };
   },
@@ -6159,16 +6170,24 @@ regGame({
 });
 
 /* ---------- 날씨 옷가게 ---------- */
-const WX_ANS = { sunny: ['hat', ['hat', 'shorts'], '햇볕이 강하면 모자로 머리와 얼굴을 가려요.'], rain: ['umbrella', ['umbrella'], '비를 막아 주는 것은 우산이에요.'], snow: ['gloves', ['gloves', 'scarf', 'padding'], '눈이 오는 날은 추워서 손을 따뜻하게 해요.'], wind: ['windbreaker', ['windbreaker'], '바람막이는 바람을 막아 줘서 덜 추워요.'], hot: ['shorts', ['shorts', 'hat'], '기온이 33 °C로 아주 더워서 시원하게 입어요.'], cold: ['padding', ['padding', 'gloves', 'scarf'], '기온이 −8 °C로 매우 추워서 두꺼운 외투가 필요해요.'] };
+// 날씨 옷가게: 상황마다 "무엇을 하려는지"가 분명한 문제 → 정답은 하나, 틀린 보기는 확실히 어울리지 않는 것만
+const WX_Q = [
+  { w: 'sunny', q: '햇볕이 쨍쨍해요. 얼굴을 가리려면 무엇을 쓸까요?', ans: 'hat', bad: ['scarf', 'gloves', 'padding'], why: '모자는 햇볕을 가려 머리와 얼굴을 지켜 줘요.' },
+  { w: 'rain', q: '비가 와요. 비에 젖지 않으려면 무엇을 챙길까요?', ans: 'umbrella', bad: ['shorts', 'scarf', 'gloves'], why: '우산은 떨어지는 빗물을 막아 줘요.' },
+  { w: 'snow', q: '눈이 펑펑 와요. 손이 시리지 않으려면 무엇을 낄까요?', ans: 'gloves', bad: ['shorts', 'hat', 'umbrella'], why: '장갑은 손을 감싸서 따뜻하게 해 줘요.' },
+  { w: 'wind', q: '바람이 세게 불어요. 바람을 막아 주는 옷은 무엇일까요?', ans: 'windbreaker', bad: ['shorts', 'umbrella', 'hat'], why: '바람막이는 얇지만 바람을 막아 줘서 덜 추워요.' },
+  { w: 'hot', q: '온도계가 33 °C를 가리켜요. 시원하게 지내려면 무엇을 입을까요?', ans: 'shorts', bad: ['padding', 'gloves', 'scarf'], why: '반바지는 다리가 시원해서 더운 날 알맞아요.' },
+  { w: 'cold', q: '−8 °C로 추워요. 몸 전체를 따뜻하게 하려면?', ans: 'padding', bad: ['shorts', 'hat', 'umbrella'], why: '두꺼운 외투는 안에 공기를 품어서 몸의 열이 덜 빠져나가요.' },
+  { w: 'cold', q: '−8 °C로 추워요. 목이 시려워요. 무엇을 두를까요?', ans: 'scarf', bad: ['shorts', 'hat', 'umbrella'], why: '목도리는 목을 감싸서 찬 공기가 닿지 않게 해요.' },
+];
 function sciWxTasks() {
   const tasks = [];
-  shuffle(Object.keys(WX)).slice(0, 5).forEach(w => tasks.push(done => {
-    const [ans, oks, why] = WX_ANS[w], bad = shuffle(Object.keys(WXI).filter(k => !oks.includes(k))).slice(0, 3), opts = shuffle([ans, ...bad]);
+  shuffle(WX_Q.slice()).slice(0, 5).forEach(Q => tasks.push(done => {
     mAsk({
-      prompt: `${WX[w].n}. 무엇을 챙기면 좋을까요?`, say: `${WX[w].n}. 무엇을 챙기면 좋을까요?`, visual: wxLive(w), manual: true,
-      kind: 'choice', choices: opts, answer: ans, label: o => `<span class="sci-ch">${wxIcon(o, 62)}<b>${WXI[o].n}</b></span>`,
-      hints: ['날씨가 어떤지 잘 봐요. 더워요, 추워요, 젖어요?', w === 'hot' || w === 'cold' ? '그림 속 온도계의 숫자(°C)를 읽어 봐요.' : '하늘에서 무엇이 내리거나 불고 있나요?', why],
-      onRight: () => $('.mvis', G.body).insertAdjacentHTML('beforeend', `<div class="sci-why">🔬 ${WXI[ans].n}: ${why}</div>`),
+      prompt: Q.q, say: Q.q, visual: wxLive(Q.w), manual: true,
+      kind: 'choice', choices: shuffle([Q.ans, ...Q.bad]), answer: Q.ans, label: o => `<span class="sci-ch">${wxIcon(o, 62)}<b>${WXI[o].n}</b></span>`,
+      hints: ['그림의 날씨를 잘 봐요. 더워요, 추워요, 젖어요?', Q.w === 'hot' || Q.w === 'cold' ? '그림 속 온도계의 숫자(°C)를 읽어 봐요.' : '하늘에서 무엇이 내리거나 불고 있나요?', '문제에서 "무엇을 하려는지" 다시 읽어 봐요. 그 일을 도와주는 물건이 정답이에요.'],
+      onRight: () => $('.mvis', G.body).insertAdjacentHTML('beforeend', `<div class="sci-why">🔬 ${WXI[Q.ans].n}: ${Q.why}</div>`),
     }, done);
   }));
   return tasks;
