@@ -3988,8 +3988,8 @@ const picSVG = (k, px = 56, cls = '') => `<svg class="sk-pic ${cls}" viewBox="0 
 // vol: 부피(mL=cm³), rho: 물체의 평균 밀도(g/cm³). 떠 있을 때 잠긴 비율 = ρ, 물이 올라간 양 = 잠긴 부피
 const FLT = {
   wood: { n: '나무토막', mat: '나무', vol: 50, rho: .5 }, ice: { n: '얼음', mat: '얼음', vol: 30, rho: .92 }, duck: { n: '고무 오리', mat: '속이 빈 고무', vol: 100, rho: .3 },
-  apple: { n: '사과', mat: '사과', vol: 150, rho: .8 }, ball: { n: '공기 든 공', mat: '속이 빈 공', vol: 150, rho: .1 }, pencil: { n: '연필', mat: '나무', vol: 15, rho: .6 },
-  stone: { n: '돌멩이', mat: '돌', vol: 60, rho: 2.6 }, nail: { n: '쇠못', mat: '철', vol: 6, rho: 7.8 }, egg: { n: '달걀', mat: '속이 꽉 찬 달걀', vol: 55, rho: 1.08 }, clay: { n: '찰흙 공', mat: '찰흙', vol: 60, rho: 1.8 }, bowl: { n: '찰흙 그릇', mat: '찰흙(그릇 모양)', vol: 300, rho: .36 }, marble: { n: '유리구슬', mat: '유리', vol: 12, rho: 2.5 },
+  apple: { n: '사과', mat: '사과', vol: 110, rho: .8 }, ball: { n: '공기 든 공', mat: '속이 빈 공', vol: 100, rho: .1 }, pencil: { n: '연필', mat: '나무', vol: 15, rho: .6 },
+  stone: { n: '돌멩이', mat: '돌', vol: 60, rho: 2.6 }, nail: { n: '쇠못', mat: '철', vol: 6, rho: 7.8 }, egg: { n: '달걀', mat: '속이 꽉 찬 달걀', vol: 55, rho: 1.08 }, clay: { n: '찰흙 공', mat: '찰흙', vol: 60, rho: 1.8 }, bowl: { n: '찰흙 그릇', mat: '찰흙(그릇 모양)', vol: 100, rho: .36 }, marble: { n: '유리구슬', mat: '유리', vol: 12, rho: 2.5 },
 };
 const PBB = {};
 function picBB(k) { if (!PBB[k]) { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', '0 0 60 60'); sv.style.cssText = 'position:absolute;left:-9999px;width:60px;height:60px'; sv.innerHTML = `<g>${PIC[k]}</g>`; document.body.appendChild(sv); let b = { x: 0, y: 0, width: 60, height: 60 }; try { b = sv.firstChild.getBBox(); } catch (e) { } sv.remove(); PBB[k] = { x: b.x - 1, y: b.y - 1, w: b.width + 2, h: b.height + 2 }; } return PBB[k]; }
