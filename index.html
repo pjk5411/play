@@ -286,6 +286,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .sci-chain{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}.sc-st{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid #c7f0c3;border-radius:16px;padding:4px 10px;min-width:64px}.sc-st span{font-size:42px}.sc-st small{font-size:15px}.sc-st.q{border-style:dashed;border-color:#f59e0b}.sci-chain i{font-style:normal;font-size:24px}
 .sci-seesaw{width:min(92vw,420px);display:block}.sci-seewrap{display:flex;flex-direction:column;align-items:center;gap:6px}.sci-ch{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:400}.sci-ch b{font-size:.8em;font-weight:400}
 .sci-sim{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.sci-slide{width:min(94vw,520px)}.sci-surf{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.sci-sb{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:3px solid var(--c);background:#fff;font-size:clamp(15px,4vw,19px)}.sci-sb i{width:22px;height:16px;border-radius:4px;display:inline-block}.sci-sb.on{background:var(--c);color:#fff}.sci-push{font-size:clamp(16px,4.5vw,20px)}
+.sci-log{width:min(92vw,420px);display:flex;flex-direction:column;gap:3px;margin-top:4px}.sci-log:empty{display:none}.sci-log-h{font-size:13px;font-weight:700;color:#475569}.sci-log-r{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.25;background:#f1f5f9;border-radius:9px;padding:3px 8px}.sci-log-r span{font-weight:700;color:#334155;white-space:nowrap}.sci-log-r i{height:10px;border-radius:5px;display:block;flex:none;max-width:34%}.sci-log-r b{font-weight:600;color:#1e293b;margin-left:auto;text-align:right}
 .sci-rec{width:min(92vw,420px);display:flex;flex-direction:column;gap:4px}.sci-bar{display:flex;align-items:center;gap:6px;font-size:14px}.sci-bar span{width:54px}.sci-bar i{height:14px;border-radius:7px;display:block}.sci-bar b{font-weight:400;color:#475569}
 .sci-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.sci-surf-c{padding:10px 14px;border-radius:10px;border:3px solid;font-size:clamp(16px,4.4vw,20px)}.sci-note{background:#eef6ff;border:2px dashed #93c5fd;border-radius:14px;padding:10px 14px;font-size:clamp(16px,4.3vw,21px);text-align:center;max-width:480px;word-break:keep-all}
 .sci-bars2{width:min(92vw,420px);display:flex;flex-direction:column;gap:8px}.sci-bars2 div{display:flex;align-items:center;gap:8px}.sci-bars2 span{width:60px;font-size:16px}.sci-bars2 i{height:20px;border-radius:10px;background:#8b5cf6;display:block}.sci-hook{width:min(90vw,360px)}.sci-pil{width:100%;border-radius:10px;display:block}.mfloor.pil{background:#eef1f5;border-color:#cbd5e1;box-shadow:0 6px 0 #94a3b8}.mfloor.pil .mf-n{color:#64748b}
@@ -569,7 +570,8 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
   #game.sci .mhint-b{padding:4px 14px;font-size:16px}
   #game.sci .mvis .ss-bins{width:100%}
   /* 정답 뒤 설명 상자(.sci-why): 가로 줄바꿈용 flex-basis:100% 가 세로 flex 에서는 높이 100% 가 되므로 해제 */
-  #game.sci .mvis>.sci-why{flex:none;width:100%;max-width:none;margin-top:4px;padding:4px 10px;font-size:clamp(15px,min(2.1vw,4.6cqh),24px)}
+  #game.sci .sci-log{width:100%}#game.sci .sci-log-h,#game.sci .sci-log-r{font-size:clamp(13px,min(1.9vw,3.4cqh),19px)}
+#game.sci .mvis>.sci-why{flex:none;width:100%;max-width:none;margin-top:4px;padding:4px 10px;font-size:clamp(15px,min(2.1vw,4.6cqh),24px)}
   #game.sci .mvis .tv-grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:4px}
   #game.sci .mvis .tv-card{padding:3px 4px;gap:2px}
   #game.sci .mvis .tv-t{font-size:clamp(13px,1.7vw,17px)}
@@ -4288,10 +4290,11 @@ function forceSim(opt = {}) {
   const kinds = opt.kinds || ['clay', 'band', 'ball'], N = { clay: '찰흙 누르기', band: '고무줄 당기기', ball: '공 차기', stop: '굴러오는 공 막기' };
   let cur = kinds[0], busy = false; const tried = new Set();
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 180"></svg><div class="sk-tabs"></div><div class="sk-note"></div><button class="bigbtn sk-go">▶ 힘을 줘 봐요</button></div>`);
-  const svg = $('svg', el), note = $('.sk-note', el), tabs = $('.sk-tabs', el);
+  const svg = $('svg', el), note = $('.sk-note', el), tabs = $('.sk-tabs', el), log = trialLog(el);
   const renderTabs = () => { tabs.innerHTML = kinds.map(k => `<button class="sk-tab ${k === cur ? 'on' : ''}" data-k="${k}">${N[k]}${tried.has(k) ? ' ✔' : ''}</button>`).join(''); $$('.sk-tab', tabs).forEach(b => b.onclick = () => { if (busy) return; cur = b.dataset.k; note.textContent = ''; renderTabs(); show0(); }); };
   const show0 = () => { svg.innerHTML = cur === 'ball' ? forceFrame('ball', 0, kickAt(0)) : cur === 'stop' ? forceFrame('stop', 0, stopAt(0)) : forceFrame(cur, 0); };
-  const fin = (k, msg) => { busy = false; tried.add(k); renderTabs(); note.innerHTML = msg; opt.onTry && opt.onTry(k, tried); };
+  const FR = { clay: '모양이 변했어요', band: '모양이 변했다가 돌아왔어요', ball: '움직이기 시작했어요 (움직임 변화)', stop: '움직임이 멈췄어요 (움직임 변화)' };
+  const fin = (k, msg) => { busy = false; tried.add(k); log(k, N[k], FR[k]); renderTabs(); note.innerHTML = msg; opt.onTry && opt.onTry(k, tried); };
   $('.sk-go', el).onclick = () => {
     if (busy) return; busy = true; const k = cur; note.textContent = ''; let l2 = 0;
     if (k === 'clay' || k === 'band') {
@@ -4309,6 +4312,11 @@ function forceSim(opt = {}) {
   el.tried = () => tried.size; renderTabs(); show0(); return el;
 }
 
+/* 해 본 결과를 아래에 하나씩 쌓아서 마지막에 한눈에 비교해요 (같은 칸을 다시 하면 그 줄만 갱신) */
+function trialLog(el, head = '지금까지 해 본 결과') {
+  const box = h('<div class="sci-log"></div>'); el.appendChild(box); const m = new Map();
+  return (key, label, res, w, c) => { m.set(key, { label, res, w, c }); box.innerHTML = `<div class="sci-log-h">📋 ${head}</div>` + [...m.values()].map(r => `<div class="sci-log-r"><span>${r.label}</span>${r.w != null ? `<i style="width:${Math.round(r.w)}%;background:${r.c || '#7c3aed'}"></i>` : ''}<b>${r.res}</b></div>`).join(''); };
+}
 /* ---------- 브레이크: 마찰이 클수록 짧게 미끄러져요 (a = μg, d = v²/2a) ---------- */
 const ROADS = { dry: { n: '마른 도로', mu: .7, c: '#6b7280' }, snow: { n: '눈길', mu: .2, c: '#e2e8f0' }, sand: { n: '모래 뿌린 눈길', mu: .45, c: '#d6c7a8' }, ice: { n: '얼음길', mu: .1, c: '#bfe9ff' } };
 const roadDist = (k, v0 = 10) => v0 * v0 / (2 * ROADS[k].mu * 9.8);
@@ -4317,13 +4325,17 @@ function brakeSim(opt = {}) {
   const keys = opt.keys || ['dry', 'snow', 'sand', 'ice'], V0 = 10, PX = 5.4, X0 = 36; let cur = keys[0], busy = false; const rec = {};
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 190"></svg><div class="sk-tabs"></div><div class="sk-note"></div><button class="bigbtn sk-go">🚗 브레이크 꾹!</button></div>`);
   const svg = $('svg', el), tabs = $('.sk-tabs', el), note = $('.sk-note', el);
+  // 해 본 길의 결과를 아래에 하나씩 쌓아서, 마지막에 한눈에 비교해요
+  const log = trialLog(el, '지금까지 해 본 길'), bars = () => { const done = keys.filter(k => rec[k] != null), mx = Math.max(...keys.map(k => roadDist(k)));
+    keys.forEach(k => { if (rec[k] != null) log(k, ROADS[k].n, `${rec[k].toFixed(1)} m`, Math.max(4, rec[k] / mx * 100), { dry: '#6b7280', snow: '#94a3b8', sand: '#b59d6b', ice: '#38bdf8' }[k]); });
+    if (done.length === keys.length) { const o = done.slice().sort((a, b) => rec[a] - rec[b]); log('sum', '🔬 비교', `${ROADS[o[0]].n} 가장 짧게 · ${ROADS[o[o.length - 1]].n} 가장 멀리`); } };
   const road = k => { const R = ROADS[k]; let tx = ''; if (k === 'snow' || k === 'sand') tx = Array.from({ length: 40 }, (_, i) => `<circle cx="${12 + (i * 53) % 336}" cy="${112 + (i * 7) % 24}" r="${k === 'sand' ? 1.6 : 2.2}" fill="${k === 'sand' ? '#8a7650' : '#fff'}"/>`).join(''); if (k === 'ice') tx = `<path d="M30 124 l50 -6 M150 134 l60 -6 M250 122 l50 -5" stroke="#fff" stroke-width="3" opacity=".9"/>`;
     return `<rect x="6" y="108" width="348" height="34" rx="4" fill="${R.c}"/>${tx}${Array.from({ length: 7 }, (_, i) => `<line x1="${X0 + i * 10 * PX}" y1="142" x2="${X0 + i * 10 * PX}" y2="150" stroke="#475569" stroke-width="2"/><text x="${X0 + i * 10 * PX}" y="163" text-anchor="middle" font-size="11" fill="#475569">${i * 10}${i === 6 ? ' m' : ''}</text>`).join('')}`; };
   const draw = (d, v, tm, skid) => { svg.innerHTML = `${road(cur)}${skid > 1 ? `<rect x="${X0}" y="126" width="${skid}" height="5" fill="#111827" opacity=".35"/>` : ''}${carSVG(X0 + d * PX, 126)}<text x="14" y="22" font-size="14" fill="#1e293b" font-weight="700">속력 ${Math.round(v * 3.6)} km/h</text><text x="14" y="42" font-size="13" fill="#475569">미끄러진 거리 ${d.toFixed(1)} m · 시간 ${tm.toFixed(1)} s</text>${rec[cur] != null && !busy ? `<g><line x1="${X0 + rec[cur] * PX}" y1="96" x2="${X0 + rec[cur] * PX}" y2="148" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 3"/><text x="${X0 + rec[cur] * PX}" y="90" text-anchor="middle" font-size="12" fill="#b91c1c" font-weight="700">멈춘 곳 ${rec[cur].toFixed(1)} m</text></g>` : ''}`; };
   const tabsR = () => { tabs.innerHTML = keys.map(k => `<button class="sk-tab ${k === cur ? 'on' : ''}" data-k="${k}" style="--c:${ROADS[k].c}"><i style="background:${ROADS[k].c}"></i>${ROADS[k].n}${rec[k] != null ? ' ✔' : ''}</button>`).join(''); $$('.sk-tab', tabs).forEach(b => b.onclick = () => { if (busy) return; cur = b.dataset.k; tabsR(); note.textContent = ''; draw(0, V0, 0, 0); }); };
   $('.sk-go', el).onclick = () => {
     if (busy) return; busy = true; const k = cur, a = ROADS[k].mu * 9.8, T = V0 / a, D = V0 * V0 / (2 * a); note.textContent = '';
-    animLoop(el, t => { const tt = Math.min(T, t), v = V0 - a * tt, d = V0 * tt - .5 * a * tt * tt; draw(d, v, tt, d * PX); if (t >= T + .2) { busy = false; rec[k] = D; tabsR(); draw(D, 0, T, D * PX); note.innerHTML = `<b>${ROADS[k].n}</b>에서 <b>${D.toFixed(1)} m</b> 미끄러진 뒤 멈췄어요. (${T.toFixed(1)}초)`; opt.onTry && opt.onTry(k, rec); return false; } });
+    animLoop(el, t => { const tt = Math.min(T, t), v = V0 - a * tt, d = V0 * tt - .5 * a * tt * tt; draw(d, v, tt, d * PX); if (t >= T + .2) { busy = false; rec[k] = D; tabsR(); draw(D, 0, T, D * PX); bars(); opt.onTry && opt.onTry(k, rec); return false; } });
   };
   el.tried = () => Object.keys(rec).length; tabsR(); draw(0, V0, 0, 0); return el;
 }
@@ -4333,7 +4345,7 @@ function dropSim(opt = {}) {
   const PXM = 62, GY = 176, CY = GY + 8, R = 10; let busy = false, slow = true;
   const modes = opt.modes || ['drop', 'up', 'side'], NM = { drop: '⬇ 놓기', up: '⬆ 위로 던지기', side: '➡ 옆으로 던지기' }; const done = new Set();
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 224"></svg><div class="sk-tabs"></div><label class="sk-chk"><input type="checkbox" ${slow ? 'checked' : ''}> 천천히 보기 (실제의 0.3배 속도)</label><div class="sk-note"></div></div>`);
-  const svg = $('svg', el), note = $('.sk-note', el), tabs = $('.sk-tabs', el), chk = $('input', el); chk.onchange = () => slow = chk.checked;
+  const svg = $('svg', el), note = $('.sk-note', el), tabs = $('.sk-tabs', el), chk = $('input', el), log = trialLog(el); chk.onchange = () => slow = chk.checked;
   const cot = 1 / Math.tan(60 * Math.PI / 180);
   const sun = `<circle cx="34" cy="30" r="14" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="3">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const r = a * Math.PI / 180; return `<line x1="${34 + Math.cos(r) * 19}" y1="${30 + Math.sin(r) * 19}" x2="${34 + Math.cos(r) * 25}" y2="${30 + Math.sin(r) * 25}"/>`; }).join('')}</g><text x="34" y="66" text-anchor="middle" font-size="11" fill="#92400e">햇빛</text>`;
   const ballG = (x, y, col, rot = 0) => `<circle cx="${x}" cy="${y}" r="${R}" fill="${col[0]}" stroke="${col[1]}" stroke-width="2"/><path d="M${x - 6} ${y - 4} q3 -5 8 -4" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`;
@@ -4361,7 +4373,7 @@ function dropSim(opt = {}) {
       if (m === 'drop') { const y2 = CY - yy * PXM + (R - R); balls = [{ x: 150, y: CY - R - hgt * PXM, col: cols.steel }, { x: 215, y: CY - R - hgt * PXM, col: cols.wood }]; gh.forEach(q => { q.col = cols.steel; }); } else balls = [{ x: xx, y: CY - R - hgt * PXM, col: cols.red }];
       const ghs = m === 'drop' ? gh.map(q => q).flatMap(q => [{ x: 150, y: q.y, col: cols.steel }, { x: 215, y: q.y, col: cols.wood }]) : gh;
       frame(balls, ghs, `높이 ${hgt.toFixed(2)} m · 시간 ${s.toFixed(2)} 초`, true);
-      if (end || xx > 280) { busy = false; done.add(m); tabsR(); note.innerHTML = m === 'drop' ? '<b>두 공이 동시에 땅에 닿았어요.</b> 떨어지는 동안 점점 빨라졌어요(공 사이 간격이 점점 넓어져요).' : m === 'up' ? '<b>위로 던진 공도 올라가다 멈추고 다시 땅으로 떨어져요.</b> 중력은 늘 땅 쪽으로 당겨요.' : '<b>옆으로 던진 공도 휘어서 땅으로 떨어져요.</b> 중력은 늘 아래로 당겨요.'; opt.onTry && opt.onTry(m, done); return false; }
+      if (end || xx > 280) { busy = false; done.add(m); log(m, NM[m], m === 'drop' ? `두 공이 동시에 땅에 닿아요 (${s.toFixed(2)} 초)` : m === 'up' ? '올라가다 멈추고 다시 떨어져요' : '휘어서 땅으로 떨어져요'); tabsR(); note.innerHTML = m === 'drop' ? '<b>두 공이 동시에 땅에 닿았어요.</b> 떨어지는 동안 점점 빨라졌어요(공 사이 간격이 점점 넓어져요).' : m === 'up' ? '<b>위로 던진 공도 올라가다 멈추고 다시 땅으로 떨어져요.</b> 중력은 늘 땅 쪽으로 당겨요.' : '<b>옆으로 던진 공도 휘어서 땅으로 떨어져요.</b> 중력은 늘 아래로 당겨요.'; opt.onTry && opt.onTry(m, done); return false; }
     });
   };
   el.tried = () => done.size; tabsR(); init(); el.run = run; el.setMode = m => { cur = m; tabsR(); init(); }; return el;
@@ -5023,12 +5035,12 @@ const envCh = key => `<span class="sci-ch">${envThumb(key, 104)}<b>${ENV[key].n}
 function envSim(keys) {
   let cur = keys[0], sel = null; const seen = new Set(), all = []; keys.forEach(k => ENV[k].an.forEach(a => { if (!a.deco && !all.includes(a.k)) all.push(a.k); }));
   const el = h(`<div class="sk-wrap"><div class="sk-tabs"></div><svg class="sk" viewBox="0 0 360 200"></svg><div class="sk-tabs an"></div><div class="sk-note">동물을 눌러서 몸의 특징을 알아봐요.</div></div>`);
-  const svg = $('svg', el), note = $('.sk-note', el), tabs = $('.sk-tabs', el), an = $('.an', el);
+  const svg = $('svg', el), note = $('.sk-note', el), tabs = $('.sk-tabs', el), an = $('.an', el), log = trialLog(el, '살펴본 동물');
   const render = () => {
     tabs.innerHTML = keys.map(k => `<button class="sk-tab ${k === cur ? 'on' : ''}" data-k="${k}">${ENV[k].n}</button>`).join('');
     an.innerHTML = ENV[cur].an.filter(a => !a.deco).map(a => `<button class="sk-tab ${sel === a.k ? 'on' : ''}" data-a="${a.k}" style="display:flex;flex-direction:column;align-items:center">${aniStatic(a.k, 46)}<span>${ANM_N[a.k]}${seen.has(a.k) ? ' ✔' : ''}</span></button>`).join('');
     $$('.sk-tab[data-k]', tabs).forEach(b => b.onclick = () => { cur = b.dataset.k; sel = null; note.textContent = '동물을 눌러서 몸의 특징을 알아봐요.'; render(); });
-    $$('.sk-tab[data-a]', an).forEach(b => b.onclick = () => { sel = b.dataset.a; seen.add(sel); const a = ENV[cur].an.find(x => x.k === sel); note.innerHTML = `<b>${ANM_N[sel]}</b>: ${a.feat}`; render(); });
+    $$('.sk-tab[data-a]', an).forEach(b => b.onclick = () => { sel = b.dataset.a; seen.add(sel); const a = ENV[cur].an.find(x => x.k === sel); note.innerHTML = `<b>${ANM_N[sel]}</b>: ${a.feat}`; log(sel, ANM_N[sel], a.feat); render(); });
   };
   render(); animLoop(el, t => { svg.innerHTML = envDraw(cur, t, sel); });
   el.seen = () => seen.size; el.total = all.length; return el;
@@ -5148,11 +5160,11 @@ function vibSim() {
 function loudSim() {
   let A = 0, peak = 0, stick = null, lvl = 0, tried = new Set(), cur = null;
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 210"></svg><div class="sk-btns" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="bigbtn" data-s="s">🥁 약하게 치기</button><button class="bigbtn" data-s="b">🥁 세게 치기</button></div><div class="sk-note"></div></div>`);
-  const svg = $('svg', el), note = $('.sk-note', el);
+  const svg = $('svg', el), note = $('.sk-note', el), log = trialLog(el);
   $$('.bigbtn', el).forEach(b => b.onclick = () => { if (stick) return; cur = b.dataset.s; stick = { t: 0 }; });
   animLoop(el, t => {
     const dt = Math.min(.033, t - (el._lt || t)); el._lt = t; A *= Math.exp(-dt / 1.1); if (A < .05) A = 0;
-    let ang = 60; if (stick) { stick.t += dt; const u = stick.t / .22; ang = u < 1 ? 60 - 39 * u : (u < 1.3 ? 21 : 21 + 39 * Math.min(1, (u - 1.3) / .7)); if (!stick.hit && u >= 1) { stick.hit = 1; A = cur === 'b' ? 14 : 4; lvl = cur === 'b' ? 5 : 2; tried.add(cur); tone(cur === 'b' ? 170 : 170, 1, 'triangle', cur === 'b' ? .4 : .07, 0, 100); noise(.15, cur === 'b' ? .25 : .05, 400); note.innerHTML = cur === 'b' ? '<b>세게 치니</b> 북이 <b>크게</b> 떨리고, 소리가 <b>커요</b>!' : '<b>약하게 치니</b> 북이 <b>조금</b> 떨리고, 소리가 <b>작아요</b>.'; } if (u > 2) stick = null; }
+    let ang = 60; if (stick) { stick.t += dt; const u = stick.t / .22; ang = u < 1 ? 60 - 39 * u : (u < 1.3 ? 21 : 21 + 39 * Math.min(1, (u - 1.3) / .7)); if (!stick.hit && u >= 1) { stick.hit = 1; A = cur === 'b' ? 14 : 4; lvl = cur === 'b' ? 5 : 2; tried.add(cur); log(cur, cur === 'b' ? '세게 치기' : '약하게 치기', cur === 'b' ? '크게 떨려요 → 큰 소리' : '조금 떨려요 → 작은 소리', cur === 'b' ? 100 : 30, '#f59e0b'); tone(cur === 'b' ? 170 : 170, 1, 'triangle', cur === 'b' ? .4 : .07, 0, 100); noise(.15, cur === 'b' ? .25 : .05, 400); note.innerHTML = cur === 'b' ? '<b>세게 치니</b> 북이 <b>크게</b> 떨리고, 소리가 <b>커요</b>!' : '<b>약하게 치니</b> 북이 <b>조금</b> 떨리고, 소리가 <b>작아요</b>.'; } if (u > 2) stick = null; }
     peak = Math.max(A, peak * Math.exp(-dt / 2)); const on = A > .2, shown = A / 14;
     svg.innerHTML = `<rect width="360" height="210" fill="#f8fafc"/><rect y="150" width="360" height="60" fill="#e2e8f0"/>${drumG(120, 120, A, t)}${stickLine(ang)}${on ? arcsG(224, 118, Math.max(1, Math.round(shown * 4 + .5)), '#f59e0b', t) : ''}<g transform="translate(262 92)"><circle cx="24" cy="26" r="28" fill="#fcd9b6" stroke="#d6a77a" stroke-width="2.5"/><path d="M2 8 c-14 -4 -22 12 -18 28 c4 16 14 22 21 15 c-6 -6 -4 -14 2 -20 c8 -8 4 -22 -5 -23z" fill="#f8c9a0" stroke="#d6a77a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-6 22 c-5 4 -4 12 1 16" fill="none" stroke="#d6a77a" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="22" r="2.6" fill="#334155"/><path d="M14 22 q6 -2 6 6" fill="none" stroke="#d6a77a" stroke-width="2"/></g>${scopeG(16, 160, 170, 44, Math.min(18, A * 1.3), 5, t, '소리 파형')}<g transform="translate(204 160)"><rect width="140" height="44" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="10" y="17" font-size="11" fill="#475569">소리의 크기</text><rect x="10" y="24" width="120" height="12" rx="6" fill="#e2e8f0"/><rect x="10" y="24" width="${Math.max(0, 120 * Math.min(1, peak / 14)).toFixed(0)}" height="12" rx="6" fill="${peak > 9 ? '#ef4444' : '#22c55e'}"/></g>`;
   });
@@ -5163,9 +5175,9 @@ function pitchSim() {
   const Ls = { long: { n: '길게', L: 20, f: 2.0, tone: 180 }, mid: { n: '보통', L: 15, f: 3.6, tone: 320 }, short: { n: '짧게', L: 11, f: 6.6, tone: 590 } };
   let cur = 'long', A = 0, held = false; const tried = new Set();
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 210"></svg><div class="sk-tabs"></div><div class="sk-btns"><button class="bigbtn sk-go">🪄 자를 튕겨요</button></div><div class="sk-note"></div></div>`);
-  const svg = $('svg', el), tabs = $('.sk-tabs', el), note = $('.sk-note', el);
+  const svg = $('svg', el), tabs = $('.sk-tabs', el), note = $('.sk-note', el), log = trialLog(el);
   const rt = () => { tabs.innerHTML = Object.keys(Ls).map(k => `<button class="sk-tab ${k === cur ? 'on' : ''}" data-k="${k}">책상 밖으로 ${Ls[k].n} (${Ls[k].L} cm)${tried.has(k) ? ' ✔' : ''}</button>`).join(''); $$('.sk-tab', tabs).forEach(b => b.onclick = () => { cur = b.dataset.k; A = 0; note.textContent = ''; rt(); }); };
-  $('.sk-go', el).onclick = () => { A = 14; tried.add(cur); rt(); const c = Ls[cur]; tone(c.tone, 1.1, 'triangle', .2); note.innerHTML = c.f < 3 ? '<b>느리게 떨리니</b> <b>낮은 소리</b>가 나요.' : c.f < 5 ? '<b>보통 빠르기로 떨려요.</b> 중간 높이의 소리가 나요.' : '<b>빠르게 떨리니</b> <b>높은 소리</b>가 나요.'; };
+  $('.sk-go', el).onclick = () => { A = 14; tried.add(cur); rt(); const c = Ls[cur]; log(cur, `${c.n} (${c.L} cm)`, c.f < 3 ? '느리게 떨려요 → 낮은 소리' : c.f < 5 ? '보통 빠르기 → 중간 소리' : '빠르게 떨려요 → 높은 소리', c.f / 6.6 * 100, '#2563eb'); tone(c.tone, 1.1, 'triangle', .2); note.innerHTML = c.f < 3 ? '<b>느리게 떨리니</b> <b>낮은 소리</b>가 나요.' : c.f < 5 ? '<b>보통 빠르기로 떨려요.</b> 중간 높이의 소리가 나요.' : '<b>빠르게 떨리니</b> <b>높은 소리</b>가 나요.'; };
   animLoop(el, t => {
     const dt = Math.min(.033, t - (el._lt || t)); el._lt = t; A *= Math.exp(-dt / 1.8); if (A < .1) A = 0; const c = Ls[cur], PX = 8, ex = 120;
     let pts = '', n = 24; for (let i = 0; i <= n; i++) { const u = i / n, y = A * Math.sin(2 * Math.PI * c.f * t) * (u * u * (3 - u) / 2); pts += `${i ? 'L' : 'M'}${(ex + u * c.L * PX).toFixed(1)} ${(96 - y).toFixed(1)} `; }
@@ -5180,7 +5192,7 @@ function transmitSim() {
   const M = { air: { n: '공기' }, water: { n: '물' }, solid: { n: '나무 막대' } }, B = { none: { n: '막지 않기', l: 9, c: '#fff' }, paper: { n: '종이', l: 8, c: '#fef3c7' }, sponge: { n: '스펀지', l: 6, c: '#fde047' }, wood: { n: '나무판', l: 4, c: '#c58a4a' }, wall: { n: '두꺼운 벽', l: 2, c: '#94a3b8' } };
   let mode = 'media', cm = 'air', cb = 'none', t0 = null, run = false; const tm = new Set(), tb = new Set();
   const el = h(`<div class="sk-wrap"><div class="sk-tabs md"></div><svg class="sk" viewBox="0 0 360 200"></svg><div class="sk-tabs it"></div><div class="sk-btns"><button class="bigbtn sk-go">🔔 소리 내기</button></div><div class="sk-note"></div></div>`);
-  const svg = $('svg', el), note = $('.sk-note', el);
+  const svg = $('svg', el), note = $('.sk-note', el), log = trialLog(el);
   const rt = () => {
     $('.md', el).innerHTML = `<button class="sk-tab ${mode === 'media' ? 'on' : ''}" data-m="media">소리가 전해지는 길</button><button class="sk-tab ${mode === 'noise' ? 'on' : ''}" data-m="noise">소음 줄이기</button>`;
     $('.it', el).innerHTML = mode === 'media' ? Object.keys(M).map(k => `<button class="sk-tab ${k === cm ? 'on' : ''}" data-k="${k}">${M[k].n}${tm.has(k) ? ' ✔' : ''}</button>`).join('') : Object.keys(B).map(k => `<button class="sk-tab ${k === cb ? 'on' : ''}" data-b="${k}">${B[k].n}${tb.has(k) ? ' ✔' : ''}</button>`).join('');
@@ -5198,13 +5210,13 @@ function transmitSim() {
       if (u >= 0) { const sp = cm === 'air' ? 70 : cm === 'water' ? 130 : 190; for (let i = 0; i < 4; i++) { const d = u * sp - i * 36; if (d > 0 && d < 250) o += `<path d="M${50 + d} ${105 - 34} q10 34 0 68" stroke="${cm === 'solid' ? '#92400e' : '#f59e0b'}" stroke-width="3" fill="none" opacity="${Math.max(0, 1 - d / 250).toFixed(2)}"/>`; } }
       o += `<g transform="translate(300 96)"><circle cx="24" cy="26" r="28" fill="#fcd9b6" stroke="#d6a77a" stroke-width="2.5"/><path d="M2 8 c-14 -4 -22 12 -18 28 c4 16 14 22 21 15 c-6 -6 -4 -14 2 -20 c8 -8 4 -22 -5 -23z" fill="#f8c9a0" stroke="#d6a77a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-6 22 c-5 4 -4 12 1 16" fill="none" stroke="#d6a77a" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="22" r="2.6" fill="#334155"/></g>`;
       const hear = u * (cm === 'air' ? 70 : cm === 'water' ? 130 : 190) > 250; o += `<text x="180" y="30" text-anchor="middle" font-size="13" fill="#334155">${M[cm].n}을(를) 지나 귀로 소리가 가요</text>`;
-      if (hear && run) { if (!el._h) { el._h = 1; note.innerHTML = `<b>${M[cm].n}</b>을(를) 통해서도 소리가 전달돼서 들려요!`; } } else el._h = 0;
+      if (hear && run) { if (!el._h) { el._h = 1; log('m' + cm, M[cm].n, '소리가 전해져 들려요'); note.innerHTML = `<b>${M[cm].n}</b>을(를) 통해서도 소리가 전달돼서 들려요!`; } } else el._h = 0;
     } else {
       o += `<rect width="360" height="200" fill="#f8fafc"/><rect y="150" width="360" height="50" fill="#e2e8f0"/><g transform="translate(46 100)"><rect x="-22" y="-20" width="30" height="46" rx="5" fill="#475569"/><circle cx="-7" cy="3" r="10" fill="#94a3b8"/></g>`;
       const bl = B[cb]; if (cb !== 'none') o += `<rect x="150" y="50" width="${cb === 'wall' ? 28 : cb === 'wood' ? 14 : cb === 'sponge' ? 22 : 4}" height="100" fill="${bl.c}" stroke="#64748b" stroke-width="2" rx="2"/>${cb === 'sponge' ? Array.from({ length: 10 }, (_, i) => `<circle cx="${156 + (i % 2) * 10}" cy="${60 + i * 9}" r="2" fill="#ca8a04"/>`).join('') : ''}`;
       if (u >= 0) { for (let i = 0; i < 4; i++) { const d = u * 80 - i * 32; if (d > 0 && d < 260) { const pass = 50 + d > 150 + (cb === 'none' ? 999 : 20); const amp = pass ? bl.l / 9 : 1; o += `<path d="M${60 + d} ${100 - 30 * amp} q${10 * amp} ${30 * amp} 0 ${60 * amp}" stroke="#f59e0b" stroke-width="${3 * amp + .5}" fill="none" opacity="${Math.max(0, 1 - d / 260).toFixed(2)}"/>`; } } }
       o += `<g transform="translate(300 90)"><circle cx="24" cy="26" r="28" fill="#fcd9b6" stroke="#d6a77a" stroke-width="2.5"/><path d="M2 8 c-14 -4 -22 12 -18 28 c4 16 14 22 21 15 c-6 -6 -4 -14 2 -20 c8 -8 4 -22 -5 -23z" fill="#f8c9a0" stroke="#d6a77a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-6 22 c-5 4 -4 12 1 16" fill="none" stroke="#d6a77a" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="22" r="2.6" fill="#334155"/></g><g transform="translate(236 168)"><rect width="112" height="26" rx="8" fill="#fff" stroke="#cbd5e1"/><rect x="8" y="9" width="96" height="9" rx="4" fill="#e2e8f0"/><rect x="8" y="9" width="${(96 * bl.l / 9).toFixed(0)}" height="9" rx="4" fill="${bl.l > 6 ? '#ef4444' : bl.l > 3 ? '#f59e0b' : '#22c55e'}"/></g><text x="292" y="162" text-anchor="middle" font-size="10" fill="#475569">귀에 들리는 소리 크기</text>`;
-      if (u > 3.2 && run && !el._h) { el._h = 1; note.innerHTML = `<b>${bl.n}</b>: 귀에 들리는 소리 크기 ${bl.l} / 9 — ${bl.l <= 4 ? '소리가 많이 줄었어요!' : bl.l <= 6 ? '조금 줄었어요.' : '거의 그대로 들려요.'}`; } if (u < 0) el._h = 0;
+      if (u > 3.2 && run && !el._h) { el._h = 1; log('b' + cb, bl.n, `소리 크기 ${bl.l} / 9`, bl.l / 9 * 100, bl.l > 6 ? '#ef4444' : bl.l > 3 ? '#f59e0b' : '#22c55e'); note.innerHTML = `<b>${bl.n}</b>: 귀에 들리는 소리 크기 ${bl.l} / 9 — ${bl.l <= 4 ? '소리가 많이 줄었어요!' : bl.l <= 6 ? '조금 줄었어요.' : '거의 그대로 들려요.'}`; } if (u < 0) el._h = 0;
     }
     svg.innerHTML = o;
   });
@@ -5362,7 +5374,7 @@ const PSAMP = { wood: { n: '나무 막대', m: 'wood', press: '단단해요', be
 function propSim() {
   let test = 'press', cur = null, busy = false; const done = {}, trial = new Set();
   const el = h(`<div class="sk-wrap"><div class="sk-tabs tt"></div><svg class="sk" viewBox="0 0 360 190"></svg><div class="sk-tabs ss" style="flex-wrap:wrap"></div><div class="sk-note"></div></div>`);
-  const svg = $('svg', el), note = $('.sk-note', el); let t0 = null, sel = null;
+  const svg = $('svg', el), note = $('.sk-note', el), log = trialLog(el); let t0 = null, sel = null;
   const r = () => {
     $('.tt', el).innerHTML = Object.keys(PTEST).map(k => `<button class="sk-tab ${k === test ? 'on' : ''}" data-t="${k}">${PTEST[k]}</button>`).join('');
     $('.ss', el).innerHTML = Object.keys(PSAMP).map(k => `<button class="sk-tab ${k === sel ? 'on' : ''}" data-s="${k}" style="display:flex;flex-direction:column;align-items:center">${matSwatch(k, 40)}<span style="font-size:11px">${PSAMP[k].n}${done[test + k] ? ' ✔' : ''}</span></button>`).join('');
@@ -5379,7 +5391,7 @@ function propSim() {
     else { const dr = [0, 1, 2, 3, 4].map(i => { const ph = ((u * 3 + i * .27) % 1), y = 30 + ph * 82; return u < .95 && y < 112 ? `<path d="M${150 + i * 14} ${y} l-2 8" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>` : ''; }).join(''); const wet = S.wet ? Math.min(1, u * 1.2) : 0; o += `<rect x="130" y="112" width="100" height="38" rx="5" ${fill}/>${S.wet ? `<rect x="130" y="112" width="100" height="38" rx="5" fill="#1d4ed8" opacity="${(wet * .35).toFixed(2)}"/><ellipse cx="180" cy="130" rx="${10 + wet * 38}" ry="${4 + wet * 12}" fill="#1e40af" opacity="${(wet * .35).toFixed(2)}"/>` : [0, 1, 2].map(i => `<ellipse cx="${156 + i * 18}" cy="111" rx="6" ry="3" fill="#60a5fa" opacity=".9"/>`).join('')}${dr}`; }
     if (S && busy && u > .05 && u < .95) { if (test === 'press') o += arrowG(236, 30, 236, 72, '누르는 힘', '#dc2626', 244, 56); if (test === 'bend') o += arrowG(236, 40, 236, 84, '누르는 힘', '#dc2626', 244, 66); }
     svg.innerHTML = o;
-    if (busy && u >= 1) { busy = false; done[test + sel] = 1; trial.add(test + sel); note.innerHTML = `<b>${PSAMP[sel].n}</b>: ${S[test]}`; r(); }
+    if (busy && u >= 1) { busy = false; done[test + sel] = 1; trial.add(test + sel); log(test + sel, `${PTEST[test]} · ${PSAMP[sel].n}`, S[test]); note.innerHTML = `<b>${PSAMP[sel].n}</b>: ${S[test]}`; r(); }
   });
   r(); el.count = () => trial.size; el.tests = () => new Set([...trial].map(x => x.replace(/(wood|metal|glass|plastic|rubber|cloth)$/, ''))).size; return el;
 }
@@ -5941,11 +5953,11 @@ function rampG(Lc, p = 0, hl = false) {
 const rampSVG = (Lc, hl = false, px = 330) => `<svg class="sk" viewBox="0 0 360 200" style="width:min(88vw,${px}px)">${rampG(Lc, .5, hl)}</svg>`;
 function rampSim() {
   const el = h(`<div class="sk-wrap"><svg class="sk" viewBox="0 0 360 200" style="width:min(92vw,520px)"></svg><div class="sk-tabs"></div><button class="bigbtn sk-go">▶ 올려 보기</button><div class="sk-note"></div></div>`);
-  const svg = $('svg', el), note = $('.sk-note', el); let Lc = 45, p = 0, run = 0, seen = new Set([45]);
+  const svg = $('svg', el), note = $('.sk-note', el), log = trialLog(el); let Lc = 45, p = 0, run = 0, seen = new Set([45]);
   const tabs = () => { $('.sk-tabs', el).innerHTML = [45, 60, 90].map(l => `<button class="sk-tab ${l === Lc ? 'on' : ''}" data-l="${l}">${l === 45 ? '가파른' : l === 60 ? '보통' : '완만한'} 빗면 (${l} cm)</button>`).join(''); $$('.sk-tab', el).forEach(b => b.onclick = () => { Lc = +b.dataset.l; seen.add(Lc); p = 0; run = 0; tabs(); say(); }); };
   const say = () => { const F = Math.round(900 / Lc * 10) / 10; note.innerHTML = `곧장 들어 올리면 <b>30 N</b> · 빗면 ${Lc} cm로 밀어 올리면 <b>${F} N</b> (마찰은 무시) · 대신 더 멀리 움직여야 해요.`; };
   $('.sk-go', el).onclick = () => { run = 1; p = 0; };
-  animLoop(el, t => { if (run) { p = Math.min(1, p + .012 * 45 / Lc * 1.2); if (p >= 1) run = 0; } svg.innerHTML = rampG(Lc, p); });
+  animLoop(el, t => { if (run) { p = Math.min(1, p + .012 * 45 / Lc * 1.2); if (p >= 1) { run = 0; const F = Math.round(900 / Lc * 10) / 10; log('lift', '곧장 들어 올리기', '30 N', 100, '#94a3b8'); log('l' + Lc, `빗면 ${Lc} cm`, `${F} N`, F / 30 * 100, '#7c3aed'); } } svg.innerHTML = rampG(Lc, p); });
   tabs(); say(); el.seen = () => seen.size; return el;
 }
 
