@@ -3710,7 +3710,7 @@ function mRunUnit(u, ui) {
     body.innerHTML = stepBadge(3) + `<div class="qprompt">${X.q}</div><div class="mhint-area"></div><div class="choices mch mone"></div>`;
     const ch = $('.choices', body), ha = $('.mhint-area', body);
     shuffle(X.c.slice()).forEach(o => { const b = h(`<button class="choice">${o.t}</button>`); b.onclick = () => {
-      if (o.ok) { SFX.ok(); b.classList.add('ok'); ha.innerHTML = `<div class="mhint">👍 ${o.fb || '좋은 생각이에요!'}</div>`; say((o.fb || '좋은 생각이에요!').replace(/<[^>]+>/g, '')); ch.querySelectorAll('button').forEach(x => x.disabled = true); const nb = h(`<button class="bigbtn mnext">다음으로 ▶</button>`); nb.onclick = () => { SFX.pop(); practice(); }; ha.appendChild(nb); setTimeout(() => nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150); }
+      if (o.ok) { SFX.ok(); b.classList.add('ok'); ha.innerHTML = `<div class="mhint">👍 ${o.fb || '좋은 생각이에요!'}</div>`; say((o.fb || '좋은 생각이에요!').replace(/<[^>]+>/g, '')); ch.querySelectorAll('button').forEach(x => x.disabled = true); const nb = h(`<button class="bigbtn mnext">다음으로 ▶</button>`); nb.onclick = () => { SFX.pop(); practice(); }; const nr = h(`<div class="row mnext-row"></div>`); nr.appendChild(nb); body.appendChild(nr); setTimeout(() => nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150); }
       else { SFX.no(); b.classList.add('no'); ha.innerHTML = `<div class="mhint mis">🤔 ${o.fb}</div>`; say(o.fb.replace(/<[^>]+>/g, '')); setTimeout(() => b.classList.remove('no'), 700); }
     }; ch.appendChild(b); });
     say(X.q.replace(/<[^>]+>/g, '')); setRepeat(() => say(X.q.replace(/<[^>]+>/g, '')));
