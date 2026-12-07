@@ -429,6 +429,22 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 #gbody>.qprompt,#gbody>.mvis,#gbody>.mans,#gbody>.mhint-area,#gbody>.mhint-row,#gbody>.mscene,#gbody>.mstep,#gbody>.mreflect,#gbody>.row,#gbody>.choices{flex-shrink:0}
 .mfloor.soon{padding:6px 12px;box-shadow:0 3px 0 #c7d2fe}.mfloor.soon .mf-n{margin:0;font-size:16px}.mfloor.soon .mf-rooms{display:none}
 .mtower{display:flex;flex-direction:column;gap:12px;width:100%;max-width:900px;margin:0 auto 80px}
+.sx-go{width:100%;max-width:900px;margin:0 auto 12px;display:flex;flex-direction:column;align-items:center;gap:2px}.sx-go small{font-size:.62em;opacity:.9;font-weight:normal}
+.sx-all{text-align:center;font-size:18px;color:#4338ca;margin:8px}
+.sx-tw{display:flex;flex-direction:column;gap:10px;width:100%;max-width:900px;margin:0 auto 80px}
+.sx-fl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(#eef2ff,#e0e7ff);border:4px solid #a5b4fc;border-radius:22px;padding:12px 16px;box-shadow:0 6px 0 #818cf8;font-family:inherit;text-align:left}
+button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transform:translateY(3px)}
+.sx-fn{font-size:clamp(20px,5vw,26px);color:#3730a3;min-width:140px}.sx-fs{font-size:clamp(15px,3.8vw,18px);color:#4338ca}.sx-go2{margin-left:auto;background:#6366f1;color:#fff;border-radius:16px;padding:8px 14px;font-size:clamp(15px,3.8vw,18px)}
+.sx-fl.soon{opacity:.6;filter:grayscale(.6);box-shadow:0 3px 0 #c7d2fe;padding:8px 16px}.sx-fl.soon .sx-fn{font-size:18px}.sx-soon{color:#6366f1;font-size:17px;padding:6px}
+.sx-fl.pil{padding:6px 12px;flex-wrap:nowrap}.sx-fl.pil .sx-fn{font-size:15px;min-width:82px}.sx-fl.pil svg{height:48px;width:100%;border-radius:8px}
+.sx-bar{display:block;height:12px;background:#c7d2fe;border-radius:8px;overflow:hidden;flex:1;min-width:80px}.sx-bar i{display:block;height:100%;background:#22c55e;border-radius:8px}
+.sx-top{display:flex;align-items:center;gap:12px;width:100%;max-width:900px;margin:0 auto 10px}.sx-t{font-size:clamp(22px,5.5vw,30px);color:#3730a3}
+.sx-back{background:#fff;border:3px solid #a5b4fc;border-radius:18px;padding:10px 16px;font-size:clamp(17px,4.4vw,22px);color:#4338ca;font-family:inherit;box-shadow:0 4px 0 #c7d2fe}
+.sx-tabs{display:flex;gap:8px;width:100%;max-width:900px;margin:0 auto 12px}.sx-tab{flex:1;background:#fff;border:3px solid #c7d2fe;border-radius:18px;padding:10px 4px;font-size:clamp(18px,4.8vw,24px);color:#6366f1;font-family:inherit;display:flex;flex-direction:column;align-items:center}.sx-tab small{font-size:.6em;opacity:.8}.sx-tab.on{background:#6366f1;border-color:#4338ca;color:#fff}
+.sx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px;align-items:start;width:100%;max-width:900px;margin:0 auto 80px}
+.sx-u{background:linear-gradient(#eef2ff,#e0e7ff);border:4px solid #a5b4fc;border-radius:22px;padding:8px;box-shadow:0 5px 0 #818cf8}.sx-u.on{border-color:#6366f1}
+.sx-uh{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;font-family:inherit;padding:6px;text-align:left;min-height:64px}.sx-ui{font-size:clamp(34px,9vw,44px)}.sx-un{flex:1;font-size:clamp(18px,4.8vw,23px);color:#3730a3;display:flex;flex-direction:column;gap:6px;word-break:keep-all}.sx-us{font-size:clamp(13px,3.4vw,16px);color:#4338ca;text-align:right}.sx-ar{font-size:20px;color:#6366f1}
+.sx-u .mf-rooms{margin-top:8px}
 .mfloor{background:linear-gradient(#eef2ff,#e0e7ff);border:4px solid #a5b4fc;border-radius:22px;padding:10px 12px 12px;box-shadow:0 6px 0 #818cf8}
 .mfloor.soon{opacity:.55;filter:grayscale(.6)}
 .mf-n{font-size:clamp(18px,4.6vw,22px);color:#3730a3;margin:0 4px 8px}
@@ -4538,29 +4554,58 @@ regGame({
   shelfInfo() { const d = SCI_UNITS.filter(u => S.best[u.id]).length, st = SCI_UNITS.reduce((a, u) => a + (S.best[u.id] || 0), 0); return `🚪 ${d}/${SCI_UNITS.length}방 · ★${st}`; },
   start() {
     const my = G; $('#gProg').style.display = 'none';
-    my.body.innerHTML = `<div class="qprompt">🔬 어느 방에 도전해 볼까?</div><div class="mtower stower"></div>`;
-    const tw = $('.mtower', my.body);
-    SCI_FLOORS.forEach(f => {
-      if (f.pil) { tw.appendChild(h(`<div class="mfloor pil"><div class="mf-n">${f.n}</div>${pilotiSVG(f.g === 0 ? 'b' : 'a')}</div>`)); return; }
-      const units = SCI_UNITS.map((u, i) => [u, i]).filter(([u]) => u.g === f.g);
-      const fl = h(`<div class="mfloor ${units.length ? '' : 'soon'}"><div class="mf-n">${f.n}</div><div class="mf-body"></div></div>`), bodyEl = $('.mf-body', fl);
-      if (!units.length) bodyEl.innerHTML = '<span class="mf-soon">🚧 곧 공사가 끝나요!</span>';
-      const groups = []; units.forEach(([u, i]) => { const key = `${u.s}|${u.unit}`; let gr = groups.find(x => x.key === key); if (!gr) groups.push(gr = { key, s: u.s, unit: u.unit, rooms: [] }); gr.rooms.push([u, i]); });
+    const kindOf = u => (SCI_PLAN[`${u.g}-${u.s}`] || []).includes(u.unit) ? String(u.s) : 'c';
+    const nextI = () => SCI_UNITS.findIndex((u, i) => sciOpen(i) && !S.best[u.id]);
+    if (!window._sciV || !window._sciV.back) window._sciV = { v: 'tower' }; else window._sciV.back = false;
+    const V = window._sciV;
+    const stat = us => ({ d: us.filter(u => S.best[u.id]).length, n: us.length, st: us.reduce((a, u) => a + (S.best[u.id] || 0), 0) });
+    const defOf = g => {
+      const L = S.sciLast; if (L && L.g === g) return { tab: L.tab, open: L.unit };
+      const ni = nextI(), nu = ni >= 0 && SCI_UNITS[ni].g === g ? SCI_UNITS[ni] : SCI_UNITS.find(u => u.g === g && !S.best[u.id]) || SCI_UNITS.find(u => u.g === g);
+      return nu ? { tab: kindOf(nu), open: nu.unit } : { tab: '1', open: '' };
+    };
+    const renderTower = () => {
+      const ni = nextI(), nu = ni >= 0 ? SCI_UNITS[ni] : null;
+      my.body.innerHTML = `<div class="qprompt">🔬 과학 탑 · 어느 층에 갈까?</div>${nu ? `<button class="bigbtn sx-go">▶ 이어서 하기<small>${nu.g}학년 · ${nu.unit} · ${nu.no}차시 ${nu.name}</small></button>` : '<div class="sx-all">지금 있는 방을 모두 통과했어요! 대단해요! 🎉</div>'}<div class="sx-tw"></div>`;
+      const tw = $('.sx-tw', my.body);
+      if (nu) $('.sx-go', my.body).onclick = () => { const k = kindOf(nu); S.sciLast = { g: nu.g, tab: k, unit: nu.unit }; save(); V.back = true; SFX.pop(); startGame(GAMES.find(g => g.id === nu.id)); };
+      SCI_FLOORS.forEach(f => {
+        if (f.pil) { tw.appendChild(h(`<div class="sx-fl pil"><span class="sx-fn">${f.n}</span>${pilotiSVG(f.g === 0 ? 'b' : 'a')}</div>`)); return; }
+        const us = SCI_UNITS.filter(u => u.g === f.g), s = stat(us);
+        if (!us.length) { tw.appendChild(h(`<div class="sx-fl soon"><span class="sx-fn">${f.n}</span><span class="sx-soon">🚧 곧 공사가 끝나요!</span></div>`)); return; }
+        const b = h(`<button class="sx-fl open"><span class="sx-fn">${f.n}</span><span class="sx-bar"><i style="width:${Math.round(s.d / s.n * 100)}%"></i></span><span class="sx-fs">🚪 ${s.d}/${s.n}방 · ★${s.st}</span><span class="sx-go2">들어가기 ▶</span></button>`);
+        b.onclick = () => { SFX.pop(); Object.assign(V, { v: 'grade', g: f.g }, defOf(f.g)); render(); my.body.scrollTop = 0; window.scrollTo(0, 0); };
+        tw.appendChild(b);
+      });
+      const msg = nu ? `오늘은 "${nu.name}" 방에 도전해 볼까요?` : '지금 있는 방을 모두 통과했어요! 대단해요!'; say(msg); setRepeat(() => say(msg));
+    };
+    const renderGrade = () => {
+      const fl = SCI_FLOORS.find(f => f.g === V.g), us = SCI_UNITS.filter(u => u.g === V.g);
+      const tabs = [['1', '1학기'], ['2', '2학기']]; if (us.some(u => kindOf(u) === 'c')) tabs.push(['c', '도전']);
+      my.body.innerHTML = `<div class="sx-top"><button class="sx-back">← 탑</button><div class="sx-t">${fl.n}</div></div><div class="sx-tabs">${tabs.map(([k, n]) => { const s = stat(us.filter(u => kindOf(u) === k)); return `<button class="sx-tab ${V.tab === k ? 'on' : ''}" data-k="${k}">${n}<small>${s.d}/${s.n}</small></button>`; }).join('')}</div><div class="sx-list"></div>`;
+      $('.sx-back', my.body).onclick = () => { SFX.pop(); V.v = 'tower'; render(); };
+      $$('.sx-tab', my.body).forEach(b => b.onclick = () => { V.tab = b.dataset.k; const first = us.find(u => kindOf(u) === V.tab && !S.best[u.id]) || us.find(u => kindOf(u) === V.tab); V.open = first ? first.unit : ''; renderGrade(); });
+      const list = $('.sx-list', my.body), cur = us.filter(u => kindOf(u) === V.tab);
+      if (!cur.length) { list.innerHTML = '<div class="sx-soon">🚧 곧 공사가 끝나요!</div>'; return; }
+      const groups = []; cur.forEach(u => { let g = groups.find(x => x.unit === u.unit); if (!g) groups.push(g = { unit: u.unit, us: [] }); g.us.push(u); });
       groups.forEach(gr => {
-        const done = gr.rooms.filter(([u]) => S.best[u.id]).length, sec = h(`<div class="mf-unit"><div class="mf-uh">📘 ${gr.s}학기 · ${gr.unit} <small>${done}/${gr.rooms.length}차시</small></div><div class="mf-rooms"></div></div>`), rooms = $('.mf-rooms', sec);
-        gr.rooms.forEach(([u, i]) => {
-          const open = sciOpen(i), best = S.best[u.id] || 0;
+        const s = stat(gr.us), isOpen = V.open === gr.unit;
+        const card = h(`<div class="sx-u ${isOpen ? 'on' : ''}"><button class="sx-uh"><span class="sx-ui">${gr.us[0].icon}</span><span class="sx-un">${gr.unit}<span class="sx-bar"><i style="width:${Math.round(s.d / s.n * 100)}%"></i></span></span><span class="sx-us">${s.d}/${s.n}차시<br>★${s.st}</span><span class="sx-ar">${isOpen ? '▲' : '▼'}</span></button><div class="mf-rooms"></div></div>`), rooms = $('.mf-rooms', card);
+        $('.sx-uh', card).onclick = () => { SFX.pop(); V.open = isOpen ? '' : gr.unit; renderGrade(); };
+        if (!isOpen) rooms.style.display = 'none';
+        else gr.us.forEach(u => {
+          const i = SCI_UNITS.indexOf(u), open = sciOpen(i), best = S.best[u.id] || 0;
           const b = h(`<button class="mroom ${open ? '' : 'lock'} ${best ? 'done' : ''}"><span class="mr-s">${u.no}차시</span><span class="mr-i">${open ? u.icon : '🔒'}</span><span class="mr-n">${u.name}</span><span class="mr-st">${open ? starsHTML(best) : '앞 방을 먼저!'}</span></button>`);
-          b.onclick = () => { if (!open) { SFX.locked(); toast('🔒 앞 방을 먼저 통과해요!'); return; } SFX.pop(); startGame(GAMES.find(g => g.id === u.id)); };
+          b.onclick = () => { if (!open) { SFX.locked(); toast('🔒 앞 방을 먼저 통과해요!'); return; } S.sciLast = { g: V.g, tab: V.tab, unit: gr.unit }; save(); V.back = true; SFX.pop(); startGame(GAMES.find(g => g.id === u.id)); };
           rooms.appendChild(b);
         });
-        bodyEl.appendChild(sec);
+        list.appendChild(card);
       });
-      tw.appendChild(fl);
-    });
-    const nextI = SCI_UNITS.findIndex((u, i) => sciOpen(i) && !S.best[u.id]);
-    const msg = nextI >= 0 ? `오늘은 "${SCI_UNITS[nextI].name}" 방에 도전해 볼까요?` : '지금 있는 방을 모두 통과했어요! 대단해요!';
-    say(msg); setRepeat(() => say(msg));
+      const msg = '어느 방에 도전해 볼까요?'; say(msg); setRepeat(() => say(msg));
+    };
+    const render = () => V.v === 'grade' ? renderGrade() : renderTower();
+    render();
+    if (V.v === 'grade') setTimeout(() => { const f = $('.mroom:not(.lock):not(.done)', my.body); f && f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300);
   }
 });
 /* 시뮬레이션 공통: 바닥 재질별 미끄러짐 (감속 = 마찰계수 × g, 같은 처음 속력으로 밀었을 때 미끄러지는 거리 d = v²/(2μg)) */
