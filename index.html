@@ -2888,8 +2888,8 @@ regGame({
           }
           if (lv === 1) {
             const a = rand(1, 3), b = rand(0, 2), ans = a * A.legs + b * B.legs;
-            const vis = `<div style="font-size:46px;line-height:1.2;text-align:center">${A.e.repeat(a)}${b ? '<br>' + B.e.repeat(b) : ''}</div><div style="width:100%;text-align:center;font-size:17px;color:#888">${A.ko} 다리 ${A.legs}개${b ? ` · ${B.ko} 다리 ${B.legs}개` : ''}</div>`;
-            return { prompt: '다리는 모두 몇 개일까요?', visual: vis, say: `${A.ko}는 다리가 ${A.legs}개예요. 다리는 모두 몇 개일까요?`, choices: nearChoices(ans, 4, 2, 1, 2), answer: ans };
+            const vis = `<div style="font-size:46px;line-height:1.2;text-align:center">${A.e.repeat(a)}${b ? '<br>' + B.e.repeat(b) : ''}</div>`;
+            return { prompt: b ? `${A.ko}랑 ${B.ko}의 다리는 모두 몇 개일까요?` : `${A.ko}의 다리는 모두 몇 개일까요?`, visual: vis, say: b ? `${A.ko}랑 ${B.ko}의 다리는 모두 몇 개일까요?` : `${A.ko}의 다리는 모두 몇 개일까요?`, choices: nearChoices(ans, 4, 2, 1, 2), answer: ans };
           }
           const add = Math.random() < .6; const a = rand(12, 48), b = add ? rand(11, 40) : rand(10, a - 2), ans = add ? a + b : a - b;
           return {
