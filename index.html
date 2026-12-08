@@ -295,7 +295,21 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .ss-bins{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(96vw,560px)}.ss-b{background:#f1f5f9;border:3px dashed #94a3b8;border-radius:12px;min-height:110px;padding:4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}.ss-b b{font-weight:400;color:#334155}.ss-b div{display:flex;flex-direction:column;gap:2px;align-items:center}
 .sk-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.sk{width:min(94vw,620px);display:block;border-radius:16px;background:#fff;box-shadow:var(--shadow)}.sk-hook{width:min(94vw,620px)}.sk-pic{display:block}.sk-ico{display:block}
 @media (min-width:900px){.sk-wrap>svg.sk{width:min(62vw,760px)!important}.sci-ch svg.sk{width:min(22vw,230px)!important}.sci-ch svg{max-width:100%}}
-.ph-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.ph-ctl .sk-go{font-size:clamp(15px,4vw,20px)}.sk-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sk-tab{padding:8px 13px;border-radius:12px;border:3px solid #c7d2fe;background:#fff;font-size:clamp(15px,4vw,20px);display:flex;align-items:center;gap:6px}.sk-tab i{width:22px;height:16px;border-radius:4px;display:inline-block;border:1px solid #94a3b8}.sk-tab.on{background:#eef2ff;border-color:#6366f1;color:#312e81;font-weight:700}
+.ph-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.ph-ctl .sk-go{font-size:clamp(15px,4vw,20px)}.sk-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+/* s3226: 캔버스 무대 · 공전 조작 */
+.ph-wrap{width:100%}.ph-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;min-width:0}
+.ph-cv{display:block;border-radius:14px;background:#0b1120;box-shadow:0 8px 22px rgba(2,6,23,.38),0 0 0 1px rgba(148,163,184,.22);touch-action:manipulation}
+.ph-orbit{display:flex;align-items:center;gap:9px;width:100%;max-width:440px;padding:0 2px}
+.ph-orbit[hidden]{display:none}
+.ph-play{background:linear-gradient(#818cf8,#4f46e5);box-shadow:0 4px 0 #3730a3;color:#fff;white-space:nowrap}
+.ph-play.on{background:linear-gradient(#fbbf24,#f59e0b);box-shadow:0 4px 0 #b45309;color:#3b2503}
+.ph-range{flex:1 1 auto;min-width:0;height:30px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-y;margin:0}
+.ph-range::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#1e3a8a,#6366f1 55%,#fbbf24)}
+.ph-range::-moz-range-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#1e3a8a,#6366f1 55%,#fbbf24)}
+.ph-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fde68a;border:3px solid #0b1120;box-shadow:0 0 12px #fbbf24;margin-top:-8px}
+.ph-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fde68a;border:3px solid #0b1120;box-shadow:0 0 12px #fbbf24}
+.ph-deg{min-width:40px;text-align:right;font-size:clamp(12px,1.7vw,16px);font-weight:700;color:#c7d2fe;font-variant-numeric:tabular-nums}
+.sk-tab{padding:8px 13px;border-radius:12px;border:3px solid #c7d2fe;background:#fff;font-size:clamp(15px,4vw,20px);display:flex;align-items:center;gap:6px}.sk-tab i{width:22px;height:16px;border-radius:4px;display:inline-block;border:1px solid #94a3b8}.sk-tab.on{background:#eef2ff;border-color:#6366f1;color:#312e81;font-weight:700}
 .sk-note{min-height:28px;font-size:clamp(16px,4.2vw,21px);text-align:center;max-width:580px;color:#334155;word-break:keep-all}.sk-go{font-size:clamp(17px,4.6vw,22px)}.sk-range{width:min(90vw,560px);height:40px}.sk-ends{display:flex;justify-content:space-between;width:min(90vw,560px);font-size:14px;color:#475569}.sk-chk{font-size:16px;color:#475569;display:flex;gap:6px;align-items:center}
 .sk-zones{display:flex;gap:8px}.sk-z{padding:10px 20px;border-radius:14px;border:3px solid #cbd5e1;background:#fff;font-size:clamp(18px,4.6vw,23px)}.sk-z:active{background:#eef2ff}
 .mf-body{display:flex;flex-direction:column;gap:10px}.mf-unit{background:#fff8;border-radius:16px;padding:8px 8px 10px}.mf-uh{font-size:clamp(16px,4.2vw,20px);color:#4338ca;margin:0 4px 6px}.mf-uh small{color:#818cf8;font-size:.75em;margin-left:4px}
@@ -512,6 +526,10 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
   #game.sci .mvis .sk-svg{display:flex;flex:1 1 0;min-height:0;align-items:center;justify-content:center}
   #game.sci .mvis .sk-svg>svg{flex:0 1 auto;min-width:0;width:auto!important;max-width:100%;height:auto;max-height:100%}
   #game.sci .mvis .sk-tabs,#game.sci .mvis .sk-note,#game.sci .mvis .sk-ends,#game.sci .mvis .sk-range{flex:none}
+  #game.sci .mvis .ph-wrap{flex:1 1 0;min-height:0;width:100%}
+  #game.sci .mvis .ph-stage{flex:1 1 0;min-height:0;overflow:hidden}
+  #game.sci .mvis .ph-cv{max-height:100%}
+  #game.sci .mvis .ph-orbit{flex:none}
   #game.sci .mvis .sk-note{font-size:clamp(14px,1.7vw,19px);min-height:0;line-height:1.3}
   #game.sci .mvis .sk-steps .sk-tab,#game.sci .mvis .sk-tabs .sk-tab{padding:4px 8px}
   #game.sci .mvis .sk-tab{padding:6px 10px;font-size:clamp(14px,1.8vw,19px)}
@@ -603,6 +621,8 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
     #game.sci .mvis .sk-tab{padding:2px 8px;font-size:14px;border-width:2px}
     #game.sci #gbody>.mreflect{padding:8px 14px;margin:6px auto;line-height:1.45}
     #game.sci .mvis .ph-ctl{gap:4px}#game.sci .mvis .ph-ctl .sk-go{padding:3px 12px;font-size:15px}
+    #game.sci .mvis .ph-orbit{gap:6px}#game.sci .mvis .ph-play{padding:3px 10px;font-size:14px}
+    #game.sci .mvis .ph-range{height:24px}#game.sci .mvis .ph-deg{font-size:13px;min-width:34px}
     #game.sci .mvis .sk-wrap>.sci-log{max-height:64px;overflow-y:auto}
     #game.sci .mvis .sk-tabs{gap:4px}
     #game.sci .mvis .sk-wrap{gap:3px}
@@ -4344,9 +4364,9 @@ function forceSim(opt = {}) {
 }
 
 /* 해 본 결과를 아래에 하나씩 쌓아서 마지막에 한눈에 비교해요 (같은 칸을 다시 하면 그 줄만 갱신) */
-function trialLog(el, head = '지금까지 해 본 결과') {
+function trialLog(el, head = '지금까지 해 본 결과', max = 0) {
   const box = h('<div class="sci-log"></div>'); el.appendChild(box); const m = new Map(); let flt = null;
-  const draw = () => { const rows = [...m.entries()].filter(([k]) => !flt || flt(k)).map(([, r]) => r);
+  const draw = () => { let rows = [...m.entries()].filter(([k]) => !flt || flt(k)).map(([, r]) => r); if (max > 0) rows = rows.slice(-max);
     box.innerHTML = rows.length ? `<div class="sci-log-h">📋 ${head}<button class="sci-log-x" type="button">🧹 지우기</button></div>` + rows.map(r => r.w != null ? `<div class="sci-log-r bar"><span>${r.label}</span><u><i style="width:${Math.max(2, Math.round(r.w))}%;background:${r.c || '#7c3aed'}"></i></u><b>${r.res}</b></div>` : `<div class="sci-log-r"><span>${r.label}</span><b>${r.res}</b></div>`).join('') : '';
     const x = $('.sci-log-x', box); if (x) x.onclick = () => { [...m.keys()].filter(k => !flt || flt(k)).forEach(k => m.delete(k)); draw(); }; };
   const f = (key, label, res, w, c) => { m.set(key, { label, res, w, c }); draw(); };
@@ -5494,13 +5514,16 @@ addSci({
 
 /* =========================================================
    🌗 위상 탐험 도전 (s3226) — 소리·달·빛: 반복되는 것의 '타이밍·자리'가 결과를 바꿔요
+   · 세 장면 모두 Canvas 2D 로 직접 그려요(외부 라이브러리 없음) → 오프라인 PWA 에서도 부드러워요
    · 소리: Web Audio 순수 사인파 2개(하나는 r 물결만큼 늦게 출발)를 한 출력으로 더해 실제로 커지거나 사라져요
-   · 달: 햇빛은 왼쪽에서 곧게, 달은 늘 해 쪽 반쪽만 밝아요. 지구에서 보이는 모양만 자리마다 달라요(지구 그림자는 그리지 않아요)
-   · 빛: 한 줄기 빛을 두 틈으로 나눠 스크린에 비추면, 두 물결이 만나는 타이밍에 따라 밝기가 실제 합산식대로 달라져요
+   · 달: 햇빛은 오른쪽에서 왼쪽으로 곧게. 지구·달 모두 늘 해 쪽(오른쪽) 반쪽만 밝아요.
+          지구 그림자는 그리지 않고, 궤도를 비스듬히 내려다본 3D 원근으로 그려 달이 지구 앞/뒤로 지나가요.
+   · 빛: 한 줄기 빛을 두 틈으로 나눠 스크린에 비추면, 두 파면이 실제로 겹치며 밝기가 cos²(π·d/80) 대로 달라져요
    ========================================================= */
 const PH_F = 260, PH_VOL = .08, PH_CIRC = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+const PH_W = 360, PH_H = 242;   // 캔버스 논리 좌표(화면 비율 360:242)
 const PH_SND = { same: { n: '같은 타이밍', r: 0 }, mid: { n: '중간 타이밍', r: .25 }, opp: { n: '반대 타이밍', r: .5 } }; // r = 둘째 소리가 늦는 정도(한 물결 길이 중 몇 번째)
-const PH_LGT = { c: { n: '가운데', d: 0, y: 82 }, a: { n: '조금 옆', d: 20, y: 62 }, b: { n: '더 옆', d: 40, y: 42 } }; // d = 화면 가운데에서 떨어진 거리, 줄무늬 한 칸 = 80
+const PH_LGT = { c: { n: '가운데', d: 0 }, a: { n: '조금 옆', d: 20 }, b: { n: '더 옆', d: 40 } }; // d = 스크린 가운데에서 떨어진 거리, 줄무늬 한 칸 = 80
 const PH_MN = ['달이 거의 안 보여요', '가느다란 초승달', '반달 (오른쪽이 밝아요)', '볼록한 달 (오른쪽이 더 밝아요)', '동그란 보름달', '볼록한 달 (왼쪽이 더 밝아요)', '반달 (왼쪽이 밝아요)', '가느다란 그믐달'];
 const phLoud = r => Math.abs(Math.cos(Math.PI * r));   // 두 물결을 더한 크기(1=가장 큼, 0=사라짐)
 /* 순수 사인파 두 개: 둘째는 DelayNode 로 r/f 초 늦게 출발 → 한 출력으로 더해져요(좌우로 나누지 않아요) */
@@ -5519,22 +5542,110 @@ async function phRms(r) { // 점검용: 같은 그래프를 오프라인으로 �
   const sr = 48000, oc = new OfflineAudioContext(1, sr, sr), p = phPair(oc, oc.destination, r); p.o1.start(0); p.o2.start(0);
   const d = (await oc.startRendering()).getChannelData(0); let s = 0, n = 0; for (let i = sr >> 1; i < sr; i++) { s += d[i] * d[i]; n++; } return Math.sqrt(s / n);
 }
-/* 물결 그리기: mode 1=첫째, 2=둘째(r만큼 늦음), 3=둘을 실제로 더한 것 */
+/* 물결 그리기(문제 그림용 SVG): mode 1=첫째, 2=둘째(r만큼 늦음), 3=둘을 실제로 더한 것 */
 const phPath = (x0, x1, cy, amp, r, tt, mode, lam = 96) => {
   let d = ''; for (let x = x0; x <= x1; x += 3) { const a = 2 * Math.PI * ((x - x0) / lam - tt), b = a + 2 * Math.PI * r, y = mode === 1 ? Math.sin(a) : mode === 2 ? Math.sin(b) : Math.sin(a) + Math.sin(b); d += `${x === x0 ? 'M' : 'L'}${x} ${(cy - amp * y).toFixed(1)} `; }
   return d;
 };
 const phLane = (x0, x1, cy, label, sub, d, col, lx = 8) => `<line x1="${x0}" y1="${cy}" x2="${x1}" y2="${cy}" stroke="#e2e8f0" stroke-width="1.5"/><text x="${lx}" y="${cy - 2}" font-size="12" font-weight="700" fill="#334155">${label}</text>${sub ? `<text x="${lx}" y="${cy + 15}" font-size="11" fill="#64748b">${sub}</text>` : ''}<path d="${d}" stroke="${col}" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
-/* ① 소리 (그림 크기 360×165) */
-function phSoundSvg(selName, r, tt, shown) {
-  let o = `<rect width="360" height="165" fill="#f8fafc"/>`;
-  o += phLane(92, 350, 26, '🔊 소리 ①', '', phPath(92, 350, 26, 13, 0, tt, 1, 86), '#2563eb');
-  o += phLane(92, 350, 68, '🔊 소리 ②', selName, phPath(92, 350, 68, 13, r, tt, 2, 86), '#ea580c');
-  if (shown) { const a = phLoud(r); o += phLane(92, 350, 120, '👂 들리는', '소리', phPath(92, 350, 120, 13, r, tt, 3, 86), '#7c3aed'); o += `<text x="8" y="160" font-size="11" fill="#64748b">크기</text><rect x="92" y="152" width="258" height="8" rx="4" fill="#e2e8f0"/><rect x="92" y="152" width="${(258 * a).toFixed(1)}" height="8" rx="4" fill="#f59e0b"/>`; }
-  else o += `<rect x="92" y="92" width="258" height="56" rx="12" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/><text x="221" y="125" text-anchor="middle" font-size="14" fill="#64748b">두 소리를 합치면?</text>`;
-  return o;
+
+/* ---------------------------------------------------------
+   Canvas 2D 그리기 도구 (3D 투영·구형 음영·네온 글로우)
+   --------------------------------------------------------- */
+const PH_FONT = 'system-ui,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+const phFont = (s, w = 400) => `${w} ${s}px ${PH_FONT}`;
+const phRnd = (() => { let s = 20261208; return () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296; })();
+const PH_STARS = Array.from({ length: 96 }, () => ({ x: phRnd() * PH_W, y: phRnd() * (PH_H - 8), r: .35 + phRnd() * 1.15, a: .18 + phRnd() * .72, ph: phRnd() * 6.283, sp: .5 + phRnd() * 1.7 }));
+/* 캔버스를 CSS 크기·DPR 에 맞춰 논리 좌표(360×242)로 그리기 */
+function phFit(cv) {
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const host = cv.parentElement, box = host ? host.getBoundingClientRect() : null;
+  let w = box && box.width > 20 ? box.width : PH_W, h = box ? box.height : 0;
+  let cw = w, ch = w * PH_H / PH_W;
+  if (h > 20 && ch > h) { ch = h; cw = h * PH_W / PH_H; }   // 가로 화면처럼 높이가 모자라면 높이에 맞춰요
+  cw = Math.max(60, cw); ch = Math.max(40, ch);
+  const bw = Math.max(120, Math.round(cw * dpr)), bh = Math.max(80, Math.round(ch * dpr));
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+  const W = cw.toFixed(2) + 'px', H = ch.toFixed(2) + 'px';
+  if (cv.style.width !== W) { cv.style.width = W; cv.style.height = H; }
+  const g = cv.getContext('2d'), k = Math.min(bw / PH_W, bh / PH_H);
+  g.setTransform(k, 0, 0, k, (bw - k * PH_W) / 2, (bh - k * PH_H) / 2);
+  return g;
 }
-/* ② 달 — 지구에서 본 모양(i: 0~7, 45도씩). 달은 늘 둥글고, 해 쪽 반쪽만 밝아요 */
+const phNoGlow = g => { g.shadowBlur = 0; g.shadowColor = 'transparent'; };
+const phGlow = (g, col, blur = 10) => { g.shadowColor = col; g.shadowBlur = blur; };
+function phRound(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+/* 밤하늘·실험실 배경 */
+function phBg(g, kind, t) {
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.shadowBlur = 0; g.setLineDash([]);
+  g.clearRect(0, 0, PH_W, PH_H);
+  const gr = g.createLinearGradient(0, 0, PH_W * .35, PH_H);
+  if (kind === 'space') { gr.addColorStop(0, '#0b1120'); gr.addColorStop(.55, '#0a1526'); gr.addColorStop(1, '#070d18'); }
+  else if (kind === 'lab') { gr.addColorStop(0, '#0b1120'); gr.addColorStop(.6, '#0a1424'); gr.addColorStop(1, '#060b15'); }
+  else { gr.addColorStop(0, '#0b1120'); gr.addColorStop(.6, '#0d1229'); gr.addColorStop(1, '#060a14'); }
+  g.fillStyle = gr; g.fillRect(0, 0, PH_W, PH_H);
+  // 은은한 격자(실험실 느낌)
+  g.strokeStyle = kind === 'space' ? 'rgba(99,140,220,.055)' : 'rgba(99,102,241,.07)'; g.lineWidth = 1;
+  for (let x = 0; x <= PH_W; x += 24) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, PH_H); g.stroke(); }
+  for (let y = 0; y <= PH_H; y += 24) { g.beginPath(); g.moveTo(0, y); g.lineTo(PH_W, y); g.stroke(); }
+  // 별빛
+  const n = kind === 'space' ? 96 : 34;
+  for (let i = 0; i < n; i++) {
+    const s = PH_STARS[i], tw = .62 + .38 * Math.sin(t * s.sp + s.ph);
+    g.globalAlpha = s.a * tw; g.fillStyle = i % 7 === 0 ? '#bfdbfe' : '#e2e8f0';
+    g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.2832); g.fill();
+  }
+  g.globalAlpha = 1;
+  // 위쪽 비네트
+  const vg = g.createRadialGradient(PH_W * .5, PH_H * .45, 40, PH_W * .5, PH_H * .5, 240);
+  vg.addColorStop(0, 'rgba(2,6,16,0)'); vg.addColorStop(1, 'rgba(2,6,16,.55)');
+  g.fillStyle = vg; g.fillRect(0, 0, PH_W, PH_H);
+}
+/* 구(球) 겉면: 햇빛은 오른쪽 → 왼쪽. 밝기는 표면 법선의 x 성분(람베르트)이라 오른쪽으로 갈수록 밝아요 */
+function phSphere(g, x, y, r, base, opts = {}) {
+  g.save(); g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.clip();
+  base(g, x, y, r);
+  const sg = g.createLinearGradient(x - r, 0, x + r, 0);
+  sg.addColorStop(0, `rgba(2,5,14,${opts.dark == null ? .97 : opts.dark})`);
+  sg.addColorStop(.40, `rgba(2,5,14,${opts.dark2 == null ? .9 : opts.dark2})`);
+  sg.addColorStop(.495, 'rgba(2,5,14,.55)');
+  sg.addColorStop(.56, 'rgba(2,5,14,.14)');
+  sg.addColorStop(.72, 'rgba(2,5,14,0)');
+  sg.addColorStop(1, `rgba(${opts.rim || '190,235,255'},.2)`);
+  g.fillStyle = sg; g.fillRect(x - r, y - r, r * 2, r * 2);
+  g.restore();
+}
+function phEarthArt(g, x, y, r) {
+  const og = g.createLinearGradient(x - r, y - r, x + r, y + r);
+  og.addColorStop(0, '#0a2540'); og.addColorStop(.55, '#12527f'); og.addColorStop(1, '#2f86c4');
+  g.fillStyle = og; g.fillRect(x - r, y - r, r * 2, r * 2);
+  const land = [[-.42, -.3, .30, .22, .5], [-.08, .16, .34, .28, -.3], [.34, -.44, .24, .17, .2], [.2, .44, .28, .18, .9], [-.52, .34, .2, .15, .1], [.46, .1, .16, .2, .4]];
+  g.fillStyle = '#2e8b57';
+  land.forEach(([dx, dy, w, h, rot]) => { g.beginPath(); g.ellipse(x + dx * r, y + dy * r, w * r, h * r, rot, 0, 6.2832); g.fill(); });
+  g.fillStyle = 'rgba(226,244,255,.22)';
+  [[-.1, -.55, .5, .1, -.2], [.36, .3, .34, .09, .5], [-.4, .5, .3, .08, .1]].forEach(([dx, dy, w, h, rot]) => { g.beginPath(); g.ellipse(x + dx * r, y + dy * r, w * r, h * r, rot, 0, 6.2832); g.fill(); });
+}
+function phMoonArt(g, x, y, r, t) {
+  const mg = g.createLinearGradient(x - r, y - r, x + r, y + r);
+  mg.addColorStop(0, '#9a927e'); mg.addColorStop(.6, '#d6cfb8'); mg.addColorStop(1, '#efe8cf');
+  g.fillStyle = mg; g.fillRect(x - r, y - r, r * 2, r * 2);
+  PH_CRAT.forEach(([dx, dy, rr]) => { g.fillStyle = 'rgba(90,84,68,.26)'; g.beginPath(); g.arc(x + dx * r, y + dy * r, rr * r, 0, 6.2832); g.fill(); g.strokeStyle = 'rgba(255,250,230,.28)'; g.lineWidth = Math.max(.4, r * .06); g.beginPath(); g.arc(x + dx * r - r * .03, y + dy * r - r * .03, rr * r, 3.4, 5.6); g.stroke(); });
+}
+const PH_CRAT = [[-.34, -.32, .17], [-.02, .08, .22], [.33, -.36, .13], [.18, .46, .14], [-.52, .3, .1], [.44, .24, .09], [.06, -.52, .1]];
+/* 달의 위상(지구에서 본 모양) — A 도: 0=삭, 90=상현(오른쪽 반), 180=망, 270=하현(왼쪽 반) */
+function phPhasePath(g, cx, cy, R, A) {
+  const rad = A * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
+  g.beginPath();
+  if (Math.abs(s) < .06) { if (c < 0) { g.arc(cx, cy, R, 0, 6.2832); g.closePath(); } return; }
+  g.save();
+  if (s < 0) { g.translate(2 * cx, 0); g.scale(-1, 1); }   // 왼쪽이 밝은 달은 오른쪽 도형을 뒤집어요
+  const rx = Math.max(.2, Math.abs(c) * R);
+  g.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2, false);       // 밝은 쪽(오른쪽) 반원: 위 → 아래
+  g.ellipse(cx, cy, rx, R, 0, Math.PI / 2, -Math.PI / 2, c > 0); // 터미네이터: 초승이면 오른쪽, 볼록달이면 왼쪽으로
+  g.closePath();
+  g.restore();
+}
+/* 달의 위상 모양(SVG): i: 0~7, 45도씩. 달은 늘 둥글고 오른쪽(i<4)이나 왼쪽(i>4) 반쪽이 밝아요 */
 function phMoonShape(cx, cy, R, i) {
   const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
   let o = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>`;
@@ -5542,85 +5653,387 @@ function phMoonShape(cx, cy, R, i) {
   const rx = (Math.abs(c) * R).toFixed(2), p = `<path d="M${cx} ${cy - R} A${R} ${R} 0 0 1 ${cx} ${cy + R} A${rx} ${R} 0 0 ${c > 0 ? 0 : 1} ${cx} ${cy - R}Z" fill="#fef9c3"/>`;
   return o + (s >= 0 ? p : `<g transform="translate(${2 * cx} 0) scale(-1 1)">${p}</g>`);
 }
-const PH_CX = 124, PH_CY = 78, PH_RX = 78, PH_RY = 44, PH_TH = -20 * Math.PI / 180;
-const phMoonPos = (i, dx = 0, dy = 0) => { const a = i * Math.PI / 4, ex = -(PH_RX + dx) * Math.cos(a), ey = (PH_RY + dy) * Math.sin(a); return [PH_CX + ex * Math.cos(PH_TH) - ey * Math.sin(PH_TH), PH_CY + ex * Math.sin(PH_TH) + ey * Math.cos(PH_TH)]; };
+/* 문제 그림(정지 장면): 햇빛은 오른쪽 → 왼쪽, 지구·달 모두 오른쪽 반쪽만 밝아요 */
+let _phUid = 0;
 function phMoonScene(i, o = {}) {
-  const [mx, my] = phMoonPos(i), W = o.w || 360; let s = `<rect width="${W}" height="165" fill="#f8fafc"/>`;
-  s += `<circle cx="-4" cy="${PH_CY}" r="30" fill="#fde68a" opacity=".5"/><circle cx="-4" cy="${PH_CY}" r="22" fill="#fbbf24"/><text x="6" y="${PH_CY - 42}" font-size="12" font-weight="700" fill="#b45309">햇빛</text>`;
-  [-30, -15, 0, 15].forEach(d => { const y = PH_CY + d; s += `<path d="M24 ${y} H44 M39 ${y - 4} L45 ${y} L39 ${y + 4}" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; });
-  s += `<ellipse cx="${PH_CX}" cy="${PH_CY}" rx="${PH_RX}" ry="${PH_RY}" transform="rotate(-20 ${PH_CX} ${PH_CY})" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 4"/>`;
-  for (let j = 0; j < 8; j++) { if (j === i) continue; const [x, y] = phMoonPos(j); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#cbd5e1"/>`; }
-  s += `<line x1="${PH_CX}" y1="${PH_CY}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-  s += `<path d="M${PH_CX} ${PH_CY - 16} A16 16 0 0 0 ${PH_CX} ${PH_CY + 16}Z" fill="#60a5fa"/><path d="M${PH_CX} ${PH_CY - 16} A16 16 0 0 1 ${PH_CX} ${PH_CY + 16}Z" fill="#1e3a8a"/><circle cx="${PH_CX}" cy="${PH_CY}" r="16" fill="none" stroke="#1e40af" stroke-width="1.5"/><text x="${PH_CX - 16}" y="${PH_CY - 20}" text-anchor="end" font-size="12" fill="#1e40af" font-weight="700">지구</text>`;
-  s += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9" fill="#475569"/><path d="M${mx.toFixed(1)} ${(my - 9).toFixed(1)} A9 9 0 0 0 ${mx.toFixed(1)} ${(my + 9).toFixed(1)}Z" fill="#fef9c3"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9" fill="none" stroke="#64748b" stroke-width="1.4"/>`;
-  if (o.nums) for (let j = 0; j < 8; j++) { const [x, y] = phMoonPos(j, 17, 13); s += `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="${j === i ? 800 : 400}" fill="${j === i ? '#4f46e5' : '#475569'}">${PH_CIRC[j]}</text>`; }
-  if (o.inset) {
-    s += `<rect x="238" y="6" width="114" height="118" rx="12" fill="#0f172a"/><text x="295" y="24" text-anchor="middle" font-size="12" fill="#cbd5e1">지구에서 본 달</text>`;
-    s += o.res == null ? `<text x="295" y="88" text-anchor="middle" font-size="44" fill="#64748b">?</text>` : `<circle cx="250" cy="40" r="1.4" fill="#e2e8f0"/><circle cx="340" cy="52" r="1.2" fill="#e2e8f0"/><circle cx="258" cy="112" r="1.3" fill="#e2e8f0"/><circle cx="338" cy="110" r="1.5" fill="#e2e8f0"/>` + phMoonShape(295, 72, 33, o.res);
-  }
-  return s + `<text x="${W / 2}" y="160" text-anchor="middle" font-size="11" fill="#64748b">${o.w ? '햇빛은 왼쪽에서 곧게 와요' : '햇빛은 왼쪽에서 곧게 와요 (크기와 거리는 줄여 그렸어요)'}</text>`;
+  const W = o.w || 260, H = 165, cx = Math.round(W * .40), cy = 84, RX = Math.min(74, Math.round(W * .29)), RY = 37;
+  const a = +i * Math.PI / 4, mx = cx + RX * Math.cos(a), my = cy + RY * Math.sin(a), uid = 'phg' + (++_phUid);
+  let s = `<defs><radialGradient id="${uid}"><stop offset="0" stop-color="#fffbe8" stop-opacity=".95"/><stop offset=".35" stop-color="#fde047" stop-opacity=".55"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient></defs>`;
+  s += `<rect width="${W}" height="${H}" fill="#0b1120"/>`;
+  for (let k = 0; k < 26; k++) { const x = (k * 53 + 17) % W, y = (k * 37 + 11) % (H - 24), r = (.45 + (k % 3) * .35).toFixed(2); s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#cbd5e1" opacity="${(.2 + (k % 5) * .11).toFixed(2)}"/>`; }
+  // 해(오른쪽) — 그림 밖으로 넘치지 않게 안쪽에 그려요
+  s += `<circle cx="${W - 22}" cy="34" r="44" fill="url(#${uid})"/><circle cx="${W - 22}" cy="34" r="10" fill="#fff8dc"/>`;
+  for (let k = 0; k < 4; k++) { const y = 64 + k * 17; s += `<line x1="${W - 44}" y1="${y}" x2="${W - 92}" y2="${y}" stroke="#fcd34d" stroke-width="1.5" opacity=".5"/><path d="M${W - 92} ${y} l7 -3 v6z" fill="#fcd34d" opacity=".8"/>`; }
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}" fill="none" stroke="#8fb0e0" stroke-width="1.2" stroke-dasharray="4 4" opacity=".5"/>`;
+  for (let j = 0; j < 8; j++) { if (j === +i) continue; const b = j * Math.PI / 4, x = cx + RX * Math.cos(b), y = cy + RY * Math.sin(b); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="#94a3b8" opacity=".5"/>`; }
+  // 지구
+  const labY = my < cy ? cy + 26 : cy - 19;
+  s += `<circle cx="${cx}" cy="${cy}" r="15" fill="#0a1728"/><path d="M${cx} ${cy - 15} A15 15 0 0 1 ${cx} ${cy + 15}Z" fill="#2f74ad"/>`
+    + `<path d="M${cx} ${cy - 15} A15 15 0 0 0 ${cx} ${cy + 15}Z" fill="#102a44" opacity=".55"/>`
+    + `<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="#7dd3fc" stroke-width="1" opacity=".45"/>`
+    + `<path d="M${(cx + 12.9).toFixed(1)} ${(cy - 7.7).toFixed(1)} A15 15 0 0 1 ${(cx + 12.9).toFixed(1)} ${(cy + 7.7).toFixed(1)}" fill="none" stroke="#bae6fd" stroke-width="1.7" opacity=".6"/>`
+    + `<text x="${cx}" y="${labY}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#93c5fd" stroke="#0b1120" stroke-width="3" paint-order="stroke">지구</text>`;
+  // 달
+  s += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="7.5" fill="#101728"/><path d="M${mx.toFixed(1)} ${(my - 7.5).toFixed(1)} A7.5 7.5 0 0 1 ${mx.toFixed(1)} ${(my + 7.5).toFixed(1)}Z" fill="#f4ead0"/>`
+    + `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="7.5" fill="none" stroke="#fbbf24" stroke-width="1.3" opacity=".8"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12.5" fill="none" stroke="#fde047" stroke-width="1" opacity=".25"/>`;
+  s += `<text x="9" y="${H - 7}" font-size="8.5" font-weight="700" fill="#fcd34d">햇빛은 오른쪽 → 왼쪽</text>`;
+  return s;
 }
-/* ③ 빛 — 한 줄기 빛을 두 틈으로 나눠 스크린에 비춰요. 스크린 밝기 = cos²(π·떨어진 거리/80) (두 물결을 더한 세기) */
-let _phStripes = null;
-const phStripes = () => _phStripes || (_phStripes = Array.from({ length: 62 }, (_, k) => { const y = 20 + k * 2, I = Math.cos(Math.PI * (y + 1 - 82) / 80) ** 2; return `<rect x="316" y="${y}" width="28" height="2" fill="#fde047" fill-opacity="${I.toFixed(3)}"/>`; }).join(''));
-function phLightScene(k, tt, shown) {
-  const sp = PH_LGT[k], r = sp.d / 80;
-  let o = `<rect width="360" height="165" fill="#f8fafc"/><rect x="6" y="74" width="28" height="16" rx="4" fill="#475569"/><path d="M34 82 H98" stroke="#ef4444" stroke-width="3.5"/><text x="6" y="66" font-size="12" fill="#334155">빛 한 줄기</text>`;
-  o += `<rect x="98" y="20" width="8" height="51" fill="#64748b"/><rect x="98" y="77" width="8" height="10" fill="#64748b"/><rect x="98" y="93" width="8" height="62" fill="#64748b"/><text x="102" y="14" text-anchor="middle" font-size="12" fill="#334155">두 틈</text>`;
-  o += `<rect x="316" y="20" width="28" height="124" rx="4" fill="#374151"/>` + (shown ? phStripes() : '') + `<text x="330" y="14" text-anchor="middle" font-size="12" fill="#334155">스크린</text>`;
-  Object.keys(PH_LGT).forEach(q => { const on = q === k; o += `<circle cx="330" cy="${PH_LGT[q].y}" r="${on ? 6 : 4}" fill="none" stroke="${on ? '#38bdf8' : '#e2e8f0'}" stroke-width="${on ? 3 : 1.6}"/>`; });
+/* ---------------- ① 소리: 어두운 네온 오실로스코프 무대 ---------------- */
+function phWaveLine(g, x0, x1, cy, amp, lam, ph, col, lw = 2.2, blur = 9) {
+  g.beginPath();
+  for (let x = x0; x <= x1; x += 2) { const y = cy - amp * Math.sin(2 * Math.PI * ((x - x0) / lam - ph)); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+  g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round';
+  phGlow(g, col, blur); g.stroke(); phNoGlow(g); g.stroke();
+}
+function phSpeaker(g, x, y, t) {
+  g.save();
+  g.fillStyle = '#243149'; phRound(g, x - 12, y - 15, 14, 30, 4); g.fill();
+  g.fillStyle = '#33425e'; g.beginPath(); g.moveTo(x + 1, y - 14); g.lineTo(x + 14, y - 27); g.lineTo(x + 14, y + 27); g.lineTo(x + 1, y + 14); g.closePath(); g.fill();
+  g.strokeStyle = '#7c8db0'; g.lineWidth = 1; g.stroke();
+  g.strokeStyle = '#67e8f9'; g.lineWidth = 1.8; phGlow(g, '#22d3ee', 8);
+  for (let i = 0; i < 3; i++) { g.globalAlpha = .85 - i * .22; g.beginPath(); g.arc(x + 16, y, 8 + i * 8, -.75, .75); g.stroke(); }
+  g.globalAlpha = 1; phNoGlow(g);
+  g.restore();
+}
+function phSndScene(g, t, v, shown) {
+  const r = PH_SND[v].r, k = phLoud(r), ph = t * 1.05;
+  phBg(g, 'studio', t);
+  // 왼쪽 스피커 + 소리 표시
+  phSpeaker(g, 30, 126, t);
+  g.font = phFont(9.5, 700); g.fillStyle = '#7dd3fc'; g.textAlign = 'left';
+  g.fillText('스피커', 12, 100);
+  // 두 물결
+  const L1 = 92, L2 = 152, X0 = 66, X1 = 212;
+  g.font = phFont(9.5, 700);
+  g.fillStyle = '#67e8f9'; g.fillText('소리 ①', 66, L1 - 21);
+  g.fillStyle = '#fdba74'; g.fillText('소리 ②', 66, L2 - 21);
+  phWaveLine(g, X0, X1, L1, 13, 52, ph, '#22d3ee', 2.2, 10);
+  phWaveLine(g, X0, X1, L2, 13, 52, ph + r, '#fb923c', 2.2, 10);
+  // 합쳐지는 칸
+  const PX = 218, PW = 136, PY = 62, PHt = 128;
+  g.fillStyle = 'rgba(99,102,241,.08)'; g.strokeStyle = shown ? 'rgba(167,139,250,.55)' : 'rgba(148,163,184,.35)';
+  g.lineWidth = 1.2; phRound(g, PX, PY, PW, PHt, 12); g.fill(); g.stroke();
+  g.font = phFont(9.5, 700); g.fillStyle = '#c4b5fd'; g.textAlign = 'left'; g.fillText('합친 소리', PX + 9, PY + 14);
+  const CY = 124;
+  // 두 물결이 한 칸으로 모여드는 표시
+  g.strokeStyle = 'rgba(167,139,250,.45)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+  g.beginPath(); g.moveTo(X1, L1); g.lineTo(PX + 8, CY - 8); g.moveTo(X1, L2); g.lineTo(PX + 8, CY + 8); g.stroke(); g.setLineDash([]);
+  g.fillStyle = 'rgba(139,92,246,.95)'; phGlow(g, '#8b5cf6', 8); g.beginPath(); g.arc(X1 + 7, CY, 7, 0, 6.2832); g.fill(); phNoGlow(g);
+  g.fillStyle = '#ede9fe'; g.font = phFont(10, 700); g.textAlign = 'center'; g.fillText('+', X1 + 7, CY + 3.5);
   if (shown) {
-    o += `<path d="M106 74 L330 ${sp.y} M106 90 L330 ${sp.y}" stroke="#f87171" stroke-width="1.6" fill="none"/>`;
-    o += phLane(158, 306, 112, '두 빛', '물결', phPath(158, 306, 112, 8, 0, tt, 1, 74), '#dc2626', 112) + `<path d="${phPath(158, 306, 112, 8, r, tt, 2, 74)}" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
-    o += phLane(158, 306, 148, '만난 뒤', '', phPath(158, 306, 148, 8, r, tt, 3, 74), '#7c3aed', 112);
-  } else o += `<rect x="112" y="102" width="190" height="58" rx="12" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/><text x="207" y="135" text-anchor="middle" font-size="13" fill="#64748b">고른 자리에서 빛이 만나면?</text>`;
-  return o;
+    g.strokeStyle = 'rgba(148,163,184,.35)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(PX + 8, CY); g.lineTo(PX + PW - 8, CY); g.stroke(); g.setLineDash([]);
+    const a = 26 * k;
+    if (a < 1.2) {
+      g.strokeStyle = '#fbbf24'; g.lineWidth = 3.2; phGlow(g, '#f59e0b', 14);
+      g.beginPath(); g.moveTo(PX + 10, CY); g.lineTo(PX + PW - 10, CY); g.stroke(); phNoGlow(g);
+      g.font = phFont(11, 700); g.fillStyle = '#fde68a'; g.textAlign = 'center';
+      g.fillText('0 — 서로 지워져요', PX + PW / 2, CY - 12);
+    } else {
+      phWaveLine(g, PX + 10, PX + PW - 10, CY, a, 52, ph, '#a78bfa', 2.4, 12);
+      g.font = phFont(10, 700); g.fillStyle = '#ddd6fe'; g.textAlign = 'center';
+      g.fillText(a > 22 ? '가장 크게!' : a > 8 ? '조금 작게' : '거의 사라짐', PX + PW / 2, PY + PHt - 9);
+    }
+    // 레벨 미터
+    const BW = 190, BY = 206;
+    g.fillStyle = 'rgba(148,163,184,.18)'; phRound(g, 14, BY, BW, 9, 4.5); g.fill();
+    const col = k > .9 ? '#34d399' : k > .06 ? '#fbbf24' : '#f87171';
+    if (k > .02) { g.fillStyle = col; phGlow(g, col, 10); phRound(g, 14, BY, BW * k, 9, 4.5); g.fill(); phNoGlow(g); }
+    g.font = phFont(9, 700); g.fillStyle = '#94a3b8'; g.textAlign = 'left';
+    g.fillText('귀에 들리는 크기', 14, BY - 6);
+    g.textAlign = 'right'; g.fillStyle = col; g.fillText(Math.round(k * 100) + '%', 14 + BW, BY - 6);
+  } else {
+    g.setLineDash([5, 4]); g.strokeStyle = 'rgba(148,163,184,.5)'; g.lineWidth = 1.2;
+    phRound(g, PX + 12, CY - 26, PW - 24, 52, 10); g.stroke(); g.setLineDash([]);
+    g.font = phFont(10.5, 700); g.fillStyle = '#94a3b8'; g.textAlign = 'center';
+    g.fillText('두 소리를 합치면?', PX + PW / 2, CY - 2);
+  }
+  g.textAlign = 'left';
+}
+/* ---------------- ② 달: 3D 원근 공전 무대 ---------------- */
+const PH_CAM = { x: 0, y: 1.45, z: 5 };
+const PH_MC = { x: 112, y: 132, f: 480, rE: .19, rM: .115 };
+const PH_ORB = 1;
+/* 궤도 각 A(도): 0=해 쪽(삭) → 화면 시계 방향으로 돌아 상현(아래·앞) → 망(왼쪽) → 하현(위·뒤) */
+function phOrbPt(A) {
+  const b = -A * Math.PI / 180, P = [PH_ORB * Math.cos(b), 0, PH_ORB * Math.sin(b)];
+  const C = PH_CAM, n = Math.hypot(C.y, C.z), Fy = -C.y / n, Fz = -C.z / n, Uy = -Fz, Uz = Fy;
+  const qx = P[0] - C.x, qy = P[1] - C.y, qz = P[2] - C.z;
+  const dep = qy * Fy + qz * Fz;
+  return [PH_MC.x + PH_MC.f * qx / dep, PH_MC.y - PH_MC.f * (qy * Uy + qz * Uz) / dep, dep];
+}
+function phMoonSceneC(g, t, A, shown, pulse) {
+  phBg(g, 'space', t);
+  // 해(오른쪽) + 평행한 햇빛 화살표
+  const SX = 348, SY = 64;
+  g.globalCompositeOperation = 'lighter';
+  for (const [rr, al] of [[62, .16], [42, .22], [26, .32], [15, .5], [8, .95]]) {
+    const sg = g.createRadialGradient(SX, SY, 0, SX, SY, rr);
+    sg.addColorStop(0, `rgba(255,246,190,${al})`); sg.addColorStop(1, 'rgba(255,214,120,0)');
+    g.fillStyle = sg; g.beginPath(); g.arc(SX, SY, rr, 0, 6.2832); g.fill();
+  }
+  g.strokeStyle = 'rgba(253,224,71,.55)'; g.lineWidth = 1.1;
+  for (let i = 0; i < 7; i++) {
+    const y = 100 + i * 12, x0 = 336 - (i % 3) * 10, x1 = 190 + (i % 4) * 8;
+    const lg = g.createLinearGradient(x0, 0, x1, 0);
+    lg.addColorStop(0, 'rgba(253,224,71,.55)'); lg.addColorStop(1, 'rgba(253,224,71,0)');
+    g.strokeStyle = lg; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+    g.fillStyle = 'rgba(253,230,138,.75)'; g.beginPath(); g.moveTo(x1, y); g.lineTo(x1 + 7, y - 3.2); g.lineTo(x1 + 7, y + 3.2); g.closePath(); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  // 궤도(3D 투영 타원): 뒤쪽 반은 지구 뒤에, 앞쪽 반은 지구 앞에 그려요
+  const arcOrb = (a0, a1, al) => {
+    g.beginPath();
+    for (let a = a0; a <= a1; a += 4) { const [x, y] = phOrbPt(a); a === a0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+    g.strokeStyle = `rgba(125,170,240,${al})`; g.lineWidth = 1.2; g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]);
+  };
+  arcOrb(0, 180, .34);
+  // 8자리 표시(지금 자리는 조금 크고 밝게)
+  const cur = (Math.round(A / 45) % 8 + 8) % 8;
+  for (let i = 0; i < 8; i++) {
+    const [x, y] = phOrbPt(i * 45);
+    g.fillStyle = i === cur ? 'rgba(196,181,253,.95)' : 'rgba(148,163,184,.4)';
+    g.beginPath(); g.arc(x, y, i === cur ? 2.6 : 1.8, 0, 6.2832); g.fill();
+  }
+  const [ex, ey, ed] = [PH_MC.x, PH_MC.y, Math.hypot(PH_CAM.y, PH_CAM.z)];
+  const er = PH_MC.f * PH_MC.rE / ed;
+  const [mx, my, mdep] = phOrbPt(A);
+  const mr = PH_MC.f * PH_MC.rM / mdep;
+  // 앞/뒤 깊이 정렬: 카메라에서 먼 것부터 그려요
+  const earthFirst = ed >= mdep;
+  const drawE = () => {
+    phSphere(g, ex, ey, er, phEarthArt);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(96,200,255,.5)'; g.lineWidth = 1.6;
+    g.beginPath(); g.arc(ex, ey, er - .8, -1.1, 1.1); g.stroke(); g.restore();
+    g.font = phFont(9.5, 700); g.fillStyle = 'rgba(147,197,253,.95)'; g.textAlign = 'right';
+    g.lineWidth = 3; g.strokeStyle = 'rgba(6,12,24,.9)'; g.strokeText('지구', ex - er - 4, ey + 3.5); g.fillText('지구', ex - er - 4, ey + 3.5);
+    g.textAlign = 'center';
+  };
+  const drawM = () => {
+    phSphere(g, mx, my, mr, (gg, x, y, r) => phMoonArt(gg, x, y, r, t), { dark: .97, dark2: .9, rim: '255,238,200' });
+    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,236,190,.55)'; g.lineWidth = 1.1;
+    g.beginPath(); g.arc(mx, my, mr - .5, -1.0, 1.0); g.stroke(); g.restore();
+  };
+  if (earthFirst) { drawE(); drawM(); } else { drawM(); drawE(); }
+  arcOrb(180, 360, .5);
+  // 지구 그림자는 그리지 않아요. 달 이름표(지구와 겹치지 않을 때만)
+  if (Math.hypot(mx - ex, my - ey) > er + mr + 14) {
+    g.font = phFont(9, 700); g.fillStyle = 'rgba(226,232,240,.9)'; g.textAlign = 'center';
+    g.lineWidth = 3; g.strokeStyle = 'rgba(6,12,24,.9)'; g.strokeText('달', mx, mx > 186 ? my - mr - 7 : my + mr + 14); g.fillText('달', mx, mx > 186 ? my - mr - 7 : my + mr + 14);
+  }
+  // 햇빛 방향 설명
+  g.textAlign = 'left'; g.font = phFont(9.5, 700); g.fillStyle = 'rgba(253,224,71,.9)';
+  g.fillText('햇빛은 오른쪽 → 왼쪽', 12, 20);
+  // 지구에서 본 달 인셋(오른쪽 아래)
+  const IX = 236, IY = 144, IW = 112, IH = 90;
+  g.save();
+  g.fillStyle = 'rgba(8,16,32,.9)'; phRound(g, IX, IY, IW, IH, 11); g.fill();
+  const live = shown;
+  g.strokeStyle = live ? 'rgba(165,180,252,.75)' : 'rgba(148,163,184,.45)'; g.lineWidth = 1.3;
+  if (live && pulse > 0) { phGlow(g, '#818cf8', 12 * pulse); }
+  g.stroke(); phNoGlow(g);
+  g.font = phFont(9, 700); g.fillStyle = '#a5b4fc'; g.textAlign = 'center';
+  g.fillText('지구에서 본 달', IX + IW / 2, IY + 14);
+  const MX = IX + IW / 2, MY = IY + 43, MR = 19;
+  g.fillStyle = '#141b2c'; g.beginPath(); g.arc(MX, MY, MR, 0, 6.2832); g.fill();
+  g.strokeStyle = 'rgba(148,163,184,.3)'; g.lineWidth = 1; g.stroke();
+  if (live) {
+    phPhasePath(g, MX, MY, MR, A);
+    const pg = g.createRadialGradient(MX + MR * .35, MY - MR * .35, 1, MX, MY, MR);
+    pg.addColorStop(0, '#fffdf0'); pg.addColorStop(.7, '#f4e9bf'); pg.addColorStop(1, '#e2cf95');
+    g.fillStyle = pg; g.fill();
+    g.save(); g.clip();
+    PH_CRAT.forEach(([dx, dy, rr]) => { g.fillStyle = 'rgba(150,138,104,.18)'; g.beginPath(); g.arc(MX + dx * MR, MY + dy * MR, rr * MR, 0, 6.2832); g.fill(); });
+    g.restore();
+    const nm = PH_MN[((Math.round(A / 45) % 8) + 8) % 8].replace(' (', '\n(').split('\n');
+    g.font = phFont(8.8, 700); g.fillStyle = '#fde68a'; g.textAlign = 'center';
+    nm.forEach((s, i) => g.fillText(s.replace('(', '').replace(')', ''), IX + IW / 2, IY + 74 + i * 11));
+  } else {
+    g.font = phFont(26, 700); g.fillStyle = '#64748b'; g.textAlign = 'center';
+    g.fillText('?', MX, MY + 9);
+    g.font = phFont(8.5, 700); g.fillStyle = '#94a3b8'; g.textAlign = 'center';
+    g.fillText('공전을 시작해 봐요', IX + IW / 2, IY + 80);
+  }
+  g.restore();
+  g.textAlign = 'left';
+}
+/* ---------------- ③ 빛: 어두운 광학 실험실 + 실제 파면 ---------------- */
+const PH_LZ = { sx: 118, sy: 122, a: 23, lam: 10, scr: 306, top: 12, bot: 232 };
+function phLgtScene(g, t, v, shown) {
+  const d = PH_LGT[v].d, ySel = PH_LZ.sy + d, I = Math.cos(Math.PI * d / 80) ** 2;
+  phBg(g, 'lab', t);
+  // 레이저
+  g.fillStyle = '#3b4a63'; phRound(g, 8, 112, 34, 20, 4); g.fill();
+  g.strokeStyle = '#64748b'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#ff4d6d'; phGlow(g, '#ff2d55', 10); phRound(g, 40, 117, 8, 10, 2); g.fill(); phNoGlow(g);
+  g.font = phFont(9, 700); g.fillStyle = '#fda4af'; g.textAlign = 'left'; g.fillText('빛 한 줄기', 8, 106);
+  // 틈 판
+  const SX = PH_LZ.sx, S1 = PH_LZ.sy - PH_LZ.a / 2, S2 = PH_LZ.sy + PH_LZ.a / 2;
+  g.fillStyle = '#2b3a52'; g.fillRect(SX, 6, 8, S1 - 5); g.fillRect(SX, S1 + 5, 8, (S2 - 5) - (S1 + 5)); g.fillRect(SX, S2 + 5, 8, 236 - (S2 + 5));
+  g.strokeStyle = '#4b5f80'; g.lineWidth = 1; g.strokeRect(SX + .5, 6.5, 7, 229);
+  g.font = phFont(9, 700); g.fillStyle = '#93c5fd'; g.textAlign = 'center'; g.fillText('두 틈', SX + 4, 16);
+  g.font = phFont(8.5, 700); g.fillStyle = '#67e8f9'; g.textAlign = 'right'; g.fillText('①', SX - 4, S1 + 3);
+  g.fillStyle = '#fdba74'; g.fillText('②', SX - 4, S2 + 3); g.textAlign = 'center';
+  // 레이저 → 두 틈
+  g.strokeStyle = 'rgba(255,77,109,.5)'; g.lineWidth = 1.2; phGlow(g, '#ff2d55', 8);
+  g.beginPath(); g.moveTo(48, 122); g.lineTo(SX, S1); g.moveTo(48, 122); g.lineTo(SX, S2); g.stroke(); phNoGlow(g);
+  if (shown) {
+    // 두 틈에서 퍼지는 동심원 파면 (합성으로 겹치면 더 밝아져요)
+    g.globalCompositeOperation = 'lighter';
+    const cols = [['#22d3ee', S1], ['#fbbf24', S2]];
+    for (const [col, cy] of cols) {
+      for (let i = 0; i < 20; i++) {
+        const rad = ((t * 26 + i * PH_LZ.lam) % (PH_LZ.lam * 20));
+        const a = Math.max(0, 1 - rad / 210) * .5;
+        if (a < .012) continue;
+        g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 1.15;
+        g.beginPath(); g.arc(SX + 4, cy, rad, -1.45, 1.45); g.stroke();
+      }
+    }
+    g.globalAlpha = 1;
+    // 두 빛줄기 → 고른 자리
+    g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,236,170,.85)';
+    g.beginPath(); g.moveTo(SX + 4, S1); g.lineTo(PH_LZ.scr, ySel); g.moveTo(SX + 4, S2); g.lineTo(PH_LZ.scr, ySel); g.stroke();
+    g.globalCompositeOperation = 'source-over';
+    // 스크린 간섭무늬: I = cos²(π·d/80)
+    const top = PH_LZ.top, bot = PH_LZ.bot, sg = g.createLinearGradient(0, top, 0, bot);
+    for (let y = top; y <= bot; y += 2) {
+      const ii = Math.cos(Math.PI * (y - PH_LZ.sy) / 80) ** 2;
+      sg.addColorStop((y - top) / (bot - top), `rgba(255,${Math.round(232 + 16 * ii)},${Math.round(150 + 90 * ii)},${(ii < .02 ? .03 : .12 + .88 * ii * ii).toFixed(3)})`);
+    }
+    g.fillStyle = '#121a2a'; phRound(g, PH_LZ.scr, top, 26, bot - top, 4); g.fill();
+    g.fillStyle = sg; phGlow(g, 'rgba(251,191,36,.55)', 9); g.fillRect(PH_LZ.scr + 2, top + 2, 22, bot - top - 4); phNoGlow(g);
+    g.strokeStyle = 'rgba(251,191,36,.5)'; g.lineWidth = 1; g.strokeRect(PH_LZ.scr + .5, top + .5, 25, bot - top);
+    // 고른 자리 표시
+    g.strokeStyle = '#fef08a'; g.lineWidth = 1.6; phGlow(g, '#fde047', 10);
+    g.beginPath(); g.arc(PH_LZ.scr - 1, ySel, 5, 0, 6.2832); g.stroke(); phNoGlow(g);
+    g.fillStyle = '#fffbeb'; g.beginPath(); g.arc(PH_LZ.scr + 3, ySel, 2.2, 0, 6.2832); g.fill();
+  } else {
+    g.fillStyle = '#121a2a'; phRound(g, PH_LZ.scr, PH_LZ.top, 26, PH_LZ.bot - PH_LZ.top, 4); g.fill();
+    g.setLineDash([4, 4]); g.strokeStyle = 'rgba(148,163,184,.4)'; g.lineWidth = 1;
+    phRound(g, PH_LZ.scr + 2, PH_LZ.top + 2, 22, PH_LZ.bot - PH_LZ.top - 4, 3); g.stroke(); g.setLineDash([]);
+    g.font = phFont(11, 700); g.fillStyle = '#64748b'; g.textAlign = 'center';
+    g.fillText('?', PH_LZ.scr + 13, PH_LZ.sy + 4);
+  }
+  // 스크린 이름
+  g.font = phFont(9, 700); g.fillStyle = '#fcd34d'; g.textAlign = 'center'; g.fillText('스크린', PH_LZ.scr + 13, 8);
+  // 고른 자리 눈금 3개
+  Object.keys(PH_LGT).forEach(q => { const on = q === v; g.strokeStyle = on ? '#fde047' : 'rgba(148,163,184,.5)'; g.lineWidth = on ? 2 : 1; g.beginPath(); g.arc(PH_LZ.scr - 3, PH_LZ.sy + PH_LGT[q].d, on ? 5 : 3.4, 0, 6.2832); g.stroke(); });
+  // 돋보기 인셋: 고른 자리의 두 빛 물결 + 합산 파형
+  const IX = 6, IY = 158, IW = 142, IH = 78;
+  g.fillStyle = 'rgba(9,17,32,.92)'; phRound(g, IX, IY, IW, IH, 10); g.fill();
+  g.strokeStyle = 'rgba(125,211,252,.45)'; g.lineWidth = 1.1; g.stroke();
+  g.font = phFont(9, 700); g.fillStyle = '#7dd3fc'; g.textAlign = 'left'; g.fillText('고른 자리의 빛', IX + 8, IY + 13);
+  g.textAlign = 'right'; g.fillStyle = I > .95 ? '#fde047' : I > .05 ? '#fbbf24' : '#94a3b8';
+  g.fillText(shown ? `밝기 ${Math.round(I * 100)}%` : '비추기 전', IX + IW - 8, IY + 13);
+  g.textAlign = 'left';
+  const ph = t * 1.1;
+  const w1 = 78, w2 = IW - 16;
+  const drawMini = (cy, amp, rr, mode, col) => {
+    g.beginPath();
+    for (let x = w1; x <= w2; x += 2) {
+      const a = 2 * Math.PI * ((x - w1) / 26 - ph), y = cy - amp * (mode === 1 ? Math.sin(a) : mode === 2 ? Math.sin(a + 2 * Math.PI * rr) : Math.sin(a) + Math.sin(a + 2 * Math.PI * rr));
+      x === w1 ? g.moveTo(x, y) : g.lineTo(x, y);
+    }
+    g.strokeStyle = col; g.lineWidth = 1.7; phGlow(g, col, 6); g.stroke(); phNoGlow(g);
+  };
+  g.strokeStyle = 'rgba(148,163,184,.18)'; g.lineWidth = 1; g.setLineDash([2, 3]);
+  [IY + 30, IY + 44, IY + 64].forEach(y => { g.beginPath(); g.moveTo(w1, y); g.lineTo(w2, y); g.stroke(); }); g.setLineDash([]);
+  if (shown) {
+    drawMini(IY + 30, 6, 0, 1, '#22d3ee');
+    drawMini(IY + 44, 6, d / 80, 2, '#fb923c');
+    drawMini(IY + 64, 6, d / 80, 3, '#c4b5fd');
+  } else {
+    g.font = phFont(9.5, 700); g.fillStyle = '#64748b'; g.textAlign = 'center';
+    g.fillText('빛을 비추면 두 물결이 보여요', IX + IW / 2, IY + 50);
+  }
+  g.textAlign = 'left';
 }
 /* 해봐요: 세 실험을 위쪽 버튼으로 바꿔 가며 해요. 버튼을 눌러야 결과가 나오고, 해 본 결과는 아래에 쌓여요 */
 function phaseSim() {
-  const TB = [['snd', '🔊 소리 물결'], ['moon', '🌙 달의 자리'], ['lgt', '🌈 빛의 물결']], OPT = { snd: Object.keys(PH_SND), moon: [0, 1, 2, 3, 4, 5, 6, 7], lgt: Object.keys(PH_LGT) };
-  const sel = { snd: 'same', moon: 2, lgt: 'c' }, seen = { snd: new Set(), moon: new Set(), lgt: new Set() }, shown = { snd: false, moon: false, lgt: false };
-  let tab = 'snd', run = false, t0 = null, snd = null, tmr = 0;
-  const el = h(`<div class="sk-wrap"><div class="sk-tabs ph-md"></div><svg class="sk" viewBox="0 0 360 165"></svg><div class="ph-ctl"><div class="sk-tabs ph-it"></div><button class="bigbtn sk-go"></button></div><div class="sk-note"></div></div>`);
-  const svg = $('svg', el), note = $('.sk-note', el), go = $('.sk-go', el), log = trialLog(el);
+  const TB = [['snd', '🔊 소리 물결'], ['moon', '🌙 달의 자리'], ['lgt', '🌈 빛의 물결']], OPT = { snd: Object.keys(PH_SND), lgt: Object.keys(PH_LGT) };
+  const sel = { snd: 'same', lgt: 'c' }, seen = { snd: new Set(), moon: new Set(), lgt: new Set() }, shown = { snd: false, moon: false, lgt: false };
+  let tab = 'snd', snd = null, ang = 0, playing = false, lastSec = -1, pulse = 0, pulseT = 0;
+  const el = h(`<div class="sk-wrap ph-wrap"><div class="sk-tabs ph-md"></div><div class="ph-stage"><canvas class="ph-cv" width="720" height="484"></canvas></div><div class="ph-orbit" hidden><button class="bigbtn ph-play">▶ 공전 시작</button><input type="range" class="ph-range" min="0" max="360" step="1" value="0"><span class="ph-deg">0°</span></div><div class="ph-ctl"><div class="sk-tabs ph-it"></div><button class="bigbtn sk-go"></button></div><div class="sk-note"></div></div>`);
+  const cv = $('canvas', el), note = $('.sk-note', el), go = $('.sk-go', el), play = $('.ph-play', el), range = $('.ph-range', el), deg = $('.ph-deg', el), orbitRow = $('.ph-orbit', el), log = trialLog(el, undefined, 6);
+  const secOf = a => ((Math.round(a / 45) % 8) + 8) % 8;
   const okTab = k => k === 'snd' ? seen.snd.has('same') && seen.snd.has('opp') : k === 'moon' ? seen.moon.size >= 3 : seen.lgt.has('c') && seen.lgt.has('b');
-  const stop = () => { run = false; clearTimeout(tmr); if (snd) { try { snd.out.gain.cancelScheduledValues(0); snd.out.gain.value = 0; snd.o1.stop(); snd.o2.stop(); } catch (e) { } snd = null; } };
-  const nm = (k, v) => k === 'snd' ? PH_SND[v].n : k === 'moon' ? PH_CIRC[v] : PH_LGT[v].n;
+  const stopAudio = () => { if (snd) { try { snd.out.gain.cancelScheduledValues(0); snd.out.gain.value = 0; snd.o1.stop(); snd.o2.stop(); } catch (e) { } snd = null; } };
+  const stop = () => { playing = false; stopAudio(); rt(); };
+  const nm = (k, v) => k === 'snd' ? PH_SND[v].n : PH_LGT[v].n;
+  const revealMoon = () => { if (!shown.moon) { shown.moon = true; pulse = 1; pulseT = 0; } };
+  const logMoon = () => {
+    const i = secOf(ang);
+    if (seen.moon.has(i)) return;
+    seen.moon.add(i);
+    log('m:' + i, `<svg viewBox="0 0 30 30" width="22" height="22" style="vertical-align:middle">${phMoonShape(15, 15, 13, i)}</svg> 자리 ${PH_CIRC[i]}`, PH_MN[i]);
+  };
   const rt = () => {
     $('.ph-md', el).innerHTML = TB.map(([k, n]) => `<button class="sk-tab ${k === tab ? 'on' : ''}" data-k="${k}">${n}${okTab(k) ? ' ✔' : ''}</button>`).join('');
-    $('.ph-it', el).innerHTML = OPT[tab].map(v => `<button class="sk-tab ${v === sel[tab] ? 'on' : ''}" data-v="${v}">${nm(tab, v)}${seen[tab].has(v) ? ' ✔' : ''}</button>`).join('');
-    go.textContent = { snd: '🔔 두 소리 들려주기', moon: '🔭 지구에서 달 보기', lgt: '💡 빛 비추기' }[tab]; log.filter(k => k[0] === tab[0]);
-    $$('.ph-md .sk-tab', el).forEach(b => b.onclick = () => { stop(); tab = b.dataset.k; shown[tab] = false; note.textContent = ''; rt(); });
-    $$('.ph-it .sk-tab', el).forEach(b => b.onclick = () => { stop(); sel[tab] = tab === 'moon' ? +b.dataset.v : b.dataset.v; shown[tab] = false; note.textContent = ''; rt(); });
+    const isMoon = tab === 'moon';
+    $('.ph-it', el).innerHTML = isMoon ? '' : OPT[tab].map(v => `<button class="sk-tab ${v === sel[tab] ? 'on' : ''}" data-v="${v}">${nm(tab, v)}${seen[tab].has(v) ? ' ✔' : ''}</button>`).join('');
+    $('.ph-it', el).style.display = isMoon ? 'none' : '';
+    orbitRow.hidden = !isMoon;
+    play.textContent = playing ? '⏸ 공전 멈춤' : '▶ 공전 시작';
+    play.classList.toggle('on', playing);
+    go.textContent = { snd: '🔔 두 소리 들려주기', moon: '🔭 지구에서 달 보기', lgt: '💡 빛 비추기' }[tab];
+    deg.textContent = Math.round(ang % 360) + '°';
+    range.value = Math.round(ang) % 360;
+    log.filter(k => k[0] === tab[0]);
+    $$('.ph-md .sk-tab', el).forEach(b => b.onclick = () => {
+      if (tab === 'moon' && b.dataset.k !== 'moon') { playing = false; }
+      stopAudio(); tab = b.dataset.k; if (tab !== 'moon') shown[tab] = false; note.textContent = ''; rt();
+    });
+    $$('.ph-it .sk-tab', el).forEach(b => b.onclick = () => { stopAudio(); sel[tab] = b.dataset.v; shown[tab] = false; note.textContent = ''; rt(); });
   };
   go.onclick = () => {
-    const k = tab, v = sel[k]; stop(); shown[k] = true; seen[k].add(v);
+    const k = tab;
+    if (k === 'moon') {
+      revealMoon(); logMoon();
+      note.innerHTML = `달은 언제나 해 쪽 <b>반쪽만</b> 밝아요. 그런데 지구에서 보이는 모양은 지금 <b>${PH_MN[secOf(ang)]}</b>이에요.`;
+      rt(); return;
+    }
+    const v = sel[k]; shown[k] = true; seen[k].add(v); note.textContent = '';
     if (k === 'snd') {
-      const r = PH_SND[v].r, a = phLoud(r); run = true; t0 = null; snd = phPlay(r); tmr = setTimeout(() => { run = false; }, 1800);
+      const r = PH_SND[v].r, a = phLoud(r); stopAudio(); snd = phPlay(r);
       const res = a > .95 ? '가장 크게 들려요' : a > .05 ? '같은 타이밍보다 작게 들려요' : '들리지 않아요 (조용해졌어요)';
       log('s:' + v, `🔊 ${PH_SND[v].n}`, res, a * 100, '#f59e0b');
       note.innerHTML = (v === 'same' ? '두 소리가 <b>같은 타이밍</b>으로 만나서 소리가 더 커졌어요!' : v === 'mid' ? '조금 어긋난 타이밍으로 만나서 <b>조금 작게</b> 들려요.' : '<b>반대 타이밍</b>으로 만나서 서로 지워져 소리가 사라졌어요!') + (snd ? '' : ' (소리가 꺼져 있어요. 설정에서 켜면 소리도 들려요 🔈)');
-    } else if (k === 'moon') {
-      log('m:' + v, `<svg viewBox="0 0 30 30" width="22" height="22" style="vertical-align:middle">${phMoonShape(15, 15, 13, v)}</svg> 자리 ${PH_CIRC[v]}`, PH_MN[v]);
-      note.innerHTML = `달은 언제나 해 쪽 <b>반쪽만</b> 밝아요. 그런데 지구에서 보이는 모양은 <b>${PH_MN[v]}</b>예요.`;
     } else {
-      const sp = PH_LGT[v], I = Math.cos(Math.PI * sp.d / 80) ** 2; run = true; t0 = null; tmr = setTimeout(() => { run = false; }, 4000);
+      const sp = PH_LGT[v], I = Math.cos(Math.PI * sp.d / 80) ** 2;
       log('l:' + v, `🌈 ${sp.n}`, I > .95 ? '가장 밝아요' : I > .05 ? '중간 밝기예요' : '어두워요', I * 100, '#eab308');
-      note.innerHTML = v === 'c' ? '두 빛이 <b>같은 타이밍</b>으로 만나서 가장 밝아요!' : v === 'a' ? '조금 어긋난 타이밍으로 만나서 <b>중간 밝기</b>예요.' : '<b>반대 타이밍</b>으로 만나서 어두워요. 어두운 곳의 빛은 사라진 게 아니라 옆의 밝은 줄무늬 쪽으로 가요.';
+      note.innerHTML = v === 'c' ? '두 빛이 <b>같은 타이밍</b>으로 만나서 가장 밝아요!' : v === 'b' ? '<b>반대 타이밍</b>으로 만나서 어두워요. 어두운 곳의 빛은 사라진 게 아니라 옆의 밝은 줄무늬 쪽으로 가요.' : '조금 어긋난 타이밍으로 만나서 <b>중간 밝기</b>예요.';
     }
     rt(); const sc = side || $('.sci-log', el); if (sc) sc.scrollTop = sc.scrollHeight;
   };
+  play.onclick = () => {
+    if (!playing) { playing = true; revealMoon(); logMoon(); if (!note.textContent) note.innerHTML = '지구가 달을 <b>한 바퀴</b> 도는 동안 지구에서 보이는 모양이 어떻게 바뀌는지 봐요. 아래 막대로도 자리를 바꿀 수 있어요.'; }
+    else playing = false;
+    rt();
+  };
+  range.oninput = () => {
+    playing = false; ang = +range.value; revealMoon(); logMoon(); rt();
+  };
+  range.onchange = () => { logMoon(); rt(); };
   let moved = false, side = null; // 가로 화면(2단 배치)에서는 '해 본 결과'를 오른쪽 칸으로 옮겨 그림을 크게 보여 줘요
   const mount = () => { if (moved || !el.isConnected) return; moved = true; const gb = el.closest('#gbody'), bx = $('.sci-log', el); if (gb && bx && getComputedStyle(gb).display === 'grid') { side = h('<div class="ph-side"></div>'); side.appendChild(bx); gb.appendChild(side); } };
+  let pt = 0;
   animLoop(el, t => {
-    mount(); if (run && t0 == null) t0 = t; const tt = run ? (t - t0) * .8 : 0;
-    svg.innerHTML = tab === 'snd' ? phSoundSvg(PH_SND[sel.snd].n, PH_SND[sel.snd].r, tt, shown.snd) : tab === 'moon' ? phMoonScene(sel.moon, { nums: 1, inset: 1, res: shown.moon ? sel.moon : null }) : phLightScene(sel.lgt, tt, shown.lgt);
+    mount();
+    const dt = Math.min(.05, t - pt); pt = t;
+    if (tab === 'moon' && playing) { ang = (ang + dt * 20) % 360; logMoon(); deg.textContent = Math.round(ang) + '°'; range.value = Math.round(ang); }
+    if (pulse > 0) { pulseT += dt; pulse = Math.max(0, 1 - pulseT / .7); }
+    const g = phFit(cv);
+    if (tab === 'snd') phSndScene(g, t, sel.snd, shown.snd);
+    else if (tab === 'moon') phMoonSceneC(g, t, ang, shown.moon, pulse);
+    else phLgtScene(g, t, sel.lgt, shown.lgt);
   });
   rt(); el.ok = () => ['snd', 'moon', 'lgt'].every(okTab); el.okTab = okTab; el.stop = stop; return el;
 }
 /* 문제 그림: 두 물결이 만나기 전의 모습만 보여 줘요(합쳐진 결과·정답 글자는 넣지 않아요) */
 const phPairPic = (kind, r) => { const s = kind === 'snd', c1 = s ? '#2563eb' : '#dc2626', c2 = s ? '#ea580c' : '#f59e0b'; return h(`<div class="sci-hookrow">${qSVG(phLane(92, 350, 30, s ? '🔊 소리 ①' : '🌈 빛 ①', '', phPath(92, 350, 30, 13, 0, 0, 1, 86), c1) + phLane(92, 350, 82, s ? '🔊 소리 ②' : '🌈 빛 ②', '', phPath(92, 350, 82, 13, r, 0, 2, 86), c2), '0 0 360 112', 'min(88vw,400px)')}</div>`); };
-const phMoonQ = i => h(`<div class="sci-hookrow">${qSVG(phMoonScene(i, { w: 236 }), '0 0 236 165', 'min(70vw,300px)')}</div>`);
+const phMoonQ = i => h(`<div class="sci-hookrow">${qSVG(phMoonScene(i, { w: 260 }), '0 0 260 165', 'min(70vw,340px)')}</div>`);
 const phMoonCh = o => `<span class="sci-ch"><svg viewBox="0 0 60 60" width="64">${phMoonShape(30, 30, 26, +o)}</svg></span>`;
 function hookPhase() { return sceneEl('0 0 360 200', t => { const on = Math.floor(t / 4) % 2, c = t % 4; let w = ''; for (let i = 0; i < 4; i++) { const d = c * 70 - i * 30; if (d > 0 && d < 210) { const x = 76 + d, a = on && x > 232 ? .12 : 1; w += `<path d="M${x} ${100 - 30 * a} q10 ${30 * a} 0 ${60 * a}" stroke="#f59e0b" stroke-width="${(3 * a + .6).toFixed(1)}" fill="none" opacity="${Math.max(0, 1 - d / 230).toFixed(2)}"/>`; } }
   return `<rect width="360" height="200" fill="#f8fafc"/><rect y="156" width="360" height="44" fill="#e2e8f0"/><g transform="translate(30 70)"><rect x="0" y="0" width="34" height="62" rx="7" fill="#475569"/><circle cx="17" cy="18" r="7" fill="#94a3b8"/><circle cx="17" cy="42" r="12" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/></g>${w}${on ? `<path d="M244 108 q0 -46 40 -46 q40 0 40 46" fill="none" stroke="#334155" stroke-width="7" stroke-linecap="round"/><rect x="232" y="92" width="24" height="46" rx="10" fill="#6366f1" stroke="#3730a3" stroke-width="2.5"/><rect x="312" y="92" width="24" height="46" rx="10" fill="#6366f1" stroke="#3730a3" stroke-width="2.5"/>` : ''}<text x="180" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#334155">${on ? '헤드폰을 쓰면?' : '헤드폰을 안 쓰면?'}</text>`; }); }
@@ -5630,7 +6043,7 @@ addSci({
   mis: ['소리 두 개를 합치면 언제나 더 커진다', '달 모양은 지구 그림자가 가려서 생긴다', '빛 두 개가 만나면 언제나 더 밝아진다'],
   hook: { e: hookPhase, t: '지난번엔 두꺼운 벽과 스펀지로 소음을 막았어요. 그런데 어떤 헤드폰은 벽이 없어도 시끄러운 소리가 조용해져요. 어떻게 그럴 수 있을까요?', who: '🎧' },
   predict: { q: '똑같은 소리 두 개를 한꺼번에 들려주면 귀에는 어떻게 들릴까?', vis: () => h(`<div class="sci-hookrow">${objIcon('speaker', true, 84)}${objIcon('speaker', true, 84)}</div>`), c: ['언제나 더 크게 들려요', '언제나 똑같이 들려요', '때에 따라 달라져요'], ans: '때에 따라 달라져요' },
-  explore() { const sim = phaseSim(); return { prompt: '위쪽 버튼으로 세 가지를 바꿔 가며 모두 해 봐요!', visual: sim, kind: 'check', checkLabel: '세 가지를 다 해 봤어요 ✔', check: () => sim.ok(), hints: ['위쪽 버튼으로 세 가지 실험을 바꿔요. 소리와 빛은 [들려주기]·[비추기], 달은 [지구에서 달 보기]를 눌러야 결과가 나와요.', '여러 경우를 해 보면 결과가 아래에 쌓여요. 위아래로 비교해 봐요.', '소리는 같은 타이밍과 반대 타이밍, 달은 세 자리 이상, 빛은 가운데와 더 옆을 꼭 해 봐요.'], wrong: () => !sim.okTab('snd') ? '🔊 소리 물결에서 [같은 타이밍]과 [반대 타이밍]을 모두 해 봐요!' : !sim.okTab('moon') ? '🌙 달의 자리를 세 곳 이상 골라 [지구에서 달 보기]를 눌러 봐요!' : '🌈 빛의 물결에서 [가운데]와 [더 옆]을 모두 비춰 봐요!' }; },
+  explore() { const sim = phaseSim(); return { prompt: '위쪽 버튼으로 세 가지를 바꿔 가며 모두 해 봐요!', visual: sim, kind: 'check', checkLabel: '세 가지를 다 해 봤어요 ✔', check: () => sim.ok(), hints: ['위쪽 버튼으로 세 가지 실험을 바꿔요. 소리와 빛은 [들려주기]·[비추기], 달은 [공전 시작]이나 막대를 움직여야 결과가 나와요.', '여러 경우를 해 보면 결과가 오른쪽(아래)에 쌓여요. 서로 비교해 봐요.', '소리는 같은 타이밍과 반대 타이밍, 달은 공전을 돌려 세 자리 이상, 빛은 가운데와 더 옆을 꼭 해 봐요.'], wrong: () => !sim.okTab('snd') ? '🔊 소리 물결에서 [같은 타이밍]과 [반대 타이밍]을 모두 해 봐요!' : !sim.okTab('moon') ? '🌙 달의 자리에서 [▶ 공전 시작]을 누르거나 막대를 움직여 세 자리 이상 지나가게 해 봐요!' : '🌈 빛의 물결에서 [가운데]와 [더 옆]을 모두 비춰 봐요!' }; },
   explain: { q: '소리·달·빛 실험에서 결과가 달라진 까닭은 무엇일까요?', c: [
     { t: '같은 모양이 되풀이되는데, 두 물결이 만나는 타이밍이나 달이 있는 자리가 달랐어요', ok: true, fb: '맞아요! 소리와 빛은 두 물결이 <b>어떤 타이밍으로 만나느냐</b>에 따라, 달은 <b>어느 자리에 있느냐</b>에 따라 결과가 달라졌어요. 과학에서는 이런 순서와 자리를 <b>위상</b>이라고 불러요.' },
     { t: '소리와 빛이 점점 약해져서 달라졌어요', ok: false, fb: '약해진 게 아니에요. 같은 소리와 빛인데도 만나는 타이밍을 바꾸니 결과가 달라졌어요.' },
