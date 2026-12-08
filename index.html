@@ -295,7 +295,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 .ss-bins{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(96vw,560px)}.ss-b{background:#f1f5f9;border:3px dashed #94a3b8;border-radius:12px;min-height:110px;padding:4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}.ss-b b{font-weight:400;color:#334155}.ss-b div{display:flex;flex-direction:column;gap:2px;align-items:center}
 .sk-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.sk{width:min(94vw,620px);display:block;border-radius:16px;background:#fff;box-shadow:var(--shadow)}.sk-hook{width:min(94vw,620px)}.sk-pic{display:block}.sk-ico{display:block}
 @media (min-width:900px){.sk-wrap>svg.sk{width:min(62vw,760px)!important}.sci-ch svg.sk{width:min(22vw,230px)!important}.sci-ch svg{max-width:100%}}
-.sk-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sk-tab{padding:8px 13px;border-radius:12px;border:3px solid #c7d2fe;background:#fff;font-size:clamp(15px,4vw,20px);display:flex;align-items:center;gap:6px}.sk-tab i{width:22px;height:16px;border-radius:4px;display:inline-block;border:1px solid #94a3b8}.sk-tab.on{background:#eef2ff;border-color:#6366f1;color:#312e81;font-weight:700}
+.ph-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.ph-ctl .sk-go{font-size:clamp(15px,4vw,20px)}.sk-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sk-tab{padding:8px 13px;border-radius:12px;border:3px solid #c7d2fe;background:#fff;font-size:clamp(15px,4vw,20px);display:flex;align-items:center;gap:6px}.sk-tab i{width:22px;height:16px;border-radius:4px;display:inline-block;border:1px solid #94a3b8}.sk-tab.on{background:#eef2ff;border-color:#6366f1;color:#312e81;font-weight:700}
 .sk-note{min-height:28px;font-size:clamp(16px,4.2vw,21px);text-align:center;max-width:580px;color:#334155;word-break:keep-all}.sk-go{font-size:clamp(17px,4.6vw,22px)}.sk-range{width:min(90vw,560px);height:40px}.sk-ends{display:flex;justify-content:space-between;width:min(90vw,560px);font-size:14px;color:#475569}.sk-chk{font-size:16px;color:#475569;display:flex;gap:6px;align-items:center}
 .sk-zones{display:flex;gap:8px}.sk-z{padding:10px 20px;border-radius:14px;border:3px solid #cbd5e1;background:#fff;font-size:clamp(18px,4.6vw,23px)}.sk-z:active{background:#eef2ff}
 .mf-body{display:flex;flex-direction:column;gap:10px}.mf-unit{background:#fff8;border-radius:16px;padding:8px 8px 10px}.mf-uh{font-size:clamp(16px,4.2vw,20px);color:#4338ca;margin:0 4px 6px}.mf-uh small{color:#818cf8;font-size:.75em;margin-left:4px}
@@ -498,6 +498,7 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
   #game.sci #gbody:has(.mvis > *)>.mpred-note,#game.sci #gbody:has(.mvis > *)>.mhint-area{grid-row:4}
   #game.sci #gbody:has(.mvis > *)>.choices,#game.sci #gbody:has(.mvis > *)>.mans{grid-row:5}
   #game.sci #gbody:has(.mvis > *)>.row{grid-row:6}
+  #game.sci #gbody:has(.mvis > *)>.ph-side{grid-column:2;grid-row:2;align-self:end;min-height:0;max-height:100%;overflow-y:auto;width:100%}
   #game.sci #gbody:has(.mvis > *)>.mhint-row{grid-row:7}
   #game.sci #gbody:has(.mvis > *)>.mvis{grid-column:1;grid-row:2 / -1;align-self:stretch;margin:0;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:center;min-height:0;min-width:0}
   #game.sci #gbody:has(.mvis > *)>.qprompt,#game.sci #gbody:has(.mvis > *)>.mhint-area,#game.sci #gbody:has(.mvis > *)>.mans,#game.sci #gbody:has(.mvis > *)>.mhint-row,#game.sci #gbody:has(.mvis > *)>.mpred-note,#game.sci #gbody:has(.mvis > *)>.mreflect,#game.sci #gbody:has(.mvis > *)>.row,#game.sci #gbody:has(.mvis > *)>.choices{grid-column:2}
@@ -600,6 +601,9 @@ button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transf
     #game.sci .qprompt{font-size:clamp(16px,min(2.1vw,5cqh),22px)}
     #game.sci .mhint-b{padding:2px 12px;font-size:15px}
     #game.sci .mvis .sk-tab{padding:2px 8px;font-size:14px;border-width:2px}
+    #game.sci #gbody>.mreflect{padding:8px 14px;margin:6px auto;line-height:1.45}
+    #game.sci .mvis .ph-ctl{gap:4px}#game.sci .mvis .ph-ctl .sk-go{padding:3px 12px;font-size:15px}
+    #game.sci .mvis .sk-wrap>.sci-log{max-height:64px;overflow-y:auto}
     #game.sci .mvis .sk-tabs{gap:4px}
     #game.sci .mvis .sk-wrap{gap:3px}
     #game.sci .mvis .sk-note{font-size:14px;min-height:0}
@@ -5484,6 +5488,166 @@ addSci({
   boss(k) {
     if (k === 0) return { prompt: '소음을 가장 잘 막는 것은?', visual: h('<div class="sci-note">실험 결과를 떠올려 봐요.</div>'), kind: 'choice', choices: ['두꺼운 벽', '얇은 종이', '아무것도 없음'], answer: '두꺼운 벽', hints: ['귀에 들리는 소리 크기가 가장 작아진 재료는?'] };
     return { prompt: '소리가 전달되는 것에 대해 알맞은 것은?', visual: h(`<div class="sci-hookrow">${objIcon('speaker', true, 80)}</div>`), kind: 'choice', choices: ['물을 통해서도 전달돼요', '공기에서만 전달돼요'], answer: '물을 통해서도 전달돼요', hints: ['물속에서도 소리가 들렸어요.'] };
+  },
+});
+
+
+/* =========================================================
+   🌗 위상 탐험 도전 (s3226) — 소리·달·빛: 반복되는 것의 '타이밍·자리'가 결과를 바꿔요
+   · 소리: Web Audio 순수 사인파 2개(하나는 r 물결만큼 늦게 출발)를 한 출력으로 더해 실제로 커지거나 사라져요
+   · 달: 햇빛은 왼쪽에서 곧게, 달은 늘 해 쪽 반쪽만 밝아요. 지구에서 보이는 모양만 자리마다 달라요(지구 그림자는 그리지 않아요)
+   · 빛: 한 줄기 빛을 두 틈으로 나눠 스크린에 비추면, 두 물결이 만나는 타이밍에 따라 밝기가 실제 합산식대로 달라져요
+   ========================================================= */
+const PH_F = 260, PH_VOL = .08, PH_CIRC = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+const PH_SND = { same: { n: '같은 타이밍', r: 0 }, mid: { n: '중간 타이밍', r: .25 }, opp: { n: '반대 타이밍', r: .5 } }; // r = 둘째 소리가 늦는 정도(한 물결 길이 중 몇 번째)
+const PH_LGT = { c: { n: '가운데', d: 0, y: 82 }, a: { n: '조금 옆', d: 20, y: 62 }, b: { n: '더 옆', d: 40, y: 42 } }; // d = 화면 가운데에서 떨어진 거리, 줄무늬 한 칸 = 80
+const PH_MN = ['달이 거의 안 보여요', '가느다란 초승달', '반달 (오른쪽이 밝아요)', '볼록한 달 (오른쪽이 더 밝아요)', '동그란 보름달', '볼록한 달 (왼쪽이 더 밝아요)', '반달 (왼쪽이 밝아요)', '가느다란 그믐달'];
+const phLoud = r => Math.abs(Math.cos(Math.PI * r));   // 두 물결을 더한 크기(1=가장 큼, 0=사라짐)
+/* 순수 사인파 두 개: 둘째는 DelayNode 로 r/f 초 늦게 출발 → 한 출력으로 더해져요(좌우로 나누지 않아요) */
+function phPair(c, dest, r) {
+  const out = c.createGain(), o1 = c.createOscillator(), o2 = c.createOscillator(), d = c.createDelay(.05), g1 = c.createGain(), g2 = c.createGain();
+  [o1, o2].forEach(o => { o.type = 'sine'; o.frequency.value = PH_F; }); g1.gain.value = PH_VOL; g2.gain.value = PH_VOL; d.delayTime.value = r / PH_F;
+  o1.connect(g1); g1.connect(out); o2.connect(d); d.connect(g2); g2.connect(out); out.connect(dest);
+  return { out, o1, o2 };
+}
+function phPlay(r) {
+  if (!S.set.sound) return null; const c = ac(); if (!c) return null; const t = c.currentTime, p = phPair(c, master, r);
+  p.out.gain.setValueAtTime(.0001, t); p.out.gain.linearRampToValueAtTime(1, t + .1); p.out.gain.setValueAtTime(1, t + 1.5); p.out.gain.linearRampToValueAtTime(0, t + 1.7);
+  p.o1.start(t); p.o2.start(t); p.o1.stop(t + 1.8); p.o2.stop(t + 1.8); return p;
+}
+async function phRms(r) { // 점검용: 같은 그래프를 오프라인으로 돌려 실제 합쳐진 소리의 세기(RMS)를 재요
+  const sr = 48000, oc = new OfflineAudioContext(1, sr, sr), p = phPair(oc, oc.destination, r); p.o1.start(0); p.o2.start(0);
+  const d = (await oc.startRendering()).getChannelData(0); let s = 0, n = 0; for (let i = sr >> 1; i < sr; i++) { s += d[i] * d[i]; n++; } return Math.sqrt(s / n);
+}
+/* 물결 그리기: mode 1=첫째, 2=둘째(r만큼 늦음), 3=둘을 실제로 더한 것 */
+const phPath = (x0, x1, cy, amp, r, tt, mode, lam = 96) => {
+  let d = ''; for (let x = x0; x <= x1; x += 3) { const a = 2 * Math.PI * ((x - x0) / lam - tt), b = a + 2 * Math.PI * r, y = mode === 1 ? Math.sin(a) : mode === 2 ? Math.sin(b) : Math.sin(a) + Math.sin(b); d += `${x === x0 ? 'M' : 'L'}${x} ${(cy - amp * y).toFixed(1)} `; }
+  return d;
+};
+const phLane = (x0, x1, cy, label, sub, d, col, lx = 8) => `<line x1="${x0}" y1="${cy}" x2="${x1}" y2="${cy}" stroke="#e2e8f0" stroke-width="1.5"/><text x="${lx}" y="${cy - 2}" font-size="12" font-weight="700" fill="#334155">${label}</text>${sub ? `<text x="${lx}" y="${cy + 15}" font-size="11" fill="#64748b">${sub}</text>` : ''}<path d="${d}" stroke="${col}" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
+/* ① 소리 (그림 크기 360×165) */
+function phSoundSvg(selName, r, tt, shown) {
+  let o = `<rect width="360" height="165" fill="#f8fafc"/>`;
+  o += phLane(92, 350, 26, '🔊 소리 ①', '', phPath(92, 350, 26, 13, 0, tt, 1, 86), '#2563eb');
+  o += phLane(92, 350, 68, '🔊 소리 ②', selName, phPath(92, 350, 68, 13, r, tt, 2, 86), '#ea580c');
+  if (shown) { const a = phLoud(r); o += phLane(92, 350, 120, '👂 들리는', '소리', phPath(92, 350, 120, 13, r, tt, 3, 86), '#7c3aed'); o += `<text x="8" y="160" font-size="11" fill="#64748b">크기</text><rect x="92" y="152" width="258" height="8" rx="4" fill="#e2e8f0"/><rect x="92" y="152" width="${(258 * a).toFixed(1)}" height="8" rx="4" fill="#f59e0b"/>`; }
+  else o += `<rect x="92" y="92" width="258" height="56" rx="12" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/><text x="221" y="125" text-anchor="middle" font-size="14" fill="#64748b">두 소리를 합치면?</text>`;
+  return o;
+}
+/* ② 달 — 지구에서 본 모양(i: 0~7, 45도씩). 달은 늘 둥글고, 해 쪽 반쪽만 밝아요 */
+function phMoonShape(cx, cy, R, i) {
+  const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
+  let o = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>`;
+  if (i === 0) return o; if (i === 4) return o + `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fef9c3"/>`;
+  const rx = (Math.abs(c) * R).toFixed(2), p = `<path d="M${cx} ${cy - R} A${R} ${R} 0 0 1 ${cx} ${cy + R} A${rx} ${R} 0 0 ${c > 0 ? 0 : 1} ${cx} ${cy - R}Z" fill="#fef9c3"/>`;
+  return o + (s >= 0 ? p : `<g transform="translate(${2 * cx} 0) scale(-1 1)">${p}</g>`);
+}
+const PH_CX = 124, PH_CY = 78, PH_RX = 78, PH_RY = 44, PH_TH = -20 * Math.PI / 180;
+const phMoonPos = (i, dx = 0, dy = 0) => { const a = i * Math.PI / 4, ex = -(PH_RX + dx) * Math.cos(a), ey = (PH_RY + dy) * Math.sin(a); return [PH_CX + ex * Math.cos(PH_TH) - ey * Math.sin(PH_TH), PH_CY + ex * Math.sin(PH_TH) + ey * Math.cos(PH_TH)]; };
+function phMoonScene(i, o = {}) {
+  const [mx, my] = phMoonPos(i), W = o.w || 360; let s = `<rect width="${W}" height="165" fill="#f8fafc"/>`;
+  s += `<circle cx="-4" cy="${PH_CY}" r="30" fill="#fde68a" opacity=".5"/><circle cx="-4" cy="${PH_CY}" r="22" fill="#fbbf24"/><text x="6" y="${PH_CY - 42}" font-size="12" font-weight="700" fill="#b45309">햇빛</text>`;
+  [-30, -15, 0, 15].forEach(d => { const y = PH_CY + d; s += `<path d="M24 ${y} H44 M39 ${y - 4} L45 ${y} L39 ${y + 4}" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; });
+  s += `<ellipse cx="${PH_CX}" cy="${PH_CY}" rx="${PH_RX}" ry="${PH_RY}" transform="rotate(-20 ${PH_CX} ${PH_CY})" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  for (let j = 0; j < 8; j++) { if (j === i) continue; const [x, y] = phMoonPos(j); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#cbd5e1"/>`; }
+  s += `<line x1="${PH_CX}" y1="${PH_CY}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  s += `<path d="M${PH_CX} ${PH_CY - 16} A16 16 0 0 0 ${PH_CX} ${PH_CY + 16}Z" fill="#60a5fa"/><path d="M${PH_CX} ${PH_CY - 16} A16 16 0 0 1 ${PH_CX} ${PH_CY + 16}Z" fill="#1e3a8a"/><circle cx="${PH_CX}" cy="${PH_CY}" r="16" fill="none" stroke="#1e40af" stroke-width="1.5"/><text x="${PH_CX - 16}" y="${PH_CY - 20}" text-anchor="end" font-size="12" fill="#1e40af" font-weight="700">지구</text>`;
+  s += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9" fill="#475569"/><path d="M${mx.toFixed(1)} ${(my - 9).toFixed(1)} A9 9 0 0 0 ${mx.toFixed(1)} ${(my + 9).toFixed(1)}Z" fill="#fef9c3"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9" fill="none" stroke="#64748b" stroke-width="1.4"/>`;
+  if (o.nums) for (let j = 0; j < 8; j++) { const [x, y] = phMoonPos(j, 17, 13); s += `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="${j === i ? 800 : 400}" fill="${j === i ? '#4f46e5' : '#475569'}">${PH_CIRC[j]}</text>`; }
+  if (o.inset) {
+    s += `<rect x="238" y="6" width="114" height="118" rx="12" fill="#0f172a"/><text x="295" y="24" text-anchor="middle" font-size="12" fill="#cbd5e1">지구에서 본 달</text>`;
+    s += o.res == null ? `<text x="295" y="88" text-anchor="middle" font-size="44" fill="#64748b">?</text>` : `<circle cx="250" cy="40" r="1.4" fill="#e2e8f0"/><circle cx="340" cy="52" r="1.2" fill="#e2e8f0"/><circle cx="258" cy="112" r="1.3" fill="#e2e8f0"/><circle cx="338" cy="110" r="1.5" fill="#e2e8f0"/>` + phMoonShape(295, 72, 33, o.res);
+  }
+  return s + `<text x="${W / 2}" y="160" text-anchor="middle" font-size="11" fill="#64748b">${o.w ? '햇빛은 왼쪽에서 곧게 와요' : '햇빛은 왼쪽에서 곧게 와요 (크기와 거리는 줄여 그렸어요)'}</text>`;
+}
+/* ③ 빛 — 한 줄기 빛을 두 틈으로 나눠 스크린에 비춰요. 스크린 밝기 = cos²(π·떨어진 거리/80) (두 물결을 더한 세기) */
+let _phStripes = null;
+const phStripes = () => _phStripes || (_phStripes = Array.from({ length: 62 }, (_, k) => { const y = 20 + k * 2, I = Math.cos(Math.PI * (y + 1 - 82) / 80) ** 2; return `<rect x="316" y="${y}" width="28" height="2" fill="#fde047" fill-opacity="${I.toFixed(3)}"/>`; }).join(''));
+function phLightScene(k, tt, shown) {
+  const sp = PH_LGT[k], r = sp.d / 80;
+  let o = `<rect width="360" height="165" fill="#f8fafc"/><rect x="6" y="74" width="28" height="16" rx="4" fill="#475569"/><path d="M34 82 H98" stroke="#ef4444" stroke-width="3.5"/><text x="6" y="66" font-size="12" fill="#334155">빛 한 줄기</text>`;
+  o += `<rect x="98" y="20" width="8" height="51" fill="#64748b"/><rect x="98" y="77" width="8" height="10" fill="#64748b"/><rect x="98" y="93" width="8" height="62" fill="#64748b"/><text x="102" y="14" text-anchor="middle" font-size="12" fill="#334155">두 틈</text>`;
+  o += `<rect x="316" y="20" width="28" height="124" rx="4" fill="#374151"/>` + (shown ? phStripes() : '') + `<text x="330" y="14" text-anchor="middle" font-size="12" fill="#334155">스크린</text>`;
+  Object.keys(PH_LGT).forEach(q => { const on = q === k; o += `<circle cx="330" cy="${PH_LGT[q].y}" r="${on ? 6 : 4}" fill="none" stroke="${on ? '#38bdf8' : '#e2e8f0'}" stroke-width="${on ? 3 : 1.6}"/>`; });
+  if (shown) {
+    o += `<path d="M106 74 L330 ${sp.y} M106 90 L330 ${sp.y}" stroke="#f87171" stroke-width="1.6" fill="none"/>`;
+    o += phLane(158, 306, 112, '두 빛', '물결', phPath(158, 306, 112, 8, 0, tt, 1, 74), '#dc2626', 112) + `<path d="${phPath(158, 306, 112, 8, r, tt, 2, 74)}" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
+    o += phLane(158, 306, 148, '만난 뒤', '', phPath(158, 306, 148, 8, r, tt, 3, 74), '#7c3aed', 112);
+  } else o += `<rect x="112" y="102" width="190" height="58" rx="12" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/><text x="207" y="135" text-anchor="middle" font-size="13" fill="#64748b">고른 자리에서 빛이 만나면?</text>`;
+  return o;
+}
+/* 해봐요: 세 실험을 위쪽 버튼으로 바꿔 가며 해요. 버튼을 눌러야 결과가 나오고, 해 본 결과는 아래에 쌓여요 */
+function phaseSim() {
+  const TB = [['snd', '🔊 소리 물결'], ['moon', '🌙 달의 자리'], ['lgt', '🌈 빛의 물결']], OPT = { snd: Object.keys(PH_SND), moon: [0, 1, 2, 3, 4, 5, 6, 7], lgt: Object.keys(PH_LGT) };
+  const sel = { snd: 'same', moon: 2, lgt: 'c' }, seen = { snd: new Set(), moon: new Set(), lgt: new Set() }, shown = { snd: false, moon: false, lgt: false };
+  let tab = 'snd', run = false, t0 = null, snd = null, tmr = 0;
+  const el = h(`<div class="sk-wrap"><div class="sk-tabs ph-md"></div><svg class="sk" viewBox="0 0 360 165"></svg><div class="ph-ctl"><div class="sk-tabs ph-it"></div><button class="bigbtn sk-go"></button></div><div class="sk-note"></div></div>`);
+  const svg = $('svg', el), note = $('.sk-note', el), go = $('.sk-go', el), log = trialLog(el);
+  const okTab = k => k === 'snd' ? seen.snd.has('same') && seen.snd.has('opp') : k === 'moon' ? seen.moon.size >= 3 : seen.lgt.has('c') && seen.lgt.has('b');
+  const stop = () => { run = false; clearTimeout(tmr); if (snd) { try { snd.out.gain.cancelScheduledValues(0); snd.out.gain.value = 0; snd.o1.stop(); snd.o2.stop(); } catch (e) { } snd = null; } };
+  const nm = (k, v) => k === 'snd' ? PH_SND[v].n : k === 'moon' ? PH_CIRC[v] : PH_LGT[v].n;
+  const rt = () => {
+    $('.ph-md', el).innerHTML = TB.map(([k, n]) => `<button class="sk-tab ${k === tab ? 'on' : ''}" data-k="${k}">${n}${okTab(k) ? ' ✔' : ''}</button>`).join('');
+    $('.ph-it', el).innerHTML = OPT[tab].map(v => `<button class="sk-tab ${v === sel[tab] ? 'on' : ''}" data-v="${v}">${nm(tab, v)}${seen[tab].has(v) ? ' ✔' : ''}</button>`).join('');
+    go.textContent = { snd: '🔔 두 소리 들려주기', moon: '🔭 지구에서 달 보기', lgt: '💡 빛 비추기' }[tab]; log.filter(k => k[0] === tab[0]);
+    $$('.ph-md .sk-tab', el).forEach(b => b.onclick = () => { stop(); tab = b.dataset.k; shown[tab] = false; note.textContent = ''; rt(); });
+    $$('.ph-it .sk-tab', el).forEach(b => b.onclick = () => { stop(); sel[tab] = tab === 'moon' ? +b.dataset.v : b.dataset.v; shown[tab] = false; note.textContent = ''; rt(); });
+  };
+  go.onclick = () => {
+    const k = tab, v = sel[k]; stop(); shown[k] = true; seen[k].add(v);
+    if (k === 'snd') {
+      const r = PH_SND[v].r, a = phLoud(r); run = true; t0 = null; snd = phPlay(r); tmr = setTimeout(() => { run = false; }, 1800);
+      const res = a > .95 ? '가장 크게 들려요' : a > .05 ? '같은 타이밍보다 작게 들려요' : '들리지 않아요 (조용해졌어요)';
+      log('s:' + v, `🔊 ${PH_SND[v].n}`, res, a * 100, '#f59e0b');
+      note.innerHTML = (v === 'same' ? '두 소리가 <b>같은 타이밍</b>으로 만나서 소리가 더 커졌어요!' : v === 'mid' ? '조금 어긋난 타이밍으로 만나서 <b>조금 작게</b> 들려요.' : '<b>반대 타이밍</b>으로 만나서 서로 지워져 소리가 사라졌어요!') + (snd ? '' : ' (소리가 꺼져 있어요. 설정에서 켜면 소리도 들려요 🔈)');
+    } else if (k === 'moon') {
+      log('m:' + v, `<svg viewBox="0 0 30 30" width="22" height="22" style="vertical-align:middle">${phMoonShape(15, 15, 13, v)}</svg> 자리 ${PH_CIRC[v]}`, PH_MN[v]);
+      note.innerHTML = `달은 언제나 해 쪽 <b>반쪽만</b> 밝아요. 그런데 지구에서 보이는 모양은 <b>${PH_MN[v]}</b>예요.`;
+    } else {
+      const sp = PH_LGT[v], I = Math.cos(Math.PI * sp.d / 80) ** 2; run = true; t0 = null; tmr = setTimeout(() => { run = false; }, 4000);
+      log('l:' + v, `🌈 ${sp.n}`, I > .95 ? '가장 밝아요' : I > .05 ? '중간 밝기예요' : '어두워요', I * 100, '#eab308');
+      note.innerHTML = v === 'c' ? '두 빛이 <b>같은 타이밍</b>으로 만나서 가장 밝아요!' : v === 'a' ? '조금 어긋난 타이밍으로 만나서 <b>중간 밝기</b>예요.' : '<b>반대 타이밍</b>으로 만나서 어두워요. 어두운 곳의 빛은 사라진 게 아니라 옆의 밝은 줄무늬 쪽으로 가요.';
+    }
+    rt(); const sc = side || $('.sci-log', el); if (sc) sc.scrollTop = sc.scrollHeight;
+  };
+  let moved = false, side = null; // 가로 화면(2단 배치)에서는 '해 본 결과'를 오른쪽 칸으로 옮겨 그림을 크게 보여 줘요
+  const mount = () => { if (moved || !el.isConnected) return; moved = true; const gb = el.closest('#gbody'), bx = $('.sci-log', el); if (gb && bx && getComputedStyle(gb).display === 'grid') { side = h('<div class="ph-side"></div>'); side.appendChild(bx); gb.appendChild(side); } };
+  animLoop(el, t => {
+    mount(); if (run && t0 == null) t0 = t; const tt = run ? (t - t0) * .8 : 0;
+    svg.innerHTML = tab === 'snd' ? phSoundSvg(PH_SND[sel.snd].n, PH_SND[sel.snd].r, tt, shown.snd) : tab === 'moon' ? phMoonScene(sel.moon, { nums: 1, inset: 1, res: shown.moon ? sel.moon : null }) : phLightScene(sel.lgt, tt, shown.lgt);
+  });
+  rt(); el.ok = () => ['snd', 'moon', 'lgt'].every(okTab); el.okTab = okTab; el.stop = stop; return el;
+}
+/* 문제 그림: 두 물결이 만나기 전의 모습만 보여 줘요(합쳐진 결과·정답 글자는 넣지 않아요) */
+const phPairPic = (kind, r) => { const s = kind === 'snd', c1 = s ? '#2563eb' : '#dc2626', c2 = s ? '#ea580c' : '#f59e0b'; return h(`<div class="sci-hookrow">${qSVG(phLane(92, 350, 30, s ? '🔊 소리 ①' : '🌈 빛 ①', '', phPath(92, 350, 30, 13, 0, 0, 1, 86), c1) + phLane(92, 350, 82, s ? '🔊 소리 ②' : '🌈 빛 ②', '', phPath(92, 350, 82, 13, r, 0, 2, 86), c2), '0 0 360 112', 'min(88vw,400px)')}</div>`); };
+const phMoonQ = i => h(`<div class="sci-hookrow">${qSVG(phMoonScene(i, { w: 236 }), '0 0 236 165', 'min(70vw,300px)')}</div>`);
+const phMoonCh = o => `<span class="sci-ch"><svg viewBox="0 0 60 60" width="64">${phMoonShape(30, 30, 26, +o)}</svg></span>`;
+function hookPhase() { return sceneEl('0 0 360 200', t => { const on = Math.floor(t / 4) % 2, c = t % 4; let w = ''; for (let i = 0; i < 4; i++) { const d = c * 70 - i * 30; if (d > 0 && d < 210) { const x = 76 + d, a = on && x > 232 ? .12 : 1; w += `<path d="M${x} ${100 - 30 * a} q10 ${30 * a} 0 ${60 * a}" stroke="#f59e0b" stroke-width="${(3 * a + .6).toFixed(1)}" fill="none" opacity="${Math.max(0, 1 - d / 230).toFixed(2)}"/>`; } }
+  return `<rect width="360" height="200" fill="#f8fafc"/><rect y="156" width="360" height="44" fill="#e2e8f0"/><g transform="translate(30 70)"><rect x="0" y="0" width="34" height="62" rx="7" fill="#475569"/><circle cx="17" cy="18" r="7" fill="#94a3b8"/><circle cx="17" cy="42" r="12" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/></g>${w}${on ? `<path d="M244 108 q0 -46 40 -46 q40 0 40 46" fill="none" stroke="#334155" stroke-width="7" stroke-linecap="round"/><rect x="232" y="92" width="24" height="46" rx="10" fill="#6366f1" stroke="#3730a3" stroke-width="2.5"/><rect x="312" y="92" width="24" height="46" rx="10" fill="#6366f1" stroke="#3730a3" stroke-width="2.5"/>` : ''}<text x="180" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#334155">${on ? '헤드폰을 쓰면?' : '헤드폰을 안 쓰면?'}</text>`; }); }
+const phClock = (cx, h2, col, ghost) => { const hand = (a, c, w) => `<path d="M${cx} 56 L${(cx + 26 * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(56 - 26 * Math.cos(a * Math.PI / 180)).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; return `<circle cx="${cx}" cy="56" r="36" fill="#fff" stroke="#94a3b8" stroke-width="2.5"/>${Array.from({ length: 12 }, (_, k) => `<path d="M${(cx + 31 * Math.sin(k * Math.PI / 6)).toFixed(1)} ${(56 - 31 * Math.cos(k * Math.PI / 6)).toFixed(1)} L${(cx + 35 * Math.sin(k * Math.PI / 6)).toFixed(1)} ${(56 - 35 * Math.cos(k * Math.PI / 6)).toFixed(1)}" stroke="#94a3b8" stroke-width="2"/>`).join('')}${ghost ? hand(0, '#cbd5e1', 4) : ''}${hand(h2, col, 4.5)}<circle cx="${cx}" cy="56" r="3.5" fill="${col}"/>`; };
+addSci({
+  id: 's3226', g: 3, s: 2, unit: '위상 탐험 도전', no: 2, name: '타이밍이 바꾸는 마법!', icon: '🌗', after: 's3224',
+  mis: ['소리 두 개를 합치면 언제나 더 커진다', '달 모양은 지구 그림자가 가려서 생긴다', '빛 두 개가 만나면 언제나 더 밝아진다'],
+  hook: { e: hookPhase, t: '지난번엔 두꺼운 벽과 스펀지로 소음을 막았어요. 그런데 어떤 헤드폰은 벽이 없어도 시끄러운 소리가 조용해져요. 어떻게 그럴 수 있을까요?', who: '🎧' },
+  predict: { q: '똑같은 소리 두 개를 한꺼번에 들려주면 귀에는 어떻게 들릴까?', vis: () => h(`<div class="sci-hookrow">${objIcon('speaker', true, 84)}${objIcon('speaker', true, 84)}</div>`), c: ['언제나 더 크게 들려요', '언제나 똑같이 들려요', '때에 따라 달라져요'], ans: '때에 따라 달라져요' },
+  explore() { const sim = phaseSim(); return { prompt: '위쪽 버튼으로 세 가지를 바꿔 가며 모두 해 봐요!', visual: sim, kind: 'check', checkLabel: '세 가지를 다 해 봤어요 ✔', check: () => sim.ok(), hints: ['위쪽 버튼으로 세 가지 실험을 바꿔요. 소리와 빛은 [들려주기]·[비추기], 달은 [지구에서 달 보기]를 눌러야 결과가 나와요.', '여러 경우를 해 보면 결과가 아래에 쌓여요. 위아래로 비교해 봐요.', '소리는 같은 타이밍과 반대 타이밍, 달은 세 자리 이상, 빛은 가운데와 더 옆을 꼭 해 봐요.'], wrong: () => !sim.okTab('snd') ? '🔊 소리 물결에서 [같은 타이밍]과 [반대 타이밍]을 모두 해 봐요!' : !sim.okTab('moon') ? '🌙 달의 자리를 세 곳 이상 골라 [지구에서 달 보기]를 눌러 봐요!' : '🌈 빛의 물결에서 [가운데]와 [더 옆]을 모두 비춰 봐요!' }; },
+  explain: { q: '소리·달·빛 실험에서 결과가 달라진 까닭은 무엇일까요?', c: [
+    { t: '같은 모양이 되풀이되는데, 두 물결이 만나는 타이밍이나 달이 있는 자리가 달랐어요', ok: true, fb: '맞아요! 소리와 빛은 두 물결이 <b>어떤 타이밍으로 만나느냐</b>에 따라, 달은 <b>어느 자리에 있느냐</b>에 따라 결과가 달라졌어요. 과학에서는 이런 순서와 자리를 <b>위상</b>이라고 불러요.' },
+    { t: '소리와 빛이 점점 약해져서 달라졌어요', ok: false, fb: '약해진 게 아니에요. 같은 소리와 빛인데도 만나는 타이밍을 바꾸니 결과가 달라졌어요.' },
+    { t: '달이 지구의 그림자 속에 들어가서 모양이 변했어요', ok: false, fb: '달은 늘 해 쪽 <b>반쪽</b>이 밝아요. 달이 도는 자리에 따라 우리가 그 밝은 쪽을 보는 정도가 달라진 거예요.' }] },
+  link: { html: '<div class="blink"><div><b>🔊 소리</b> · <b>🌙 달</b> · <b>🌈 빛</b>이 닮은 생각으로 이어져요!</div><div>✅ 닮은 점: 되풀이되는 것은 시계 바늘처럼 <b>지금 몇 시 자리에 있느냐</b>가 결과를 바꿔요.</div><div>🔎 다른 점: 소리와 빛은 두 물결이 <b>만나서</b> 커지거나 사라지고, 달은 만나는 게 아니라 <b>보는 방향</b>이 달라져서 모양이 바뀌어요.</div></div>', vis: () => h(`<svg class="sk" viewBox="0 0 360 140" style="width:min(88vw,420px)"><rect width="360" height="140" fill="#f8fafc"/>${phClock(60, 180, '#7c3aed', 1)}${phClock(180, 90, '#d97706', 0)}${phClock(300, 180, '#dc2626', 1)}<text x="60" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">🔊 소리</text><text x="60" y="134" text-anchor="middle" font-size="11" fill="#64748b">만나는 타이밍</text><text x="180" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">🌙 달</text><text x="180" y="134" text-anchor="middle" font-size="11" fill="#64748b">도는 자리</text><text x="300" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">🌈 빛</text><text x="300" y="134" text-anchor="middle" font-size="11" fill="#64748b">만나는 타이밍</text></svg>`) },
+  gen(lv, i) {
+    const t = i % 6;
+    if (t === 0) return { prompt: '두 소리가 <b>같은 타이밍</b>으로 만나요. 귀에는 어떻게 들릴까요?', visual: phPairPic('snd', 0), kind: 'choice', choices: ['더 크게 들려요', '들리지 않아요', '소리가 한 개만 들려요'], answer: '더 크게 들려요', hints: ['실험에서 같은 타이밍으로 만났을 때를 떠올려 봐요.', '두 소리가 힘을 합쳤어요.'] };
+    if (t === 1) return { prompt: '두 소리가 그림처럼 <b>반대 타이밍</b>으로 만나요. 귀에는 어떻게 들릴까요?', visual: phPairPic('snd', .5), kind: 'choice', choices: ['더 크게 들려요', '거의 들리지 않아요', '똑같이 들려요'], answer: '거의 들리지 않아요', hints: ['한쪽이 올라갈 때 다른 쪽은 내려가요.', '서로 지워 줘요.'] };
+    if (t === 2 || t === 3) { const pool = t === 2 ? [2, 6, 3, 5] : [1, 7, 2, 6]; const a = shuffle(pool.slice())[0], others = shuffle([1, 2, 3, 5, 6, 7].filter(x => x !== a)).slice(0, 2);
+      return { prompt: '달이 이 자리에 있어요. <b>지구에서 보면</b> 어떤 모양일까요?', visual: phMoonQ(a), kind: 'choice', choices: [a, ...others].map(String), label: phMoonCh, answer: String(a), hints: ['달은 언제나 해 쪽 반쪽만 밝아요.', '지구에서 볼 때 밝은 쪽이 얼마나 보이는지 생각해 봐요.'] }; }
+    if (t === 4) return { prompt: '한 줄기 빛을 둘로 나눠 한 곳에서 <b>같은 타이밍</b>으로 만나게 했어요. 그곳은 어떻게 보일까요?', visual: phPairPic('lgt', 0), kind: 'choice', choices: ['더 밝아져요', '어두워져요', '그대로예요'], answer: '더 밝아져요', hints: ['소리가 같은 타이밍으로 만났을 때와 비슷해요.'] };
+    return { prompt: '이번에는 두 빛이 그림처럼 <b>반대 타이밍</b>으로 만나요. 그곳은 어떻게 보일까요?', visual: phPairPic('lgt', .5), kind: 'choice', choices: ['더 밝아져요', '어두워져요', '그대로예요'], answer: '어두워져요', hints: ['한쪽이 올라갈 때 다른 쪽은 내려가요.', '스크린의 어두운 자리를 떠올려 봐요.'] };
+  },
+  boss(k) {
+    if (k === 0) return { prompt: '노이즈 캔슬링 헤드폰은 밖의 소리를 듣고, 그 소리와 어떤 소리를 함께 내보내서 조용하게 만들까요?', visual: h('<div class="sci-note">벽이나 스펀지로 막지 않아도 시끄러운 소리가 줄어들어요.</div>'), kind: 'choice', choices: ['소음과 반대 타이밍으로 만나는 소리', '소음보다 훨씬 큰 소리', '소음과 같은 타이밍으로 만나는 소리'], answer: '소음과 반대 타이밍으로 만나는 소리', hints: ['소리가 사라졌던 실험을 떠올려 봐요.', '같은 타이밍이면 오히려 더 커졌어요.'] };
+    return { prompt: '소리·달·빛 실험에서 결과를 다르게 만든 것은 공통으로 무엇이었을까요?', visual: h('<div class="sci-note">세 실험에서 달라진 것을 떠올려 봐요.</div>'), kind: 'choice', choices: ['되풀이되는 것이 지금 어느 타이밍(자리)에 있느냐', '물체의 색깔', '물체의 무게'], answer: '되풀이되는 것이 지금 어느 타이밍(자리)에 있느냐', hints: ['시계 바늘이 어디를 가리키는지가 중요했어요.'] };
   },
 });
 
