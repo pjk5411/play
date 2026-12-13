@@ -645,6 +645,7 @@ input{ border:0; outline:0; background:none; }
 }
 .play-btn{
   display: flex; align-items: center; gap: 5px;
+  white-space: nowrap; flex: 0 0 auto;
   padding: 8px 14px 8px 11px;
   border-radius: 999px;
   font-size: 13.5px;
@@ -1005,6 +1006,43 @@ input{ border:0; outline:0; background:none; }
 #app[data-theme="meadow"]{ background:#cfeeff; --accent: #4fb97e; }
 #app[data-theme="meadow"] .pet-name-tip{
   display: none; background: rgba(255,255,255,.78); }
+
+
+/* ================= 좁은 폰 (≤560px) ================= */
+@media (max-width: 560px){
+  :root{ --pet: clamp(168px, 47vw, 280px); --ground: 96px; --tab-h: 62px; }
+  .topbar{ gap: 4px; padding: calc(env(safe-area-inset-top) + 7px) 8px 7px; }
+  .petbar{ gap: 2px; }
+  .pchip img{ width: 38px; height: 38px; }
+  .pchip span{ font-size: 9.5px; }
+  .icon-btn{ width: 34px; height: 34px; border-radius: 12px; font-size: 15px; }
+  .affection{ left: 8px; top: 8px; padding: 5px 9px 5px 8px; font-size: 10.5px; gap: 5px; }
+  .aff-heart{ font-size: 13px; }
+  .aff-bar{ width: 54px; height: 8px; }
+
+  .rm-window{ left: 4%; top: 7%; width: clamp(116px, 40vw, 190px); }
+  .rm-garland{ left: 6%; right: 6%; top: 1%; height: 44px; }
+  .rm-lamp{ display: none; }
+  .rm-poster{ left: auto; right: 8%; top: 12%; width: 58px; }
+  .rm-shelf{ right: 5%; top: 30%; width: 42vw; }
+  .rm-window .rm-curtain{ width: 15%; }
+  .rm-rug{ width: min(64%, 300px); }
+
+  .playbar{
+    left: 8px; right: 8px; transform: none;
+    justify-content: center; gap: 5px; padding: 5px;
+    border-radius: 20px;
+  }
+  .play-btn{ flex: 1 1 0; justify-content: center; padding: 9px 4px; font-size: 12.5px; gap: 4px; }
+  .play-btn .emo{ font-size: 15px; }
+
+  .bubble{ font-size: 13px; padding: 8px 12px; max-width: 70vw; }
+  .pet-name-tip{ display: none; }
+
+  .drawer{ left: 6px; right: 6px; height: min(52dvh, 420px); border-radius: 22px; }
+  .drawer-tabs .dtab{ padding: 7px 9px; font-size: 12px; }
+  .toast{ font-size: 12px; padding: 8px 14px; }
+}
 
 /* ================= 데스크톱 / 태블릿 ================= */
 @media (min-width: 560px){
