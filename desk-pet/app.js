@@ -536,8 +536,8 @@
     if (meta) meta.setAttribute('content', THEME_COLOR[name]);
     $$('.theme-opt').forEach((b) => b.classList.toggle('active', b.dataset.theme === name));
     if (announce) {
-      const label = { room: '포근한 내 방', meadow: '초원 놀이터', night: '별빛 밤하늘' }[name];
-      toast(`${label}으로 바뀌었어요`);
+      const label = { room: '포근한 내 방으로', meadow: '초원 놀이터로', night: '별빛 밤하늘로' }[name];
+      toast(`${label} 바뀌었어요`);
       Sound.tap();
     }
   }
