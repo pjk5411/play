@@ -1,6 +1,6 @@
 /* 로희랑 아빠의 멀티 데스크펫 — 서비스 워커
    같은 출처 파일은 캐시 우선, 문서는 네트워크 우선(실패 시 캐시). */
-const VERSION = 'deskpet-v1.0.2';
+const VERSION = 'deskpet-v1.0.3';
 const CORE = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'assets/icons/icon-192.png', 'assets/icons/icon-512.png',

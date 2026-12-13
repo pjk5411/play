@@ -330,12 +330,12 @@ input{ border:0; outline:0; background:none; }
     linear-gradient(155deg, rgba(255,246,208,.95), rgba(255,240,198,.55));
   transform: skewX(-30deg);
   border-radius: 6px;
-  filter: blur(6px);
-  opacity:.38;
+  filter: blur(8px);
+  opacity:.3;
 }
 .rm-rug{
   position:absolute; left:50%; bottom: calc(var(--ground) - 40px);
-  width: min(48%, 420px); height: clamp(46px, 7.6vh, 84px);
+  width: min(40%, 360px); height: clamp(44px, 7vh, 76px);
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 42%, #ffe3ee 0%, #ffcfe1 56%, #ffbcd6 100%);
