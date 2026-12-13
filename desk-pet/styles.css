@@ -1004,6 +1004,48 @@ input{ border:0; outline:0; background:none; }
 }
 
 #app[data-theme="meadow"]{ background:#cfeeff; --accent: #4fb97e; }
+
+/* 밤 테마: 도구 서랍·탭도 어둡게 */
+#app[data-theme="night"] .drawer{
+  background: rgba(16,23,52,.94);
+  box-shadow: 0 -6px 40px rgba(0,0,0,.55), inset 0 0 0 1px rgba(120,150,255,.22);
+}
+#app[data-theme="night"] .drawer-head{ border-bottom-color: rgba(120,150,255,.2); }
+#app[data-theme="night"] .dtab.active{
+  background: linear-gradient(180deg, rgba(96,126,226,.36), rgba(60,85,170,.32));
+  color: #eef2ff;
+  box-shadow: 0 3px 10px rgba(0,0,0,.3), inset 0 0 0 1px rgba(140,170,255,.35);
+}
+#app[data-theme="night"] .drawer-close{ background: rgba(255,255,255,.12); color:#cdd6ff; }
+#app[data-theme="night"] .todo-add input,
+#app[data-theme="night"] .talk-add input{
+  background: rgba(255,255,255,.09); color:#eef2ff;
+  box-shadow: inset 0 0 0 1.5px rgba(130,155,240,.35);
+}
+#app[data-theme="night"] .todo-add input::placeholder,
+#app[data-theme="night"] .talk-add input::placeholder{ color:#8f9cc9; }
+#app[data-theme="night"] .todo-item,
+#app[data-theme="night"] .talk-item{
+  background: rgba(255,255,255,.07);
+  box-shadow: inset 0 0 0 1px rgba(130,155,240,.2);
+}
+#app[data-theme="night"] .tcheck{ background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 2px rgba(150,175,255,.4); }
+#app[data-theme="night"] .todo-item.done .ttext{ color:#8b96bd; }
+#app[data-theme="night"] .tp-bar{ background: rgba(255,255,255,.14); }
+#app[data-theme="night"] .preset{ background: rgba(255,255,255,.08); color:#c3cdf2; box-shadow: inset 0 0 0 1.5px rgba(130,155,240,.3); }
+#app[data-theme="night"] .preset.active{
+  background: linear-gradient(180deg, rgba(96,126,226,.42), rgba(60,85,170,.36));
+  color:#fff; box-shadow: inset 0 0 0 2px rgba(150,180,255,.55);
+}
+#app[data-theme="night"] .ring-bg{ stroke: rgba(255,255,255,.12); }
+#app[data-theme="night"] .ctl{ background: rgba(255,255,255,.08); color:#c3cdf2; box-shadow: inset 0 0 0 1.5px rgba(130,155,240,.3); }
+#app[data-theme="night"] .tab.active{ background: rgba(255,255,255,.13); }
+#app[data-theme="night"] .empty-note{ color:#8b96bd; }
+#app[data-theme="night"] .timer-time{ color:#eef2ff; }
+#app[data-theme="night"] .theme-card{ background: rgba(22,30,64,.97); }
+#app[data-theme="night"] .theme-opt{ background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1.5px rgba(130,155,240,.28); }
+#app[data-theme="night"] .theme-sheet{ background: rgba(4,8,24,.6); }
+
 #app[data-theme="meadow"] .pet-name-tip{
   display: none; background: rgba(255,255,255,.78); }
 
