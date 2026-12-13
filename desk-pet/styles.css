@@ -204,20 +204,15 @@ input{ border:0; outline:0; background:none; }
   box-shadow: 0 0 26px rgba(255,214,120,.8);
 }
 .rm-cloud{
-  position:absolute; height: 9%;
-  background: transparent; opacity:.96;
+  position:absolute;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20100%27%3E%20%3Cg%20fill%3D%27%23ffffff%27%3E%20%3Crect%20x%3D%2716%27%20y%3D%2758%27%20width%3D%27168%27%20height%3D%2738%27%20rx%3D%2719%27%2F%3E%20%3Ccircle%20cx%3D%2754%27%20cy%3D%2760%27%20r%3D%2730%27%2F%3E%20%3Ccircle%20cx%3D%2798%27%20cy%3D%2742%27%20r%3D%2736%27%2F%3E%20%3Ccircle%20cx%3D%27142%27%20cy%3D%2762%27%20r%3D%2726%27%2F%3E%20%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 4px 8px rgba(150,190,220,.18));
+  opacity:.97;
 }
-.rm-cloud::before{  /* 납작한 바닥 */
-  content:""; position:absolute; left:0; right:0; bottom:0; height:52%;
-  background:#fff; border-radius: 999px;
-}
-.rm-cloud::after{   /* 볼록한 머리 */
-  content:""; position:absolute; left:24%; bottom:16%;
-  width:44%; height:190%;
-  background:#fff; border-radius:50% 50% 42% 42%;
-}
-.rm-cloud.c1{ width:38%; left:5%; top:44%; animation: cloudDrift 36s linear infinite; }
-.rm-cloud.c2{ width:25%; left:53%; top:20%; opacity:.8; animation: cloudDrift 52s linear infinite reverse; }
+.rm-cloud.c1{ width:38%; aspect-ratio: 2 / 1; left:5%; top:42%; animation: cloudDrift 36s linear infinite; }
+.rm-cloud.c2{ width:25%; left:53%; top:18%; opacity:.82; animation: cloudDrift 52s linear infinite reverse; }
 .rm-hill{ position:absolute; bottom:-16%; border-radius:50% 50% 0 0; }
 .rm-hill.h1{ width:80%; height:44%; left:-10%; background:#a8dcae; opacity:.92; }
 .rm-hill.h2{ width:64%; height:34%; right:-12%; background:#8ecf9a; }
@@ -358,23 +353,15 @@ input{ border:0; outline:0; background:none; }
 .md-sun .r4{ transform: translateY(-50%) rotate(135deg); }
 
 .md-cloud{
-  position:absolute; height: clamp(26px, 5vmin, 46px);
-  background: transparent;
-  filter: drop-shadow(0 7px 14px rgba(120,170,210,.16));
+  position:absolute;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20100%27%3E%20%3Cg%20fill%3D%27%23ffffff%27%3E%20%3Crect%20x%3D%2716%27%20y%3D%2758%27%20width%3D%27168%27%20height%3D%2738%27%20rx%3D%2719%27%2F%3E%20%3Ccircle%20cx%3D%2754%27%20cy%3D%2760%27%20r%3D%2730%27%2F%3E%20%3Ccircle%20cx%3D%2798%27%20cy%3D%2742%27%20r%3D%2736%27%2F%3E%20%3Ccircle%20cx%3D%27142%27%20cy%3D%2762%27%20r%3D%2726%27%2F%3E%20%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 8px 16px rgba(120,170,210,.18));
 }
-.md-cloud::before{  /* 납작한 바닥 */
-  content:""; position:absolute; left:0; right:0; bottom:0; height:56%;
-  background:#fff; border-radius: 999px;
-}
-.md-cloud::after{   /* 볼록한 머리 */
-  content:""; position:absolute; left:22%; bottom:14%;
-  width:46%; height:195%;
-  background:#fff; border-radius:50% 50% 44% 44%;
-}
-.md-cloud.c1{ width: clamp(96px, 16vw, 220px); left: 6%; top: 15%; animation: cloudDrift 46s linear infinite; }
-.md-cloud.c2{ width: clamp(76px, 12vw, 170px); left: 41%; top: 7%; animation: cloudDrift 62s linear infinite reverse; }
-.md-cloud.c3{ width: clamp(62px, 9vw, 132px); left: 67%; top: 29%; opacity:.9; animation: cloudDrift 80s linear infinite; }
-
+.md-cloud.c1{ width: clamp(110px, 17vw, 240px); aspect-ratio: 2 / 1; left: 6%; top: 15%; animation: cloudDrift 46s linear infinite; }
+.md-cloud.c2{ width: clamp(84px, 13vw, 180px); left: 41%; top: 7%; animation: cloudDrift 62s linear infinite reverse; }
+.md-cloud.c3{ width: clamp(66px, 10vw, 140px); left: 67%; top: 29%; opacity:.92; animation: cloudDrift 80s linear infinite; }
 .md-hill{ position:absolute; bottom: 8%; border-radius: 50% 50% 0 0; }
 .md-hill.far{ width: 92%; height: 34%; left:-16%; background: linear-gradient(#8fd6a8,#79c896); opacity:.85; }
 .md-hill.mid{ width: 84%; height: 30%; right:-14%; background: linear-gradient(#79cf9a,#5fbd86); }
