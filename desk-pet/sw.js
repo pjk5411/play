@@ -1,6 +1,6 @@
 /* 로희랑 아빠의 멀티 데스크펫 — 서비스 워커
    같은 출처 파일은 캐시 우선, 문서는 네트워크 우선(실패 시 캐시). */
-const VERSION = 'deskpet-v1.0.0';
+const VERSION = 'deskpet-v1.0.1';
 const CORE = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
@@ -56,7 +56,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 같은 출처: 캐시 우선 + 백그라운드 갱신
+  // 코드(HTML/CSS/JS)는 네트워크 우선 → 항상 최신, 오프라인이면 캐시
+  const isCode = /\.(?:html|css|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
+  if (isCode) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match('index.html')))
+    );
+    return;
+  }
+
+  // 이미지 등: 캐시 우선 + 백그라운드 갱신
   event.respondWith(
     caches.match(req).then((hit) => {
       const net = fetch(req).then((res) => {
