@@ -922,7 +922,14 @@
       }
     });
 
+    const setTopH = () => {
+      const h = $('.topbar').offsetHeight;
+      if (h) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+    };
+    setTopH();
+
     window.addEventListener('resize', () => {
+      setTopH();
       const max = walkRange();
       if (engine.x > max) placePet(max);
       render(true);

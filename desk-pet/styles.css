@@ -1039,7 +1039,18 @@ input{ border:0; outline:0; background:none; }
   .bubble{ font-size: 13px; padding: 8px 12px; max-width: 70vw; }
   .pet-name-tip{ display: none; }
 
-  .drawer{ left: 6px; right: 6px; height: min(52dvh, 420px); border-radius: 22px; }
+  /* 폰에서는 위에서 내려오는 서랍 — 펫은 아래에 그대로 보임 */
+  .drawer{
+    left: 6px; right: 6px;
+    top: calc(var(--topbar-h, 64px) + 6px);
+    bottom: auto;
+    height: min(46dvh, 400px);
+    border-radius: 22px;
+    transform: translateY(calc(-100% - var(--topbar-h, 64px) - 24px));
+  }
+  .drawer.open{ transform: translateY(0); }
+  .drawer-head{ padding: 7px 8px 7px 10px; }
+  .drawer-body{ padding: 10px 12px 14px; }
   .drawer-tabs .dtab{ padding: 7px 9px; font-size: 12px; }
   .toast{ font-size: 12px; padding: 8px 14px; }
 }
