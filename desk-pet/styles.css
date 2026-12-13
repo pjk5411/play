@@ -330,8 +330,8 @@ input{ border:0; outline:0; background:none; }
     linear-gradient(155deg, rgba(255,246,208,.95), rgba(255,240,198,.55));
   transform: skewX(-30deg);
   border-radius: 6px;
-  filter: blur(4px);
-  opacity:.45;
+  filter: blur(6px);
+  opacity:.38;
 }
 .rm-rug{
   position:absolute; left:50%; bottom: calc(var(--ground) - 40px);
@@ -573,10 +573,11 @@ input{ border:0; outline:0; background:none; }
 .pet.eating .peta{ animation: nom .36s ease-in-out 4; }
 .pet.sleeping .peta{ animation: breathe 3.4s ease-in-out infinite; }
 .pet-shadow{
-  position:absolute; left:50%; bottom: calc(var(--pet) * -0.062);
-  width: 56%; height: 12px; transform: translateX(-50%);
+  position:absolute; left:50%; bottom: calc(var(--pet) * -0.055);
+  width: 62%; height: 14px; transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(90,60,40,.26), transparent 70%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(90,60,40,.26) 0%, rgba(90,60,40,.16) 45%, transparent 72%);
+  filter: blur(3px);
   transition: transform .3s, opacity .3s;
 }
 .pet.happy .pet-shadow{ transform: translateX(-50%) scale(.7); opacity:.5; }
