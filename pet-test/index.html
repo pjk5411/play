@@ -3498,7 +3498,8 @@ window.ILL = { draw: DRAW };
       if (firstUnused() < 0) st.phase = 'done';
       var react = s[hit].react || [];
       if (st.open && react.length) { st.alt = { cuts: react, i: 0 }; paint(); }
-      else if (!quiet && react.length) { if (!st.hint) showHint(react, REACT_MS); }
+      /* 말풍선이 닫혀 있으면 말은 하지 않는다 — 평소엔 조용히, 대답은 띠노를 눌렀을 때만.
+         (대신 폴짝 뛰어 반응은 보여 준다) */
       if (!st.open) pose('jump', 850);
     }
 
