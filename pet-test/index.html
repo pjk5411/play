@@ -3574,7 +3574,9 @@ window.ILL = { draw: DRAW };
       e.stopPropagation();
       if (bub.classList.contains('hint')) {           /* 읽는 중이면 톡 쳐서 유지 */
         clearTimeout(st.tHint); st.tHint = 0;
+        return;
       }
+      close();                                        /* 설명 창을 톡 치면 접는다 */
     });
 
     document.addEventListener('keydown', function (e) {
