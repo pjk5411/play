@@ -3505,13 +3505,14 @@ window.ILL = { draw: DRAW };
     /* 장면이 바뀌면: 1줄 안내만 3.2초 */
     function onScene() {
       var k = keyOf(sceneEl());
-      if (k === st.key) return;
+      if (k === st.key) { st.quietOnce = false; return; }
       var first = !st.key;
       st.key = k; st.phase = 'intro'; st.i = 0; st.alt = null; st.used = {};
       clearTimers();
       if (st.open) { st.open = false; btn.classList.remove('talk'); }
       bub.classList.remove('show', 'hint', 'tail-down', 'tail-right');
       var d = data();
+      if (st.quietOnce) { st.quietOnce = false; hideHint(); return; }
       if (d && d.intro && d.intro.length) {
         st.i = 0;
         showHint(d.intro[0], HINT_MS);
@@ -3542,11 +3543,20 @@ window.ILL = { draw: DRAW };
       }, true);
     });
 
-    /* 빈 곳을 건드리면 즉시 접힘 (수업 조작은 그대로 살아 있게 이벤트를 막지 않는다) */
+    /* 빈 곳을 건드리면 즉시 접힘 (수업 조작은 그대로 살아 있게 이벤트를 막지 않는다).
+       빈 곳 탭은 수업 화면에서는 「다음 장면」이기도 하다 — 그래서 접을 때는
+       그 탭으로 넘어간 장면에서 1줄 안내를 또 띄우지 않는다(조용히 접힌 채 유지). */
+    var CTL = 'button,input,select,textarea,canvas,.rvc,.ansbtn,.gm,.nonav,[data-go],[data-act],#petBtn,#petBubble,#pg,#toolbtn';
     document.addEventListener('pointerdown', function (e) {
       if (!st.open && !st.hint) return;
       var t = e.target;
       if (t && t.closest && t.closest('#petBtn,#petBubble')) return;
+      var onCtl = !!(t && t.closest && t.closest(CTL));
+      if (!onCtl) {                             /* 이 탭으로 넘어간 장면은 안내 없이 */
+        st.quietOnce = true;
+        clearTimeout(st.tQuiet);
+        st.tQuiet = setTimeout(function () { st.quietOnce = false; }, 300);
+      }
       if (st.open) close(); else hideHint();
     }, true);
 
