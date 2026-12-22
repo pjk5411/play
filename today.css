@@ -101,3 +101,5 @@
 /* 지도 제목: 더 크고 또렷하게 */
 #map .map-title{font-size:clamp(30px,4.8vmin,54px);letter-spacing:1px;text-shadow:0 4px 0 #1565a8,0 6px 18px rgba(0,40,90,.35)}
 #map .map-title small{display:inline-block;font-size:.46em;margin-top:8px;padding:.18em .9em;border-radius:999px;background:rgba(13,74,130,.55);text-shadow:none;letter-spacing:0}
+/* 아직 누를 수 없는 버튼은 흐리게 */
+.th-wrap .bigbtn:disabled,.th-rec .bigbtn:disabled{opacity:.42;filter:grayscale(.7);box-shadow:none;cursor:default}
