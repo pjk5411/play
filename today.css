@@ -13,7 +13,7 @@
 
 /* 오늘 진행 카드 */
 .td-hero{display:flex;align-items:center;gap:clamp(12px,3vw,28px);background:#fff;border-radius:28px;padding:clamp(14px,2.4vw,22px) clamp(16px,3vw,28px);box-shadow:0 6px 0 rgba(22,70,122,.1),0 10px 30px rgba(22,70,122,.08);margin-bottom:16px}
-.td-ring{position:relative;width:clamp(96px,16vw,128px);aspect-ratio:1;flex:none}
+.td-ring{position:relative;width:clamp(88px,14vw,118px);aspect-ratio:1;flex:none}
 .td-ring svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
 .td-ring .bg{fill:none;stroke:#e8f1fb;stroke-width:11}
 .td-ring .fg{fill:none;stroke:url(#tdGrad);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
@@ -46,9 +46,9 @@
 .td-act .tx{flex:1;min-width:0}
 .td-act .nm{display:block;font-size:clamp(19px,2.8vw,22px);line-height:1.2;word-break:keep-all}
 .td-act .ds{display:block;font-size:clamp(14px,2vw,16px);color:#6b7a90;margin-top:2px;word-break:keep-all}
-.td-act .go{flex:none;background:var(--c);color:#fff;border-radius:999px;padding:8px 14px;font-size:18px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.td-act .go{flex:none;width:54px;height:54px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:24px;padding-left:4px;box-shadow:0 4px 0 rgba(0,0,0,.16)}
 .td-act.ok{border-color:#7fd8a8;background:#effcf4}
-.td-act.ok .go{background:#fff;color:#1f9d5b;box-shadow:none;border:2px solid #9fe2bd;padding:6px 12px}
+.td-act.ok .go{background:#22c55e;padding-left:0;font-size:27px;box-shadow:0 4px 0 #15803d}
 .td-foot-note{text-align:center;font-size:15px;color:#7d93ad;margin:16px 0 4px}
 
 /* 아래 버튼 줄 */

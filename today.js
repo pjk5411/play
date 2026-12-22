@@ -30,41 +30,48 @@
   function makePlan(d) {
     const n = dayNo(d), plan = [];
     const has = id => !!game(id);
-    const add = (slot, gid, label, desc) => { if (has(gid)) plan.push({ slot, gid, label, desc }); };
+    const add = (slot, gid) => { if (has(gid)) plan.push({ slot, gid }); };
     // 수학: 수학 탑 1학년 다음 방 + 복습·연습
     const g1 = MATH_UNITS.filter(u => u.g === 1);
     const next = g1.find(u => !S.best[u.id]) || g1.slice().sort((a, b) => (S.best[a.id] || 0) - (S.best[b.id] || 0))[0];
-    add('math1', next.id, `수학 탑 · ${next.name}`, S.best[next.id] ? '별을 더 모아 봐요' : '새 방 도전!');
+    add('math1', next.id);
     const cleared = g1.filter(u => S.best[u.id] && u.id !== next.id).sort((a, b) => (S.best[a.id] || 0) - (S.best[b.id] || 0));
     const m2 = ['review', 'farm', 'clock'][n % 3];
-    if (m2 === 'review' && cleared.length) add('math2', cleared[0].id, `복습 · ${cleared[0].name}`, '지난 방 다시 해 보기');
-    else if (m2 === 'clock') add('math2', 'clock', '지금 몇 시 몇 분?', '시계 읽기 연습');
-    else add('math2', 'farm', '동물 농장 수학', '마리 수 세기 연습');
+    add('math2', m2 === 'review' && cleared.length ? cleared[0].id : m2 === 'clock' ? 'clock' : 'farm');
     // 영어: 책 읽기 또는 소리 탐험 + 단어 놀이
     if (n % 2 === 0) {
       const bi = ORT.findIndex((b, i) => !S.best['ort' + (i + 1)]), k = bi >= 0 ? bi : n % ORT.length;
-      add('eng1', 'ort' + (k + 1), `책 읽기 · ${ORT[k].t}`, ORT[k].k);
+      add('eng1', 'ort' + (k + 1));
     } else {
       const ph = ['ph1', 'ph2', 'ph3'].find(id => (S.best[id] || 0) < 3) || 'ph1';
-      add('eng1', ph, game(ph) ? game(ph).name : '', '소리를 듣고 단어 만들기');
+      add('eng1', ph);
     }
     const ew = ['sight', 'aneng', 'balloon', 'picword', 'bingo', 'simon', 'convo'][n % 7];
-    add('eng2', ew, game(ew) ? game(ew).name : '', game(ew) ? game(ew).desc : '');
+    add('eng2', ew);
     // 과학: 1학년에게 맞는 탐구 5개 중 2개씩 번갈아
     const sp = ['sfloat', 'smag', 'ssun', 'slife', 'swx'];
-    [sp[(2 * n) % 5], sp[(2 * n + 1) % 5]].forEach((id, i) => add('sci' + (i + 1), id, game(id).name, game(id).desc));
+    [sp[(2 * n) % 5], sp[(2 * n + 1) % 5]].forEach((id, i) => add('sci' + (i + 1), id));
     // 국어·한자·토론
     const kr = ['hblock', 'hchain', 'hmimic', 'hbatchim', 'hspell'][n % 5];
-    add('kor1', kr, game(kr).name, game(kr).desc);
+    add('kor1', kr);
     const hj = ['hjcard', 'hjmatch', 'hjtrace', 'hjbingo'][n % 4];
-    add('hanja1', hj, game(hj).name, game(hj).desc);
-    add('think1', 'think', '오늘의 생각', THINK[0].title);
+    add('hanja1', hj);
+    add('think1', 'think');
     return plan;
   }
   function today() {
     const d = new Date(), k = keyOf(d);
     if (!T.days[k] || !T.days[k].plan || !T.days[k].plan.length) { T.days[k] = { plan: makePlan(d), done: {}, stamp: false }; tdSave(); }
     return { k, day: T.days[k] };
+  }
+  function labelOf(p) {
+    const g = game(p.gid) || {}, u = MATH_UNITS.find(x => x.id === p.gid), oi = /^ort(\d+)$/.exec(p.gid);
+    if (u) return [u.name, p.slot === 'math1' ? (S.best[u.id] ? '수학 탑 · 별을 더 모아 봐요' : '수학 탑 · 새 방 도전!') : '수학 탑 · 지난 방 복습'];
+    if (oi) { const b = ORT[+oi[1] - 1]; return [b.t, `영어 책 읽기 · ${b.k}`]; }
+    if (p.gid === 'farm') return [g.name, '마리 수 세기 연습'];
+    if (p.gid === 'clock') return [g.name, '시계 읽기 연습'];
+    if (p.gid === 'think') return ['오늘의 생각', THINK[0].title];
+    return [g.name || '', g.desc || ''];
   }
   const doneCount = day => day.plan.filter(p => day.done[p.slot]).length;
   const stampTotal = () => Object.values(T.days).filter(x => x.stamp).length;
@@ -131,8 +138,8 @@
           return `<div class="td-sub ${all ? 'done' : ''}" style="--c:${s.c};--t:${s.t}">
             <div class="td-sh"><span class="td-badge">${s.ic}</span><b>${s.n}</b><small>${all ? '✔ 다 했어요' : `약 ${s.min}`}</small></div>
             ${acts.map(p => { const g = game(p.gid), ok = !!day.done[p.slot]; return `<button class="td-act ${ok ? 'ok' : ''}" data-slot="${p.slot}">
-              <span class="ic">${g ? g.icon : '❓'}</span><span class="tx"><span class="nm">${p.label}</span><span class="ds">${p.desc || ''}</span></span>
-              <span class="go">${ok ? '✔ 했어요' : '시작 ▶'}</span></button>`; }).join('')}
+              <span class="ic">${g ? g.icon : '❓'}</span><span class="tx"><span class="nm">${labelOf(p)[0]}</span><span class="ds">${labelOf(p)[1]}</span></span>
+              <span class="go" aria-label="${ok ? '했어요' : '시작'}">${ok ? '✔' : '▶'}</span></button>`; }).join('')}
           </div>`;
         }).join('')}</div>
         <div class="td-foot-note">다 한 활동도 다시 할 수 있어요 · 별과 코인은 섬에서처럼 쌓여요</div>
