@@ -1,0 +1,99 @@
+/* =========================================================
+   오늘의 학습 (today.js) — 놀이섬 첫 화면
+   ========================================================= */
+#today{background:linear-gradient(180deg,#bfeaff 0%,#e6f7ff 30%,#fff8ea 100%);color:var(--ink)}
+#today .td-top{display:flex;align-items:center;gap:10px;padding:10px max(14px,calc((100vw - 1080px)/2));flex:none}
+#today .td-title{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+#today .td-title b{font-weight:normal;font-size:clamp(25px,4.4vw,36px);color:#16467a;white-space:nowrap}
+#today .td-title small{font-size:clamp(15px,2.3vw,19px);color:#4a6d93;margin-top:3px;white-space:nowrap}
+#today .spacer{flex:1}
+#today .pill{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 14px;font-size:20px;box-shadow:0 3px 0 rgba(22,70,122,.14)}
+#today .pill b{font-weight:normal}
+#today .td-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px max(14px,calc((100vw - 1080px)/2)) 18px}
+
+/* 오늘 진행 카드 */
+.td-hero{display:flex;align-items:center;gap:clamp(12px,3vw,28px);background:#fff;border-radius:28px;padding:clamp(14px,2.4vw,22px) clamp(16px,3vw,28px);box-shadow:0 6px 0 rgba(22,70,122,.1),0 10px 30px rgba(22,70,122,.08);margin-bottom:16px}
+.td-ring{position:relative;width:clamp(96px,16vw,128px);aspect-ratio:1;flex:none}
+.td-ring svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.td-ring .bg{fill:none;stroke:#e8f1fb;stroke-width:11}
+.td-ring .fg{fill:none;stroke:url(#tdGrad);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.td-ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
+.td-ring .num b{font-weight:normal;font-size:clamp(30px,5vw,40px);color:#16467a}
+.td-ring .num small{display:block;font-size:clamp(14px,2vw,17px);color:#6b85a3;margin-top:2px}
+.td-hero-txt{flex:1;min-width:0}
+.td-msg{font-size:clamp(21px,3.4vw,28px);line-height:1.3;color:#16467a;word-break:keep-all}
+.td-sub-msg{font-size:clamp(15px,2.2vw,18px);color:#6b85a3;margin-top:4px;word-break:keep-all}
+.td-stamps{display:flex;gap:clamp(5px,1.2vw,10px);margin-top:12px;flex-wrap:wrap;align-items:flex-end}
+.td-day{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:clamp(13px,1.9vw,15px);color:#7d93ad}
+.td-day i{width:clamp(34px,5.4vw,44px);aspect-ratio:1;border-radius:50%;border:2.5px dashed #c9d8ea;display:grid;place-items:center;font-style:normal}
+.td-day.on i{border:0}
+.td-day.on i svg{width:112%;height:112%;display:block}
+.td-day.today i{border-color:#3a86ff}
+.td-day.today{color:#16467a}
+.td-total{margin-left:auto;align-self:center;background:#fff4d6;color:#a3540b;border-radius:999px;padding:5px 12px;font-size:clamp(15px,2.2vw,18px);white-space:nowrap}
+
+/* 과목 카드 */
+.td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}
+.td-sub{background:#fff;border-radius:26px;padding:12px 14px 14px;box-shadow:0 6px 0 rgba(22,70,122,.09);border-top:7px solid var(--c);min-width:0}
+.td-sub.done{background:linear-gradient(#fff,#fbfff6)}
+.td-sh{display:flex;align-items:center;gap:10px;margin:2px 2px 10px}
+.td-badge{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:25px;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14)}
+.td-sh b{font-weight:normal;font-size:clamp(23px,3.4vw,27px)}
+.td-sh small{margin-left:auto;font-size:16px;color:#7d93ad;background:#f1f6fc;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.td-act{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--t);border-radius:18px;padding:10px 12px;margin-top:8px;border:2.5px solid transparent;transition:transform .1s}
+.td-act:active{transform:scale(.98)}
+.td-act .ic{width:54px;height:54px;border-radius:15px;background:#fff;display:grid;place-items:center;font-size:31px;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.td-act .tx{flex:1;min-width:0}
+.td-act .nm{display:block;font-size:clamp(19px,2.8vw,22px);line-height:1.2;word-break:keep-all}
+.td-act .ds{display:block;font-size:clamp(14px,2vw,16px);color:#6b7a90;margin-top:2px;word-break:keep-all}
+.td-act .go{flex:none;background:var(--c);color:#fff;border-radius:999px;padding:8px 14px;font-size:18px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.td-act.ok{border-color:#7fd8a8;background:#effcf4}
+.td-act.ok .go{background:#fff;color:#1f9d5b;box-shadow:none;border:2px solid #9fe2bd;padding:6px 12px}
+.td-foot-note{text-align:center;font-size:15px;color:#7d93ad;margin:16px 0 4px}
+
+/* 아래 버튼 줄 */
+#today .td-bottom{flex:none;display:flex;gap:10px;padding:10px max(14px,calc((100vw - 1080px)/2)) 12px;background:rgba(255,255,255,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid rgba(22,70,122,.08)}
+.td-big{flex:1;border-radius:20px;padding:13px 10px;font-size:clamp(20px,3vw,24px);color:#fff;background:linear-gradient(#4ade80,#22c55e);box-shadow:0 5px 0 #15803d;transition:transform .1s}
+.td-big:active{transform:translateY(4px);box-shadow:0 1px 0 #15803d}
+.td-big.map{background:linear-gradient(#4cc9f0,#2a8fd8);box-shadow:0 5px 0 #1d6aa5}
+.td-big.map:active{box-shadow:0 1px 0 #1d6aa5}
+
+/* 지도 위 오늘의 학습 버튼 */
+.hud .today-btn{display:flex;align-items:center;gap:6px;background:linear-gradient(#ffe066,#ffc93c);color:#7a4a00;border-radius:999px;padding:6px 14px;font-size:19px;box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap}
+.hud .today-btn b{font-weight:normal;background:#fff;border-radius:99px;padding:0 8px;font-size:16px}
+@media (max-width:420px){.hud .today-btn{padding:5px 10px;font-size:16px}.hud .today-btn .lb{display:none}}
+
+/* 게임 끝 창의 오늘의 학습 버튼 */
+.bigbtn.td-back{background:linear-gradient(#ffe066,#ffc93c)!important;color:#7a4a00!important;font-size:22px}
+
+/* 도장 */
+.td-stampbig{width:min(62vw,240px);margin:6px auto 2px;display:block;animation:tdStamp .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes tdStamp{0%{transform:scale(2.4) rotate(-24deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-9deg)}}
+
+/* 오늘의 생각 */
+.th-scene{width:min(100%,560px);margin:0 auto;display:block;border-radius:22px;background:linear-gradient(#cdeffd,#f3fbff 62%,#d8f2c4 62%,#c5ea9f)}
+.th-wrap{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:6px 4px 20px}
+.th-story{font-size:clamp(21px,3.4vw,27px);line-height:1.45;text-align:center;word-break:keep-all}
+.th-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.th-opt{background:#fff;border:3px solid #e3dcf7;border-radius:20px;padding:12px 14px;font-size:clamp(19px,3vw,23px);text-align:left;display:flex;gap:10px;align-items:center;box-shadow:0 4px 0 rgba(90,60,170,.1);word-break:keep-all}
+.th-opt i{font-style:normal;font-size:30px;flex:none}
+.th-opt.sel{border-color:#9b5de5;background:#f5efff}
+.th-voices{display:flex;flex-direction:column;gap:10px}
+.th-voice{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:20px;padding:12px 14px;text-align:left;box-shadow:0 4px 0 rgba(90,60,170,.1);border:3px solid transparent}
+.th-voice .who{font-size:44px;line-height:1;flex:none}
+.th-voice .say{font-size:clamp(18px,2.9vw,22px);line-height:1.4;word-break:keep-all}
+.th-voice .say b{font-weight:normal;color:#7a4fd0;display:block;font-size:.85em}
+.th-voice .say span{display:block}
+.th-voice.heard{border-color:#c9b3ff}
+.th-voice .say .hide{color:#b9aedb}
+.th-rec{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.th-note{text-align:center;font-size:17px;color:#7d6aa8;word-break:keep-all}
+.th-mine{background:#f5efff;border-radius:18px;padding:10px 14px;font-size:clamp(18px,2.8vw,21px);text-align:center;word-break:keep-all}
+
+/* 아빠: 학습 기록 */
+.td-dad table{width:100%;border-collapse:collapse;font-size:17px}
+.td-dad td,.td-dad th{padding:6px 4px;border-bottom:1px solid #eef2f7;text-align:center;font-weight:normal}
+.td-dad th{color:#7d93ad;font-size:15px}
+.td-dad .th-rec-card{background:#f8f5ff;border-radius:16px;padding:10px 12px;margin:8px 0;font-size:17px;line-height:1.45}
+.td-dad .th-rec-card ul{margin:6px 0 0;padding-left:20px;color:#5b4a8a}
+.td-dad audio{width:100%;margin-top:6px}
