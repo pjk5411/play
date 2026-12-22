@@ -97,3 +97,7 @@
 .td-dad .th-rec-card{background:#f8f5ff;border-radius:16px;padding:10px 12px;margin:8px 0;font-size:17px;line-height:1.45}
 .td-dad .th-rec-card ul{margin:6px 0 0;padding-left:20px;color:#5b4a8a}
 .td-dad audio{width:100%;margin-top:6px}
+
+/* 지도 제목: 더 크고 또렷하게 */
+#map .map-title{font-size:clamp(30px,4.8vmin,54px);letter-spacing:1px;text-shadow:0 4px 0 #1565a8,0 6px 18px rgba(0,40,90,.35)}
+#map .map-title small{display:inline-block;font-size:.46em;margin-top:8px;padding:.18em .9em;border-radius:999px;background:rgba(13,74,130,.55);text-shadow:none;letter-spacing:0}
