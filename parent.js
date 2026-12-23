@@ -201,6 +201,7 @@
         <div class="pd-grid">${subs.map(s => subjectCard(s, T, P)).join('')}</div>
         <p class="pd-foot">이 기기의 이 브라우저에서 한 기록만 보여요. ${esc(S.name)}가 태블릿으로 공부하면 태블릿에서 열어 주세요.</p>
       </div></div>`;
+    if (window.FLAB) window.FLAB.parentCard($('.pd-wrap', scr)); // 과학 수업 기록·녹음
     open.forEach(k => { const d = $(`details[data-key="${k}"]`, scr); if (d) d.open = true; });
     $('.pd-main', scr).scrollTop = y;
     $('#pdBack', scr).onclick = () => { SFX.tap(); show(back); };
