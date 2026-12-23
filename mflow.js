@@ -35,7 +35,11 @@
   .mw-main{flex:1 1 0;min-height:0;display:flex;gap:14px}
   .mw-art{flex:1.15 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:24px;box-shadow:0 5px 0 rgba(22,70,122,.09);padding:8px;overflow:hidden;container-type:size}
   .mw-art>.mw-svg{width:100%;flex:1 1 0;min-height:0;display:block;font-family:'Jua',sans-serif}
-  .mw-art>.mvis{flex:0 1 auto;min-height:0;max-height:100%;overflow:auto;margin:0}
+  .mw-art>.mvis{flex:0 1 auto;width:100%;min-height:0;max-height:100%;overflow:auto;margin:0}
+  .mw-art .mlab{max-width:none;padding:2px 4px 12px}
+  .mw-art .mlab-i{font-size:clamp(34px,8cqh,60px)}
+  .mw-art .mlab-r button{font-size:clamp(17px,3.8cqh,24px);padding:clamp(6px,1.4cqh,11px) 14px}
+  .mw-art .mlab-o{font-size:clamp(15px,3.4cqh,20px)}
   .mw-art .mct{width:min(100cqw,138cqh,620px);max-width:100%;flex:none}
   .mw-art .mct-i{font-size:clamp(28px,7cqh,48px)}
   .mw-art .mct-i b{font-size:20px;min-width:28px}
