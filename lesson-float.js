@@ -950,5 +950,19 @@
     todayButton: () => `<button class="td-extra" data-flab><span class="ic">🧪</span><span class="tx"><span class="nm">탐구 수업: 왜 뜰까?</span><span class="ds">뜰까 가라앉을까 · 천천히 해도 돼요</span></span></button>`,
   };
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-flab]')) openLesson(); });
-  if (PREVIEW) setTimeout(openLesson, 600);
+  // 점검용: ?s=단계번호 (예상·견주기까지 끝낸 상태로 바로 열기)
+  if (PREVIEW) setTimeout(() => {
+    const n = +new URLSearchParams(location.search).get('s') || 0;
+    if (n) {
+      const c = fresh(); c.step = n - 1; c.first = { pick: FIRST[0], said: true };
+      if (n > 3) THINGS.forEach(k => c.pred[k] = { p: true, why: WHY[0], done: true });
+      if (n > 4) { c.bal1 = c.q4 = true; }
+      if (n > 5) { THINGS.forEach(k => c.water[k] = true); c.q5 = true; }
+      if (n > 6) c.concept = 4;
+      if (n > 8) Object.assign(c.clay, { ball: { p: false }, boat: { p: true }, same: true, why: true });
+      if (n > 9) c.apply = { vest: true, sub: true };
+      D.cur = c; save_();
+    }
+    openLesson();
+  }, 50);
 })();
