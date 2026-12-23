@@ -971,6 +971,13 @@
   startGame = function (g) { if (g && g.id === GID && window.__curScr && !['game', 'flab'].includes(window.__curScr)) back = window.__curScr; return _start.apply(this, arguments); };
   function openLesson() { const g = GAMES.find(x => x.id === GID); if (g) { SFX.gameIn(); startGame(g); } }
 
+  // 잠깐 점검용: #floatcheck?a=푼 문제 수
+  if (location.hash.startsWith('#floatcheck')) setTimeout(() => {
+    const n = +(location.hash.split('=')[1] || 0), c = fresh(); c.step = 8;
+    ['sub', 'vest', 'tang'].slice(0, n).forEach(k => c.apply[k] = true);
+    D = load(); D.cur = c; save_(); openLesson();
+  }, 500);
+
   /* ---------- 아빠 진도판 카드 ---------- */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function parentCard(wrap_) {
