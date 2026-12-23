@@ -205,6 +205,6 @@
     preds: rec => [['prior', KNOW], ['conflict', WHALE]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '“물고기인지 아닌지 알아보려면 무엇을 살펴보면 좋을까?”', '수족관이나 영상에서 물에 사는 동물이 어떻게 숨 쉬고 움직이는지 함께 보기'],
     limits: ['그림의 크기 비율은 실제와 달라요. 고래는 그림보다 훨씬 커요.', '물을 마시고 내보내는 방울과 화살표는 숨 쉬는 길을 보여 주려고 그린 것이에요.', '고래가 내뿜는 것은 내쉰 숨이 물안개처럼 보이는 것이에요.'],
-  }, { live: false });
+  });
   window.SROOM._art3124 = { fish, whale, crab, scene, both, breathCarp, frogScene, whaleBreath, whaleBaby, whaleFish, noFin, dolphinArt };
 })();
