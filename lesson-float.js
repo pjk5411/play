@@ -953,7 +953,7 @@
   // 점검용: ?s=단계번호 (예상·견주기까지 끝낸 상태로 바로 열기)
   if (PREVIEW) setTimeout(() => {
     const n = +new URLSearchParams(location.search).get('s') || 0;
-    if (n) {
+    if (n && n < 99) {
       const c = fresh(); c.step = n - 1; c.first = { pick: FIRST[0], said: true };
       if (n > 3) THINGS.forEach(k => c.pred[k] = { p: true, why: WHY[0], done: true });
       if (n > 4) { c.bal1 = c.q4 = true; }
@@ -963,6 +963,7 @@
       if (n > 9) c.apply = { vest: true, sub: true };
       D.cur = c; save_();
     }
+    if (n === 99) { openDad(); const b = document.getElementById('pdOpen'); if (b) b.click(); return; }
     openLesson();
-  }, 50);
+  }, 400);
 })();
