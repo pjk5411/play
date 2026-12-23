@@ -514,8 +514,9 @@
         if (t !== answer) { $$('.fl-opt', box).forEach(x => x.classList.remove('no')); return miss(b, key, hint, o.review); }
         ok(b); finish(b); speak(why); done(true);
       };
-      if (o.solved && t === answer) finish(b);
     });
+    // 보기를 다 놓은 뒤에 맞힌 상태를 되살려야 모든 보기가 잠겨요
+    if (o.solved) finish($$('.fl-opt', box).find(x => x.textContent === el(`<i>${answer}</i>`).textContent));
     if (o.solved) done(false); else speak(q);
   }
 
