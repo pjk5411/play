@@ -268,7 +268,7 @@
     // 설명하기 · 헷갈림 점검: 기존 방의 질문
     step('explain', () => {
       const X = u.explain;
-      env.art_(spec.concept(0)); env.say(X.q);
+      env.art_((spec.explainArt || (() => spec.concept(0)))()); env.say(X.q);
       const box = env.opts();
       env.next(null, false);
       let done = false;

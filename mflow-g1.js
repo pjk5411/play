@@ -265,4 +265,183 @@ MFLOW.add({
   ],
 });
 
+
+/* =========================================================
+   1-1-2 여러 가지 모양: 왜 모양에 이름이 필요할까?
+   ========================================================= */
+{
+  const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
+  const floor = `<path d="M0 424 H800 V476 Q800 500 776 500 H24 Q0 500 0 476Z" fill="#e8c99a"/><path d="M0 424 H800" stroke="#b98d55" stroke-width="6"/>`;
+  const shade = { red: ['#f4706b', '#d94a46', '#ffa39d', '#8f2523'], blue: ['#5aa7ee', '#3683cf', '#9ccbfa', '#1d5187'], green: ['#63c48a', '#3f9e66', '#a2e3bb', '#23613d'], yellow: ['#ffd25e', '#e5ad2c', '#ffe6a3', '#8d6710'] };
+  // 상자 모양: 바닥 가운데 (x, y), 앞면 w×h, 깊이 d
+  const box = (x, y, w, h_, c = 'blue', d = w * .26) => {
+    const [f, s, t, l] = shade[c], x0 = x - w / 2, x1 = x + w / 2, a = `stroke="${l}" stroke-width="4" stroke-linejoin="round"`;
+    return `<path d="M${x0} ${y - h_} L${x0 + d} ${y - h_ - d * .7} H${x1 + d} L${x1} ${y - h_}Z" fill="${t}" ${a}/><path d="M${x1} ${y - h_} L${x1 + d} ${y - h_ - d * .7} V${y - d * .7} L${x1} ${y}Z" fill="${s}" ${a}/><path d="M${x0} ${y - h_} H${x1} V${y} H${x0}Z" fill="${f}" ${a}/>`;
+  };
+  // 둥근기둥: 세운 것
+  const cyl = (x, y, w, h_, c = 'green') => {
+    const [f, , t, l] = shade[c], r = w / 2, e = r * .34, a = `stroke="${l}" stroke-width="4" stroke-linejoin="round"`;
+    return `<path d="M${x - r} ${y - h_} V${y - e} C${x - r} ${y - e + e * 1.33} ${x + r} ${y - e + e * 1.33} ${x + r} ${y - e} V${y - h_}" fill="${f}" ${a}/><ellipse cx="${x}" cy="${y - h_}" rx="${r}" ry="${e}" fill="${t}" ${a}/><path d="M${x - r * .62} ${y - h_ + e + 12} V${y - e - 8}" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45"/>`;
+  };
+  // 둥근기둥: 눕힌 것
+  const cylLie = (x, y, len, w, c = 'green') => {
+    const [f, , t, l] = shade[c], r = w / 2, e = r * .36, x0 = x - len / 2, x1 = x + len / 2, a = `stroke="${l}" stroke-width="4" stroke-linejoin="round"`;
+    return `<path d="M${x0} ${y - w} H${x1} C${x1 + e * 1.33} ${y - w} ${x1 + e * 1.33} ${y} ${x1} ${y} H${x0}" fill="${f}" ${a}/><ellipse cx="${x0}" cy="${y - r}" rx="${e}" ry="${r}" fill="${t}" ${a}/><path d="M${x0 + e + 16} ${y - w * .74} H${x1 - 12}" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45"/>`;
+  };
+  // 공: 가운데 (x, y - r)
+  const ball = (x, y, r, c = 'red') => {
+    const [f, s, t, l] = shade[c], id = 'bl' + (++uid);
+    return `<defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${t}"/><stop offset=".55" stop-color="${f}"/><stop offset="1" stop-color="${s}"/></radialGradient></defs><circle cx="${x}" cy="${y - r}" r="${r}" fill="url(#${id})" stroke="${l}" stroke-width="4"/><path d="M${x - r * .55} ${y - r * 1.3} C${x - r * .4} ${y - r * 1.62} ${x - r * .1} ${y - r * 1.74} ${x + r * .15} ${y - r * 1.7}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>`;
+  };
+  const bear = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-46-34 C-70-40-70-74-46-74 C-32-74-24-66-22-56 C-10-61 10-61 22-56 C24-66 32-74 46-74 C70-74 70-40 46-34 C58-20 62 0 54 20 C44 46 22 56 0 56 C-22 56-44 46-54 20 C-62 0-58-20-46-34Z" fill="#a8703f" stroke="#5a371c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-52-44 C-60-52-56-66-44-64 C-37-63-33-58-33-54 C-41-52-47-49-52-44Z M52-44 C60-52 56-66 44-64 C37-63 33-58 33-54 C41-52 47-49 52-44Z" fill="#e6b98c"/>
+    <path d="M0 2 C20 2 32 14 30 27 C28 42 14 47 0 47 C-14 47-28 42-30 27 C-32 14-20 2 0 2Z" fill="#f0d2ac"/>
+    <path d="M-10 13 C-6 8 6 8 10 13 C9 19 3 23 0 23 C-3 23-9 19-10 13Z" fill="#3a2414"/>
+    <path d="M0 23 C0 30-5 34-12 32 M0 23 C0 30 5 34 12 32" fill="none" stroke="#3a2414" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M-27-12 C-27-20-17-20-17-12 C-17-4-27-4-27-12Z M17-12 C17-20 27-20 27-12 C27-4 17-4 17-12Z" fill="#2b1a0e"/><path d="M-25-15 h.1 M19-15 h.1" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+  // 움직임: dx,dy 만큼 옮기고 돌리기
+  const move = (inner, values, dur = '1.1s', begin = '.4s') => `<g><animateTransform attributeName="transform" type="translate" values="${values}" dur="${dur}" begin="indefinite" fill="freeze"/>${inner}</g>`;
+
+  const storyArt = () => svg(`${bg('#eaf6ff')}${floor}${bear(150, 340, 1.5)}
+    ${box(420, 424, 110, 90, 'yellow')}${ball(430, 310, 52, 'red')}
+    <g transform="rotate(34 560 250)">${box(560, 300, 100, 80, 'blue')}</g><g transform="rotate(-22 660 360)">${cyl(660, 420, 84, 108, 'green')}</g>
+    <path d="M490 150 q28-20 56-8 M500 190 q34-8 58 14" fill="none" stroke="#7b8794" stroke-width="7" stroke-linecap="round"/>${tx(400, 70, '우르르! 탑이 또 무너졌어요', 40)}`, '곰이 쌓던 블록 탑이 무너지는 모습');
+  const thinkArt = () => svg(`${bg('#fff8e8')}${floor}${bear(130, 340, 1.4)}
+    ${box(330, 420, 110, 100, 'blue')}${ball(490, 420, 62, 'red')}${cyl(620, 420, 90, 130, 'green')}${ball(730, 420, 36, 'yellow')}
+    ${tx(470, 110, '맨 아래에 무엇을 놓지?', 44)}`, '여러 가지 블록 앞에서 고민하는 곰');
+  const rollArt = () => svg(`${bg('#fff8e8')}${floor}${move(ball(150, 424, 62, 'red'), '0 0;480 0', '1.6s')}<path d="M90 180 H470 M448 166 L470 180 L448 194" fill="none" stroke="#2a8fd8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>${tx(280, 140, '살짝 밀면?', 44)}`, '공을 살짝 밀기');
+
+  /* 예상: 공 위에 쌓기 / 상자 위에 쌓기 */
+  const twoTowers = run => svg(`${bg('#eaf6ff')}${floor}
+    ${run ? move(`${box(230, 260, 110, 80, 'yellow')}`, '0 0;0 0;-190 164', '1.3s') : box(230, 260, 110, 80, 'yellow')}
+    ${run ? move(ball(230, 424, 82, 'red'), '0 0;0 0;130 0', '1.3s') : ball(230, 424, 82, 'red')}
+    ${box(580, 424, 130, 90, 'blue')}${box(580, 334, 110, 80, 'yellow')}
+    ${tx(230, 80, '가', 56)}${tx(590, 80, '나', 56)}`, '빨간 공 위에 쌓은 탑과 파란 상자 위에 쌓은 탑');
+  const beforeTowers = () => svg(`${bg('#eaf6ff')}${floor}${ball(230, 424, 82, 'red')}${box(580, 424, 130, 90, 'blue')}
+    <path d="M170 110 h120 M230 110 v90 M206 176 L230 200 L254 176 M520 110 h120 M580 110 v90 M556 176 L580 200 L604 176" fill="none" stroke="#2a8fd8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    ${tx(230, 80, '가', 56)}${tx(590, 80, '나', 56)}`, '빨간 공과 파란 상자 위에 블록 올리기 전');
+
+  /* 방법 네 가지 */
+  const stage = (inner, title, label) => svg(`${bg('#fff8e8')}${floor}${tx(400, 66, title, 40)}${inner}`, label);
+  const PL = {
+    color: { btn: '🎨 색깔 보고 고르기', name: '빨간색 고르기', ok: false, result: '무너졌어요', note: '빨간 공을 골랐더니 데굴데굴', art: () => stage(`${move(box(400, 290, 110, 80, 'yellow'), '0 0;0 0;-190 134', '1.3s')}${move(ball(400, 424, 66, 'red'), '0 0;0 0;220 0', '1.3s')}`, '빨간색을 골랐어요', '빨간 공 위에 놓은 블록이 떨어짐') },
+    big: { btn: '📏 큰 것 고르기', name: '큰 것 고르기', ok: false, result: '무너졌어요', note: '아주 큰 공도 데굴데굴', art: () => stage(`${move(box(400, 214, 110, 80, 'yellow'), '0 0;0 0;-220 210', '1.3s')}${move(ball(400, 424, 104, 'blue'), '0 0;0 0;180 0', '1.3s')}`, '가장 큰 것을 골랐어요', '큰 공 위에 놓은 블록이 떨어짐') },
+    can: { btn: '🥫 평평한 곳이 위아래로', name: '둥근기둥 세우기', ok: true, result: '잘 쌓였어요', note: '빨갛지도 크지도 않은데 안 무너져요', art: () => stage(`${cyl(400, 424, 130, 130, 'green')}${move(box(400, 294, 120, 80, 'yellow'), '0 -90;0 0', '.5s', '0s')}`, '평평한 곳이 위아래로 오게', '세운 둥근기둥 위에 블록이 잘 놓임') },
+    box: { btn: '📦 평평한 곳이 많은 것', name: '상자 모양 놓기', ok: true, result: '잘 쌓였어요', note: '어느 평평한 곳을 아래로 해도 안 굴러요', art: () => stage(`${box(390, 424, 180, 110, 'blue')}${move(box(400, 314, 120, 80, 'yellow'), '0 -90;0 0', '.5s', '0s')}`, '상자 모양을 골랐어요', '상자 위에 블록이 잘 놓임') },
+  };
+
+  /* 개념 카드 */
+  const mark = (x, y, s) => `<g><rect x="${x - 110}" y="${y - 30}" width="220" height="56" rx="18" fill="#fff" stroke="#f76b15" stroke-width="4"/>${tx(x, y + 9, s, 30, '#1d3b57', 'middle', false)}</g>`;
+  function concept(i) {
+    let s = bg('#fff8e8') + floor;
+    if (i === 0) s += box(380, 390, 220, 170, 'blue') + tx(400, 70, '상자 모양', 52, '#c2410c') + mark(130, 250, '평평한 곳') + mark(670, 180, '뾰족한 곳') + `<path d="M240 250 H320 M560 190 L528 196" stroke="#f76b15" stroke-width="7" stroke-linecap="round"/><circle cx="518" cy="200" r="22" fill="none" stroke="#e5484d" stroke-width="7"/>`;
+    else if (i === 1) s += cyl(240, 420, 180, 200, 'green') + cylLie(590, 420, 220, 130, 'green') + tx(400, 70, '둥근기둥 모양', 52, '#c2410c') + tx(240, 466, '세우면 쌓여요', 32) + tx(590, 466, '눕히면 굴러요', 32) + `<path d="M500 250 H680 M658 236 L680 250 L658 264" fill="none" stroke="#2a8fd8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    else if (i === 2) s += ball(400, 420, 130, 'red') + tx(400, 70, '공 모양', 52, '#c2410c') + tx(400, 466, '온통 둥글어요 · 어디로든 굴러요', 32) + `<path d="M230 290 H130 M152 276 L130 290 L152 304 M570 290 H670 M648 276 L670 290 L648 304" fill="none" stroke="#2a8fd8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    else s += box(130, 390, 90, 70, 'yellow') + box(290, 390, 80, 150, 'red') + box(470, 390, 150, 50, 'green') + box(660, 390, 110, 110, 'blue') + tx(400, 90, '색과 크기가 달라도', 40) + tx(400, 160, '모두 상자 모양', 52, '#c2410c');
+    return svg(s, '모양의 특징을 보여 주는 그림');
+  }
+
+  const startMoves = env => $$('.mw-svg animateTransform', env.art).forEach(a => { try { a.beginElement(); } catch (e) { } });
+
+  MFLOW.add({
+    id: 'm112', icon: '📦', title: '왜 모양에 이름이 필요할까?',
+    story: {
+      art: storyArt,
+      text: '{name}, <em>곰돌이</em>가 블록으로 높은 탑을 쌓고 있어요. 그런데 쌓기만 하면 <em>우르르</em> 무너져요!',
+      sub: '맨 아래에 무엇을 놓아야 할까요?',
+    },
+    think: { art: thinkArt, q: '내가 곰돌이라면 맨 아래 블록을 <em>무엇을 보고</em> 고를까?', sub: '맞고 틀린 것은 없어요.', picks: ['색깔을 보고', '크기를 보고', '생긴 모양을 보고', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(rollArt());
+      const go_ = () => env.ask('roll', '바닥에 둔 <em>공</em>을 살짝 밀면 어떻게 될까?', ['데굴데굴 굴러가요', '그 자리에 딱 서 있어요'], '데굴데굴 굴러가요',
+        ['공놀이할 때 공이 어떻게 움직였는지 떠올려 봐요.'], '맞아요! 공은 <em>데굴데굴</em> 잘 굴러가요.', () => { startMoves(env); env.ready(); });
+      go_();
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      if (P.done) { env.art_(twoTowers(true)); startMoves(env); env.say('<em>가</em>는 굴러서 무너지고, <em>나</em>는 그대로예요.'); env.ready('방법 찾아보기 ▶'); return; }
+      env.art_(beforeTowers());
+      env.say('노란 블록을 <em>빨간 공(가)</em>과 <em>파란 상자(나)</em> 위에 올릴 거예요. 어느 탑이 안 무너질까?', '먼저 예상해 봐요.');
+      const box_ = env.opts('c2'); let why = null, go_ = null;
+      ['가 (빨간 공)', '나 (파란 상자)'].forEach(o => {
+        const b = env.opt(box_, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box_).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 생각해요?</div>');
+          why = env.opts();
+          ['평평해서', '색이 예뻐서', '둥글어서', '그냥 그럴 것 같아서'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🧱 올려 보기'); env.reveal(go_);
+              go_.onclick = () => {
+                P.done = 1; env.keep(); env.panel.innerHTML = ''; env.art_(twoTowers(true)); startMoves(env); SFX.tap();
+                env.later(() => { env.say('<em>가</em>는 공이 굴러서 무너졌어요. <em>나</em>는 그대로예요!', P.pick === '나 (파란 상자)' ? '예상이 맞았어요. 왜 그랬을까요?' : '예상과 달랐네요! 왜 그랬을까요?'); env.ready('방법 찾아보기 ▶'); }, 1600);
+              };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(thinkArt());
+      const head = env.say('곰돌이에게 고르는 법을 알려 줘요. <em>네 가지</em>를 모두 해 봐요.');
+      const box_ = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '<em>잘 쌓인 두 방법</em>은 무엇이 같았을까?', ['맨 아래 블록의 위아래가 평평했어요', '맨 아래 블록이 빨간색이었어요', '맨 아래 블록이 가장 컸어요'], '맨 아래 블록의 위아래가 평평했어요',
+          ['색깔과 크기는 서로 달랐어요. 바닥에 닿는 곳을 봐요.'],
+          '발견했어요! 색깔도 크기도 아니고 <em>생긴 모양</em>이 중요해요. 모양에 <em>이름</em>을 붙이면 “상자 모양 주세요!” 하고 말할 수 있어요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(box_, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art()); startMoves(env);
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#eaf6ff')}${floor}${box(390, 424, 180, 110, 'blue')}${box(400, 314, 120, 80, 'yellow')}`, '상자 위에 쌓은 블록'),
+    concept,
+    cards: [
+      { t: '<em>상자 모양</em>은 평평한 곳과 뾰족한 곳이 있어요. 잘 쌓이고 잘 안 굴러가요.' },
+      { t: '<em>둥근기둥 모양</em>은 평평한 곳과 둥근 곳이 있어요. 세우면 쌓이고, 눕히면 굴러가요.' },
+      { t: '<em>공 모양</em>은 온통 둥글어요. 어느 쪽으로든 잘 굴러가요.' },
+      { t: '색깔이나 크기가 달라도 <em>생긴 모양</em>이 같으면 같은 이름으로 불러요.' },
+    ],
+    practice: [u => u.gen(1, 0), u => u.gen(1, 1), u => u.gen(2, 2), u => u.boss(1)],
+    now: { art: thinkArt, q: '이제 곰돌이에게 알려 줘요. 맨 아래 블록은 <em>무엇을 보고</em> 골라야 할까?', sub: '그 까닭도 말해 봐요.', picks: ['색깔을 보고', '크기를 보고', '평평한 곳이 있는 모양을 보고', '아직 잘 모르겠어요'] },
+    wonder: ['공 위에 쌓을 수 있는 방법은 없을까?', '바퀴는 왜 둥글까?', '모양이 또 있을까?', '지금은 없어요'],
+    names: { roll: '공 굴리기', same: '잘 쌓인 방법의 같은 점' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>어느 탑이 안 무너질까: 예상 「${esc(P.pick)}」(${esc(P.why)}) → 결과 「나 (파란 상자)」</li>` : '';
+      const b = (rec.plans || []).length ? `<li>해 본 방법 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '집에서: 눈을 감고 물건을 만져서 상자·둥근기둥·공 모양 맞히기',
+      '집에서: 부엌에서 둥근기둥 모양 세 개 찾기, 세워 보고 눕혀 굴려 보기',
+      '“바퀴가 상자 모양이면 어떻게 될까?”',
+    ],
+    notes: [
+      '무너지는 움직임은 이해를 돕는 그림이에요. 실제로는 놓는 자리와 무게에 따라 다르게 움직일 수 있어요.',
+      '교육과정: 1학년 「여러 가지 모양」(상자·둥근기둥·공 모양 찾기, 쌓고 굴리며 특징 알기). 면·모서리·꼭짓점 같은 말은 나중 학년에서 배워요.',
+    ],
+  });
+}
+
 })();
