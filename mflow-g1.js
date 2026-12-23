@@ -1572,6 +1572,9 @@ MFLOW.add({
     return svg(s, '규칙을 보여 주는 그림');
   }
 
+  /* 구슬 줄이 그림 칸보다 길어 양옆이 잘리지 않게 */
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mbead{width:100%;padding-bottom:6px}.mw-art .mbead .mb-s{width:100%;box-sizing:border-box;white-space:nowrap;text-align:center;letter-spacing:0;padding:8px 4px;font-size:min(6.6cqw,36px)}` }));
+
   MFLOW.add({
     id: 'm125', icon: '🔁', title: '다음은 어떻게 알까?',
     story: {
