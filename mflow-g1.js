@@ -1254,7 +1254,7 @@ MFLOW.add({
     const k = r / 100;
     const nums = Array.from({ length: 12 }, (_, i) => { const a = (i + 1) / 12 * Math.PI * 2; return `<text x="${Math.sin(a) * 76}" y="${-Math.cos(a) * 76 + 7}" text-anchor="middle" font-size="20" fill="#334">${i + 1}</text>`; }).join('');
     const ticks = Array.from({ length: 60 }, (_, i) => { const a = i / 60 * Math.PI * 2, r1 = i % 5 ? 94 : 90; return `<path d="M${Math.sin(a) * r1} ${-Math.cos(a) * r1} L${Math.sin(a) * 97} ${-Math.cos(a) * 97}" stroke="#94a3b8" stroke-width="${i % 5 ? 1 : 2.4}"/>`; }).join('');
-    const hands = h_ == null ? '' : `<path d="M0 0 V-46" transform="rotate(${((h_ % 12) + m / 60) * 30})" stroke="#ef4444" stroke-width="10" stroke-linecap="round"/><path d="M0 0 V-70" transform="rotate(${m * 6})" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>`;
+    const hands = h_ == null ? '' : `<path d="M0 0 V-46" transform="rotate(${((h_ % 12) + m / 60) * 30})" stroke="#ef4444" stroke-width="10" stroke-linecap="round"/><path d="M0 0 V-61" transform="rotate(${m * 6})" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>`;
     return `<g transform="translate(${cx} ${cy}) scale(${k})"><circle r="100" fill="#fff" stroke="#3b82f6" stroke-width="8"/>${ticks}${nums}${hands}<circle r="7" fill="#1e3a8a"/></g>`;
   };
 
@@ -1284,6 +1284,9 @@ MFLOW.add({
   }
 
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mclk{gap:8px;padding-bottom:6px}.mw-art .mclk svg{width:min(100cqw,62cqh,380px)}` }));
+
+  /* 기존 시계의 긴바늘이 숫자 12를 가리지 않게 조금 줄인다 */
+  const trim = p => { const hand = p && p.visual && p.visual.querySelector && p.visual.querySelector('.mh'); if (hand) hand.setAttribute('y2', '-63'); return p; };
 
   MFLOW.add({
     id: 'm123', icon: '🕐', title: '어디서, 언제 만날까?',
@@ -1349,6 +1352,7 @@ MFLOW.add({
       st.plans.forEach(k => stack.appendChild(h(card(k))));
       q();
     },
+    explore: u => trim(u.explore()),
     explainArt: () => svg(`${bg('#eaf6ff')}${clock(400, 250, 215, 8, 0)}`, '바늘이 두 개인 시계'),
     concept,
     cards: [
@@ -1358,7 +1362,7 @@ MFLOW.add({
       { t: '긴바늘이 <em>12</em>면 “몇 시”. 짧은바늘이 가리키는 수를 읽어요.', say: '긴바늘이 십이를 가리키면 몇 시라고 읽어요.' },
       { t: '긴바늘이 <em>6</em>이면 “몇 시 30분”. 짧은바늘은 두 수 사이에 있어요.', say: '긴바늘이 육을 가리키면 몇 시 삼십 분이에요.' },
     ],
-    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 2), u => u.boss(1)],
+    practice: [u => trim(u.gen(2, 0)), u => trim(u.gen(2, 1)), u => u.gen(2, 2), u => u.boss(1)],
     now: { art: waitArt, q: '이제 다람이에게 동생과 <em>꼭 만나려면</em> 어떻게 말하라고 할까?', sub: '그 까닭도 말해 봐요.', picks: ['“이따가 그 집”이라고 해', '“세모 창문 집에서 3시에”라고 해', '손뼉 100번 뒤라고 해', '아직 잘 모르겠어요'] },
     wonder: ['시계가 없던 옛날에는 어떻게 만났을까?', '긴바늘이 다른 수에 있으면 몇 분일까?', '우리 집에는 어떤 모양이 많을까?', '지금은 없어요'],
     names: { count: '뾰족한 곳 3개인 모양', same: '시각으로 말하는 까닭' },
