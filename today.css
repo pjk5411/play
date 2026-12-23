@@ -163,3 +163,21 @@
   #map .hud .today-btn{padding:5px 10px;font-size:16px}
   #map .hud .today-btn .lb{display:none}
 }
+
+/* 폰(좁은 화면): 오늘의 학습 머리줄 겹침 없애기 */
+#today .td-title{flex:1 1 auto;overflow:hidden}
+#today .td-title b,#today .td-title small{overflow:hidden;text-overflow:ellipsis}
+#today .td-top .pill,#today .td-top .iconbtn,#today .td-top .avatar-btn{flex:none}
+@media (max-width:560px){
+  #today .td-top{gap:6px;padding:8px 10px}
+  #today .td-top .avatar-btn{width:44px;height:44px}
+  #today .td-top .iconbtn{width:42px;height:42px;font-size:21px}
+  #today .td-title b{font-size:22px}
+  #today .td-title small{font-size:14px}
+  #today .td-top .spacer{display:none}
+  #today .td-top .pill{padding:4px 10px;font-size:17px;gap:4px}
+}
+@media (max-width:380px){
+  #today .td-title b{font-size:20px}
+  #today .td-top .pill{padding:3px 8px;font-size:15px}
+}
