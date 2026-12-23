@@ -180,7 +180,7 @@
     labStep: 4,
     reviewLabel: '🔍 추로 다시 재 보기',
     steps: [
-      S_.hook({ art: () => hookArt(), text: () => `${S.name}, 친구 지우가 전화했어요. “우리 사과 엄청 무거워!” <em>로희 사과와 누가 더 무거울까요?</em>`, sub: '지우네 사과는 멀리 있어요. 같은 저울에 함께 올릴 수 없어요. 어떻게 견줄까요?' }),
+      S_.hook({ art: () => hookArt(), text: () => `${S.name}, 친구 지우가 전화했어요. “우리 사과 엄청 무거워!” <em>로희 사과랑 어느 쪽이 더 무거울까요?</em>`, sub: '지우네 사과는 멀리 있어요. 같은 저울에 함께 올릴 수 없어요. 어떻게 견줄까요?' }),
       S_.first({ art: () => hookArt(), q: '<em>멀리 있는</em> 친구와 사과 무게를 견주려면 어떻게 말해야 할까요?', opts: FIRST }),
       S_.trials({
         key: 'prior', head: '먼저 <em>내 앞에 있는 것</em>끼리 견줘 봐요. 양팔저울의 두 접시는 받침점에서 <em>같은 거리</em>에 있어요.',
@@ -219,6 +219,6 @@
     preds: rec => [['prior', PRIOR], ['conflict', FAR]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })).concat(rec.tr.weigh ? OBJ.filter(o => rec.tr.weigh[o.id].tries.length).map(o => `${o.n} 재기: ${rec.tr.weigh[o.id].tries.map(l => sum(l) + ' g').join(' → ')}`) : []),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '“바둑돌 개수랑 구슬 개수로는 왜 헷갈렸을까?”', '집에서: 주방저울에 그릇을 올려 0을 맞춘 뒤 과일 재기. 먼저 어림해 말하고 잰 값과 견주기'],
     limits: ['그림의 사과·바둑돌·구슬 무게는 정해 놓은 값이에요. 실제 바둑돌과 구슬은 무게가 조금씩 달라요.', '양팔저울이 기우는 정도는 무게 차이를 나타내지 않아요. 무거운 쪽이 내려가는 것만 보여 줘요.', '초등에서는 무게를 g·kg으로 나타내요. 중학교에서 무게(N)와 질량(g·kg)을 나누어 배워요.'],
-  }, { live: false });
+  });
   window.SROOM._art3106 = { hookArt, scale, release, conceptArt, bowlArt, phoneArt, Q_PRAC };
 })();
