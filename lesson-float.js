@@ -380,22 +380,36 @@
   .fl-mind{background:#fff;border-radius:22px;padding:12px 16px;font-size:clamp(20px,2.9vmin,29px);line-height:1.4;box-shadow:0 4px 0 rgba(22,70,122,.09)}
   .fl-mind b{font-weight:normal;display:block;color:#51708f;font-size:.85em;margin-bottom:4px}
   .fl-mind .fl-go{margin-top:8px;width:100%}
-  @media (orientation:portrait),(max-width:700px){
-    .fl-main{flex-direction:column;gap:8px;padding:8px 10px}
-    .fl-art{flex:none;height:38%;padding:4px}
-    .fl-art.tall{height:30%}
-    .fl-panel{flex:1}
-    .fl-bottom{padding:6px 10px 10px}
-    .fl-prev{min-width:92px}
-    .fl-opts.fl-c2{grid-template-columns:1fr 1fr}
-  }
-  @media (orientation:landscape) and (max-height:520px){
-    .fl-top{padding:4px 12px}.fl-top .iconbtn{width:38px;height:38px;font-size:19px}
-    .fl-main{padding:6px 12px}
-    .fl-bottom{padding:4px 12px 6px}.fl-bottom button{padding:8px;font-size:19px}
-    .fl-say{font-size:19px;padding:10px 12px}.fl-opt,.fl-go,.fl-card,.fl-why,.fl-hint,.fl-res,.fl-mind{font-size:18px}
-    .fl-opt{min-height:46px}
-  }
+  #flab.fl-port .fl-main{flex-direction:column;gap:8px;padding:8px 10px}
+  #flab.fl-port .fl-art{flex:none;height:38%;padding:4px}
+  #flab.fl-port .fl-art.tall{height:30%}
+  #flab.fl-port .fl-panel{flex:1}
+  #flab.fl-port .fl-bottom{padding:6px 10px 10px}
+  #flab.fl-port .fl-prev{min-width:92px}
+  #flab.fl-port .fl-say,#flab.fl-port .fl-why{font-size:20px;padding:10px 14px}
+  #flab.fl-port .fl-opt,#flab.fl-port .fl-card,#flab.fl-port .fl-go,#flab.fl-port .fl-mind{font-size:19px}
+  #flab.fl-port .fl-hint,#flab.fl-port .fl-res{font-size:18px}
+  #flab.fl-port .fl-opt{padding:8px;min-height:50px}
+  #flab.fl-low .fl-top{padding:5px 12px}
+  #flab.fl-low .fl-top .iconbtn{width:40px;height:40px;font-size:20px}
+  #flab.fl-low .fl-main{padding:7px 12px;gap:12px}
+  #flab.fl-low .fl-bottom{padding:5px 12px 8px}
+  #flab.fl-low .fl-bottom button{padding:8px;font-size:21px}
+  #flab.fl-low .fl-panel{gap:8px}
+  #flab.fl-low .fl-say{font-size:20px;line-height:1.4;padding:10px 14px;border-radius:18px}
+  #flab.fl-low .fl-opt,#flab.fl-low .fl-go,#flab.fl-low .fl-mind{font-size:19px}
+  #flab.fl-low .fl-opt{min-height:48px;padding:7px 8px;border-radius:16px}
+  #flab.fl-low .fl-go{padding:10px;border-radius:18px}
+  #flab.fl-low .fl-card{font-size:19px;padding:8px 12px;line-height:1.4}
+  #flab.fl-low .fl-why{font-size:19px;line-height:1.4;padding:8px 12px}
+  #flab.fl-low .fl-hint,#flab.fl-low .fl-res{font-size:17px;padding:7px 12px}
+  #flab.fl-low .fl-ic{height:44px}
+  #flab.fl-tiny .fl-say,#flab.fl-tiny .fl-why{font-size:17px;padding:7px 10px}
+  #flab.fl-tiny .fl-opt,#flab.fl-tiny .fl-go,#flab.fl-tiny .fl-card,#flab.fl-tiny .fl-mind{font-size:16px;min-height:40px;padding:6px}
+  #flab.fl-tiny .fl-top .iconbtn{width:36px;height:36px;font-size:18px}
+  #flab.fl-tiny .fl-bottom button{padding:6px;font-size:18px}
+  .fl-things.fl-mini{grid-template-columns:repeat(4,1fr);gap:6px}
+  .fl-things.fl-mini .fl-opt span{display:none}
   .fl-pd .fl-pd-row{margin:10px 0;line-height:1.55;font-size:17px}
   .fl-pd audio{width:100%;max-width:360px;display:block;margin-top:6px}
   .fl-pd ul{margin:6px 0 0;padding-left:20px;font-size:16px;line-height:1.6}
@@ -415,6 +429,15 @@
     <div class="fl-bottom"><button class="fl-prev">◀ 이전</button><button class="fl-next">다음 ▶</button></div>`;
   const art = $('.fl-art', scr), panel = $('.fl-panel', scr), btnNext = $('.fl-next', scr), btnPrev = $('.fl-prev', scr);
 
+  // 화면 크기에 맞춤 (PC 화면 확대와 태블릿 배율이 같은 모양이 되게, 실제 상자 크기로 판단)
+  function fitScr() {
+    const w = scr.clientWidth, h_ = scr.clientHeight; if (!w || !h_) return;
+    const port = w < h_ || w < 640;
+    scr.classList.toggle('fl-port', port);
+    scr.classList.toggle('fl-low', !port && h_ < 700);
+    scr.classList.toggle('fl-tiny', !port && h_ < 440);
+  }
+  addEventListener('resize', () => setTimeout(fitScr, 100));
   let st = null, my = null, back = 'today', spoken = '', review = null, mr = null, stream = null, recTimer = null;
   const alive = () => my && my.alive && G === my && scr.classList.contains('on');
   const keep = () => { D.cur = st; save_(); };
@@ -522,7 +545,7 @@
       THINGS.forEach(k => put(svg, k, XPOS[k], HELD));
       const t = '물에 넣으면 어떤 것은 뜨고, 어떤 것은 가라앉아요. <em>왜</em> 그럴까요? 지금 내 생각을 골라요.';
       add(`<div class="fl-say">${t}<small>맞고 틀린 것은 없어요.</small></div>`); speak(t);
-      const box = add('<div class="fl-opts fl-c1"></div>');
+      const box = add('<div class="fl-opts fl-c2"></div>');
       let rb = null;
       const after = () => { if (spokeFirst(st.first)) ready(); };
       const showRec = () => {
@@ -557,7 +580,7 @@
       });
       const check = () => { if (count() === 4) { things.style.display = 'none'; head.innerHTML = '네 가지를 모두 넣어 봤어요! 아래에서 견주어 봐요.'; ready(); } };
       function choose(k, btn) {
-        cur = k; $$('.fl-opt', things).forEach(x => x.classList.toggle('sel', x === btn)); SFX.pop();
+        cur = k; $$('.fl-opt', things).forEach(x => x.classList.toggle('sel', x === btn)); SFX.pop(); things.classList.add('fl-mini');
         if (held) { held.g.remove(); svg._items.splice(svg._items.indexOf(held), 1); }
         held = put(svg, k, XPOS[k], HELD);
         work.innerHTML = `<div class="fl-say">${OBJ[k].n}을(를) 물에 넣으면?</div><div class="fl-opts fl-c2" data-p><button class="fl-opt">⬆ 뜬다</button><button class="fl-opt">⬇ 가라앉는다</button></div>`;
@@ -578,7 +601,7 @@
                 busy = true; const why = g.dataset.why; work.innerHTML = '';
                 drop(svg, held, () => {
                   if (!alive()) return;
-                  held = null; busy = false;
+                  held = null; busy = false; things.classList.remove('fl-mini');
                   st.pred[k] = { p, why, done: true }; keep();
                   btn.disabled = true; btn.classList.remove('sel'); btn.classList.add('ok');
                   const n = el(card(k)); stack.appendChild(n); reveal(n);
@@ -800,7 +823,7 @@
       const f = $('[data-f]', vs); if (f) f.onclick = () => playRec(st.first.rec);
       const t = '이제 지금 생각을 골라요.';
       add(`<div class="fl-say"><em>🌳 지금 생각</em>은요?</div>`); speak(t);
-      const box = add('<div class="fl-opts fl-c1"></div>');
+      const box = add('<div class="fl-opts fl-c2"></div>');
       let shown = false;
       const after = () => { if (n.pick && spokeFirst(n)) wonder(); };
       const showRec = () => {
@@ -813,7 +836,7 @@
       function wonder() {
         if (wshown) return; wshown = true;
         add('<div class="fl-say">마지막! 아직 <em>궁금한 것</em>이 있나요?</div>');
-        const w = add('<div class="fl-opts fl-c1"></div>');
+        const w = add('<div class="fl-opts fl-c2"></div>');
         ['물은 왜 위로 밀어 줄까?', '바닷물에서도 똑같을까?', '다른 게 궁금해 (아빠한테 말하기)', '지금은 다 알 것 같아'].forEach(o => {
           const b = el(`<button class="fl-opt ${st.wonder === o ? 'sel' : ''}">${o}</button>`); w.appendChild(b);
           b.onclick = () => { SFX.pop(); $$('.fl-opt', w).forEach(x => x.classList.toggle('sel', x === b)); st.wonder = o; keep(); ready('탐구 마치기 🎉'); };
@@ -835,7 +858,7 @@
 
   function render() {
     if (!my || !my.alive) return;
-    stopRec(true);
+    stopRec(true); fitScr();
     panel.dataset.tok = String(++uid);
     panel.innerHTML = ''; panel.scrollTop = 0; art.innerHTML = '';
     art.classList.toggle('tall', st.step === 2 || st.step === 4);
