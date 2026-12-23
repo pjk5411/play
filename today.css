@@ -107,3 +107,16 @@
 /* 오늘 배운 생각 (게임 끝 창) */
 .td-concept{background:#fff8e1;border:2.5px solid #ffd56b;border-radius:18px;padding:10px 14px;margin:8px 0;font-size:clamp(17px,2.6vw,20px);line-height:1.5;word-break:keep-all;text-align:left}
 .td-concept b{display:block;font-weight:normal;color:#b26a00;font-size:.92em;margin-bottom:2px}
+
+/* 소리 탐정 */
+.snd-stage{display:grid;place-items:center}
+.snd-drum{width:min(70vw,300px);height:auto;display:block;overflow:visible}
+.snd-drum.hit .snd-skin{animation:sndSkin .5s ease-out;transform-origin:120px 78px}
+.snd-drum.hit .snd-g{animation:sndJump .6s cubic-bezier(.3,.7,.4,1) var(--d,0s)}
+@keyframes sndSkin{0%,100%{transform:scaleY(1)}15%{transform:scaleY(calc(1 - .05 * var(--amp,1)))}30%{transform:scaleY(calc(1 + .04 * var(--amp,1)))}45%{transform:scaleY(calc(1 - .03 * var(--amp,1)))}60%{transform:scaleY(calc(1 + .02 * var(--amp,1)))}}
+@keyframes sndJump{0%,100%{transform:translateY(0)}35%{transform:translateY(calc(-14px * var(--amp,1)))}60%{transform:translateY(0)}75%{transform:translateY(calc(-4px * var(--amp,1)))}}
+.snd-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.snd-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.snd-empty{grid-column:1/-1;text-align:center;color:#9aa6b8;font-size:17px;border:2.5px dashed #d6dee9;border-radius:16px;padding:14px}
+.snd-card{background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 3px 0 rgba(0,0,0,.06);display:flex;flex-direction:column;gap:2px;font-size:clamp(17px,2.6vw,20px);word-break:keep-all}
+.snd-card b{font-weight:normal;color:#c9442f}

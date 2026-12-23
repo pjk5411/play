@@ -49,8 +49,8 @@
     const ew = ['sight', 'aneng', 'balloon', 'picword', 'bingo', 'simon', 'convo'][n % 7];
     add('eng2', ew);
     // 과학: 1학년에게 맞는 탐구 5개 중 2개씩 번갈아
-    const sp = ['sfloat', 'smag', 'ssun', 'slife', 'swx'];
-    [sp[(2 * n) % 5], sp[(2 * n + 1) % 5]].forEach((id, i) => add('sci' + (i + 1), id));
+    const sp = ['sfloat', 'smag', 'ssun', 'slife', 'swx', 'ssound'];
+    [sp[(2 * n) % sp.length], sp[(2 * n + 1) % sp.length]].forEach((id, i) => add('sci' + (i + 1), id));
     // 국어·한자·토론
     const kr = ['hblock', 'hchain', 'hmimic', 'hbatchim', 'hspell'][n % 5];
     add('kor1', kr);
@@ -197,6 +197,7 @@
     smag: '자석은 철로 만든 물건을 끌어당겨요. 금속이라고 모두 붙지는 않아요. 같은 극끼리는 밀어내고, 다른 극끼리는 끌어당겨요.',
     ssun: '그림자는 해의 반대쪽에 생겨요. 해가 낮게 뜬 아침과 저녁에는 그림자가 길고, 해가 높이 뜬 한낮에는 짧아요.',
     slife: '동물은 자라면서 모습이 바뀌기도 해요. 나비는 알 → 애벌레 → 번데기 → 어른벌레로 자라요.',
+    ssound: '소리는 물체가 떨릴 때 나요. 세게 쳐서 크게 떨리면 소리가 크고, 떨림을 막으면 소리도 멈춰요.',
     swx: '날씨에 따라 알맞은 옷과 물건이 달라요. 비가 오면 우산을, 햇볕이 뜨거우면 모자와 물을 챙겨요.',
     hblock: '자음과 모음이 만나 글자가 돼요. ㄱ과 ㅏ가 만나면 「가」예요.',
     hchain: '끝말잇기는 앞말의 끝 글자로 시작하는 말을 찾는 놀이예요. 아는 낱말이 많을수록 기차가 길어져요.',
@@ -508,6 +509,87 @@
     s1();
   }
 
+  /* =========================================================
+     과학: 소리 탐정 — 소리가 날 때 물체는 떨려요 (1학년)
+     예상 → 세 가지로 쳐 보기(누른 뒤에만 결과, 결과는 아래에 쌓임) → 비교 → 생활에 적용
+     ========================================================= */
+  const SND = [
+    { k: 'soft', n: '살살 치기', i: '🤏', amp: 1, vol: .12, dur: .5, res: '쌀알이 조금 튀어요', snd: '소리가 작아요' },
+    { k: 'hard', n: '세게 치기', i: '💪', amp: 3, vol: .45, dur: .7, res: '쌀알이 높이 튀어요', snd: '소리가 커요' },
+    { k: 'hold', n: '손으로 누르고 치기', i: '✋', amp: .15, vol: .1, dur: .07, res: '쌀알이 거의 안 움직여요', snd: '소리가 금방 멈춰요' },
+  ];
+  function drumSVG(mini) {
+    const grains = [[-46, -2], [-28, 3], [-10, -4], [8, 2], [26, -3], [44, 1], [-18, 8], [18, 9], [36, -8], [-36, -8]];
+    return `<svg class="snd-drum ${mini ? 'mini' : ''}" viewBox="0 0 240 200" aria-hidden="true">
+      <ellipse cx="120" cy="182" rx="86" ry="10" fill="#000" opacity=".07"/>
+      <path d="M38 78 L38 150 Q120 192 202 150 L202 78 Z" fill="#e85d4a"/>
+      <path d="M38 150 Q120 192 202 150 L202 160 Q120 202 38 160 Z" fill="#c9442f"/>
+      <g stroke="#ffd36e" stroke-width="5" stroke-linecap="round" fill="none">
+        <path d="M44 86 L76 160 L108 92 L140 166 L172 92 L198 152"/></g>
+      <path d="M34 78 Q120 116 206 78 L206 88 Q120 126 34 88 Z" fill="#8a5a2b"/>
+      <g class="snd-skin"><ellipse cx="120" cy="78" rx="86" ry="22" fill="#fbf3e2" stroke="#8a5a2b" stroke-width="5"/>
+        ${grains.map(([x, y], i) => `<ellipse class="snd-g" style="--d:${(i % 4) * .04}s" cx="${120 + x}" cy="${76 + y * .6}" rx="4.2" ry="2.6" fill="#fff" stroke="#c9b89a" stroke-width="1.2"/>`).join('')}</g>
+    </svg>`;
+  }
+  regGame({
+    id: 'ssound', isl: 'sci', name: '소리 탐정', icon: '🥁', color: '#ffe8e0', desc: '소리가 날 때 북은 어떻게 될까?', need: 4,
+    start() { runSound(); },
+  });
+  function runSound() {
+    const my = G, body = my.body; let right = 0, total = 0;
+    const alive = () => my.alive && G === my;
+    const s1 = () => {
+      setProg(0, 4);
+      body.innerHTML = `<div class="th-wrap"><div class="snd-stage">${drumSVG()}</div><div class="th-story">북을 치면 「둥!」 소리가 나요.<br>소리가 날 때 <b>북의 가죽</b>은 어떻게 되고 있을까요?</div>
+        <div class="th-opts" id="sPred"><button class="th-opt" data-v="still"><i>🧱</i><span>가만히 있어요</span></button><button class="th-opt" data-v="shake"><i>〰️</i><span>바르르 떨려요</span></button><button class="th-opt" data-v="idk"><i>🤔</i><span>잘 모르겠어요</span></button></div>
+        <div class="th-note">정답이 아니어도 괜찮아요. 내 생각을 골라요!</div></div>`;
+      const tx = '북을 치면 둥 소리가 나요. 소리가 날 때 북의 가죽은 어떻게 되고 있을까요?'; say(tx); setRepeat(() => say(tx));
+      $$('#sPred .th-opt', body).forEach(b => b.onclick = () => { SFX.pop(); b.classList.add('sel'); setTimeout(() => alive() && s2(), 500); });
+    };
+    // 2) 실험: 세 가지로 쳐 보고 결과를 아래에 쌓기
+    const s2 = () => {
+      setProg(1, 4);
+      const w = h(`<div class="th-wrap"><div class="qprompt">북 위에 쌀알을 올려 두었어요. 세 가지로 쳐 봐요!</div>
+        <div class="snd-stage" id="sStage">${drumSVG()}</div>
+        <div class="snd-btns">${SND.map(x => `<button class="bigbtn alt" data-k="${x.k}" style="font-size:20px">${x.i} ${x.n}</button>`).join('')}</div>
+        <div class="snd-res" id="sRes"><div class="snd-empty">버튼을 누르면 결과가 여기에 쌓여요</div></div></div>`);
+      const done = new Set(), nb = h(`<div class="row"><button class="bigbtn" disabled style="font-size:24px">결과 비교하기 ▶</button></div>`); w.appendChild(nb);
+      const stage = $('#sStage', w), res = $('#sRes', w);
+      $$('.snd-btns button', w).forEach(b => b.onclick = () => {
+        const x = SND.find(s => s.k === b.dataset.k), svg = $('svg', stage);
+        svg.style.setProperty('--amp', x.amp); svg.classList.remove('hit'); void svg.getBoundingClientRect(); svg.classList.add('hit');
+        tone(98, x.dur, 'triangle', x.vol); tone(147, x.dur * .8, 'sine', x.vol * .5); noise(Math.min(.12, x.dur), x.vol * .6, 400, 0, .8, 'lowpass'); vibrate(x.k === 'hard' ? 60 : 15);
+        if (!done.has(x.k)) {
+          done.add(x.k); $('.snd-empty', res) && $('.snd-empty', res).remove();
+          res.appendChild(h(`<div class="snd-card"><b>${x.i} ${x.n}</b><span>${x.res}</span><span>${x.snd}</span></div>`));
+          say(`${x.n}! ${x.res}. ${x.snd}.`);
+        }
+        if (done.size === SND.length) $('button', nb).disabled = false;
+      });
+      $('button', nb).onclick = () => { if ($('button', nb).disabled) return; SFX.pop(); s3(); };
+      body.innerHTML = ''; body.appendChild(w);
+      say('북 위에 쌀알을 올려 두었어요. 세 가지로 쳐 봐요!'); setRepeat(() => say('세 가지로 쳐 봐요!'));
+    };
+    // 3) 비교 질문 (결과를 보면서)
+    const ask = (q, opts, ans, hint, why, next) => {
+      const w = h(`<div class="th-wrap"><div class="qprompt">${q}</div><div class="snd-res">${SND.map(x => `<div class="snd-card"><b>${x.i} ${x.n}</b><span>${x.res}</span><span>${x.snd}</span></div>`).join('')}</div>
+        <div class="th-opts">${opts.map(o => `<button class="th-opt" data-v="${o}"><span>${o}</span></button>`).join('')}</div><div class="mhint-area"></div></div>`);
+      let first = true; total++;
+      $$('.th-opt', w).forEach(b => b.onclick = () => {
+        if (b.dataset.v === ans) {
+          if (first) right++; b.classList.add('sel'); SFX.ok(); $$('.th-opt', w).forEach(x => x.onclick = null);
+          $('.mhint-area', w).innerHTML = `<div class="mhint">🔬 ${why}</div>`; say(why);
+          const nb = h(`<div class="row"><button class="bigbtn" style="font-size:24px">다음 ▶</button></div>`); w.appendChild(nb); $('button', nb).onclick = () => { SFX.pop(); next(); };
+        } else { first = false; SFX.no(); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); $('.mhint-area', w).innerHTML = `<div class="mhint mis">🤔 ${hint}</div>`; say(hint); }
+      });
+      body.innerHTML = ''; body.appendChild(w); const tq = q.replace(/<[^>]+>/g, ''); say(tq); setRepeat(() => say(tq));
+    };
+    const s3 = () => { setProg(2, 4); ask('세게 칠수록 쌀알은 어떻게 됐나요?', ['더 높이 튀었어요', '덜 튀었어요', '똑같았어요'], '더 높이 튀었어요', '살살 칠 때와 세게 칠 때 쌀알을 비교해 봐요.', '세게 치면 북이 더 크게 떨려서 쌀알이 높이 튀고, 소리도 커져요.', s3b); };
+    const s3b = () => ask('손으로 눌러서 떨리지 못하게 하면 소리는 어떻게 됐나요?', ['금방 멈췄어요', '더 커졌어요', '그대로였어요'], '금방 멈췄어요', '손으로 누르고 칠 때 결과를 다시 봐요.', '떨림을 막으면 소리도 멈춰요. 소리는 물체가 떨릴 때 나요.', s4);
+    // 4) 새 상황에 적용
+    const s4 = () => { setProg(3, 4); ask('목에 손을 살짝 대고 「아~」 소리를 내면 손에 무엇이 느껴질까요?', ['바르르 떨림', '아무것도 없어요', '차가운 바람'], '바르르 떨림', '북이 소리를 낼 때 어땠는지 떠올려 봐요.', '목 안에서도 떨림이 생겨서 목소리가 나요. 지금 직접 손을 대고 「아~」 해 봐요!', () => { setProg(4, 4); finishGame(right, total, { title: '🥁 소리 탐정 성공!' }); }); };
+    s1();
+  }
   /* ---------- 시작: 캐릭터가 있으면 오늘의 학습부터 ---------- */
   window.openToday = openToday;
   if (S.char) openToday({ quiet: true }); else addMapBtn();
