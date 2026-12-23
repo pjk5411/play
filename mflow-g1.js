@@ -1234,4 +1234,150 @@ MFLOW.add({
     ],
   });
 }
+
+/* =========================================================
+   1-2-3 모양과 시각: 어디서, 언제 만날까?
+   ========================================================= */
+{
+  const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
+  const SH = {
+    tri: (x, y, r, fill = '#f472b6') => `<path d="M${x} ${y - r} L${x + r * .98} ${y + r * .72} H${x - r * .98}Z" fill="${fill}" stroke="#7a2f58" stroke-width="5" stroke-linejoin="round"/>`,
+    sq: (x, y, r, fill = '#60a5fa') => `<path d="M${x - r * .8} ${y - r * .8} H${x + r * .8} V${y + r * .8} H${x - r * .8}Z" fill="${fill}" stroke="#1f4f86" stroke-width="5" stroke-linejoin="round"/>`,
+    ci: (x, y, r, fill = '#facc15') => `<circle cx="${x}" cy="${y}" r="${r * .86}" fill="${fill}" stroke="#8a6a08" stroke-width="5"/>`,
+  };
+  /* 집: 가운데 x, 바닥 y. 창문 모양으로 구별 */
+  const house = (x, y, k, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-92 0 V-150 H92 V0Z" fill="#f6dcb0" stroke="#9a6a32" stroke-width="5" stroke-linejoin="round"/><path d="M-116-142 C-70-196-30-222 0-228 C30-222 70-196 116-142 C70-156-70-156-116-142Z" fill="#d9734e" stroke="#8c3c22" stroke-width="5" stroke-linejoin="round"/>${SH[k](0, -92, 38)}<path d="M-22 0 V-34 C-22-50 22-50 22-34 V0Z" fill="#8a5a2b" stroke="#573716" stroke-width="4" stroke-linejoin="round"/></g>`;
+  const houses = (y, s = .9) => `${house(160, y, 'sq', s)}${house(400, y, 'tri', s)}${house(640, y, 'ci', s)}`;
+  const floor = y => `<path d="M24 ${y} H776" stroke="#8fc46a" stroke-width="12" stroke-linecap="round"/>`;
+  /* 시계: h·m 을 주면 바늘을 그린다. 짧은바늘은 분만큼 더 돌아간다 */
+  const clock = (cx, cy, r, h_ = null, m = 0) => {
+    const k = r / 100;
+    const nums = Array.from({ length: 12 }, (_, i) => { const a = (i + 1) / 12 * Math.PI * 2; return `<text x="${Math.sin(a) * 76}" y="${-Math.cos(a) * 76 + 7}" text-anchor="middle" font-size="20" fill="#334">${i + 1}</text>`; }).join('');
+    const ticks = Array.from({ length: 60 }, (_, i) => { const a = i / 60 * Math.PI * 2, r1 = i % 5 ? 94 : 90; return `<path d="M${Math.sin(a) * r1} ${-Math.cos(a) * r1} L${Math.sin(a) * 97} ${-Math.cos(a) * 97}" stroke="#94a3b8" stroke-width="${i % 5 ? 1 : 2.4}"/>`; }).join('');
+    const hands = h_ == null ? '' : `<path d="M0 0 V-46" transform="rotate(${((h_ % 12) + m / 60) * 30})" stroke="#ef4444" stroke-width="10" stroke-linecap="round"/><path d="M0 0 V-70" transform="rotate(${m * 6})" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>`;
+    return `<g transform="translate(${cx} ${cy}) scale(${k})"><circle r="100" fill="#fff" stroke="#3b82f6" stroke-width="8"/>${ticks}${nums}${hands}<circle r="7" fill="#1e3a8a"/></g>`;
+  };
+
+  const storyArt = () => svg(`${bg('#e6f5ff')}${houses(300)}${floor(470)}${squirrel(150, 470, .66, false, false)}${squirrel(650, 470, .56, true, false)}${bubble(340, 380, 270, 76, '그 집에서 만나!', 32)}`, '모양이 다른 창문이 있는 집 세 채와 다람이, 동생');
+  const waitArt = () => svg(`${bg('#fde9d2')}${houses(330)}${floor(470)}${squirrel(230, 470, .58, false, false)}${tx(520, 420, '어느 집? 언제?', 40, '#c22a30')}`, '어느 집인지 몰라 혼자 기다리는 동생');
+  const shapeArt = () => svg(`${bg('#fff8e8')}${SH.sq(170, 250, 110)}${SH.tri(410, 260, 120)}${SH.ci(640, 250, 115)}`, '네모, 세모, 동그라미 모양');
+  const faceArt = () => svg(`${bg('#eaf6ff')}${clock(400, 250, 215)}`, '바늘이 없는 시계');
+  const threeArt = () => svg(`${bg('#eaf6ff')}${clock(290, 250, 215, 3, 0)}${tx(650, 180, '3시', 76, '#c2410c')}${tx(650, 290, '짧은바늘 3', 34, '#c22a30')}${tx(650, 350, '긴바늘 12', 34, '#1e3a8a')}`, '세 시를 가리키는 시계');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const PL = {
+    later: { btn: '💬 “이따가”', name: '“이따가”라고 말하기', ok: false, result: '못 만나요', note: '사람마다 다르게 생각해요', art: () => sheet(`${squirrel(190, 450, .8, false, false)}${squirrel(610, 450, .7, true, false)}${bubble(220, 120, 320, 90, '지금 곧 갈게', 36)}${bubble(580, 210, 320, 90, '밥 먹고 가야지', 36)}`, '다람이와 동생이 이따가를 다르게 생각해요') },
+    sun: { btn: '☀️ “해가 기울면”', name: '해를 보고 말하기', ok: false, result: '어긋나요', note: '딱 언제인지 알기 어려워요', art: () => sheet(`<circle cx="560" cy="170" r="66" fill="#ffd95e" stroke="#c99a12" stroke-width="5"/><path d="M560 76 V46 M654 170 H688 M626 104 L650 80 M494 104 L470 80" stroke="#c99a12" stroke-width="8" stroke-linecap="round"/><path d="M190 420 V270" stroke="#8a5a2b" stroke-width="30" stroke-linecap="round"/><path d="M190 90 C280 80 320 170 270 210 C320 260 250 310 190 290 C130 310 60 260 110 210 C60 170 100 80 190 90Z" fill="#6cbb55" stroke="#3b7d30" stroke-width="5" stroke-linejoin="round"/>${tx(540, 330, '지금인가? 아직인가?', 38, '#c22a30')}`, '해가 얼마나 기울어야 하는지 헷갈려요') },
+    clap: { btn: '👏 “손뼉 100번 뒤”', name: '손뼉 세기', ok: false, result: '어긋나요', note: '치는 빠르기가 사람마다 달라요', art: () => sheet(`${squirrel(190, 450, .8, false, false)}${squirrel(610, 450, .7, true, false)}${bubble(220, 120, 320, 90, '짝짝짝짝! 다 셌다', 32)}${bubble(580, 210, 320, 90, '짝…… 짝……', 36)}`, '손뼉을 치는 빠르기가 달라요') },
+    time: { btn: '🕒 “3시에”', name: '시계의 시각 말하기', ok: true, result: '만나요', note: '시계를 보면 누구나 같은 때를 알아요', art: () => sheet(`${clock(400, 170, 140, 3, 0)}${squirrel(190, 470, .62, false, false)}${squirrel(610, 470, .54, true, false)}${bubble(400, 400, 200, 80, '3시!', 40, '#c2410c')}`, '세 시에 둘이 만나요') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    const dots = pts => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="#c2410c" stroke-width="7"/>`).join('');
+    if (i === 0) s += tx(400, 62, '네모: 뾰족한 곳 4개', 44) + SH.sq(400, 280, 190) + dots([[248, 128], [552, 128], [248, 432], [552, 432]]);
+    else if (i === 1) s += tx(400, 62, '세모: 뾰족한 곳 3개', 44) + SH.tri(400, 300, 190) + dots([[400, 110], [586, 437], [214, 437]]);
+    else if (i === 2) s += tx(400, 62, '동그라미: 뾰족한 곳이 없어요', 44) + SH.ci(400, 280, 200);
+    else if (i === 3) s += clock(280, 250, 205, 8, 0) + tx(630, 170, '8시', 74, '#c2410c') + tx(630, 280, '긴바늘이 12', 34, '#1e3a8a') + tx(630, 340, '짧은바늘이 8', 34, '#c22a30');
+    else s += clock(280, 250, 205, 8, 30) + tx(630, 150, '8시 30분', 56, '#c2410c') + tx(630, 250, '긴바늘이 6', 34, '#1e3a8a') + tx(630, 320, '짧은바늘은', 32, '#c22a30') + tx(630, 368, '8과 9 사이', 32, '#c22a30');
+    return svg(s, '모양과 시각을 설명하는 그림');
+  }
+
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mclk{gap:8px;padding-bottom:6px}.mw-art .mclk svg{width:min(100cqw,62cqh,380px)}` }));
+
+  MFLOW.add({
+    id: 'm123', icon: '🕐', title: '어디서, 언제 만날까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이가 동생에게 <em>“이따가 그 집에서 만나!”</em> 했어요. 동생은 고개를 갸웃했어요.',
+      sub: '어느 집인지, 언제인지 알 수 없었거든요.',
+    },
+    think: { art: waitArt, q: '어느 집에서 언제 만날지 <em>똑같이</em> 알려면 어떻게 말할까?', sub: '맞고 틀린 것은 없어요.', picks: ['“그 집, 이따가”라고 해요', '집의 모양과 시각을 말해요', '손으로 가리켜요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(shapeArt());
+      env.ask('count', '먼저 <em>어느 집</em>! 뾰족한 곳이 <em>3개</em>인 모양은 이름이 뭘까?', ['네모', '세모', '동그라미'], '세모', ['손가락으로 뾰족한 곳을 짚으며 세어 봐요.'], '맞아요! <em>세모</em> 창문 집이라고 말하면 알 수 있어요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('<em>3시</em>에는 긴바늘이 <em>12</em>, 짧은바늘이 <em>3</em>을 가리켜요.', P.pick === '12' ? '예상이 맞았어요.' : '예상이랑 견주어 봐요.');
+      if (P.done) { env.art_(threeArt()); done_(); env.ready('만날 때 알려 주기 ▶'); return; }
+      env.art_(faceArt());
+      env.say('이번엔 <em>언제</em>! 3시에 만나요. 3시에 <em>긴바늘</em>은 어디를 가리킬까?', '먼저 예상해 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['12', '3', '6', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 생각해요?</div>'); why = env.opts();
+          ['집 시계에서 봤어요', '3시니까 3인 것 같아서', '긴바늘은 다른 일을 할 것 같아서', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🕒 3시 시계 보기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(threeArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('만날 때 알려 주기 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(waitArt());
+      const head = env.say('<em>언제</em> 만날지 알려 주는 방법 <em>네 가지</em>를 모두 해 봐요.');
+      const box = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '왜 <em>시계의 시각</em>으로 말하니 만날 수 있었을까?', ['누가 봐도 같은 때라서', '시계가 예뻐서', '손뼉보다 조용해서'], '누가 봐도 같은 때라서',
+          ['다람이와 동생이 시계를 보면 서로 다른 때를 생각할까요?'],
+          '발견했어요! <em>모두가 똑같이 알 수 있는 약속</em>이 필요해요. 모양 이름도, 시각도 그런 약속이에요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(box, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#eaf6ff')}${clock(400, 250, 215, 8, 0)}`, '바늘이 두 개인 시계'),
+    concept,
+    cards: [
+      { t: '<em>네모</em>는 뾰족한 곳이 4개예요.' },
+      { t: '<em>세모</em>는 뾰족한 곳이 3개예요.' },
+      { t: '<em>동그라미</em>는 뾰족한 곳이 없어요.' },
+      { t: '긴바늘이 <em>12</em>면 “몇 시”. 짧은바늘이 가리키는 수를 읽어요.', say: '긴바늘이 십이를 가리키면 몇 시라고 읽어요.' },
+      { t: '긴바늘이 <em>6</em>이면 “몇 시 30분”. 짧은바늘은 두 수 사이에 있어요.', say: '긴바늘이 육을 가리키면 몇 시 삼십 분이에요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 2), u => u.boss(1)],
+    now: { art: waitArt, q: '이제 다람이에게 동생과 <em>꼭 만나려면</em> 어떻게 말하라고 할까?', sub: '그 까닭도 말해 봐요.', picks: ['“이따가 그 집”이라고 해', '“세모 창문 집에서 3시에”라고 해', '손뼉 100번 뒤라고 해', '아직 잘 모르겠어요'] },
+    wonder: ['시계가 없던 옛날에는 어떻게 만났을까?', '긴바늘이 다른 수에 있으면 몇 분일까?', '우리 집에는 어떤 모양이 많을까?', '지금은 없어요'],
+    names: { count: '뾰족한 곳 3개인 모양', same: '시각으로 말하는 까닭' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>3시의 긴바늘(답: 12): 예상 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>해 본 방법 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '“우리 집에서 네모, 세모, 동그라미를 하나씩 찾아볼까?”',
+      '집에서: 밥 먹는 때, 자는 때를 시계로 함께 읽기(몇 시, 몇 시 30분)',
+      '“8시 30분에 짧은바늘은 왜 8과 9 사이에 있을까?”',
+    ],
+    notes: [
+      '다람이 이야기와 집 그림은 지어낸 것이에요.',
+      '교육과정: 1학년 2학기 「모양과 시각」(네모·세모·동그라미 모양, 몇 시, 몇 시 30분).',
+    ],
+  });
+}
 })();
