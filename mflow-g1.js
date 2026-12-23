@@ -1669,4 +1669,133 @@ MFLOW.add({
     ],
   });
 }
+
+/* =========================================================
+   1-2-6 덧셈과 뺄셈(3): 10을 넘으면 어떻게 할까?
+   ========================================================= */
+{
+  const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
+  /* 10칸 상자: 왼쪽 위 x,y · 채운 수 n(앞에서부터) · 색 바뀌는 곳 from · X표 칸 목록 */
+  const box = (x, y, n, { size = 66, from = 99, cross = [] } = {}) => Array.from({ length: 10 }, (_, i) => { const cx = x + (i % 5) * size, cy = y + Math.floor(i / 5) * size; return `<rect x="${cx}" y="${cy}" width="${size}" height="${size}" fill="${i < n && i >= from ? '#dcefff' : '#fff'}" stroke="#d99a3f" stroke-width="5"/>${i < n ? acorn(cx + size / 2, cy + size / 2 + 3, size / 112) : ''}${cross.includes(i) ? `<path d="M${cx + 13} ${cy + 13} l${size - 26} ${size - 26} M${cx + size - 13} ${cy + 13} l${26 - size} ${size - 26}" stroke="#e5484d" stroke-width="8" stroke-linecap="round"/>` : ''}`; }).join('');
+  const loose = (x, y, n, cols = 3) => Array.from({ length: n }, (_, i) => acorn(x + (i % cols) * 66, y + Math.floor(i / cols) * 72, .66)).join('');
+  const two = (a, b, o = {}) => `${box(50, 170, a, o.a || {})}${box(420, 170, b, o.b || {})}`;
+
+  const storyArt = () => svg(`${bg('#fff8e8')}${box(70, 270, 8, { size: 72 })}${loose(560, 300, 5)}${squirrel(330, 172, .58, false, false)}${tx(560, 100, '다 들어갈까?', 40, '#c22a30')}`, '열 칸 상자에 도토리 여덟 개, 밖에 다섯 개');
+  const basketArt = () => svg(`${bg('#fff8e8')}${box(70, 180, 8, { size: 72 })}${loose(560, 210, 5)}`, '도토리 상자와 새 도토리');
+  const knowArt = () => svg(`${bg('#eaf6ff')}${box(120, 170, 10, { size: 72 })}${loose(570, 240, 3)}${tx(400, 100, '꽉 찬 상자와 낱개', 44)}`, '꽉 찬 상자 하나와 도토리 세 개');
+  const doneArt = () => svg(`${bg('#eaf6ff')}${two(10, 3, { a: { from: 8 } })}${tx(215, 372, '10개', 50, '#c2410c')}${tx(585, 372, '3개', 50, '#c2410c')}${tx(400, 90, '2개를 채우고, 남은 3개', 40)}${tx(400, 460, '8 + 5 = 13', 58, '#1d5b8f')}`, '열 개 상자와 세 개');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const PL = {
+    flip: { btn: '🙃 거꾸로 빼기', name: '낱개를 거꾸로 빼기 (5 − 3)', ok: false, result: '안 맞아요', note: '12라면 1개만 없어진 거예요. 5개를 빼야 해요', art: () => sheet(`${two(10, 3, { b: { cross: [2] } })}${tx(400, 90, '5 − 3 = 2 라서 12?', 44, '#c22a30')}${tx(400, 430, '1개만 지워졌어요', 44)}`, '한 개만 지운 그림') },
+    one: { btn: '☝️ 하나씩 지우기', name: '하나씩 지우며 세기', ok: true, result: '알 수 있어요', note: '그런데 오래 걸리고 놓치기 쉬워요', art: () => sheet(`${two(10, 3, { a: { cross: [8, 9] }, b: { cross: [0, 1, 2] } })}${tx(400, 90, '12, 11, 10, 9, 8', 48, '#1d5b8f')}${tx(400, 430, '8개 남아요', 46, '#c2410c')}`, '다섯 개를 하나씩 지워요') },
+    ten: { btn: '🔟 10에서 빼기', name: '10에서 5를 빼고 3 더하기', ok: true, result: '금방 알 수 있어요', note: '10 − 5 = 5, 거기에 3이라서 8', art: () => sheet(`${two(10, 3, { a: { cross: [5, 6, 7, 8, 9] } })}${tx(400, 90, '10 − 5 = 5', 50, '#1d5b8f')}${tx(400, 430, '5 + 3 = 8', 52, '#c2410c')}`, '꽉 찬 상자에서 다섯 개를 빼요') },
+    split: { btn: '✂️ 3 빼고 2 빼기', name: '낱개 3개 먼저, 그다음 2개', ok: true, result: '금방 알 수 있어요', note: '13 − 3 = 10, 10 − 2 = 8', art: () => sheet(`${two(10, 3, { a: { cross: [8, 9] }, b: { cross: [0, 1, 2] } })}${tx(400, 90, '13 − 3 = 10', 50, '#1d5b8f')}${tx(400, 430, '10 − 2 = 8', 52, '#c2410c')}`, '낱개 세 개를 빼고 두 개를 더 빼요') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    const num = (x, y, v, c = '#1d3b57', size = 84) => tx(x, y, v, size, c);
+    const fork = (x, y, l, r) => `<path d="M${x} ${y} L${x - 55} ${y + 62} M${x} ${y} L${x + 55} ${y + 62}" stroke="#f76b15" stroke-width="7" stroke-linecap="round"/>${num(x - 62, y + 130, l, '#c2410c', 62)}${num(x + 62, y + 130, r, '#c2410c', 62)}`;
+    if (i === 0) s += tx(400, 70, '갈라서 10을 만들어요', 44) + num(400, 180, '8 + 5') + fork(478, 205, 2, 3) + tx(400, 440, '8 + 2 = 10,  10 + 3 = 13', 50, '#1d5b8f');
+    else if (i === 1) s += tx(400, 70, '10에서 빼요', 44) + num(400, 180, '13 − 5') + fork(346, 205, 10, 3) + tx(400, 440, '10 − 5 = 5,  5 + 3 = 8', 50, '#1d5b8f');
+    else if (i === 2) s += tx(400, 70, '낱개부터 빼도 돼요', 44) + num(400, 180, '13 − 5') + fork(478, 205, 3, 2) + tx(400, 440, '13 − 3 = 10,  10 − 2 = 8', 50, '#1d5b8f');
+    else s += tx(400, 80, '앞 수가 1 커지면 합도 1 커져요', 42) + ['7 + 5 = 12', '8 + 5 = 13', '9 + 5 = 14'].map((v, k) => num(400, 200 + k * 100, v, k === 1 ? '#c2410c' : '#1d3b57', 70)).join('');
+    return svg(s, '10을 이용해 더하고 빼는 방법');
+  }
+
+  MFLOW.add({
+    id: 'm126', icon: '🐿️', title: '10을 넘으면 어떻게 할까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이 도토리 상자는 <em>10칸</em>이에요. 8개가 있는데 5개를 더 주워 왔어요.',
+      sub: '손가락으로 세려니 열 개로는 모자라요!',
+    },
+    think: { art: basketArt, q: '8개와 5개, <em>10이 넘는 수</em>는 어떻게 알아낼까?', sub: '맞고 틀린 것은 없어요.', picks: ['처음부터 하나씩 세요', '8 다음부터 이어 세요', '상자를 먼저 꽉 채워요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 할 줄 아는 것! <em>10개</em> 상자와 낱개 <em>3개</em>는 모두 몇 개?', ['4개', '13개', '31개'], '13개', ['10개에 3개를 이어 세어 봐요.'], '맞아요! <em>10과 3</em>은 13이에요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('<em>3개</em>가 남아요. 그래서 10과 3, <em>13</em>!', P.pick === '3개' ? '예상한 만큼 남았어요.' : '예상이랑 견주어 봐요.');
+      if (P.done) { env.art_(doneArt()); done_(); env.ready('빼기도 해 보기 ▶'); return; }
+      env.art_(basketArt());
+      env.say('새 도토리 <em>5개</em>로 상자를 꽉 채우면, 밖에 몇 개가 <em>남을까</em>?', '먼저 골라 봐요.');
+      const box1 = env.opts('c2'); let why = null, go_ = null;
+      ['2개', '3개', '5개', '모르겠어요'].forEach(o => {
+        const b = env.opt(box1, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box1).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 골랐어요?</div>'); why = env.opts();
+          ['상자의 빈칸을 세어 봤어요', '5개를 더 주워 와서', '8과 5를 견주어 봤어요', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('📦 상자에 담아 보기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(doneArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('빼기도 해 보기 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(svg(`${bg('#eaf6ff')}${two(10, 3)}${tx(400, 90, '13 − 5 = ?', 56)}`, '도토리 열세 개'));
+      const head = env.say('이번엔 <em>13 − 5</em>. 낱개 3개에서 5개는 못 빼요! <em>네 가지</em>를 모두 해 봐요.');
+      const list = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '왜 <em>10</em>을 이용하면 빨리 알 수 있을까?', ['10의 짝을 알고 있어서', '10이 가장 큰 수라서', '상자가 네모라서'], '10의 짝을 알고 있어서',
+          ['10에서 5를 빼면 몇인지 바로 알았나요?'],
+          '발견했어요! <em>10의 짝</em>을 알면 10을 넘는 셈도 금방 해요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(list, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 100, '상자 두 개를 떠올려 봐요', 42)}${two(0, 0)}`, '빈 열 칸 상자 두 개'),
+    concept,
+    cards: [
+      { t: '8 + 5는 5를 <em>2와 3</em>으로 갈라, 8과 2로 10을 만들어요.', say: '팔 더하기 오는 오를 이와 삼으로 갈라, 팔과 이로 십을 만들어요.' },
+      { t: '13 − 5는 <em>10에서 5</em>를 빼고, 남은 3을 더해요.', say: '십삼 빼기 오는 십에서 오를 빼고, 남은 삼을 더해요.' },
+      { t: '13 − 5는 <em>3을 먼저</em> 빼고, 2를 더 빼도 돼요.', say: '십삼 빼기 오는 삼을 먼저 빼고, 이를 더 빼도 돼요.' },
+      { t: '더해지는 수가 <em>1 커지면</em> 합도 1 커져요.', say: '더해지는 수가 일 커지면 합도 일 커져요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.boss(0), u => u.gen(3, 1)],
+    now: { art: basketArt, q: '이제 다람이에게 <em>10이 넘는 수를 세는 방법</em>을 알려 줄까?', sub: '그 방법이 빠른 까닭도 말해 봐요.', picks: ['처음부터 하나씩 세', '10을 만들고 남은 수를 더해', '두 수를 나란히 붙여', '아직 잘 모르겠어요'] },
+    wonder: ['100을 넘으면 어떻게 할까?', '세 수도 10을 만들어 더할까?', '손가락 없이도 빨리 할 수 있을까?', '지금은 없어요'],
+    names: { count: '10과 몇', same: '10을 이용하는 까닭' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>8 + 5에서 상자 밖에 남는 수 예상: 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>13 − 5, 해 본 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '“7이랑 5를 더하면? 어떻게 알았어?” 하고 방법 물어보기',
+      '집에서: 달걀판 두 개에 작은 물건을 담아 10 만들기',
+      '틀려도 방법을 말하면 먼저 칭찬하기',
+    ],
+    notes: [
+      '다람이의 도토리 상자는 이야기예요.',
+      '교육과정: 1학년 2학기 「덧셈과 뺄셈(3)」(받아올림이 있는 덧셈, 받아내림이 있는 뺄셈, 10을 이용한 계산).',
+    ],
+  });
+}
 })();
