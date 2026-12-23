@@ -444,4 +444,156 @@ MFLOW.add({
   });
 }
 
+
+/* =========================================================
+   1-1-3 덧셈과 뺄셈: 왜 식이 필요할까?
+   ========================================================= */
+{
+  const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
+  const pond = `${bg('#eaf6ff')}<path d="M30 268 C60 176 250 150 420 168 C620 150 778 200 772 300 C790 420 640 482 410 468 C190 486 20 420 30 268Z" fill="#9ed8f0" stroke="#4aa8cf" stroke-width="6"/><path d="M110 250 q30-12 60 0 M620 430 q30-12 60 0 M560 210 q26-10 52 0" fill="none" stroke="#e8f8ff" stroke-width="7" stroke-linecap="round"/>`;
+  const pad = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M10-4 L76-14 C80 14 44 30 0 30 C-48 30-82 14-80-4 C-78-24-44-32 0-32 C30-32 54-28 66-22Z" fill="#6cbb55" stroke="#3b7d30" stroke-width="4" stroke-linejoin="round"/><path d="M8-3 L-60-10 M8-3 L-46 16 M8-3 L4-28 M8-3 L40 20" stroke="#3b7d30" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></g>`;
+  /* 개구리: 발바닥 y=0, 가운데 x=0, 키 약 100 */
+  const frog = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-30-30 C-62-36-66-8-44-4 L-58 2 C-62 6-58 10-52 8 L-44 6 L-46 12 C-44 17-39 15-36 10 L-30 4 C-22-4-20-20-30-30Z M30-30 C62-36 66-8 44-4 L58 2 C62 6 58 10 52 8 L44 6 L46 12 C44 17 39 15 36 10 L30 4 C22-4 20-20 30-30Z" fill="#4f9f3a" stroke="#2c611f" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M-34-52 C-52-60-52-90-30-92 C-16-94-8-84-8-78 C-2-80 2-80 8-78 C8-84 16-94 30-92 C52-90 52-60 34-52 C44-40 42-14 28-4 C14 4-14 4-28-4 C-42-14-44-40-34-52Z" fill="#6cc24a" stroke="#2c611f" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-22-36 C-12-46 12-46 22-36 C26-20 16-6 0-5 C-16-6-26-20-22-36Z" fill="#d9f2a8"/>
+    <path d="M-16-22 C-18-12-18-4-24 2 L-30 6 C-32 10-28 12-24 10 L-18 7 L-19 12 C-17 16-13 14-12 10 L-9 3 C-7-8-9-16-16-22Z M16-22 C18-12 18-4 24 2 L30 6 C32 10 28 12 24 10 L18 7 L19 12 C17 16 13 14 12 10 L9 3 C7-8 9-16 16-22Z" fill="#6cc24a" stroke="#2c611f" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M-38-76 C-38-90-18-90-18-76 C-18-64-38-64-38-76Z M18-76 C18-90 38-90 38-76 C38-64 18-64 18-76Z" fill="#fff" stroke="#2c611f" stroke-width="3"/>
+    <path d="M-32-75 C-32-83-23-83-23-75 C-23-68-32-68-32-75Z M23-75 C23-83 32-83 32-75 C32-68 23-68 23-75Z" fill="#14240f"/>
+    <path d="M-24-52 C-12-42 12-42 24-52" fill="none" stroke="#2c611f" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-38-55 C-38-60-28-60-28-55 C-28-50-38-50-38-55Z M28-55 C28-60 38-60 38-55 C38-50 28-50 28-55Z" fill="#ff9d8a" opacity=".75"/></g>`;
+  const SEAT = [[150, 300], [330, 262], [520, 296], [250, 410], [440, 404], [640, 392], [670, 252]];
+  const frogsAt = (from, to, sc = 1) => SEAT.slice(from, to).map(([x, y]) => pad(x, y, sc) + frog(x, y - 4, sc)).join('');
+  const jumpIn = (from, to) => SEAT.slice(from, to).map(([x, y], i) => `<g transform="translate(330 -300)"><animateTransform attributeName="transform" type="translate" values="330 -300;90 -110;0 0" dur="${.8 + i * .35}s" begin="indefinite" fill="freeze"/>${frog(x, y - 4)}</g>`).join('');
+  const startMoves = env => $$('.mw-svg animateTransform', env.art).forEach(a => { try { a.beginElement(); } catch (e) { } });
+  const count = (n, x, y, fill = '#1d3b57') => `<rect x="${x - 60}" y="${y - 40}" width="120" height="58" rx="18" fill="#fff" stroke="${fill}" stroke-width="4"/>${tx(x, y + 4, n, 36, fill, 'middle', false)}`;
+
+  const storyArt = () => svg(`${pond}${frogsAt(0, 3)}${SEAT.slice(3, 5).map(([x, y]) => pad(x, y)).join('')}${tx(560, 110, '퐁! 퐁!', 52, '#0b63c5')}<path d="M520 130 C480 160 460 200 452 250 M640 130 C650 180 640 230 620 270" fill="none" stroke="#2a8fd8" stroke-width="6" stroke-dasharray="4 16" stroke-linecap="round"/>`, '연잎 위의 개구리 세 마리와 무언가 뛰어드는 소리');
+  const thinkArt = () => svg(`${pond}${frogsAt(0, 5)}${tx(400, 84, '무슨 일이 있었지?', 44)}`, '연잎 위의 개구리들');
+  const knowArt = () => svg(`${pond}${frogsAt(0, 3)}`, '연잎 위의 개구리');
+  const beforeArt = () => svg(`${pond}${frogsAt(0, 3)}${SEAT.slice(3, 5).map(([x, y]) => pad(x, y)).join('')}${tx(400, 80, '2마리가 더 온대요', 44)}`, '개구리 세 마리와 빈 연잎 두 장');
+  const jumpArt = () => svg(`${pond}${frogsAt(0, 3)}${SEAT.slice(3, 5).map(([x, y]) => pad(x, y)).join('')}${jumpIn(3, 5)}`, '개구리 두 마리가 더 뛰어들어요');
+
+  /* 방법 네 가지 */
+  const sheet = (inner, label) => svg(`${bg('#fff8e8')}${inner}`, label);
+  const mini = (cx, n, cross = 0) => { const sp = [[-52, 0], [0, -6], [52, 0], [-28, 76], [28, 76]]; return `<rect x="${cx - 108}" y="130" width="216" height="230" rx="22" fill="#eaf6ff" stroke="#4aa8cf" stroke-width="4"/>${sp.slice(0, n).map(([x, y], i) => frog(cx + x, 240 + y, .5) + (i >= n - cross ? `<path d="M${cx + x + 8} ${240 + y - 66} l30 -26 M${cx + x + 16} ${240 + y - 94} l24 0 l-2 24" fill="none" stroke="#e5484d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` : '')).join('')}`; };
+  const PL = {
+    now: { btn: '📣 “지금 5마리!”', name: '“5마리!”만 말하기', ok: false, result: '무슨 일인지 몰라요', note: '더 왔는지 갔는지 알 수 없어요', art: () => sheet(`${frog(190, 360, 1.5)}${bubble(470, 190, 300, 110, '지금 5마리!')}${tx(560, 370, '할머니: 늘었니? 줄었니?', 34)}`, '지금 마릿수만 말하기') },
+    pic: { btn: '🖼️ 지금 모습 그림 한 장', name: '그림 한 장', ok: false, result: '무슨 일인지 몰라요', note: '처음에 몇 마리였는지 없어요', art: () => sheet(`${mini(400, 5)}${tx(400, 90, '지금 모습 한 장', 40)}${tx(400, 430, '처음엔 몇 마리였지?', 36)}`, '지금 모습만 그린 그림') },
+    three: { btn: '🎬 그림 세 장 그리기', name: '그림 세 장', ok: true, result: '알 수 있어요', note: '처음 · 무슨 일 · 지금. 그런데 오래 걸려요', art: () => sheet(`${mini(146, 3)}${mini(400, 2)}${mini(654, 5)}${tx(146, 100, '처음', 40)}${tx(400, 100, '더 온 개구리', 36)}${tx(654, 100, '지금', 40)}${tx(400, 440, '다 알 수 있지만 오래 걸려요', 34)}`, '처음, 온 개구리, 지금을 그린 세 장') },
+    sign: { btn: '✏️ 3 + 2 = 5 쓰기', name: '3 + 2 = 5', ok: true, result: '알 수 있어요', note: '처음 · 무슨 일 · 지금이 한 줄에', art: () => sheet(`${tx(400, 250, '3 + 2 = 5', 130, '#c2410c')}${tx(172, 360, '처음', 36)}${tx(336, 360, '2마리 더', 36)}${tx(628, 360, '지금', 36)}<path d="M172 320 V288 M336 320 V288 M628 320 V288" stroke="#2a8fd8" stroke-width="6" stroke-linecap="round"/>`, '삼 더하기 이는 오') },
+  };
+
+  /* 개념 카드 */
+  const big = (y, s) => tx(400, y, s, 84, '#c2410c');
+  function concept(i) {
+    let s = bg('#fff8e8');
+    const row = (n, y, fade = 0, plus = 0) => Array.from({ length: n }, (_, k) => { const x = 400 - (n - 1) * 55 + k * 110, g = plus && k >= n - plus; return `${g ? `<rect x="${x - 50}" y="${y - 104}" width="100" height="124" rx="18" fill="#ffe1b8" stroke="#f76b15" stroke-width="5"/>` : ''}<g opacity="${fade && k >= n - fade ? .35 : 1}">${frog(x, y, .9)}</g>${fade && k >= n - fade ? `<path d="M${x - 34} ${y - 84} l68 68 M${x + 34} ${y - 84} l-68 68" stroke="#e5484d" stroke-width="9" stroke-linecap="round"/>` : ''}`; }).join('');
+    if (i === 0) s += tx(400, 70, '더 오면: 더하기 +', 44) + row(5, 240, 0, 2) + big(370, '3 + 2 = 5') + tx(400, 450, '3 더하기 2는 5', 38, '#51708f');
+    else if (i === 1) s += tx(400, 70, '가 버리면: 빼기 −', 44) + row(5, 240, 2) + big(370, '5 − 2 = 3') + tx(400, 450, '5 빼기 2는 3', 38, '#51708f');
+    else if (i === 2) s += tx(400, 70, '= 양쪽의 수가 같다', 44) + [0, 1, 2].map(k => frog(70 + k * 66, 270, .6)).join('') + [3, 4].map(k => frog(96 + k * 66, 270, .6)).join('') + tx(470, 248, '=', 90, '#c2410c') + [0, 1, 2, 3, 4].map(k => frog(540 + k * 52, 270, .5)).join('') + big(400, '3 + 2 = 5');
+    else if (i === 3) s += tx(400, 70, '가르고 모으기', 44) + row(5, 190) + `<path d="M330 220 L240 300 M470 220 L560 300" stroke="#2a8fd8" stroke-width="8" stroke-linecap="round"/>` + [0, 1, 2].map(k => frog(150 + k * 80, 400, .7)).join('') + [0, 1].map(k => frog(540 + k * 80, 400, .7)).join('') + tx(230, 462, '3', 52, '#c2410c') + tx(580, 462, '2', 52, '#c2410c');
+    else s += tx(400, 80, '아무도 안 오고 안 가면', 40) + row(3, 250) + big(380, '3 + 0 = 3') + tx(400, 460, '3 − 0 = 3', 52, '#c2410c');
+    return svg(s, '더하기와 빼기를 보여 주는 그림');
+  }
+
+  MFLOW.add({
+    id: 'm113', icon: '➕', title: '왜 식이 필요할까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 연못에 <em>개구리 3마리</em>가 있었어요. 그런데 “퐁! 퐁!” 소리가 나더니 개구리가 달라졌대요.',
+      sub: '멀리 사는 할머니 개구리가 무슨 일인지 궁금해해요.',
+    },
+    think: { art: thinkArt, q: '할머니에게 연못에서 <em>무슨 일</em>이 있었는지 어떻게 알려 줄까?', sub: '맞고 틀린 것은 없어요.', picks: ['“지금 5마리!” 하고 말해요', '“3마리에 2마리가 더 왔어!” 하고 말해요', '그림을 그려 보내요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 할 줄 아는 것! 지금 연잎 위의 개구리는 몇 마리일까?', ['2마리', '3마리', '4마리'], '3마리', ['하나씩 짚으며 세어 봐요.'], '맞아요! 처음 개구리는 <em>3마리</em>예요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      if (P.done) { env.art_(thinkArt()); env.say('2마리가 더 와서 <em>5마리</em>가 되었어요.'); env.ready('알려 주는 방법 찾기 ▶'); return; }
+      env.art_(beforeArt());
+      env.say('<em>2마리</em>가 더 뛰어올 거예요. 그러면 모두 몇 마리가 될까?', '먼저 예상해 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['4마리', '5마리', '6마리', '잘 모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">어떻게 알았어요?</div>'); why = env.opts();
+          ['3에서 이어 셌어요: 넷, 다섯', '처음부터 다 셌어요', '손가락으로 해 봤어요', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🐸 뛰어오는 것 보기'); env.reveal(go_);
+              go_.onclick = () => {
+                env.panel.innerHTML = ''; env.art_(jumpArt()); startMoves(env); SFX.pop();
+                env.later(() => { P.done = 1; env.keep(); env.say('하나씩 세어 보면 <em>5마리</em>예요!', P.pick === '5마리' ? '예상이 맞았어요.' : '예상이랑 견주어 봐요.'); env.ready('알려 주는 방법 찾기 ▶'); }, 1500);
+              };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(thinkArt());
+      const head = env.say('할머니에게 알려 주는 방법 <em>네 가지</em>를 모두 해 봐요.');
+      const box = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '<em>할머니가 알 수 있었던 두 방법</em>은 무엇을 알려 주었을까?', ['처음 수, 무슨 일, 지금 수', '지금 수 하나만', '개구리의 색깔'], '처음 수, 무슨 일, 지금 수',
+          ['그림 세 장에는 무엇무엇이 있었나요?'],
+          '발견했어요! <em>3 + 2 = 5</em> 같은 <em>식</em>은 “3마리였는데 2마리가 더 와서 5마리” 이야기를 <em>짧게 쓴 것</em>이에요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(box, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => thinkArt(),
+    concept,
+    cards: [
+      { t: '더 오거나 모으면 <em>더하기 +</em> 를 써요. 3 + 2 = 5', say: '더 오거나 모으면 더하기를 써요. 삼 더하기 이는 오.' },
+      { t: '가거나 덜어 내면 <em>빼기 −</em> 를 써요. 5 − 2 = 3', say: '가거나 덜어 내면 빼기를 써요. 오 빼기 이는 삼.' },
+      { t: '<em>=</em> 는 양쪽의 수가 <em>같다</em>는 표시예요.', say: '이 표시는 양쪽의 수가 같다는 뜻이에요.' },
+      { t: '5는 3과 2로 <em>가를</em> 수 있고, 3과 2를 <em>모으면</em> 5가 돼요.' },
+      { t: '<em>0</em>을 더하거나 빼면 수가 그대로예요.', say: '영을 더하거나 빼면 수가 그대로예요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 2), u => u.gen(2, 3)],
+    now: { art: thinkArt, q: '이제 할머니에게 “3마리였는데 2마리가 더 왔다”를 <em>어떻게</em> 알려 줄까?', sub: '그 방법이 좋은 까닭도 말해 봐요.', picks: ['“지금 5마리!” 하고 말해요', '3 + 2 = 5 하고 써서 알려요', '그림을 그려 보내요', '아직 잘 모르겠어요'] },
+    wonder: ['아주 큰 수도 더할 수 있을까?', '+ 와 − 모양은 누가 정했을까?', '더하고 빼는 일이 또 어디에 있을까?', '지금은 없어요'],
+    names: { count: '처음 개구리 세기', same: '식이 알려 주는 것' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>3마리에 2마리가 더 오면: 예상 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>해 본 방법 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '“2 + 3 = 5 로 연못 이야기 말고 다른 이야기를 만들어 볼래?”',
+      '집에서: 귤을 놓고 먹거나 더하면서 로희가 식을 쓰기',
+      '“5 − 2 = 3 은 무슨 일이 있었던 걸까?”',
+    ],
+    notes: [
+      '개구리 수와 소리는 이야기예요.',
+      '+, −, = 를 누가 처음 썼는지는 이 화면에서 다루지 않아요.',
+      '교육과정: 1학년 1학기 「덧셈과 뺄셈」(9까지 모으기·가르기, 0, 덧셈식·뺄셈식). “= 는 같습니다” 읽기를 함께 연습해 주세요.',
+    ],
+  });
+}
+
 })();
