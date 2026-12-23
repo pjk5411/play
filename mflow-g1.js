@@ -779,4 +779,152 @@ MFLOW.add({
     ],
   });
 }
+
+/* =========================================================
+   1-1-5 50까지의 수: 왜 10개씩 묶을까?
+   ========================================================= */
+{
+  const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
+  const floor = y => `<path d="M24 ${y} H776" stroke="#c79a5c" stroke-width="8" stroke-linecap="round"/>`;
+  /* 도토리 23개를 흩어 놓는 자리 (고정) */
+  const SPOT = Array.from({ length: 23 }, (_, i) => { const c = i % 6, r = Math.floor(i / 6), j = [0, 22, -16, 12, -24, 18, -8][(i * 3) % 7], k = [8, -18, 20, -6, 14, -22, 0, 12][(i * 5) % 8]; return [104 + c * 118 + j + (r % 2) * 26 - 10, 108 + r * 98 + k, [-22, 14, 38, -34, 8, -12, 27][i % 7]]; });
+  const scattered = () => SPOT.map(([x, y, a]) => acorn(x, y, .72, a)).join('');
+  /* 10개 봉지: 왼쪽 위 x,y · 너비 290 · 높이 176 */
+  const bag = (x, y) => `<g transform="translate(${x} ${y})"><path d="M14 34 C60 20 120 30 145 14 C170 30 230 20 276 34 C292 70 292 140 268 166 C200 182 90 182 22 166 C-2 140-2 70 14 34Z" fill="#fde7b0" stroke="#b9842c" stroke-width="5" stroke-linejoin="round"/><path d="M126 14 C134 26 156 26 164 14 M145 22 L126 2 M145 22 L166 2" fill="none" stroke="#e5484d" stroke-width="7" stroke-linecap="round"/>${Array.from({ length: 10 }, (_, i) => acorn(41 + (i % 5) * 52, 72 + Math.floor(i / 5) * 62, .62)).join('')}</g>`;
+  const loose = (n, x, y, gap = 62) => Array.from({ length: n }, (_, i) => acorn(x + i * gap, y, .72)).join('');
+  const chip = (x, y, s, fill = '#c2410c', w = 150) => `<rect x="${x - w / 2}" y="${y - 44}" width="${w}" height="62" rx="20" fill="#fff" stroke="${fill}" stroke-width="4"/>${tx(x, y + 2, s, 36, fill, 'middle', false)}`;
+
+  const storyArt = () => svg(`${bg('#fff8e8')}<g transform="translate(300 62) scale(.6)">${scattered()}</g>${floor(468)}${squirrel(150, 468, .95, false, false)}${tx(190, 120, '몇 개지?', 46, '#c22a30')}`, '흩어진 도토리를 보며 고개를 갸웃하는 다람이');
+  const pileArt = () => svg(`${bg('#fff8e8')}${scattered()}`, '흩어진 도토리 무더기');
+  const coverArt = () => svg(`${bg('#fff8e8')}<path d="M60 80 C200 50 300 96 400 70 C500 96 600 50 740 80 C760 200 730 320 752 430 C640 462 520 420 400 450 C280 420 160 462 48 430 C70 320 40 200 60 80Z" fill="#9fd0ef" stroke="#4d8fb8" stroke-width="6" stroke-linejoin="round"/><path d="M220 90 C206 200 232 320 214 424 M400 82 C388 200 414 320 400 438 M580 90 C566 200 594 320 584 424" fill="none" stroke="#c6e5f8" stroke-width="12" stroke-linecap="round"/>${tx(400, 270, '가렸어요!', 60, '#1d5b8f')}`, '보자기로 가린 도토리');
+  const knowArt = () => svg(`${bg('#fff8e8')}${Array.from({ length: 10 }, (_, i) => { const x = 90 + (i % 5) * 100, y = 160 + Math.floor(i / 5) * 140; return `<rect x="${x - 46}" y="${y - 60}" width="92" height="120" rx="18" fill="#fff" stroke="#e6c992" stroke-width="5"${i === 9 ? ' stroke-dasharray="14 10"' : ''}/>${i < 9 ? acorn(x, y, .9) : ''}`; }).join('')}${acorn(670, 300, 1, 18)}<path d="M662 236 C640 190 590 190 556 240" fill="none" stroke="#2a8fd8" stroke-width="8" stroke-linecap="round"/><path d="M548 214 L554 244 L584 236" fill="none" stroke="#2a8fd8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>${tx(400, 456, '하나를 더 놓으면?', 40)}`, '도토리 아홉 개와 하나 더');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const PL = {
+    one: { btn: '☝️ 하나씩 세기', name: '하나씩 세기', ok: false, result: '헷갈리기 쉬워요', note: '세다가 놓치면 처음부터 다시 해요', art: () => sheet(`${SPOT.map(([x, y, a], i) => `${acorn(x, y, .72, a)}${i < 14 ? `<circle cx="${x + 20}" cy="${y - 30}" r="19" fill="#fff" stroke="#2a8fd8" stroke-width="3"/>${tx(x + 20, y - 21, i + 1, 25, '#1d5b8f', 'middle', false)}` : ''}`).join('')}${tx(400, 486, '어? 이건 셌던가?', 36, '#c22a30')}`, '도토리를 하나씩 세다가 헷갈려요') },
+    guess: { btn: '👀 눈으로 어림하기', name: '눈으로 어림하기', ok: false, result: '정확히 몰라요', note: '비슷하게는 말해도 딱 몇 개인지는 몰라요', art: () => sheet(`<g transform="translate(120 40) scale(.7)">${scattered()}</g>${tx(400, 430, '스무 개? 서른 개?', 46, '#c2410c')}`, '눈으로만 보고 어림해요') },
+    five: { btn: '✋ 5개씩 모으기', name: '5개씩 모으기', ok: true, result: '알 수 있어요', note: '그런데 묶음이 많아지면 또 세야 해요', art: () => sheet(`${[0, 1, 2, 3].map(g => { const x = 60 + (g % 2) * 360, y = 70 + Math.floor(g / 2) * 130; return `<rect x="${x}" y="${y}" width="320" height="106" rx="52" fill="#fff" stroke="#22a06b" stroke-width="5"/>${loose(5, x + 36, y + 54)}`; }).join('')}${loose(3, 338, 392)}${tx(400, 476, '5개 묶음 4개와 3개', 36)}`, '다섯 개씩 네 묶음과 세 개') },
+    ten: { btn: '📦 10개씩 묶기', name: '10개씩 묶기', ok: true, result: '금방 알 수 있어요', note: '10개 묶음 2개와 낱개 3개', art: () => sheet(`${bag(30, 90)}${bag(350, 90)}${[0, 1, 2].map(i => acorn(710, 116 + i * 70, .72)).join('')}${tx(175, 312, '10', 56, '#c2410c')}${tx(495, 312, '10', 56, '#c2410c')}${tx(710, 330, '3', 56, '#c2410c')}${chip(400, 430, '23', '#c2410c', 180)}`, '열 개씩 두 봉지와 낱개 세 개') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) s += tx(400, 70, '9 다음 수는 10', 46) + bag(255, 120) + chip(400, 390, '10') + tx(400, 462, '십, 열', 44, '#51708f');
+    else if (i === 1) s += tx(400, 70, '10개 묶음 1개와 낱개 3개', 40) + bag(110, 130) + loose(3, 480, 218, 78) + chip(400, 390, '13') + tx(400, 462, '십삼, 열셋', 44, '#51708f');
+    else if (i === 2) s += tx(400, 56, '10개 묶음 2개와 낱개 3개', 40) + bag(30, 100) + bag(350, 100) + [0, 1, 2].map(k => acorn(710, 126 + k * 70, .72)).join('') + tx(335, 360, '2', 90, '#c2410c') + tx(465, 360, '3', 90, '#2b78b5') + tx(190, 350, '묶음', 34, '#c2410c') + tx(610, 350, '낱개', 34, '#2b78b5') + tx(400, 456, '23: 이십삼, 스물셋', 42, '#51708f');
+    else if (i === 3) s += tx(400, 80, '수의 순서', 46) + [22, 23, 24].map((n, k) => `<rect x="${110 + k * 210}" y="190" width="160" height="130" rx="26" fill="#fff" stroke="${k === 1 ? '#f76b15' : '#9cc8ea'}" stroke-width="7"/>${tx(190 + k * 210, 280, n, 72, k === 1 ? '#c2410c' : '#1d3b57', 'middle', false)}`).join('') + tx(190, 384, '1 작은 수', 34, '#2b78b5') + tx(610, 384, '1 큰 수', 34, '#c2410c');
+    else s += tx(400, 56, '묶음이 많은 쪽이 커요', 42) + [0, 1, 2].map(k => `<g transform="translate(${60 + k * 180} 96) scale(.56)">${bag(0, 0)}</g>`).join('') + loose(1, 640, 150) + chip(400, 262, '31') + [0, 1].map(k => `<g transform="translate(${60 + k * 180} 290) scale(.56)">${bag(0, 0)}</g>`).join('') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => acorn(450 + (k % 5) * 58, 318 + Math.floor(k / 5) * 58, .62)).join('') + chip(400, 462, '29', '#2b78b5');
+    return svg(s, '수를 묶어서 나타내는 그림');
+  }
+
+  /* 직접 해 보기: 다른 수(31)를 10개씩 묶어 센다 */
+  function explore() {
+    const b = mBlocks({ tens: 0, ones: 19, bundle: true, color: '#f472b6' }); let extra = 12;
+    const el = h('<div></div>'); el.appendChild(b.el);
+    const more = h(`<button class="bigbtn alt" style="font-size:18px">🍬 남은 사탕도 붓기</button>`);
+    more.onclick = () => { if (!extra) return; b.set(b.tens, b.ones + extra); extra = 0; more.remove(); SFX.pop(); }; el.appendChild(more);
+    return { prompt: '이번에는 사탕이에요. 📦 10개씩 묶어 봐요. 모두 몇 개일까?', visual: el, kind: 'num', check: v => v === 31 && b.tens === 3, hints: ['먼저 남은 사탕도 부어요. 그리고 📦 버튼을 눌러 10개씩 묶어요.', '봉지 1개는 사탕 10개예요. 봉지가 몇 개, 낱개가 몇 개일까?', '봉지를 열, 스물, 서른 하고 세고 낱개를 이어 세요.'], wrong: () => b.tens < 3 ? '10개씩 다 묶었는지 봐요. 남은 사탕도 부었나요?' : null };
+  }
+
+  MFLOW.add({
+    id: 'm115', icon: '🍬', title: '왜 10개씩 묶을까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이가 겨울에 먹을 도토리를 <em>아주 많이</em> 모았어요. 그런데 세다가 자꾸 헷갈려요.',
+      sub: '몇 개인지 정확히 알고 싶어 해요.',
+    },
+    think: { art: pileArt, q: '많은 도토리를 <em>헷갈리지 않게</em> 세려면 어떻게 할까?', sub: '맞고 틀린 것은 없어요.', picks: ['천천히 하나씩 세요', '몇 개씩 모아서 세요', '눈으로 대충 봐요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 할 줄 아는 것! 도토리 <em>아홉 개</em>에 하나를 더 놓으면 몇 개일까?', ['8개', '10개', '11개'], '10개', ['9 바로 다음 수는 무엇일까요?', '빈칸까지 차면 몇 개일까요?'], '맞아요! 9 다음 수는 <em>10</em>, 십 또는 열이라고 읽어요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      if (P.done) { env.art_(coverArt()); env.say('예상했어요. 정말 몇 개인지 <em>확실하게</em> 세어 봐요.'); env.ready('세는 방법 찾기 ▶'); return; }
+      env.art_(coverArt());
+      env.say('도토리를 <em>아주 잠깐</em> 보여 줄게요. 몇 개인지 예상해 봐요.');
+      const see = env.go('👀 잠깐 보기'); let shown = false;
+      see.onclick = () => {
+        if (shown) return; shown = true; see.remove(); SFX.pop(); env.art_(pileArt());
+        env.later(() => {
+          env.art_(coverArt());
+          env.say('몇 개였을 것 같아요?');
+          const box = env.opts('c2'); let why = null, ready_ = false;
+          ['13개쯤', '23개쯤', '33개쯤', '모르겠어요'].forEach(o => {
+            const b = env.opt(box, o);
+            b.onclick = () => {
+              P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+              if (why) return;
+              const q = env.add('<div class="mw-say">어떻게 알았어요?</div>'); why = env.opts();
+              ['빨리 하나씩 셌어요', '눈으로 어림했어요', '그냥 그럴 것 같아요', '너무 많아서 셀 수 없었어요'].forEach(w => {
+                const c = env.opt(why, w);
+                c.onclick = () => {
+                  P.why = w; P.done = 1; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+                  if (!ready_) { ready_ = true; env.ready('세는 방법 찾기 ▶'); }
+                };
+              });
+              env.reveal(q); env.reveal(why);
+            };
+          });
+        }, 2500);
+      };
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(pileArt());
+      const head = env.say('도토리를 세는 방법 <em>네 가지</em>를 모두 해 봐요.');
+      const box = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '10개씩 묶었더니 <em>23</em>이었어요. 앞의 <em>2</em>는 무엇을 알려 줄까?', ['도토리 2개', '10개 묶음이 2개', '남은 낱개가 2개'], '10개 묶음이 2개',
+          ['10개씩 묶은 그림에서 봉지가 몇 개였나요?'],
+          '발견했어요! <em>10개씩 묶으면</em> 묶음의 수와 낱개의 수가 <em>그대로 숫자</em>가 돼요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(box, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explore,
+    explainArt: () => pileArt(),
+    concept,
+    cards: [
+      { t: '9 다음 수는 <em>10</em>이에요. 십, 열이라고 읽어요.', say: '구 다음 수는 십이에요. 십, 열이라고 읽어요.' },
+      { t: '10개 묶음 1개와 낱개 3개는 <em>13</em>. 십삼, 열셋.' },
+      { t: '10개 묶음 2개와 낱개 3개는 <em>23</em>. 앞은 묶음, 뒤는 낱개예요.' },
+      { t: '수를 순서대로 세면 1씩 커져요. 23보다 1 큰 수는 <em>24</em>.' },
+      { t: '두 수는 <em>10개 묶음</em>부터 견줘요. 31은 29보다 커요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 2), u => u.gen(2, 3)],
+    now: { art: pileArt, q: '이제 다람이에게 도토리를 <em>어떻게</em> 세라고 알려 줄까?', sub: '그 방법이 좋은 까닭도 말해 봐요.', picks: ['하나씩 끝까지 세요', '10개씩 묶고 남은 것을 세요', '눈으로 대충 봐요', '아직 잘 모르겠어요'] },
+    wonder: ['100개, 1000개는 어떻게 셀까?', '10개씩 말고 다르게 묶으면 어떻게 될까?', '우리 집에서 10개씩 묶인 것은 무엇이 있을까?', '지금은 없어요'],
+    names: { count: '9 다음 수', same: '23의 2가 뜻하는 것' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>잠깐 보고 도토리 수 예상(답: 23): 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>해 본 방법 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '“23은 10개 묶음이 몇 개, 낱개가 몇 개야?”',
+      '집에서: 바둑알이나 블록 30개쯤을 10개씩 묶어 함께 세기',
+      '“31이랑 29 중에 어느 게 더 커? 왜?”',
+    ],
+    notes: [
+      '다람이의 도토리는 이야기예요.',
+      '교육과정: 1학년 1학기 「50까지의 수」(10, 십몇, 10개씩 묶어 세기, 수의 순서, 크기 비교). 두 가지 읽기(이십삼·스물셋)를 함께 연습해 주세요.',
+    ],
+  });
+}
 })();
