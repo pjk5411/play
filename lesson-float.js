@@ -108,7 +108,7 @@
       <rect class="wf" x="42" y="${SURF}" width="716" height="${478 - SURF}" fill="#36aee6" opacity=".2" pointer-events="none"/>
       <path class="ws" d="${wave(SURF)}" fill="none" stroke="#1f93cf" stroke-width="5" stroke-linecap="round"/>
       <g class="top"></g>
-      <g class="spl" pointer-events="none"></g>
+      <g class="fl-spl" pointer-events="none"></g>
       <path d="M36 52 L36 470 Q36 484 50 484 L750 484 Q764 484 764 470 L764 52" fill="none" stroke="#7da7c4" stroke-width="9" stroke-linecap="round"/>
       <path d="M56 80 L56 200" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
       <g class="over"></g>
@@ -140,7 +140,7 @@
   }
   const place = it => it.g.setAttribute('transform', `translate(${it.x} ${it.y.toFixed(1)})`);
   function splash(svg, x, s, big) {
-    const g = addG($('.spl', svg), [-1.6, -1, -.45, .45, 1, 1.6].map((d, i) => `<circle cx="${x + d * 26}" cy="${s}" r="${big ? 7 : 4}" fill="#4cc3f0"><animate attributeName="cy" values="${s};${s - (big ? 62 : 34) - (i % 2) * 14};${s}" dur=".6s" fill="freeze"/><animate attributeName="cx" values="${x + d * 20};${x + d * (big ? 62 : 36)}" dur=".6s" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur=".6s" fill="freeze"/></circle>`).join(''));
+    const g = addG($('.fl-spl', svg), [-1.6, -1, -.45, .45, 1, 1.6].map((d, i) => `<circle cx="${x + d * 26}" cy="${s}" r="${big ? 7 : 4}" fill="#4cc3f0"><animate attributeName="cy" values="${s};${s - (big ? 62 : 34) - (i % 2) * 14};${s}" dur=".6s" fill="freeze"/><animate attributeName="cx" values="${x + d * 20};${x + d * (big ? 62 : 36)}" dur=".6s" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur=".6s" fill="freeze"/></circle>`).join(''));
     setTimeout(() => g.remove(), 800);
   }
   // 물에 넣기: 뜨는 것은 오르내리다가 멈추고, 가라앉는 것은 바닥까지 내려감
@@ -331,8 +331,8 @@
   .fl-say small{display:block;font-size:.72em;color:#51708f;margin-top:6px}
   .fl-say em{font-style:normal;color:#0b63c5}
   .fl-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
-  .fl-opts.two{grid-template-columns:1fr 1fr}
-  .fl-opts.one{grid-template-columns:1fr}
+  .fl-opts.fl-c2{grid-template-columns:1fr 1fr}
+  .fl-opts.fl-c1{grid-template-columns:1fr}
   .fl-opt{background:#fff;border:3px solid #cfe2f2;border-radius:20px;padding:12px 12px;font-size:clamp(20px,3vmin,30px);color:#1d3b57;line-height:1.3;min-height:60px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;box-shadow:0 4px 0 rgba(22,70,122,.09)}
   .fl-opt.sel{border-color:#2a8fd8;background:#e3f3ff}
   .fl-opt.ok{border-color:#22c55e;background:#e7fbee}
@@ -387,7 +387,7 @@
     .fl-panel{flex:1}
     .fl-bottom{padding:6px 10px 10px}
     .fl-prev{min-width:92px}
-    .fl-opts.two{grid-template-columns:1fr 1fr}
+    .fl-opts.fl-c2{grid-template-columns:1fr 1fr}
   }
   @media (orientation:landscape) and (max-height:520px){
     .fl-top{padding:4px 12px}.fl-top .iconbtn{width:38px;height:38px;font-size:19px}
@@ -442,7 +442,7 @@
   // 고르는 문제: 맞히기 전에는 다음으로 못 감
   function ask(key, q, opts, answer, hint, why, done, o = {}) {
     add(`<div class="fl-say">${q}</div>`);
-    const box = add(`<div class="fl-opts ${o.cls || 'one'}"></div>`);
+    const box = add(`<div class="fl-opts ${o.cls || 'fl-c1'}"></div>`);
     const finish = btn => {
       $$('.fl-opt', box).forEach(x => { x.disabled = true; x.classList.remove('no'); });
       btn.classList.add('ok'); $$('.fl-hint,[data-review]', panel).forEach(x => x.remove());
@@ -464,7 +464,7 @@
   function recBox(slot, onReady) {
     const rec = st[slot];
     const can = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-    const box = el(`<div class="fl-opts one">${can ? `<button class="fl-go" data-r>🎙️ ${rec.rec ? '다시 녹음' : '눌러서 말하기'}</button><button class="fl-go sub" data-p ${rec.rec ? '' : 'disabled'}>▶ 내 목소리 듣기</button>` : ''}<button class="fl-go sub" data-s>🗣️ 아빠한테 말로 할게요</button></div>`);
+    const box = el(`<div class="fl-opts fl-c1">${can ? `<button class="fl-go" data-r>🎙️ ${rec.rec ? '다시 녹음' : '눌러서 말하기'}</button><button class="fl-go sub" data-p ${rec.rec ? '' : 'disabled'}>▶ 내 목소리 듣기</button>` : ''}<button class="fl-go sub" data-s>🗣️ 아빠한테 말로 할게요</button></div>`);
     if (can) {
       const rb = $('[data-r]', box), pb = $('[data-p]', box);
       rb.onclick = async () => {
@@ -522,7 +522,7 @@
       THINGS.forEach(k => put(svg, k, XPOS[k], HELD));
       const t = '물에 넣으면 어떤 것은 뜨고, 어떤 것은 가라앉아요. <em>왜</em> 그럴까요? 지금 내 생각을 골라요.';
       add(`<div class="fl-say">${t}<small>맞고 틀린 것은 없어요.</small></div>`); speak(t);
-      const box = add('<div class="fl-opts one"></div>');
+      const box = add('<div class="fl-opts fl-c1"></div>');
       let rb = null;
       const after = () => { if (spokeFirst(st.first)) ready(); };
       const showRec = () => {
@@ -544,7 +544,7 @@
       THINGS.forEach(k => { if (st.pred[k] && st.pred[k].done) putRest(svg, k, XPOS[k]); });
       const head = add('<div class="fl-say">하나를 고르고, <em>뜰지 가라앉을지</em> 먼저 예상해요.</div>');
       const things = add('<div class="fl-things"></div>');
-      const work = add('<div class="fl-opts one"></div>');
+      const work = add('<div class="fl-opts fl-c1"></div>');
       const stack = add('<div class="fl-stack"></div>');
       let busy = false, cur = null, held = null;
       const card = k => { const p = st.pred[k], f = OBJ[k].floats; return `<div class="fl-res">${icon(k)}<div>${OBJ[k].n} ${resWord(f)}<small>내 예상: ${floatWord(p.p)} (${p.why}) · ${p.p === f ? '🎯 예상대로!' : '😮 예상과 달라요!'}</small></div></div>`; };
@@ -560,14 +560,14 @@
         cur = k; $$('.fl-opt', things).forEach(x => x.classList.toggle('sel', x === btn)); SFX.pop();
         if (held) { held.g.remove(); svg._items.splice(svg._items.indexOf(held), 1); }
         held = put(svg, k, XPOS[k], HELD);
-        work.innerHTML = `<div class="fl-say">${OBJ[k].n}을(를) 물에 넣으면?</div><div class="fl-opts two" data-p><button class="fl-opt">⬆ 뜬다</button><button class="fl-opt">⬇ 가라앉는다</button></div>`;
+        work.innerHTML = `<div class="fl-say">${OBJ[k].n}을(를) 물에 넣으면?</div><div class="fl-opts fl-c2" data-p><button class="fl-opt">⬆ 뜬다</button><button class="fl-opt">⬇ 가라앉는다</button></div>`;
         josa(work); speak(`${OBJ[k].n}, 물에 넣으면 뜰까요, 가라앉을까요?`); reveal(work);
         let p = null;
         $$('[data-p] .fl-opt', work).forEach((b, i) => b.onclick = () => {
           p = i === 0; $$('[data-p] .fl-opt', work).forEach(x => x.classList.toggle('sel', x === b)); SFX.pop();
           if ($('[data-why]', work)) return;
           work.appendChild(el('<div class="fl-say">왜 그렇게 생각해요?</div>'));
-          const wb = el('<div class="fl-opts two" data-why></div>'); work.appendChild(wb);
+          const wb = el('<div class="fl-opts fl-c2" data-why></div>'); work.appendChild(wb);
           WHY.forEach(w => {
             const c = el(`<button class="fl-opt">${w}</button>`); wb.appendChild(c);
             c.onclick = () => {
@@ -623,7 +623,7 @@
       const t = '같은 <em>크기</em>끼리 견주면 어떨까요? 물건과 <em>똑같은 크기의 물</em>을 저울에 올려 봐요.';
       add(`<div class="fl-say">${t}<small>물을 물건 모양 그대로 얇은 통에 담았다고 생각해요.</small></div>`);
       const things = add('<div class="fl-things"></div>');
-      const work = add('<div class="fl-opts one"></div>');
+      const work = add('<div class="fl-opts fl-c1"></div>');
       const stack = add('<div class="fl-stack"></div>');
       let busy = false;
       const card = k => { const f = OBJ[k].floats; return `<div class="fl-res">${icon(k)}<div>같은 크기의 물보다 ${f ? '<b>가벼워요</b>' : '<b class="sink">무거워요</b>'}<small>${OBJ[k].n} · 아까 ${f ? '떴어요' : '가라앉았어요'}</small></div></div>`; };
@@ -695,7 +695,7 @@
       const q2 = () => ask('check2', '어떤 <em>아주 큰</em> 덩어리가 같은 크기의 물보다 <em>가벼워요</em>. 물에 넣으면?',
         ['떠요', '가라앉아요'], '떠요', '크기가 커도 괜찮아요. 같은 크기의 물과 견주면 어땠지요?',
         '맞아요! 아무리 커도 같은 크기의 물보다 가벼우면 떠요.',
-        () => { st.check2 = true; keep(); ready(); }, { solved: st.check2, review: true, cls: 'two' });
+        () => { st.check2 = true; keep(); ready(); }, { solved: st.check2, review: true, cls: 'fl-c2' });
       next(null, false);
       ask('check1', '처음 보는 물건이 뜰지 알고 싶어요. 그 물건의 무게를 <em>무엇</em>과 견주면 될까요?',
         ['똑같은 크기의 물', '아주 무거운 돌', '수조에 든 물 전부'], '똑같은 크기의 물',
@@ -715,7 +715,7 @@
       const predictBox = (title, k, x, saveAs) => {
         const q = add(`<div class="fl-say">${title}</div>`); speak(title);
         const held = put(svg, k, x, HELD);
-        const box = add('<div class="fl-opts two"><button class="fl-opt">⬆ 뜬다</button><button class="fl-opt">⬇ 가라앉는다</button></div>');
+        const box = add('<div class="fl-opts fl-c2"><button class="fl-opt">⬆ 뜬다</button><button class="fl-opt">⬇ 가라앉는다</button></div>');
         reveal(box);
         let go = null, p = null;
         $$('.fl-opt', box).forEach((b, i) => b.onclick = () => {
@@ -800,7 +800,7 @@
       const f = $('[data-f]', vs); if (f) f.onclick = () => playRec(st.first.rec);
       const t = '이제 지금 생각을 골라요.';
       add(`<div class="fl-say"><em>🌳 지금 생각</em>은요?</div>`); speak(t);
-      const box = add('<div class="fl-opts one"></div>');
+      const box = add('<div class="fl-opts fl-c1"></div>');
       let shown = false;
       const after = () => { if (n.pick && spokeFirst(n)) wonder(); };
       const showRec = () => {
@@ -813,7 +813,7 @@
       function wonder() {
         if (wshown) return; wshown = true;
         add('<div class="fl-say">마지막! 아직 <em>궁금한 것</em>이 있나요?</div>');
-        const w = add('<div class="fl-opts one"></div>');
+        const w = add('<div class="fl-opts fl-c1"></div>');
         ['물은 왜 위로 밀어 줄까?', '바닷물에서도 똑같을까?', '다른 게 궁금해 (아빠한테 말하기)', '지금은 다 알 것 같아'].forEach(o => {
           const b = el(`<button class="fl-opt ${st.wonder === o ? 'sel' : ''}">${o}</button>`); w.appendChild(b);
           b.onclick = () => { SFX.pop(); $$('.fl-opt', w).forEach(x => x.classList.toggle('sel', x === b)); st.wonder = o; keep(); ready('탐구 마치기 🎉'); };
@@ -880,7 +880,7 @@
   }
 
   /* ---------- 과학섬에 등록 (맨 앞) · 오늘의 학습에서 열기 ---------- */
-  regGame({ id: GID, isl: 'sci', name: '뜰까 가라앉을까 탐구', icon: '🧪', color: '#d9f6ee', desc: '왜 뜰까? 예상하고, 견주고, 내 말로 설명해요', need: 0, noChar: true, start(ctx) { begin(ctx || G); } });
+  regGame({ id: GID, isl: 'sci', name: '탐구 수업: 왜 뜰까?', icon: '🧪', color: '#d9f6ee', desc: '왜 뜰까? 예상하고, 견주고, 내 말로 설명해요', need: 0, noChar: true, start(ctx) { begin(ctx || G); } });
   { const me = GAMES.pop(), i = GAMES.findIndex(g => g.isl === 'sci'); GAMES.splice(i < 0 ? GAMES.length : i, 0, me); }
   const _start = startGame;
   startGame = function (g) { if (g && g.id === GID && window.__curScr && !['game', 'flab'].includes(window.__curScr)) back = window.__curScr; return _start.apply(this, arguments); };
@@ -924,7 +924,7 @@
 
   window.FLAB = {
     open: openLesson, parentCard,
-    todayButton: () => `<button class="td-extra" data-flab><span class="ic">🧪</span><span class="tx"><span class="nm">뜰까 가라앉을까</span><span class="ds">새 과학 수업 · 천천히 해도 돼요</span></span></button>`,
+    todayButton: () => `<button class="td-extra" data-flab><span class="ic">🧪</span><span class="tx"><span class="nm">탐구 수업: 왜 뜰까?</span><span class="ds">뜰까 가라앉을까 · 천천히 해도 돼요</span></span></button>`,
   };
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-flab]')) openLesson(); });
   if (PREVIEW) setTimeout(openLesson, 600);
