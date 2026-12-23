@@ -51,6 +51,8 @@
   // 복습: 이미 한 것 가운데 별이 가장 적은 것
   const reviewOf = (seq, n) => { const done = seq.filter(cleared); if (!done.length) return null; return done.slice().sort((x, y) => ((S.best[x] || 0) - (S.best[y] || 0)) || (seq.indexOf(y) - seq.indexOf(x)))[0]; };
   const lastDone = seq => { const d = seq.filter(cleared); return d.length ? d[d.length - 1] : null; };
+  // 한자 2글자: 오늘 할 일에 정해진 두 글자 (hanja-day.js가 씀)
+  window.tdHanjaChars = () => { const { day } = today(), p = day.plan.find(x => x.gid === 'hjday'); if (p && p.chars) return p.chars; const f = (T.hjNext || 0) % HJ.length; return [HJ[f].c, HJ[(f + 1) % HJ.length].c]; };
   function makePlan(d) {
     const n = dayNo(d), w = d.getDay(), plan = [];
     const add = (slot, gid, extra) => { if (gid && game(gid)) plan.push(Object.assign({ slot, gid }, extra || {})); };
@@ -234,6 +236,7 @@
     hbatchim: '받침은 쓰는 글자와 나는 소리가 다를 때가 있어요. 「꽃」은 [꼳]으로 소리 나요.',
     hspell: '소리가 같아도 뜻에 따라 글자가 달라요. 「같다」와 「갔다」처럼 낱말의 뜻을 생각하며 써요.',
     hjcard: HJ_C, hjmatch: HJ_C, hjbingo: HJ_C,
+    hjday: '한자는 그림이나 표시에서 시작된 글자가 많아요. 소리만 빌려 쓴 글자도 있어요. 글자가 생긴 까닭을 알면 뜻이 오래 기억나요.',
     hjtrace: '한자는 정해진 순서(획순)대로 쓰면 바르게 쓸 수 있어요. 보통 위에서 아래로, 왼쪽에서 오른쪽으로 써요.',
     think: '생각은 사람마다 달라도 괜찮아요. 까닭을 말하고 다른 사람의 생각을 들으면 내 생각이 더 넓어져요.',
   };
