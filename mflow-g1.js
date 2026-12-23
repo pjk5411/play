@@ -658,7 +658,7 @@ MFLOW.add({
     return svg(s, '여러 가지를 견주는 방법 그림');
   }
 
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mw-seew{gap:10px}.mw-art .mw-seew .ssw{width:min(100cqw,122cqh,640px)}.mw-art .mw-seew .sci-seesaw{width:100%}.mw-art .mw-seew .mpair{margin-top:4px}.mw-art .mw-seew .mpair button{font-size:22px;padding:8px 14px}.mw-art .mw-seew .mw-pick{aspect-ratio:360/230;display:grid;place-items:center;text-align:center;background:#eaf6ff;border-radius:18px;font-size:clamp(18px,4.6cqh,28px);padding:12px}` }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mw-seew{gap:10px}.mw-art .mw-seew .ssw{width:min(100cqw,108cqh,640px)}.mw-art .mw-seew .sci-seesaw{width:100%}.mw-art .mw-seew .mpair{margin-top:4px}.mw-art .mw-seew .mpair{flex-wrap:nowrap;gap:5px}.mw-art .mw-seew .mpair button{font-size:clamp(14px,2.8cqw,19px);padding:6px 8px;white-space:nowrap}.mw-art .mw-seew .mpair button svg{max-width:8cqw;height:auto}.mw-res.mw-seeline{font-size:clamp(17px,2.4vmin,21px);padding:8px 10px}.mw-art .mw-seew .mw-pick{aspect-ratio:360/230;display:grid;place-items:center;text-align:center;background:#eaf6ff;border-radius:18px;font-size:clamp(18px,4.6cqh,28px);padding:12px}` }));
 
   /* 직접 해 보기: 세 짝을 시소에 올리고, 결과를 아래에 쌓아 견준다 */
   function explore() {
@@ -667,12 +667,12 @@ MFLOW.add({
     const anim = (L, R) => { const tg = seeTilt(L, R), t0 = performance.now(), my = ++tk, box = $('.ssw', el); box.innerHTML = seesawSVG(L, R, 0); const f = now => { if (my !== tk) return; const k = Math.max(0, Math.min(1, (now - t0 - 350) / 800)), e = 1 - Math.pow(1 - k, 3); box.innerHTML = seesawSVG(L, R, tg * e); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
     const stack = h('<div class="mw-opts"></div>');
     const show = () => {
-      $('.mpair', el).innerHTML = pairs.map((p, i) => `<button data-i="${i}" class="${done.has(i) ? 'done' : ''}">${icoSVG(p[0], 30)} 와 ${icoSVG(p[1], 30)}</button>`).join('');
+      $('.mpair', el).innerHTML = pairs.map((p, i) => `<button data-i="${i}" class="${done.has(i) ? 'done' : ''}">${icoSVG(p[0], 24)} 와 ${icoSVG(p[1], 24)}</button>`).join('');
       $$('.mpair button', el).forEach(b => b.onclick = () => {
         const i = +b.dataset.i, p = pairs[i], first = !done.has(i); anim(p[0], p[1]); SFX.pop(); done.add(i); show();
         const panel = $('#gbody .mw-panel');
         if (panel && !stack.isConnected) panel.appendChild(stack);
-        if (first) setTimeout(() => { const line = h(`<div class="mw-res">${OB_NAME[p[0]]} ⬇️ <b>더 무겁다</b> · ${OB_NAME[p[1]]} ⬆️ 더 가볍다</div>`); stack.appendChild(line); try { line.scrollIntoView({ block: 'nearest' }); } catch (e) { } }, 1200);
+        if (first) setTimeout(() => { const line = h(`<div class="mw-res mw-seeline">${OB_NAME[p[0]]} ⬇️ <b>더 무겁다</b> · ${OB_NAME[p[1]]} ⬆️ 더 가볍다</div>`); stack.appendChild(line); try { line.scrollIntoView({ block: 'nearest' }); } catch (e) { } }, 1200);
       });
     };
     show();
