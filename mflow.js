@@ -33,10 +33,10 @@
   #gbody:has(>.mw){overflow:hidden;padding:8px 12px 10px}
   .mw em{font-style:normal;color:#0b63c5}
   .mw-main{flex:1 1 0;min-height:0;display:flex;gap:14px}
-  .mw-art{flex:1.15 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:24px;box-shadow:0 5px 0 rgba(22,70,122,.09);padding:8px;overflow:hidden}
+  .mw-art{flex:1.15 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:24px;box-shadow:0 5px 0 rgba(22,70,122,.09);padding:8px;overflow:hidden;container-type:size}
   .mw-art>.mw-svg{width:100%;flex:1 1 0;min-height:0;display:block;font-family:'Jua',sans-serif}
   .mw-art>.mvis{flex:0 1 auto;min-height:0;max-height:100%;overflow:auto;margin:0}
-  .mw-art .mct{width:min(100%,560px);max-width:100%}
+  .mw-art .mct{width:min(100cqw,138cqh,620px);max-width:100%;flex:none}
   .mw-art .mct-i{font-size:clamp(34px,6vmin,58px)}
   .mw-art .mct-i b{font-size:20px;min-width:28px}
   .mw-panel{flex:1 1 0;min-width:0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding:2px 2px 10px}
@@ -88,7 +88,6 @@
     .mw-say,.mw-why{font-size:clamp(17px,4.6vw,27px);padding:10px 12px}
     .mw-opt,.mw-card,.mw-go,.mw-panel .choices.mch .choice{font-size:clamp(17px,4.4vw,26px)}
     .mw-panel .qprompt{font-size:clamp(19px,5vw,30px)}
-    .mw-art .mct{width:min(100%,46vh)}
     .mw-prev{min-width:88px}
   }
   @media (orientation:landscape) and (max-height:700px){
@@ -101,7 +100,6 @@
     .mw-panel .qprompt{font-size:21px}
     .mw-panel .choices.mch .choice{font-size:20px;min-height:48px}
     .mw-bottom button{padding:7px;font-size:20px}
-    .mw-art .mct{width:min(100%,62vh)}
   }
   .mw-pd .mw-pd-row{margin:10px 0;line-height:1.55;font-size:17px}
   .mw-pd audio{width:100%;max-width:360px;display:block;margin-top:6px}
@@ -308,7 +306,7 @@
       env.next('써먹어 보기 ▶', false);
       if (n < cards.length - 1) {
         more = env.go('하나 더 보기 ▼');
-        more.onclick = () => { n++; st.card = n; keep(); SFX.pop(); addCard(n); env.add(more); show(n); update(); };
+        more.onclick = () => { n++; st.card = n; keep(); SFX.pop(); addCard(n); env.add(more); show(n); update(); if (more.isConnected) setTimeout(() => env.reveal(more), 400); };
       }
       show(st.mark.concept ? 0 : n); update();
       head.scrollIntoView && (panel.scrollTop = 0);
