@@ -27,47 +27,74 @@
   const game = id => GAMES.find(g => g.id === id);
 
   /* ---------- 오늘 할 일 고르기 (하루 한 번 정해서 저장) ---------- */
+  /* ---------- 오늘 할 일: 요일별 과목, 정해진 분량, 순서대로 이어서 ----------
+     월·수·금: 수학·영어·과학·한자 / 화·목: 수학·영어·국어
+     토: 수학 복습·영어 다시 읽기·토론 / 일: 수학 복습·영어 복습·한자 복습
+     오늘 것을 끝까지 하지 않으면 내일도 같은 곳부터 이어서 해요. */
+  const PLAN_V = 2;
+  if (!T.clear) T.clear = {};
+  if (typeof T.hjNext !== 'number') T.hjNext = 0;
+  const cleared = gid => !!(T.clear[gid] || (S.best && S.best[gid]));
+  const MATH_SEQ = () => {
+    const g1 = MATH_UNITS.filter(u => u.g === 1).map(u => u.id), g2 = MATH_UNITS.filter(u => u.g === 2).map(u => u.id);
+    const i = g1.indexOf('m114'); if (game('lenlab')) g1.splice(i >= 0 ? i + 1 : g1.length, 0, 'lenlab');
+    return g1.concat(g2).filter(id => game(id));
+  };
+  const ENG_SEQ = () => ['ort1', 'ort2', 'ph1', 'ort3', 'ort4', 'ph2', 'ort5', 'ort6', 'ph3', 'ort7', 'ort8', 'ort9', 'ort10'].filter(id => game(id));
+  const SCI_SEQ = () => {
+    const base = ['floatlab', 'shadowlab'].concat(window.SCI12_IDS || [], ['ssound', 'smag', 'slife', 'swx', 'ssun']);
+    const tower = (typeof SCI_UNITS !== 'undefined' ? SCI_UNITS : []).slice().sort((x, y) => (x.g || 0) - (y.g || 0)).map(u => u.id);
+    return base.concat(tower).filter((id, k, arr) => game(id) && arr.indexOf(id) === k);
+  };
+  const KOR_SEQ = () => ['hblock', 'hread', 'hbatchim', 'hmimic', 'hspell', 'hchain'].filter(id => game(id));
+  const nextOf = (seq, n) => seq.find(id => !cleared(id)) || seq[n % seq.length];
+  // 복습: 이미 한 것 가운데 별이 가장 적은 것
+  const reviewOf = (seq, n) => { const done = seq.filter(cleared); if (!done.length) return null; return done.slice().sort((x, y) => ((S.best[x] || 0) - (S.best[y] || 0)) || (seq.indexOf(y) - seq.indexOf(x)))[0]; };
+  const lastDone = seq => { const d = seq.filter(cleared); return d.length ? d[d.length - 1] : null; };
   function makePlan(d) {
-    const n = dayNo(d), plan = [];
-    const has = id => !!game(id);
-    const add = (slot, gid) => { if (has(gid)) plan.push({ slot, gid }); };
-    // 수학: 수학 탑 다음 방 + 복습·연습. 1학년을 다 통과하면 2학년 방으로 이어짐
-    const g1 = MATH_UNITS.filter(u => u.g === 1);
-    const rooms = g1.every(u => S.best[u.id]) ? MATH_UNITS.filter(u => u.g <= 2) : g1;
-    const next = rooms.find(u => !S.best[u.id]) || rooms.slice().sort((a, b) => (S.best[a.id] || 0) - (S.best[b.id] || 0))[0];
-    add('math1', next.id);
-    const cleared = rooms.filter(u => S.best[u.id] && u.id !== next.id).sort((a, b) => (S.best[a.id] || 0) - (S.best[b.id] || 0));
-    const m2 = ['review', 'farm', 'clock'][n % 3];
-    add('math2', m2 === 'review' && cleared.length ? cleared[0].id : m2 === 'clock' ? 'clock' : 'farm');
-    // 영어: 책 읽기 또는 소리 탐험 + 단어 놀이
-    if (n % 2 === 0) {
-      const bi = ORT.findIndex((b, i) => !S.best['ort' + (i + 1)]), k = bi >= 0 ? bi : n % ORT.length;
-      add('eng1', 'ort' + (k + 1));
+    const n = dayNo(d), w = d.getDay(), plan = [];
+    const add = (slot, gid, extra) => { if (gid && game(gid)) plan.push(Object.assign({ slot, gid }, extra || {})); };
+    const ms = MATH_SEQ(), es = ENG_SEQ(), ss = SCI_SEQ(), ks = KOR_SEQ();
+    const hanja = () => {
+      if (game('hjday') && typeof HJ !== 'undefined' && HJ.length) {
+        const from = T.hjNext % HJ.length;
+        add('hanja1', 'hjday', { from, chars: [HJ[from].c, HJ[(from + 1) % HJ.length].c] });
+      } else add('hanja1', 'hjcard');
+    };
+    if (w === 6) { // 토: 복습 + 토론
+      add('math1', reviewOf(ms, n) || nextOf(ms, n), { rev: !!reviewOf(ms, n) });
+      add('eng1', lastDone(es) || nextOf(es, n), { rev: !!lastDone(es) });
+      add('think1', 'think', { topic: topicFor(d).id });
+    } else if (w === 0) { // 일: 복습
+      add('math1', reviewOf(ms, n + 1) || nextOf(ms, n), { rev: !!reviewOf(ms, n + 1) });
+      add('eng1', reviewOf(es, n) || nextOf(es, n), { rev: !!reviewOf(es, n) });
+      add('hanja1', 'hjmatch', { rev: true });
     } else {
-      const ph = ['ph1', 'ph2', 'ph3'].find(id => (S.best[id] || 0) < 3) || 'ph1';
-      add('eng1', ph);
+      add('math1', nextOf(ms, n));
+      add('eng1', nextOf(es, n));
+      if (w === 1 || w === 3 || w === 5) { add('sci1', nextOf(ss, n)); hanja(); }
+      else add('kor1', nextOf(ks, n));
     }
-    const ew = ['sight', 'aneng', 'balloon', 'picword', 'bingo', 'simon', 'convo'][n % 7];
-    add('eng2', ew);
-    // 과학: 1·2학년 탐구 가운데 2개씩 번갈아
-    const sp = ['sfloat', 'smag', 'ssun', 'slife', 'swx', 'ssound'].concat(window.SCI12_IDS || []);
-    [sp[(2 * n) % sp.length], sp[(2 * n + 1) % sp.length]].forEach((id, i) => add('sci' + (i + 1), id));
-    // 국어·한자·토론
-    const kp = ['hread', 'hblock', 'hchain', 'hmimic', 'hbatchim', 'hspell'], kr = kp[n % kp.length];
-    add('kor1', kr);
-    const hj = ['hjcard', 'hjmatch', 'hjtrace', 'hjbingo'][n % 4];
-    add('hanja1', hj);
-    add('think1', 'think'); if (plan.length && plan[plan.length - 1].gid === 'think') plan[plan.length - 1].topic = topicFor(d).id;
     return plan;
   }
   function today() {
     const d = new Date(), k = keyOf(d);
-    if (!T.days[k] || !T.days[k].plan || !T.days[k].plan.length) { T.days[k] = { plan: makePlan(d), done: {}, stamp: false }; tdSave(); }
+    const old = T.days[k];
+    if (!old || !old.plan || !old.plan.length || old.pv !== PLAN_V) {
+      const plan = makePlan(d), done = {};
+      if (old && old.done) plan.forEach(p => { const o = (old.plan || []).find(x => x.gid === p.gid && old.done[x.slot]); if (o) done[p.slot] = old.done[o.slot]; });
+      T.days[k] = { pv: PLAN_V, plan, done, stamp: !!(old && old.stamp), stampShown: !!(old && old.stampShown) };
+      if (plan.length && plan.every(p => done[p.slot])) T.days[k].stamp = true;
+      tdSave();
+    }
     return { k, day: T.days[k] };
   }
   function labelOf(p) {
     const g = game(p.gid) || {}, u = MATH_UNITS.find(x => x.id === p.gid), oi = /^ort(\d+)$/.exec(p.gid);
-    if (u) return [u.name, p.slot === 'math1' ? (S.best[u.id] ? '수학 탑 · 별을 더 모아 봐요' : '수학 탑 · 새 방 도전!') : '수학 탑 · 지난 방 복습'];
+    if (p.gid === 'hjday') return [`한자 2글자: ${(p.chars || []).join(' ')}`, '글자가 생긴 까닭부터 · 뜻 · 소리 · 쓰기'];
+    if (u) return [u.name, p.rev ? '복습 · 지난 방 다시' : '수학 · 오늘 나갈 방'];
+    if (oi) { const b = ORT[+oi[1] - 1]; return [b.t, p.rev ? `영어 책 다시 읽기 · ${b.k}` : `영어 책 읽기 · ${b.k}`]; }
+    if (p.rev) return [g.name || '', '복습 · 한 번 더'];
     if (oi) { const b = ORT[+oi[1] - 1]; return [b.t, `영어 책 읽기 · ${b.k}`]; }
     if (p.gid === 'farm') return [g.name, '마리 수 세기 연습'];
     if (p.gid === 'clock') return [g.name, '시계 읽기 연습'];
@@ -111,8 +138,8 @@
     // 지난 7일 도장
     const days = [];
     for (let i = 6; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i), kk = keyOf(x); days.push({ kk, w: WEEK[x.getDay()], on: T.days[kk] && T.days[kk].stamp, me: i === 0 }); }
-    const msg = n === 0 ? `${S.name}, 오늘의 학습을 시작해 볼까?` : n < tot ? `${tot}개 중 <b style="color:#2a8fd8">${n}개</b> 했어요!` : '오늘 할 일을 다 했어요!';
-    const sub = n === 0 ? '하나씩 골라서 해요. 나눠서 해도 기록이 이어져요.' : n < tot ? `${tot - n}개 남았어요. 쉬었다 해도 괜찮아요.` : '도장을 받았어요. 이제 섬에서 자유롭게 놀아요!';
+    const msg = n === 0 ? `${S.name}, 오늘 할 일을 시작해 볼까?` : n < tot ? `${tot}개 중 <b style="color:#2a8fd8">${n}개</b> 했어요!` : '오늘 할 일을 다 했어요!';
+    const sub = n === 0 ? '위에서부터 차례로 해요. 다 하면 도장을 받아요.' : n < tot ? `${tot - n}개 남았어요. 쉬었다 해도 괜찮아요.` : '도장을 받았어요. 이제 섬에서 자유롭게 놀아요!';
     scr.innerHTML = `
       <div class="td-top">
         <button class="avatar-btn" id="tdAvatar" aria-label="꾸미기">${avatarHTML(36)}</button>
@@ -140,10 +167,10 @@
             <div class="td-sh"><span class="td-badge">${s.ic}</span><b>${s.n}</b><small>${all ? '✔ 다 했어요' : `약 ${s.min}`}</small></div>
             ${acts.map(p => { const g = game(p.gid), ok = !!day.done[p.slot]; return `<button class="td-act ${ok ? 'ok' : ''}" data-slot="${p.slot}">
               <span class="ic">${g ? g.icon : '❓'}</span><span class="tx"><span class="nm">${labelOf(p)[0]}</span><span class="ds">${labelOf(p)[1]}</span></span>
-              <span class="go" aria-label="${ok ? '했어요' : '시작'}">${ok ? '✔' : '▶'}</span></button>`; }).join('')}${s.k === 'sci' && window.FLAB ? window.FLAB.todayButton() : ''}${s.k === 'sci' && window.SHLAB ? window.SHLAB.todayButton() : ''}${s.k === 'math' && window.LLAB ? window.LLAB.todayButton() : ''}
+              <span class="go" aria-label="${ok ? '했어요' : '시작'}">${ok ? '✔' : '▶'}</span></button>`; }).join('')}
           </div>`;
         }).join('')}</div>
-        <div class="td-foot-note">다 한 활동도 다시 할 수 있어요 · 별과 코인은 섬에서처럼 쌓여요</div>
+        <div class="td-foot-note">오늘 할 일만 끝내면 도장! 놀이는 놀이섬에서 마음껏 해요</div>
       </div>
       <div class="td-bottom"><button class="td-big map" id="tdMap">🗺️ 놀이섬 지도</button></div>`;
     $('#tdAvatar', scr).onclick = () => { SFX.pop(); openShop(); };
@@ -162,7 +189,7 @@
   function showStamp() {
     SFX.fanfare(); confetti(); vibrate([30, 40, 60]);
     modal(`<h3>🎉 오늘의 학습 끝!</h3><div class="td-stampbig">${stampSVG(true)}</div>
-      <p style="text-align:center;font-size:22px;margin:8px 0">${S.name}, 오늘 할 일 9개를 모두 했어요!<br>도장을 하나 받았어요. 지금까지 <b>${stampTotal()}개</b></p>
+      <p style="text-align:center;font-size:22px;margin:8px 0">${S.name}, 오늘 할 일을 모두 했어요!<br>도장을 하나 받았어요. 지금까지 <b>${stampTotal()}개</b></p>
       <div class="row"><button class="bigbtn" data-close>좋아요! 👍</button></div>`);
     say(`${S.name}, 오늘의 학습을 모두 끝냈어요! 도장 쾅! 정말 멋져요!`);
   }
@@ -218,9 +245,12 @@
     _finish.apply(this, arguments);
     const cc = g && conceptOf(g.id), pp = $('#ovp'), sb = pp && $('.starbig', pp);
     if (cc && sb) sb.insertAdjacentHTML('afterend', `<div class="td-concept"><b>🧠 오늘 배운 생각</b>${cc}</div>`);
+    if (g) { T.clear[g.id] = T.clear[g.id] || Date.now(); tdSave(); }
     if (!c || !g || g.id !== c.gid) return;
     const day = T.days[c.k]; if (!day) return;
     day.done[c.slot] = day.done[c.slot] || Date.now();
+    const pi = day.plan.find(x => x.slot === c.slot);
+    if (pi && pi.gid === 'hjday' && typeof pi.from === 'number') T.hjNext = Math.max(T.hjNext || 0, pi.from + 2);
     const n = doneCount(day), tot = day.plan.length;
     if (n >= tot && !day.stamp) day.stamp = true;
     tdSave();
@@ -401,7 +431,7 @@
       <g font-family="Jua,sans-serif" font-size="18" fill="#5b4a8a" text-anchor="middle">${(sc.labels || []).map(([t, x, y]) => `<text x="${x}" y="${y}">${t}</text>`).join('')}</g>
     </svg>`;
   }
-  function topicFor(d) { return THINK[dayNo(d) % THINK.length]; }
+  function topicFor(d) { return THINK[Math.floor((dayNo(d) + 3) / 7) % THINK.length]; }
   function todayTopic() { const { day } = today(), p = day.plan.find(x => x.slot === 'think1'); return (p && THINK.find(x => x.id === p.topic)) || topicFor(new Date()); }
   function swingScene() {
     return `<svg class="th-scene" viewBox="0 0 560 300" aria-label="그네 하나와 세 친구">
