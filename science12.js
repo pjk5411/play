@@ -72,6 +72,37 @@
     return wrap(glass(body + spoon), '물이 담긴 컵');
   }
 
+  /* ---------- 6. 빨래 ---------- */
+  function drySVG(k) {
+    const sun = (k === 'open' || k === 'fold') ? '<circle cx="52" cy="46" r="26" fill="#ffc933"/>' : '';
+    const bg = k === 'shade' ? '<rect x="2" y="2" width="356" height="216" rx="18" fill="#dfe3ee"/>' : '';
+    const wet = k === 'open' ? '#ffd9e2' : k === 'shade' ? '#e98ba3' : '#d96a86';
+    const towel = k === 'fold'
+      ? `<path d="M152 62 H208 L214 150 Q180 164 146 150 Z" fill="#d96a86" stroke="#a63e5c" stroke-width="3"/><path d="M168 66L164 152M190 66L194 154" stroke="#a63e5c" stroke-width="3" fill="none"/>`
+      : `<rect x="104" y="62" width="152" height="112" rx="8" fill="${wet}" stroke="#a63e5c" stroke-width="3"/><path d="M104 148H256M104 160H256" stroke="#fff" stroke-width="5"/>`;
+    const drops = (k === 'fold' || k === 'shade') ? '<g fill="#4fb3e8" class="s12-pop"><path d="M150 176q9 13 0 18q-9-5 0-18Z M184 182q9 13 0 18q-9-5 0-18Z M214 174q9 13 0 18q-9-5 0-18Z"/></g>' : '';
+    return wrap(`${bg}${sun}<path d="M24 62H336" stroke="#8a6a4a" stroke-width="6" stroke-linecap="round"/><g class="${k ? 's12-pop' : ''}">${towel}</g>${drops}<g fill="#ffb703"><rect x="${k === 'fold' ? 154 : 112}" y="50" width="10" height="26" rx="4"/><rect x="${k === 'fold' ? 196 : 238}" y="50" width="10" height="26" rx="4"/></g>`, '빨랫줄의 수건');
+  }
+  /* ---------- 7. 컵 속 공기 ---------- */
+  function airSVG(k) {
+    const tank = '<path d="M50 104 V206 Q50 216 60 216 H300 Q310 216 310 206 V104" fill="#bfe6fa" stroke="#7fa9c4" stroke-width="5"/>';
+    const y = k ? 126 : 18, rot = k === 'tilt' ? 34 : 0, wet = k === 'tilt' || k === 'hole';
+    const inWater = wet ? `<path class="s12-pop" d="M148 ${y + 8} H212 L221 ${y + 80} H139 Z" fill="#8fd3f4"/>` : k === 'straight' ? `<path d="M141 ${y + 70} H219 L221 ${y + 80} H139 Z" fill="#8fd3f4"/>` : '';
+    const paper = c => `<path d="M162 ${y + 18} q9-13 20-3 q17-7 17 11 q-4 14-21 8 q-15 9-20-4 q-7-6 4-12Z" fill="${c}" stroke="#8b93a5" stroke-width="2.5"/>`;
+    const bubble = list => `<g class="s12-pop" fill="#fff" stroke="#7fa9c4" stroke-width="2">${list.map(([x, by, r]) => `<circle cx="${x}" cy="${by}" r="${r}"/>`).join('')}</g>`;
+    const bub = k === 'tilt' ? bubble([[240, 168, 9], [250, 144, 7], [242, 122, 6], [252, 100, 4]]) : k === 'hole' ? bubble([[180, 114, 7], [190, 98, 6], [176, 84, 5]]) : '';
+    const hole = k === 'hole' ? `<circle cx="180" cy="${y + 3}" r="6" fill="#33415c"/>` : '';
+    return wrap(`${tank}<path d="M54 108 H306" stroke="#4fb3e8" stroke-width="4"/><g transform="rotate(${rot} 180 ${y + 44})">${inWater}${paper(wet ? '#9fb4cc' : '#fff')}<path d="M138 ${y + 82} L148 ${y + 3} H212 L222 ${y + 82}" fill="none" stroke="#5b7f99" stroke-width="5" stroke-linejoin="round"/>${hole}</g>${bub}`, '물통과 뒤집은 컵');
+  }
+  /* ---------- 8. 용수철 ---------- */
+  function springSVG(k) {
+    const n = { one: 1, two: 2, three: 3 }[k] || 0, len = 40 + n * 28;
+    const step = len / 8; let d = 'M180 28';
+    for (let i = 0; i < 8; i++) d += ` q24 ${step * .25} 0 ${step * .5} q-24 ${step * .25} 0 ${step * .5}`;
+    let w = ''; for (let i = 0; i < n; i++) w += `<rect x="158" y="${28 + len + 8 + i * 17}" width="44" height="15" rx="4" fill="#5c6b8a" stroke="#333f5c" stroke-width="2"/>`;
+    return wrap(`<path d="M80 18H280" stroke="#8a6a4a" stroke-width="10" stroke-linecap="round"/><g class="${k ? 's12-pop' : ''}"><path d="${d}" fill="none" stroke="#7d8597" stroke-width="5" stroke-linecap="round"/><path d="M180 ${28 + len} v8" stroke="#7d8597" stroke-width="5"/>${w}</g><path d="M96 ${28 + 40}H140" stroke="#ef476f" stroke-width="3" stroke-dasharray="7 5"/>`, '용수철');
+  }
+
   const LIST = [
     {
       id: 's12ice', name: '얼음 탐정', icon: '🧊', color: '#e0f4ff', desc: '얼음은 어디에서 먼저 녹을까?', svg: iceSVG,
@@ -132,6 +163,42 @@
         { q: '물에 섞인 모래를 건져 내려면 무엇이 좋을까요?', opts: ['촘촘한 거름종이', '구멍이 커다란 바구니'], ans: '촘촘한 거름종이', hint: '모래 알갱이가 빠져나가지 못해야 해요.', why: '거름종이는 물은 지나가고 모래는 남게 해요.' },
       ],
       concept: '설탕은 물에 녹아 안 보이지만 없어진 게 아니에요. 모래는 가라앉고, 식용유는 물 위에 떠요.',
+    },
+    {
+      id: 's12dry', name: '빨래 말리기', icon: '🧺', color: '#ffeef3', desc: '어떻게 널면 빨리 마를까?', svg: drySVG,
+      story: '똑같이 젖은 수건이 있어요.<br><b>어떻게 널어야</b> 가장 빨리 마를까요?',
+      tryQ: '하나씩 널어 보고, 같은 시간 뒤를 확인해요',
+      cases: [{ k: 'open', n: '햇볕에 활짝', i: '☀️', res: '거의 다 말랐어요' }, { k: 'shade', n: '그늘에 활짝', i: '⛱️', res: '아직 조금 축축해요' }, { k: 'fold', n: '햇볕에 뭉쳐', i: '🌀', res: '속이 많이 젖어 있어요' }],
+      quiz: [
+        { q: '가장 많이 마른 수건은 어떻게 널었나요?', opts: ['햇볕에 활짝', '그늘에 활짝', '햇볕에 뭉쳐'], ans: '햇볕에 활짝', hint: '물방울이 없고 색이 밝아진 수건을 찾아봐요.', why: '햇볕이 있고 넓게 펼치면 물이 빨리 날아가요.' },
+        { q: '마른 수건의 물은 어디로 갔을까요?', opts: ['눈에 안 보이게 공기 속으로 갔어요', '완전히 없어져 버렸어요'], ans: '눈에 안 보이게 공기 속으로 갔어요', hint: '물은 아주 작아지면 눈에 보이지 않기도 해요.', why: '물은 수증기가 되어 공기 속으로 가요. 이것을 증발이라고 해요.' },
+        { q: '젖은 우산을 빨리 말리려면?', opts: ['활짝 펴 두어요', '꼭 접어 두어요'], ans: '활짝 펴 두어요', hint: '수건을 뭉쳤을 때는 어땠나요?', why: '넓게 펴면 공기와 닿는 곳이 많아져 빨리 말라요.' },
+      ],
+      concept: '젖은 것은 햇볕이 있고 넓게 펼칠수록 빨리 말라요. 물은 수증기가 되어 공기 속으로 가요.',
+    },
+    {
+      id: 's12air', name: '컵 속의 비밀', icon: '🥛', color: '#e3f6ff', desc: '물속의 휴지는 젖을까?', svg: airSVG,
+      story: '컵 바닥에 휴지를 꼭 끼우고, 컵을 뒤집어 물속에 넣어요.<br>어떻게 넣으면 휴지가 <b>안 젖을까요?</b>',
+      tryQ: '세 가지 방법으로 넣어 봐요',
+      cases: [{ k: 'straight', n: '똑바로 넣기', i: '⬇️', res: '휴지가 안 젖었어요' }, { k: 'tilt', n: '기울여 넣기', i: '↘️', res: '거품이 나오고 휴지가 젖었어요' }, { k: 'hole', n: '구멍 뚫린 컵', i: '🕳️', res: '구멍으로 거품이 나오고 휴지가 젖었어요' }],
+      quiz: [
+        { q: '휴지가 안 젖은 것은 어떻게 넣었을 때인가요?', opts: ['똑바로 넣기', '기울여 넣기', '구멍 뚫린 컵'], ans: '똑바로 넣기', hint: '휴지가 하얀 그대로인 그림을 찾아봐요.', why: '컵 속에 공기가 남아 있으면 물이 휴지까지 올라오지 못해요.' },
+        { q: '뽀글뽀글 올라온 거품 속에는 무엇이 들어 있을까요?', opts: ['컵 속에 있던 공기', '아무것도 없어요'], ans: '컵 속에 있던 공기', hint: '빈 것처럼 보이는 컵에도 정말 아무것도 없었을까요?', why: '빈 컵에도 공기가 가득해요. 공기가 빠져나간 자리에 물이 들어와요.' },
+        { q: '공기를 넣으면 빵빵해지는 것은?', opts: ['풍선', '돌멩이'], ans: '풍선', hint: '입으로 후 불어 본 것을 떠올려 봐요.', why: '공기는 눈에 안 보여도 자리를 차지해요. 그래서 풍선이 빵빵해져요.' },
+      ],
+      concept: '공기는 눈에 보이지 않지만 자리를 차지해요.',
+    },
+    {
+      id: 's12spring', name: '쭉쭉 용수철', icon: '🪀', color: '#eee9ff', desc: '추를 매달면 용수철은?', svg: springSVG,
+      story: '용수철에 똑같은 추를 매달아요.<br>추를 <b>더 많이</b> 매달면 용수철은 어떻게 될까요?',
+      tryQ: '추의 수를 바꿔 가며 매달아 봐요', preds: ['더 길게 늘어나요', '그대로예요', '더 짧아져요'],
+      cases: [{ k: 'one', n: '추 1개', i: '1️⃣', res: '조금 늘어났어요' }, { k: 'two', n: '추 2개', i: '2️⃣', res: '더 늘어났어요' }, { k: 'three', n: '추 3개', i: '3️⃣', res: '가장 많이 늘어났어요' }],
+      quiz: [
+        { q: '추를 하나씩 더 매달 때마다 용수철은?', opts: ['비슷한 길이만큼 더 늘어나요', '점점 짧아져요', '그대로예요'], ans: '비슷한 길이만큼 더 늘어나요', hint: '빨간 점선에서 용수철 끝까지를 견주어 봐요.', why: '똑같은 추를 더할 때마다 똑같은 만큼씩 더 늘어나요. (너무 무겁게 매달지 않을 때)' },
+        { q: '모르는 물건을 매달았더니 추 2개 때만큼 늘어났어요. 이 물건은?', opts: ['추 2개만큼 무거워요', '추 1개보다 가벼워요'], ans: '추 2개만큼 무거워요', hint: '추 2개 그림의 길이와 같다는 뜻이에요.', why: '늘어난 길이를 보면 무게를 알 수 있어요. 용수철저울이 이렇게 무게를 재요.' },
+        { q: '추를 모두 떼면 용수철은 어떻게 될까요?', opts: ['처음 길이로 돌아가요', '늘어난 채로 있어요'], ans: '처음 길이로 돌아가요', hint: '머리끈을 살짝 당겼다 놓으면 어떻게 되나요?', why: '용수철은 살짝 당겼다 놓으면 처음 모양으로 돌아가요. 이런 성질을 탄성이라고 해요.' },
+      ],
+      concept: '용수철은 매단 것이 무거울수록 길게 늘어나고, 떼면 처음 길이로 돌아가요.',
     },
   ];
 
