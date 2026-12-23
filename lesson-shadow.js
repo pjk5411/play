@@ -541,13 +541,13 @@
             $$('.shx-opt', keys).forEach(x => x.classList.toggle('sel', x === b)); work.innerHTML = '';
             if (st.trials[k]) { shown = k; return moveTo(ANG[k], () => shine(() => { })); }
             shown = null;
-            moveTo(ANG[k], () => { head.style.display = keys.style.display = 'none'; panel.scrollTop = 0; predict(work, `${NAME[k]} 옮겼어요. <em>가운데에서 비출 때</em>보다 그림자가?`, [['long', '길어진다'], ['short', '짧아진다']], WHY, '🔦 손전등 켜기', (p, why) => {
+            moveTo(ANG[k], () => { head.style.display = keys.style.display = stack.style.display = 'none'; panel.scrollTop = 0; predict(work, `${NAME[k]} 옮겼어요. <em>가운데에서 비출 때</em>보다 그림자가?`, [['long', '길어진다'], ['short', '짧아진다']], WHY, '🔦 손전등 켜기', (p, why) => {
               shine(() => {
                 st.trials[k] = { p, why }; st.order.push(k); keep(); shown = k;
                 b.classList.add('ok'); b.classList.remove('sel');
                 const n = el(trialCard(k)); stack.appendChild(n); reveal(n);
                 speak(`${NAME[k]} 비췄더니 그림자가 ${LEN[k]}`);
-                head.style.display = keys.style.display = '';
+                head.style.display = keys.style.display = stack.style.display = '';
                 summary();
               });
             }); });
@@ -613,7 +613,7 @@
       const stack = add('<div class="shx-stack"></div>');
       SUN.filter(c => st.sun[c.k]).forEach(c => stack.appendChild(el(sunCard(c))));
       const end = fresh_ => {
-        head.style.display = '';
+        head.style.display = stack.style.display = '';
         head.innerHTML = '해가 <em>낮게</em> 뜬 아침과 저녁 무렵에는 그림자가 <em>길고</em>, <em>높이</em> 뜬 점심에는 <em>짧아요</em>.<small>처음에 본 아침 나무의 그림자가 길었던 까닭을 찾았어요!</small>';
         if (fresh_) { speak('해가 낮게 뜬 아침과 저녁 무렵에는 그림자가 길고, 높이 뜬 점심에는 짧아요. 처음에 본 아침 나무의 그림자가 길었던 까닭을 찾았어요!'); reveal(head); }
         ready();
@@ -621,10 +621,10 @@
       const one = () => {
         const c = todo(); if (!c) return false;
         art.innerHTML = yardSVG(c.hr, { sun: true, sh: 0, dirs: true, label: c.n + '와 나무' });
-        head.style.display = stack.children.length ? 'none' : '';
+        head.style.display = stack.style.display = stack.children.length ? 'none' : '';
         predict(work, c.q, c.picks, c.whys, '☀️ 햇빛 비추기', (p, why) => {
           anim(900, g => { art.innerHTML = yardSVG(c.hr, { sun: true, sh: Math.max(.02, g), dirs: true }); }, () => {
-            st.sun[c.k] = { p, why }; keep();
+            st.sun[c.k] = { p, why }; keep(); stack.style.display = '';
             const n = el(sunCard(c)); stack.appendChild(n); reveal(n);
             speak(`${c.n}, 그림자는 ${c.res}`);
             if (!todo()) return end(true);
