@@ -86,6 +86,23 @@
         <path d="M-127-45 L-108-45 M108-45 L127-45" stroke="#f0a87e" stroke-width="7" stroke-linecap="round"/>`;
       }
     },
+    tang: {
+      n: '껍질째 귤', w: 96, h: 92, area: 6500, floats: true, draft: .82,
+      path: 'M-48 2 C-48-28-26-44 0-44 C26-44 48-28 48 2 C48 32 26 46 0 46 C-26 46-48 32-48 2 Z',
+      art(id) {
+        return `<defs><radialGradient id="${id}t" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffc766"/><stop offset=".55" stop-color="#ff9a1f"/><stop offset="1" stop-color="#d96f00"/></radialGradient></defs>
+        <path d="${this.path}" fill="url(#${id}t)" stroke="#b85c00" stroke-width="3"/>
+        <g fill="#d97a0c" opacity=".55"><circle cx="-22" cy="12" r="1.8"/><circle cx="-6" cy="24" r="1.8"/><circle cx="14" cy="14" r="1.8"/><circle cx="28" cy="-4" r="1.8"/><circle cx="6" cy="-8" r="1.8"/><circle cx="-30" cy="-8" r="1.8"/><circle cx="22" cy="28" r="1.8"/></g>
+        <path d="M-2-42 C-6-50 4-52 6-44" fill="none" stroke="#5d7a2a" stroke-width="5" stroke-linecap="round"/><path d="M4-44 C16-56 32-52 34-46 C24-38 12-38 4-44 Z" fill="#5fa83a" stroke="#3f7a24" stroke-width="2"/><ellipse cx="-18" cy="-20" rx="10" ry="6" transform="rotate(-35 -18 -20)" fill="#ffe2ad" opacity=".85"/>`;
+      }
+    },
+    peel: {
+      n: '깐 귤', w: 84, h: 76, area: 5000, floats: false, speed: 90,
+      path: 'M-42 2 C-42-22-22-36 0-36 C22-36 42-22 42 2 C42 26 22 40 0 40 C-22 40-42 26-42 2 Z',
+      art() {
+        return `<path d="${this.path}" fill="#ffab3d" stroke="#d9780a" stroke-width="3"/><g fill="none" stroke="#ffe7c2" stroke-width="3" stroke-linecap="round"><path d="M0-32 C-4-12-4 14 0 36"/><path d="M-8-31 C-28-16-30 16-12 34"/><path d="M8-31 C28-16 30 16 12 34"/><path d="M-20-27 C-42-10-40 16-26 28"/><path d="M20-27 C42-10 40 16 26 28"/></g><ellipse cx="0" cy="-30" rx="8" ry="4" fill="#fff1d6"/>`;
+      }
+    },
   };
   const draw = (k, id) => OBJ[k].art(id || 'o' + (++uid));
   const icon = (k, w = 92) => { const o = OBJ[k], p = 8; return `<svg class="fl-ic" width="${w}" viewBox="${-o.w / 2 - p} ${-Math.max(o.h, o.w * .62) / 2 - p} ${o.w + p * 2} ${Math.max(o.h, o.w * .62) + p * 2}" aria-hidden="true">${draw(k)}</svg>`; };
@@ -307,6 +324,22 @@
     </svg>`;
   }
 
+  /* ---------- 맹물과 소금물의 달걀 ---------- */
+  function eggSVG(float) {
+    const cup = (x, salt) => `<ellipse cx="${x}" cy="452" rx="150" ry="13" fill="#0a3d62" opacity=".1"/>
+      <path d="M${x - 120} 196 L${x - 120} 420 Q${x - 120} 444 ${x - 94} 444 L${x + 94} 444 Q${x + 120} 444 ${x + 120} 420 L${x + 120} 196 Z" fill="${salt ? '#9fd8ee' : '#b6e4fa'}"/>
+      <path d="M${x - 120} 196 q30-9 60 0 t60 0 t60 0 t60 0" fill="none" stroke="#1f93cf" stroke-width="5" stroke-linecap="round"/>
+      <path d="M${x - 126} 104 L${x - 126} 420 Q${x - 126} 450 ${x - 96} 450 L${x + 96} 450 Q${x + 126} 450 ${x + 126} 420 L${x + 126} 104" fill="none" stroke="#7da7c4" stroke-width="9" stroke-linecap="round"/>`;
+    const egg = '<path d="M0-52 C24-52 40-12 40 12 C40 38 22 52 0 52 C-22 52-40 38-40 12 C-40-12-24-52 0-52 Z" fill="#f6dfc0" stroke="#b98a58" stroke-width="4"/><ellipse cx="-15" cy="-20" rx="8" ry="14" transform="rotate(22 -15 -20)" fill="#fff6e8"/>';
+    const grains = [-86, -52, -20, 16, 48, 82, -68, 34, 66, -4].map((d, i) => `<circle cx="${575 + d}" cy="${434 - (i % 3) * 7}" r="3.5" fill="#fff"/>`).join('');
+    return `<svg class="fl-svg fl-egg ${float ? 'up' : ''}" viewBox="0 0 800 512" role="img" aria-label="맹물과 소금물에 넣는 달걀">
+      ${cup(225, false)}${cup(575, true)}${grains}
+      <g transform="translate(225 388)">${egg}</g>
+      <g transform="translate(575 112)"><g class="fl-egg2">${egg}</g></g>
+      <g font-size="32" fill="#1d3b57" text-anchor="middle"><text x="225" y="498">맹물</text><text x="575" y="498">소금을 많이 녹인 물</text></g>
+    </svg>`;
+  }
+
   /* =========================================================
      화면
      ========================================================= */
@@ -373,6 +406,9 @@
   .fl-subsvg.down .fl-tankwater{transform:scaleY(1);transition-duration:1.4s}
   .fl-subsvg.down .fl-sub{transform:translateY(128px);transition-delay:.9s}
   .fl-inwater{transition:opacity 1s}
+  .fl-egg2{transition:transform 1.8s cubic-bezier(.3,0,.3,1.25)}
+  .fl-egg.up .fl-egg2{transform:translateY(108px)}
+  .fl-num{font-size:clamp(17px,2.4vmin,23px);color:#51708f;padding:0 6px}
   .fl-vs{display:grid;gap:10px}
   .fl-mind{background:#fff;border-radius:22px;padding:12px 16px;font-size:clamp(20px,2.9vmin,29px);line-height:1.4;box-shadow:0 4px 0 rgba(22,70,122,.09)}
   .fl-mind b{font-weight:normal;display:block;color:#51708f;font-size:.85em;margin-bottom:4px}
@@ -455,7 +491,8 @@
     bad(btn, { silent: true, msg: '다시 생각해 봐요' });
     let h_ = $('.fl-hint', panel);
     if (!h_) h_ = add('<div class="fl-hint"></div>');
-    h_.innerHTML = `💡 ${hint}`; speak(hint);
+    const tip = Array.isArray(hint) ? hint[Math.min(st.wrong[key], hint.length) - 1] : hint;
+    h_.innerHTML = `💡 ${tip}`; speak(tip);
     if (review_ && !$('[data-review]', panel)) { const b = add('<button class="fl-go sub" data-review>⚖️ 무게 비교 다시 보기</button>'); b.onclick = () => goReview(); }
     reveal(h_);
   }
@@ -785,29 +822,57 @@
           if (fresh_) later(more, 500); else more();
         }, { solved: c.why, review: true });
     },
-    /* 9. 써먹기 */
+    /* 9. 써먹기: 4문제, 뒤로 갈수록 어렵게 */
     function apply() {
-      const a = st.apply;
-      const q2 = () => {
-        art.innerHTML = subSVG(a.sub);
-        ask('sub', '<em>잠수함</em>은 떠 있다가 어떻게 바닷속으로 내려갈까요?',
-          ['몸속 물통에 바닷물을 채워요', '엔진을 꺼요', '몸이 가벼워져요'], '몸속 물통에 바닷물을 채워요',
-          '찰흙 배 안에 물이 차면 어떻게 됐나요?',
-          '맞아요! 물통에 바닷물을 채우면 <em>같은 크기인데 더 무거워져서</em> 내려가요. 물을 빼면 다시 올라와요.',
-          () => { a.sub = true; keep(); const s = $('.fl-subsvg', art); if (s) s.classList.add('down'); ready(); }, { solved: a.sub, review: true });
+      const a = st.apply, KEYS = ['sub', 'vest', 'tang', 'egg'];
+      const cur = KEYS.find(k => !a[k]) || 'egg';
+      const head = () => add(`<div class="fl-num">써먹기 문제 ${KEYS.indexOf(cur) + 1} / ${KEYS.length}</div>`);
+      // 맞히면: 마지막 문제면 다음 단계로, 아니면 「다음 문제」
+      const solved = () => {
+        a[cur] = true; keep();
+        if (cur === 'egg') return ready();
+        const g = add('<button class="fl-go">다음 문제 ▶</button>'); reveal(g);
+        g.onclick = () => { SFX.pop(); render(); };
       };
       next(null, false);
-      if (a.vest) return q2();
-      art.innerHTML = vestSVG();
-      ask('vest', '<em>구명조끼</em>를 입으면 왜 물에 더 잘 뜰까요?',
-        ['아주 가벼운데 자리를 크게 차지해요', '옷이 두꺼우면 무엇이든 떠요', '사람 몸무게가 줄어요'], '아주 가벼운데 자리를 크게 차지해요',
-        '찰흙 배를 떠올려요. 자리를 크게 차지하면 무엇이 많아졌나요?',
-        '맞아요! 몸과 조끼를 합치면 <em>같은 크기의 물보다 가벼워져서</em> 잘 떠요. 물놀이할 땐 꼭 입어요.',
-        () => {
-          a.vest = true; keep();
-          const g = add('<button class="fl-go">다음 문제 ▶</button>'); reveal(g);
-          g.onclick = () => { SFX.pop(); render(); };
-        }, { review: true });
+      if (cur === 'sub') {
+        art.innerHTML = subSVG(false); head();
+        ask('sub', '<em>잠수함</em>은 떠 있다가 어떻게 바닷속으로 내려갈까요?',
+          ['몸속 물통에 바닷물을 채워요', '엔진을 꺼요', '몸이 가벼워져요'], '몸속 물통에 바닷물을 채워요',
+          ['찰흙 배 안에 물이 차면 어떻게 됐나요?', '크기는 그대로인데 무거워지면 내려가요. 무엇을 담으면 무거워질까요?'],
+          '맞아요! 물통에 바닷물을 채우면 <em>같은 크기인데 더 무거워져서</em> 내려가요. 물을 빼면 다시 올라와요.',
+          () => { const s = $('.fl-subsvg', art); if (s) s.classList.add('down'); solved(); }, { review: true });
+      } else if (cur === 'vest') {
+        art.innerHTML = vestSVG(); head();
+        ask('vest', '<em>구명조끼</em>를 입으면 왜 물에 더 잘 뜰까요?',
+          ['아주 가벼운데 자리를 크게 차지해요', '옷이 두꺼우면 무엇이든 떠요', '사람 몸무게가 줄어요'], '아주 가벼운데 자리를 크게 차지해요',
+          ['찰흙 배를 떠올려요. 무게는 그대로인데 무엇이 커졌나요?', '조끼를 입으면 무게는 아주 조금 늘어요. 물속에서 차지하는 자리는 어떻게 될까요?'],
+          '맞아요! 몸과 조끼를 합치면 <em>같은 크기의 물보다 가벼워져서</em> 잘 떠요. 물놀이할 땐 꼭 입어요.',
+          solved, { review: true });
+      } else if (cur === 'tang') {
+        art.innerHTML = tankSVG('귤 두 개를 넣는 수조'); const svg = $('svg', art);
+        head();
+        const why = () => ask('tang', '껍질을 까면 더 <em>가벼워지는데</em> 왜 가라앉았을까요?',
+          ['껍질에 공기가 있어서, 가벼운데 자리를 차지했어요', '껍질을 까면 귤이 더 무거워져요', '주황색 껍질은 무엇이든 띄워요'], '껍질에 공기가 있어서, 가벼운데 자리를 차지했어요',
+          ['귤껍질을 눌러 보면 폭신폭신해요. 그 속에 무엇이 있을까요?', '구명조끼처럼, 껍질은 자리에 비해 아주 가벼워요. 벗기면 무엇이 사라질까요?'],
+          '맞아요! 귤껍질은 <em>공기가 든 구명조끼</em> 같아요. 껍질을 벗기면, 남은 알맹이는 <em>같은 크기의 물보다 무거워요</em>.',
+          solved, { review: true });
+        if (a.tangSeen) { putRest(svg, 'tang', 260); putRest(svg, 'peel', 540); why(); return; }
+        const one = put(svg, 'tang', 260, HELD), two = put(svg, 'peel', 540, HELD);
+        const q = add('<div class="fl-say"><em>귤</em> 하나는 껍질째, 하나는 껍질을 까서 넣어 봐요. 어떻게 될까요?</div>'); speak(q.textContent);
+        const g = add('<button class="fl-go">💧 둘 다 물에 넣기</button>');
+        g.onclick = () => {
+          g.disabled = true;
+          drop(svg, one, () => { if (!alive()) return; drop(svg, two, () => { if (!alive()) return; a.tangSeen = true; keep(); q.remove(); g.remove(); why(); reveal(panel.lastElementChild); }); });
+        };
+      } else {
+        art.innerHTML = eggSVG(a.egg); head();
+        ask('egg', '<em>달걀</em>은 맹물에서 가라앉아요. 소금을 아주 많이 녹인 물에 넣으면 어떻게 될까요?',
+          ['물이 더 무거워져서 달걀이 떠요', '달걀이 가벼워져서 떠요', '똑같이 가라앉아요'], '물이 더 무거워져서 달걀이 떠요',
+          ['소금을 녹이면 달걀은 그대로예요. 달라지는 것은 무엇일까요?', '같은 크기의 물과 견줬지요? 소금을 녹인 물은 맹물보다 무거워요.'],
+          '맞아요! 소금을 녹이면 <em>같은 크기의 물이 더 무거워져요</em>. 달걀이 같은 크기의 소금물보다 가벼워지면 떠요. 바다에서 몸이 더 잘 뜨는 것도 같은 까닭이에요.',
+          () => { const s = $('.fl-egg', art); if (s) later(() => s.classList.add('up'), 60); solved(); }, { solved: a.egg, review: true });
+      }
     },
     /* 10. 처음 생각과 지금 생각 */
     function explain() {
@@ -834,7 +899,7 @@
         if (wshown) return; wshown = true;
         add('<div class="fl-say">마지막! 아직 <em>궁금한 것</em>이 있나요?</div>');
         const w = add('<div class="fl-opts fl-c2"></div>');
-        ['물은 왜 위로 밀어 줄까?', '바닷물에서도 똑같을까?', '다른 게 궁금해 (아빠한테 말하기)', '지금은 다 알 것 같아'].forEach(o => {
+        ['물은 왜 위로 밀어 줄까?', '헬륨 풍선은 왜 하늘로 뜰까?', '다른 게 궁금해 (아빠한테 말하기)', '지금은 다 알 것 같아'].forEach(o => {
           const b = el(`<button class="fl-opt ${st.wonder === o ? 'sel' : ''}">${o}</button>`); w.appendChild(b);
           b.onclick = () => { SFX.pop(); $$('.fl-opt', w).forEach(x => x.classList.toggle('sel', x === b)); st.wonder = o; keep(); ready('탐구 마치기 🎉'); };
         });
@@ -916,7 +981,7 @@
     if (rec) {
       const mind = (t, m) => `<div class="fl-pd-row"><b>${t}</b>: ${esc(m.pick || '아직')}${m.rec ? `<audio controls data-flrec="${esc(m.rec)}"></audio>` : m.said ? ' · 말로 했어요' : ''}</div>`;
       const preds = THINGS.filter(k => rec.pred[k]).map(k => `<li>${OBJ[k].n}: 예상 「${floatWord(rec.pred[k].p)}」(${esc(rec.pred[k].why)}) → 결과 「${floatWord(OBJ[k].floats)}」</li>`).join('');
-      const NAMES = { q4: '무게만 보면 알까', q5: '같은 크기의 물과 견주기', check1: '무엇과 견줄까', check2: '큰 덩어리', clay: '찰흙 배', vest: '구명조끼', sub: '잠수함' };
+      const NAMES = { q4: '무게만 보면 알까', q5: '같은 크기의 물과 견주기', check1: '무엇과 견줄까', check2: '큰 덩어리', clay: '찰흙 배', sub: '잠수함', vest: '구명조끼', tang: '귤', egg: '소금물 달걀' };
       const wr = Object.entries(rec.wrong || {}).map(([k, v]) => `${NAMES[k] || k} ${v}번`).join(', ');
       body = `<div class="fl-pd-row">${esc(rec.date)} · ${rec.done ? '끝까지 했어요' : `${rec.step + 1} / ${STEPS.length} 단계까지 했어요`}</div>
         ${mind('🌱 처음 생각', rec.first)}${mind('🌳 지금 생각', rec.now)}
@@ -935,7 +1000,8 @@
         <li>평면 그림이라 물건 크기, 잠기는 깊이, 물 높이가 올라가는 정도는 대략이에요.</li>
         <li>떠 있는 물체는 잠긴 부분만큼의 물 무게가 물체 무게와 같아요.</li>
         <li>나무도 종류에 따라 가라앉는 것(흑단 등)이 있고, 돌도 구멍이 많은 부석은 뜨기도 해요. 작은 바늘이나 클립은 살살 올리면 표면장력 때문에 떠 있을 수 있어요.</li>
-        <li>바닷물은 같은 크기의 민물보다 무거워서 조금 더 잘 떠요.</li></ul></details>
+        <li>바닷물은 같은 크기의 민물보다 무거워서 조금 더 잘 떠요. 다만 바닷물 정도의 짠맛으로는 날달걀이 뜨지 않아요. 집에서는 물 한 컵에 소금을 크게 두세 숟가락 녹여 보세요. 오래된 달걀은 맹물에서도 뜰 수 있어요.</li>
+        <li>귤은 종류와 익은 정도에 따라 결과가 다를 수 있어요. 직접 해 보고 다르면 왜 그런지 이야기해 보세요.</li></ul></details>
       <p class="pd-help">녹음과 기록은 이 기기의 이 브라우저에만 저장돼요. 가장 최근 한 번을 보여 줘요.</p></div>`);
     const two = $('.pd-two', wrap_);
     if (two) two.insertAdjacentElement('afterend', card); else wrap_.prepend(card);
