@@ -457,7 +457,7 @@
     const open_ = () => { SFX.gameIn(); startGame(g); };
     if (o.live !== false) { g.noChar = true; g.start = ctx => begin(def, ctx || G); }
     // 주소 뒤에 #방이름-new 를 붙이면 새 수업이 바로 열림(점검용)
-    if (location.hash === `#${def.id}-new`) setTimeout(() => { g.noChar = true; g.start = ctx => begin(def, ctx || G); open_(); }, 400);
+    if (location.hash === `#${def.id}-new`) { g.noChar = true; g.start = ctx => begin(def, ctx || G); setTimeout(open_, 1600); } // 첫 화면(오늘의 학습)이 뜬 뒤에
   }
 
   /* ---------- 아빠 진도판 카드 (해 본 방만) ---------- */
