@@ -440,7 +440,8 @@
   const FIRST = ['나무 키가 달라져서', '해가 가까워졌다 멀어져서', '해가 있는 곳이 달라져서', '잘 모르겠어요'];
   const NOW = ['빛이 낮게 오면 길고, 높이 오면 짧아요', '해가 멀어지면 길어져요', '나무 키가 바뀌어요', '아직 잘 모르겠어요'];
   const WHY = ['빛이 옆에서 비스듬히 와서', '빛이 위에서 내려와서', '빛이 세지거나 약해져서', '그냥 그럴 것 같아서'];
-  const NAME = { low: '손전등을 낮게', mid: '손전등을 가운데', high: '손전등을 높게', top: '손전등을 바로 위' };
+  const NAME = { low: '낮게 비춤', mid: '가운데에서 비춤', high: '높게 비춤', top: '바로 위에서 비춤' };
+  const MOVED = { low: '낮게', high: '높게', top: '바로 위로' }, SHONE = { low: '낮게', high: '높게', top: '바로 위에서' };
   const LEN = { low: '아주 길어요', mid: '중간이에요', high: '짧아요', top: '아주 짧아요' };
   const ANS = { low: 'long', high: 'short', top: 'short' };
   const word = p => p === 'long' ? '길어진다' : '짧아진다';
@@ -541,12 +542,12 @@
             $$('.shx-opt', keys).forEach(x => x.classList.toggle('sel', x === b)); work.innerHTML = '';
             if (st.trials[k]) { shown = k; return moveTo(ANG[k], () => shine(() => { })); }
             shown = null;
-            moveTo(ANG[k], () => { head.style.display = keys.style.display = stack.style.display = 'none'; panel.scrollTop = 0; predict(work, `${NAME[k]} 옮겼어요. <em>가운데에서 비출 때</em>보다 그림자가?`, [['long', '길어진다'], ['short', '짧아진다']], WHY, '🔦 손전등 켜기', (p, why) => {
+            moveTo(ANG[k], () => { head.style.display = keys.style.display = stack.style.display = 'none'; panel.scrollTop = 0; predict(work, `손전등을 ${MOVED[k]} 옮겼어요. <em>가운데에서 비출 때</em>보다 그림자가?`, [['long', '길어진다'], ['short', '짧아진다']], WHY, '🔦 손전등 켜기', (p, why) => {
               shine(() => {
                 st.trials[k] = { p, why }; st.order.push(k); keep(); shown = k;
                 b.classList.add('ok'); b.classList.remove('sel');
                 const n = el(trialCard(k)); stack.appendChild(n); reveal(n);
-                speak(`${NAME[k]} 비췄더니 그림자가 ${LEN[k]}`);
+                speak(`${SHONE[k]} 비췄더니 그림자가 ${LEN[k]}`);
                 head.style.display = keys.style.display = stack.style.display = '';
                 summary();
               });
