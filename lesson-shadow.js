@@ -109,7 +109,7 @@
   function ground(w = 800) {
     return `<path d="M0 320 Q${w * .3} 300 ${w * .55} 320 T${w} 316 V472 Q${w} 500 ${w - 28} 500 H28 Q0 500 0 472Z" fill="#a7dd7c"/>
       <path d="M0 356 Q${w * .5} 340 ${w} 356 V472 Q${w} 500 ${w - 28} 500 H28 Q0 500 0 472Z" fill="#b9e58d"/>
-      <g stroke="#6fae4c" stroke-width="3" stroke-linecap="round" fill="none"><path d="M54 372l5-12 5 12 M700 366l5-12 5 12 M90 474l5-12 5 12 M560 484l5-12 5 12 M748 450l5-12 5 12 M240 488l5-12 5 12"/></g>`;
+      <g stroke="#6fae4c" stroke-width="3" stroke-linecap="round" fill="none"><path d="M54 372l5-12 5 12 M700 366l5-12 5 12 M300 478l5-12 5 12 M560 484l5-12 5 12 M748 450l5-12 5 12 M240 488l5-12 5 12"/></g>`;
   }
   // hr: 8 아침 · 12 점심 · 16 저녁. o.sun 해 보이기, o.sh 그림자 정도(0~1)
   function yardSVG(hr, o = {}) {
@@ -231,7 +231,8 @@
   .shx-art{flex:1.3;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:26px;box-shadow:0 5px 0 rgba(122,75,0,.09);padding:8px;overflow:hidden}
   .shx-svg{width:100%;height:100%;display:block;font-family:'Jua',sans-serif}
   .shx-panel{flex:1;min-width:0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px;padding:2px 2px 16px}
-  .shx-panel>*{flex:none}
+  .shx-panel>*{flex:none;scroll-margin:12px}
+  .shx-go,.shx-opt{scroll-margin:12px}
   .shx-say,.shx-why,.shx-hint,.shx-warn{border-radius:22px;padding:14px 18px;font-size:clamp(22px,3.3vmin,34px);line-height:1.45}
   .shx-say{background:#fff;box-shadow:0 4px 0 rgba(122,75,0,.09)}
   .shx-say small{display:block;font-size:.72em;color:#51708f;margin-top:6px}
@@ -439,7 +440,7 @@
   const FIRST = ['나무 키가 달라져서', '해가 가까워졌다 멀어져서', '해가 있는 곳이 달라져서', '잘 모르겠어요'];
   const NOW = ['빛이 낮게 오면 길고, 높이 오면 짧아요', '해가 멀어지면 길어져요', '나무 키가 바뀌어요', '아직 잘 모르겠어요'];
   const WHY = ['빛이 옆에서 비스듬히 와서', '빛이 위에서 내려와서', '빛이 세지거나 약해져서', '그냥 그럴 것 같아서'];
-  const NAME = { low: '손전등을 낮게', mid: '손전등을 가운데', high: '손전등을 높이', top: '손전등을 바로 위' };
+  const NAME = { low: '손전등을 낮게', mid: '손전등을 가운데', high: '손전등을 높게', top: '손전등을 바로 위' };
   const LEN = { low: '아주 길어요', mid: '중간이에요', high: '짧아요', top: '아주 짧아요' };
   const ANS = { low: 'long', high: 'short', top: 'short' };
   const word = p => p === 'long' ? '길어진다' : '짧아진다';
@@ -534,21 +535,22 @@
       const buttons = () => {
         keys.innerHTML = '';
         ['low', 'high', 'top'].forEach(k => {
-          const b = el(`<button class="shx-opt ${st.trials[k] ? 'ok' : ''}">${{ low: '낮게', high: '높이', top: '바로 위' }[k]}</button>`); keys.appendChild(b);
+          const b = el(`<button class="shx-opt ${st.trials[k] ? 'ok' : ''}">${{ low: '낮게', high: '높게', top: '바로 위' }[k]}</button>`); keys.appendChild(b);
           b.onclick = () => {
             if (busy) return; SFX.pop();
             $$('.shx-opt', keys).forEach(x => x.classList.toggle('sel', x === b)); work.innerHTML = '';
             if (st.trials[k]) { shown = k; return moveTo(ANG[k], () => shine(() => { })); }
             shown = null;
-            moveTo(ANG[k], () => predict(work, `${NAME[k]} 옮겼어요. <em>가운데에서 비출 때</em>보다 그림자가?`, [['long', '길어진다'], ['short', '짧아진다']], WHY, '🔦 손전등 켜기', (p, why) => {
+            moveTo(ANG[k], () => { head.style.display = keys.style.display = 'none'; panel.scrollTop = 0; predict(work, `${NAME[k]} 옮겼어요. <em>가운데에서 비출 때</em>보다 그림자가?`, [['long', '길어진다'], ['short', '짧아진다']], WHY, '🔦 손전등 켜기', (p, why) => {
               shine(() => {
                 st.trials[k] = { p, why }; st.order.push(k); keep(); shown = k;
                 b.classList.add('ok'); b.classList.remove('sel');
                 const n = el(trialCard(k)); stack.appendChild(n); reveal(n);
                 speak(`${NAME[k]} 비췄더니 그림자가 ${LEN[k]}`);
+                head.style.display = keys.style.display = '';
                 summary();
               });
-            }));
+            }); });
           };
         });
       };
@@ -611,6 +613,7 @@
       const stack = add('<div class="shx-stack"></div>');
       SUN.filter(c => st.sun[c.k]).forEach(c => stack.appendChild(el(sunCard(c))));
       const end = fresh_ => {
+        head.style.display = '';
         head.innerHTML = '해가 <em>낮게</em> 뜬 아침과 저녁 무렵에는 그림자가 <em>길고</em>, <em>높이</em> 뜬 점심에는 <em>짧아요</em>.<small>처음에 본 아침 나무의 그림자가 길었던 까닭을 찾았어요!</small>';
         if (fresh_) { speak('해가 낮게 뜬 아침과 저녁 무렵에는 그림자가 길고, 높이 뜬 점심에는 짧아요. 처음에 본 아침 나무의 그림자가 길었던 까닭을 찾았어요!'); reveal(head); }
         ready();
@@ -618,6 +621,7 @@
       const one = () => {
         const c = todo(); if (!c) return false;
         art.innerHTML = yardSVG(c.hr, { sun: true, sh: 0, dirs: true, label: c.n + '와 나무' });
+        head.style.display = stack.children.length ? 'none' : '';
         predict(work, c.q, c.picks, c.whys, '☀️ 햇빛 비추기', (p, why) => {
           anim(900, g => { art.innerHTML = yardSVG(c.hr, { sun: true, sh: Math.max(.02, g), dirs: true }); }, () => {
             st.sun[c.k] = { p, why }; keep();
