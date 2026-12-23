@@ -68,9 +68,9 @@
   /* ---------- 배경 ---------- */
   const desert = () => `<rect width="800" height="500" fill="#fdebc4"/><circle cx="668" cy="80" r="44" fill="#fbbf24"/><path d="M0 300 q150 -80 300 -16 q150 60 300 -24 q110 -36 200 0 v240 H0z" fill="#f2cd86"/><path d="M0 396 q200 -50 400 0 t400 0 v110 H0z" fill="#e8b96a"/><g fill="#4c9f50" stroke="#2f7a38" stroke-width="3"><rect x="722" y="220" width="30" height="130" rx="15"/><path d="M722 272 h-26 q-14 0 -14 -16 v-24 h18 v20 h22z"/></g>`;
   const polar = () => `<rect width="800" height="500" fill="#dbeeff"/><path d="M0 290 l120 -110 l90 70 l110 -96 l140 120 l110 -70 l230 100 v220 H0z" fill="#f4f8fc" stroke="#c7dbee" stroke-width="3"/><rect y="330" width="800" height="170" fill="#fff"/><path d="M0 420 q200 -34 400 0 t400 0 v80 H0z" fill="#e6eef6"/>`;
-  const both = (o = {}) => svg(`<svg x="4" y="70" width="394" height="360" viewBox="140 40 520 475" preserveAspectRatio="xMidYMid slice">${desert()}${camel(380, 450, 1.25)}${lizard(560, 470, .9)}</svg><svg x="402" y="70" width="394" height="360" viewBox="140 40 520 475" preserveAspectRatio="xMidYMid slice">${polar()}${bear(330, 440, 1.3)}${penguin(555, 448, 1)}</svg>${chip(201, 476, '사막', 40)}${chip(599, 476, '극지방', 40)}`, '사막의 낙타와 도마뱀, 극지방의 북극곰과 펭귄', o.cls || '');
+  const both = (o = {}) => svg(`<svg x="4" y="70" width="394" height="360" viewBox="140 40 520 475" preserveAspectRatio="xMidYMid slice">${desert()}${camel(380, 450, 1.25)}${lizard(560, 470, .9)}</svg><svg x="402" y="70" width="394" height="360" viewBox="140 40 520 475" preserveAspectRatio="xMidYMid slice">${polar()}${bear(300, 440, 1.15)}${penguin(578, 448, .95)}</svg>${chip(201, 476, '사막', 40)}${chip(599, 476, '극지방', 40)}`, '사막의 낙타와 도마뱀, 극지방의 북극곰과 펭귄', o.cls || '');
   const desertOne = (o = {}) => svg(`${desert()}${camel(330, 452, 1.3)}${lizard(620, 460, 1.1)}`, '사막의 낙타와 도마뱀', o.cls || '');
-  const polarOne = (o = {}) => svg(`${polar()}${bear(290, 440, 1.6)}${penguin(620, 446, 1.3)}`, '극지방의 북극곰과 펭귄', o.cls || '');
+  const polarOne = (o = {}) => svg(`${polar()}${bear(270, 440, 1.45)}${penguin(648, 446, 1.2)}`, '극지방의 북극곰과 펭귄', o.cls || '');
   /* 사막·극지방은 어떤 곳 */
   function placeScene(k, p = 0, o = {}) {
     if (k === 'desert') {
@@ -140,7 +140,7 @@
   const TRY = [
     { k: 'narrow', btn: '🦶 좁은 발로 모래에', q: '<em>좁은 발</em>로 모래를 누르면 어떻게 될까요?', picks: [['deep', '푹 빠져요'], ['little', '조금만 빠져요'], ['none', '안 빠져요']], whys: ['모래는 부드러워서', '좁은 곳만 눌려서', '그냥 그럴 것 같아서'], go: '🔎 올려 보기', ans: ['deep'], ms: 2600, play: p => sandScene(false, p), result: { name: '좁은 발', what: '모래에 푹 빠져요', note: '같은 무게예요' } },
     { k: 'wide', btn: '🐪 넓은 발로 모래에', q: '무게는 같고 발바닥만 <em>넓게</em> 하면?', picks: [['deep', '더 푹 빠져요'], ['little', '조금만 빠져요'], ['same', '똑같이 빠져요']], whys: ['넓은 곳이 함께 받쳐 줘서', '발이 커서 무거워져서', '무게가 같으니까', '그냥 그럴 것 같아서'], go: '🔎 올려 보기', ans: ['little'], ms: 2600, play: p => sandScene(true, p), result: { name: '넓은 발', what: '모래에 조금만 빠져요', note: '낙타의 발바닥이 넓어요' } },
-    { k: 'glove', btn: '🧊 얼음물과 지방층', q: '한 손에는 <em>지방층</em>을 두르고, 두 손을 <em>얼음물</em>에 넣으면?', picks: [['fat', '지방층 손이 천천히 차가워져요'], ['bare', '맨손이 더 따뜻해요'], ['same', '둘이 똑같아요']], whys: ['지방층이 감싸 줘서', '지방은 차가워서', '물 온도가 같으니까', '그냥 그럴 것 같아서'], go: '🔎 넣어 보기', ans: ['fat'], ms: 3200, play: p => gloveScene(p), result: { name: '지방층을 두른 손', what: '천천히 차가워져요', note: '따뜻함이 천천히 빠져나가요' } },
+    { k: 'glove', btn: '🧊 얼음물과 지방층', q: '한 손에는 <em>지방층</em>을 두르고, 두 손을 <em>얼음물</em>에 넣으면?', picks: [['fat', '지방층 손이 덜 차가워요'], ['bare', '맨손이 덜 차가워요'], ['same', '둘이 똑같아요']], whys: ['지방층이 감싸 줘서', '지방은 차가워서', '물 온도가 같으니까', '그냥 그럴 것 같아서'], go: '🔎 넣어 보기', ans: ['fat'], ms: 3200, play: p => gloveScene(p), result: { name: '지방층을 두른 손', what: '천천히 차가워져요', note: '따뜻함이 천천히 빠져나가요' } },
   ];
   const THUMB = { desert: () => placeScene('desert', 1, { cls: 'thumb' }), polar: () => placeScene('polar', 1, { cls: 'thumb' }), hungry: () => humpScene('hungry', 1, { cls: 'thumb' }), water: () => humpScene('water', 1, { cls: 'thumb' }), narrow: () => sandScene(false, 1, { cls: 'thumb' }), wide: () => sandScene(true, 1, { cls: 'thumb' }), glove: () => gloveScene(1, { cls: 'thumb' }) };
 
@@ -194,6 +194,6 @@
     preds: rec => [['prior', PLACE], ['conflict', HUMP], ['try', TRY]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '베개처럼 부드러운 곳을 손가락 하나로, 손바닥으로 눌러 보고 어느 쪽이 더 들어가는지 견주어 보기', '“더운 곳에 사는 동물과 추운 곳에 사는 동물은 몸이 어떻게 다를까?”'],
     limits: ['낙타의 혹은 오래 굶어야 눈에 띄게 작아져요. 그림은 빠르게 줄여서 보여 줘요.', '발 실험은 같은 무게를 좁은 발과 넓은 발에 올린 모형이에요.', '얼음물 실험의 빨간 화살표는 손의 따뜻함(열)이 물로 빠져나가는 것을 나타내요. 직접 해 볼 때는 어른과 함께 짧게 하세요.'],
-  }, { live: false });
+  });
   window.SROOM._art3125 = { camel, lizard, bear, penguin, fox, both, desertOne, polarOne, placeScene, humpScene, sandScene, gloveScene, penguinSwim, foxArt };
 })();
