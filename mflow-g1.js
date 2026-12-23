@@ -228,7 +228,7 @@ MFLOW.add({
   },
   explore: u => Object.assign(u.explore(), {
     prompt: '도토리를 하나씩 톡톡 눌러 세어 봐요. 모두 몇 개일까?',
-    visual: mCountTap(7, `<svg viewBox="-34 -48 68 92" width="1.25em" height="1.6em" aria-label="도토리">${acorn(0, 0)}</svg>`),
+    visual: mCountTap(7, `<svg viewBox="-34 -48 68 92" width="1.6em" height="2.1em" aria-label="도토리">${acorn(0, 0)}</svg>`),
   }),
   concept: conceptArt,
   cards: [

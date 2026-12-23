@@ -10,7 +10,7 @@
   'use strict';
   const KEY = 'papa-play-mflow-v1';
   const SPECS = {};
-  const LIVE = false;
+  const LIVE = true;
 
   /* ---------- 저장 ---------- */
   const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === 'object' && d.rooms) return d; } catch (e) { } return { rooms: {} }; };
@@ -262,7 +262,7 @@
       if (st.mark.explore) {
         env.art_(spec.concept(0)); env.say('직접 해 보기를 마쳤어요.'); env.ready(); return;
       }
-      askOld(Object.assign({}, E, { manual: false }), '🔍 직접 해 봐요', () => { st.mark.explore = 1; keep(); go(idx + 1); });
+      askOld(Object.assign({}, E, { manual: false }), null, () => { st.mark.explore = 1; keep(); go(idx + 1); });
     });
 
     // 설명하기 · 헷갈림 점검: 기존 방의 질문
@@ -413,7 +413,7 @@
     add(spec) {
       const u = MATH_UNITS.find(x => x.id === spec.id), g = GAMES.find(x => x.id === spec.id);
       if (!u || !g) return;
-      if (!LIVE && !location.hash.startsWith('#mflow-')) return; // 점검이 끝나기 전에는 예전 방 그대로
+      if (!LIVE && !location.hash.startsWith('#mflow-')) return; // LIVE=false 이면 점검 주소에서만 새 방
       SPECS[spec.id] = spec;
       g.noChar = true;
       g.start = () => run(u, spec);
