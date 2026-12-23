@@ -158,7 +158,7 @@
         const a = X(i * s), b = X((i + 1) * s), cx = a + (b - a) * .5, r = kind === 'bear' ? 26 : 18, cy = kind === 'bear' ? y + (b - a) * .1 : y - 56;
         o += handG(kind, a, b, y) + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#1d3b57" stroke-width="3"/><text x="${cx}" y="${cy + r * .42}" font-size="${r * 1.25}" text-anchor="middle" fill="#1d3b57">${i + 1}</text>`;
       }
-      return o + tx(400, y - 118, label, 30);
+      return o + tx(400, y - 123, label, 30);
     };
     return svgWrap(`${wall([0, -30, 800, 510])}${row('bear', BEAR_N, bearShown, 126, '곰이 재는 선반')}${row('mouse', MOUSE_N, mouseShown, 392, '똑같은 선반')}`, '같은 길이의 선반 두 그림', '0 -30 800 510');
   }
@@ -389,7 +389,7 @@
       };
       if (o.solved && t === answer) finish(b);
     });
-    if (o.solved) done(false); else if (!o.quiet) speak(q);
+    if (o.solved) done(false); else { if (!o.quiet) speak(q); reveal(box); }
     return { q: q_, box };
   }
 

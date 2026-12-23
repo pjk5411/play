@@ -140,7 +140,7 @@
             <div class="td-sh"><span class="td-badge">${s.ic}</span><b>${s.n}</b><small>${all ? '✔ 다 했어요' : `약 ${s.min}`}</small></div>
             ${acts.map(p => { const g = game(p.gid), ok = !!day.done[p.slot]; return `<button class="td-act ${ok ? 'ok' : ''}" data-slot="${p.slot}">
               <span class="ic">${g ? g.icon : '❓'}</span><span class="tx"><span class="nm">${labelOf(p)[0]}</span><span class="ds">${labelOf(p)[1]}</span></span>
-              <span class="go" aria-label="${ok ? '했어요' : '시작'}">${ok ? '✔' : '▶'}</span></button>`; }).join('')}${s.k === 'sci' && window.FLAB ? window.FLAB.todayButton() : ''}${s.k === 'sci' && window.SHLAB ? window.SHLAB.todayButton() : ''}
+              <span class="go" aria-label="${ok ? '했어요' : '시작'}">${ok ? '✔' : '▶'}</span></button>`; }).join('')}${s.k === 'sci' && window.FLAB ? window.FLAB.todayButton() : ''}${s.k === 'sci' && window.SHLAB ? window.SHLAB.todayButton() : ''}${s.k === 'math' && window.LLAB ? window.LLAB.todayButton() : ''}
           </div>`;
         }).join('')}</div>
         <div class="td-foot-note">다 한 활동도 다시 할 수 있어요 · 별과 코인은 섬에서처럼 쌓여요</div>
