@@ -42,7 +42,7 @@
   };
   function trays(ck, placed, o = {}) {
     const C = CRIT[ck];
-    const col = (x, label, list, fill, tc) => `${panel(x, 20, 380, 460, fill)}${chip(x + 190, 70, label, 34, tc)}${list.map((k, i) => { const cx = x + 66 + (i % 3) * 124, cy = 180 + Math.floor(i / 3) * 122; return at(k, cx, cy, .74) + chip(cx, cy + 34, NAME[k], 29); }).join('')}`;
+    const col = (x, label, list, fill, tc) => `${panel(x, 12, 380, 478, fill)}${chip(x + 190, 58, label, 38, tc)}${list.map((k, i) => { const cx = x + 100 + (i % 2) * 180, cy = 170 + Math.floor(i / 2) * 138; return at(k, cx, cy, .72) + chip(cx, cy + 38, NAME[k], 36); }).join('')}`;
     return svg(`${bg()}${col(12, C.yl, placed.filter(k => C.yes.includes(k)), '#fff', '#047857')}${col(408, C.nl, placed.filter(k => !C.yes.includes(k)), '#fff', '#b45309')}`, `${C.yl}와 ${C.nl} 두 무리`, o.cls || '');
   }
   const thumbArt = k => `<svg class="srm-ani" viewBox="-82 -130 172 134" width="74" height="58" aria-hidden="true">${at(k, 0, 0, 1)}</svg>`;
@@ -170,6 +170,6 @@
     preds: rec => [['prior', PRIOR], ['conflict', SIZE]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '“우리 집 물건을 누가 해도 같게 나누려면 어떤 기준이 좋을까?”', '산책하며 만난 동물의 다리·날개를 세어 보고 두 무리로 나눠 보기'],
     limits: ['그림은 다리와 날개가 보이도록 단순하게 그렸고, 실제 크기 비율과 달라요.', '동물은 다리·날개 말고도 여러 기준으로 나눌 수 있어요.'],
-  }, { live: false });
+  });
   window.SROOM._art3121 = { zooArt, pickTwo, sizeScene, trays, movers, groups, three, eleArt };
 })();
