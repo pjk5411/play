@@ -178,5 +178,5 @@
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '목욕할 때 손가락을 벌리고, 모으고 물을 저어 보며 어느 쪽이 물을 더 많이 미는지 느껴 보기', '“이 동물은 몸을 보니 어디에서 살 것 같아?”'],
     limits: ['그림의 크기와 오리가 나아간 거리는 실제와 달라요. 물갈퀴가 있으면 더 잘 나아간다는 것만 보여 줘요.', '새와 나비는 늘 하늘에만 있지 않고, 쉴 때는 나무·땅·풀 위에서 지내요. 그래서 “날아다니는 동물”이라고 했어요.'],
   });
-  window.SROOM._art3123 = { world, moveScene, paddle, feetPair, moleArt, one, waterPals };
+  window.SROOM._art3123 = { world, moveScene, paddle, feetPair, moleArt, one, waterPals, duck };
 })();
