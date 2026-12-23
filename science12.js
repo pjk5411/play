@@ -6,6 +6,10 @@
 (function () {
   'use strict';
   const css = `
+  .s12-w{word-break:keep-all}
+  .s12-w .th-opt{justify-content:center;text-align:center;font-size:clamp(22px,3.2vw,27px)}
+  .s12-w .th-note{font-size:clamp(17px,2.6vw,20px)}
+  #game:has(.s12-w) #gchar,#game:has(.s12-w) #bubble{display:none}
   .s12-stage{display:grid;place-items:center;background:#fff;border-radius:22px;padding:8px;box-shadow:0 4px 0 rgba(0,0,0,.06)}
   .s12-svg{width:min(92%,460px);height:auto;display:block}
   .s12-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
@@ -210,7 +214,7 @@
     const preds = a.preds || a.cases.map(x => x.n);
     const s1 = () => {
       setProg(0, a.quiz.length + 2);
-      body.innerHTML = `<div class="th-wrap"><div class="s12-stage">${a.svg(null)}</div><div class="th-story">${a.story}</div>
+      body.innerHTML = `<div class="th-wrap s12-w"><div class="s12-stage">${a.svg(null)}</div><div class="th-story">${a.story}</div>
         <div class="th-opts">${preds.concat('잘 모르겠어요').map(p => `<button class="th-opt" data-v="${p}"><span>${p}</span></button>`).join('')}</div>
         <div class="th-note">먼저 내 생각을 골라요. 틀려도 괜찮아요!</div></div>`;
       speak(a.story);
@@ -218,7 +222,7 @@
     };
     const s2 = () => {
       setProg(1, a.quiz.length + 2);
-      const w = h(`<div class="th-wrap"><div class="qprompt">${a.tryQ}</div><div class="th-note">내 예상: ${pred}</div><div class="s12-stage">${a.svg(null)}</div>
+      const w = h(`<div class="th-wrap s12-w"><div class="qprompt">${a.tryQ}</div><div class="th-note">내 예상: ${pred}</div><div class="s12-stage">${a.svg(null)}</div>
         <div class="snd-btns">${a.cases.map(x => `<button class="bigbtn alt" data-k="${x.k}" style="font-size:22px">${x.i} ${x.n}</button>`).join('')}</div>
         <div class="s12-cards"><div class="snd-empty">버튼을 누르면 결과가 여기에 쌓여요</div></div>
         <div class="row"><button class="bigbtn" disabled style="font-size:24px">결과 견주기 ▶</button></div></div>`);
@@ -242,7 +246,7 @@
       }
       setProg(i + 2, a.quiz.length + 2);
       const Q = a.quiz[i];
-      const w = h(`<div class="th-wrap"><div class="qprompt">${Q.q}</div>
+      const w = h(`<div class="th-wrap s12-w"><div class="qprompt">${Q.q}</div>
         <div class="th-opts">${shuffle(Q.opts).map(o => `<button class="th-opt" data-v="${o}"><span>${o}</span></button>`).join('')}</div>
         <div class="mhint-area"></div><div class="row"></div><div class="s12-cards">${a.cases.map(card).join('')}</div></div>`);
       let first = true, solved = false;
