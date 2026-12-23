@@ -117,7 +117,7 @@
   /* ---------- 개념 그림: 카드 하나 = 한 부분 ---------- */
   const arrowDown = (x, y, t) => `<path d="M${x} ${y}v56" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path d="M${x} ${y}v46" stroke="#ea580c" stroke-width="12" stroke-linecap="round"/><path d="M${x - 18} ${y + 42}h36L${x} ${y + 68}Z" fill="#ea580c" stroke="#fff" stroke-width="4"/>${chip(x, y - 12, t, 28, '#c2410c')}`;
   function conceptArt(i) {
-    if (i === 0) return beam({ tilt: 0, label: '받침대 위에서 평평한 수평대' }).replace('</g></svg>', `${chip(400, 120, '평평하면 “수평”', 40)}<path d="M400 444v-22" stroke="#0b63c5" stroke-width="10" stroke-linecap="round"/>${chip(400, 480, '받침점', 34, '#0b63c5')}</g></svg>`);
+    if (i === 0) return beam({ tilt: 0, label: '받침대 위에서 평평한 수평대' }).replace('</g></svg>', `${chip(400, 100, '평평하면 “수평”', 40)}${chip(400, 222, '받침점', 34, '#0b63c5')}<path d="M400 244v52" stroke="#0b63c5" stroke-width="10" stroke-linecap="round"/><path d="M384 290h32L400 318Z" fill="#0b63c5"/></g></svg>`);
     if (i === 1) return release({ k: 'apple', d: 3 }, { k: 'tanger', d: 3 }, 1, { lab: [[-1, 3, '더 무거워요']], label: '같은 자리에 올린 사과와 귤' });
     if (i === 2) return release({ k: 'same', d: 3 }, { k: 'same', d: 3 }, 1, { lab: [[0, 0, '무게가 같으면 수평']], label: '같은 상자 두 개' });
     return release({ k: 'cube3', d: 1 }, { k: 'cube1', d: 3 }, 1, { lab: [[-1, 2, '무거운 쪽은 가까이'], [1, 2.6, '가벼운 쪽은 멀리']], label: '무거운 블록은 가까이, 가벼운 블록은 멀리 놓아 수평' });
