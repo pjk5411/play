@@ -206,7 +206,7 @@
 .hjd-why p{font-size:clamp(21px,3.2vw,26px);line-height:1.5;margin:8px 0 12px;color:#3b2a14;word-break:keep-all}
 .hjd-e{font-size:56px;line-height:1}
 .hjd-think{text-align:center;font-size:clamp(19px,2.8vw,23px);color:#6b5530;margin:10px 12px;word-break:keep-all}
-.hjd-bottom{position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,rgba(255,255,255,.9) 30%)}
+.hjd-bottom{position:sticky;bottom:0;padding:10px 0}
 
 /* 아빠 진도판: 오늘 할 일 진도 (parent.js planCard) */
 #pdash .pd-plan{margin-top:14px}
