@@ -972,6 +972,22 @@ MFLOW.add({
     return svg(s, '100까지의 수를 설명하는 그림');
   }
 
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mw-pairlab{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding-bottom:6px}.mw-art .mw-pairlab svg{width:min(100cqw,128cqh,640px);height:auto;display:block}.mw-art .mw-pairlab button{font-size:22px}` }));
+
+  /* 직접 해 보기: 도토리 7개를 둘씩 짝짓는다 (짝이 없는 것이 남는지) */
+  function explore() {
+    let left = 7, made = 0;
+    const el = h('<div class="mw-pairlab"><div></div><button class="bigbtn alt">둘씩 짝짓기</button></div>');
+    const draw = () => {
+      const cap = Array.from({ length: made }, (_, g) => { const x = 100 + g * 140; return `<rect x="${x - 46}" y="20" width="92" height="180" rx="44" fill="#fff" stroke="#22a06b" stroke-width="6"/>${acorn(x, 70, .9)}${acorn(x, 150, .9)}`; }).join('');
+      const rest = Array.from({ length: left }, (_, i) => acorn(320 + (i - (left - 1) / 2) * 82, 292, .9, [-14, 10, -6, 16, -10, 8, -4][i])).join('');
+      el.firstChild.innerHTML = `<svg viewBox="0 0 640 350" role="img" aria-label="도토리를 둘씩 짝지어요">${cap}${rest}</svg>`;
+    };
+    $('button', el).onclick = () => { if (left >= 2) { left -= 2; made++; SFX.pop(); draw(); } else { SFX.no(); toast(left ? '1개뿐이라 짝을 지을 수 없어요!' : '다 짝지었어요!'); } };
+    draw();
+    return { prompt: '도토리를 둘씩 짝지어요. 짝이 없는 도토리는 몇 개?', visual: el, kind: 'num', check: v => made === 3 && v === 1, hints: ['짝짓기 버튼을 계속 눌러 봐요.', '더 짝을 지을 수 없을 때까지 눌러요.', '짝 없이 남은 도토리를 세어요.'], wrong: () => made < 3 ? '아직 짝지을 수 있어요! 버튼을 더 눌러 봐요.' : null };
+  }
+
   MFLOW.add({
     id: 'm121', icon: '💯', title: '99 다음은 무엇일까?',
     story: {
@@ -1039,6 +1055,7 @@ MFLOW.add({
       st.plans.forEach(k => stack.appendChild(h(card(k))));
       q();
     },
+    explore,
     explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 90, '짝짓던 것을 떠올려 봐요', 42)}${pairs(7, 230)}`, '둘씩 짝지은 도토리와 혼자 남은 도토리'),
     concept,
     cards: [
