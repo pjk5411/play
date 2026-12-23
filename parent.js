@@ -189,6 +189,19 @@
     </div>`;
   }
 
+  // 오늘 할 일: 과목별로 어디까지 했는지, 날짜별로 무엇을 했는지 (today.js가 알려 줌)
+  function planCard() {
+    if (!window.tdPlanLog || !window.tdProgress) return '';
+    const pr = window.tdProgress(), log = window.tdPlanLog(14);
+    return `<div class="pd-card pd-plan">
+      <div class="pd-h1">📅 오늘 할 일 진도</div>
+      <div class="pdp-prog">${pr.map(r => `<div class="pdp-row" style="--c:${r.c}"><span class="tag">${r.n}</span><div class="pdp-bar"><i style="width:${r.tot ? Math.round(100 * r.done / r.tot) : 0}%"></i></div><span class="pdp-num">${r.done}/${r.tot}</span><small>다음: ${esc(r.next)}</small></div>`).join('')}</div>
+      <div class="pd-h1" style="margin-top:14px">날짜별로 한 것</div>
+      ${log.length ? `<ul class="pdp-days">${log.map(d => `<li><div class="pdp-date">${md(d.k)} (${d.w})${d.stamp ? ' <span class="pdp-st">도장</span>' : ''}</div>
+        <div class="pdp-items">${d.items.map(it => `<span class="pdp-it ${it.done ? 'ok' : 'no'}" style="--c:${it.c}"><b>${it.done ? '✔' : '·'} ${it.subj}</b> ${esc(it.name)}${it.rev ? ' (복습)' : ''}</span>`).join('')}</div></li>`).join('')}</ul>` : '<p class="pd-help">아직 기록이 없어요.</p>'}
+      <p class="pd-help">✔는 끝까지 한 것, ·는 그날 하지 못한 것이에요. 못 한 것은 다음 날 같은 곳부터 이어서 나와요.</p>
+    </div>`;
+  }
   function render() {
     const T = readJSON(TK, { days: {}, think: [] }), P = readP(), subs = subjects();
     const open = $$('details[data-key]', scr).filter(d => d.open).map(d => d.dataset.key);
@@ -197,6 +210,7 @@
       <div class="pd-top"><button class="pd-back" id="pdBack">← 돌아가기</button><div class="pd-ttl">📊 ${esc(S.name)} 진도판</div></div>
       <div class="pd-main"><div class="pd-wrap">
         <div class="pd-two">${weekCard(T, P)}${hardCard(subs, P)}</div>
+        ${planCard()}
         <div class="pd-sec">교과별 진도</div>
         <div class="pd-grid">${subs.map(s => subjectCard(s, T, P)).join('')}</div>
         <p class="pd-foot">이 기기의 이 브라우저에서 한 기록만 보여요. ${esc(S.name)}가 태블릿으로 공부하면 태블릿에서 열어 주세요.</p>

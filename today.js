@@ -104,6 +104,26 @@
     return [g.name || '', g.desc || ''];
   }
   const doneCount = day => day.plan.filter(p => day.done[p.slot]).length;
+  /* ---------- 아빠 진도판에 넘겨 줄 것: 날짜별 할 일과 과목별 진도 ---------- */
+  const subjOfSlot = slot => SUBJ.find(x => slot.startsWith(x.k)) || SUBJ[0];
+  window.tdPlanLog = (days = 14) => {
+    today();
+    const out = [], d = new Date();
+    for (let i = 0; i < days; i++) {
+      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i), k = keyOf(x), day = T.days[k];
+      if (!day || !day.plan || !day.plan.length) continue;
+      out.push({ k, w: WEEK[x.getDay()], stamp: !!day.stamp, items: day.plan.map(p => { const s = subjOfSlot(p.slot), l = labelOf(p); return { subj: s.n, ic: s.ic, c: s.c, name: l[0], sub: l[1], done: !!day.done[p.slot], rev: !!p.rev }; }) });
+    }
+    return out;
+  };
+  window.tdProgress = () => {
+    const nm = id => { const g = game(id), u = MATH_UNITS.find(x => x.id === id), oi = /^ort(\d+)$/.exec(id); return u ? u.name : oi ? ORT[+oi[1] - 1].t : g ? g.name : id; };
+    const row = (n, c, seq) => { const done = seq.filter(cleared).length, nx = seq.find(id => !cleared(id)); return { n, c, done, tot: seq.length, next: nx ? nm(nx) : '다 했어요 · 이제 복습' }; };
+    const rows = [row('수학', '#3a86ff', MATH_SEQ()), row('영어', '#f2559a', ENG_SEQ()), row('과학', '#14a88f', SCI_SEQ()), row('국어', '#f08419', KOR_SEQ())];
+    if (typeof HJ !== 'undefined' && HJ.length) { const f = (T.hjNext || 0) % HJ.length; rows.push({ n: '한자', c: '#a8743c', done: Math.min(T.hjNext || 0, HJ.length), tot: HJ.length, next: `${HJ[f].c} ${HJ[(f + 1) % HJ.length].c} (두 글자)` }); }
+    return rows;
+  };
+
   const stampTotal = () => Object.values(T.days).filter(x => x.stamp).length;
 
   /* ---------- 그림 ---------- */
