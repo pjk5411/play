@@ -85,7 +85,7 @@
         return `<defs><linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e18b5d"/><stop offset="1" stop-color="#97492a"/></linearGradient></defs>
         <path d="${this.path}" fill="url(#${id}h)" stroke="#7c3b20" stroke-width="4" stroke-linejoin="round"/>
         <path class="fl-hollow" d="M-111-45 L111-45 C104 6 72 30 0 30 C-72 30-104 6-111-45 Z" fill="#f6d3bb" stroke="#a5542f" stroke-width="3"/>
-        <path class="fl-inwater" d="M-108-28 L108-28 C98 10 68 29 0 29 C-68 29-98 10-108-28 Z" fill="#4cc3f0" opacity="0"/>
+        <path class="fl-inwater" d="M-110-44 L110-44 C103 6 72 29 0 29 C-72 29-103 6-110-44 Z" fill="#4cc3f0" opacity="0"/>
         <path d="M-127-45 L-108-45 M108-45 L127-45" stroke="#f0a87e" stroke-width="7" stroke-linecap="round"/>`;
       }
     },
