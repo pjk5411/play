@@ -1086,4 +1086,150 @@ MFLOW.add({
     ],
   });
 }
+
+/* =========================================================
+   1-2-2 덧셈과 뺄셈(1): 왜 같은 자리끼리 더할까?
+   ========================================================= */
+{
+  const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
+  /* 10개 봉지: 왼쪽 위 x,y · 너비 290 × s. pink = 동생이 준 것 */
+  const bag = (x, y, s = .6, pink = false) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M14 34 C60 20 120 30 145 14 C170 30 230 20 276 34 C292 70 292 140 268 166 C200 182 90 182 22 166 C-2 140-2 70 14 34Z" fill="${pink ? '#ffdbe7' : '#fde7b0'}" stroke="${pink ? '#c4487a' : '#b9842c'}" stroke-width="6" stroke-linejoin="round"/><path d="M126 14 C134 26 156 26 164 14 M145 22 L126 2 M145 22 L166 2" fill="none" stroke="#e5484d" stroke-width="8" stroke-linecap="round"/>${Array.from({ length: 10 }, (_, i) => acorn(41 + (i % 5) * 52, 72 + Math.floor(i / 5) * 62, .62)).join('')}</g>`;
+  const chip = (x, y, s, fill = '#c2410c', w = 150) => `<rect x="${x - w / 2}" y="${y - 44}" width="${w}" height="62" rx="20" fill="#fff" stroke="${fill}" stroke-width="4"/>${tx(x, y + 2, s, 36, fill, 'middle', false)}`;
+  /* 한 사람 몫: 봉지는 세로로, 낱개는 그 오른쪽 */
+  const group = (nb, nl, ox, pink) => `${Array.from({ length: nb }, (_, i) => bag(ox, 140 + i * 122, .6, pink)).join('')}${Array.from({ length: nl }, (_, i) => acorn(ox + 222, 168 + i * 66, .72)).join('')}`;
+  const two = () => `${group(2, 3, 40, false)}${group(1, 4, 440, true)}${tx(170, 92, '다람이 23개', 40, '#c2410c')}${tx(580, 92, '동생 14개', 40, '#a3245a')}<path d="M400 110 V460" stroke="#d8c49a" stroke-width="6" stroke-linecap="round"/>`;
+  const merged = () => `${[0, 1].map(i => bag(80, 76 + i * 122, .6)).join('')}${bag(80, 320, .6, true)}${[0, 1, 2, 3, 4, 5, 6].map(i => acorn(360 + (i % 4) * 66, 190 + Math.floor(i / 4) * 76, .72)).join('')}`;
+
+  const storyArt = () => svg(`${bg('#fff8e8')}${two()}`, '다람이의 도토리 스물세 개와 동생의 도토리 열네 개');
+  const knowArt = () => svg(`${bg('#fff8e8')}${bag(70, 120, .72)}${bag(70, 290, .72)}<path d="M470 280 C420 230 350 230 308 262" fill="none" stroke="#2a8fd8" stroke-width="9" stroke-linecap="round"/><path d="M300 232 L304 266 L338 262" fill="none" stroke="#2a8fd8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>${bag(500, 215, .72, true)}${tx(400, 76, '10개 봉지 2개에 1개를 더!', 40)}`, '열 개 봉지 두 개에 한 개를 더 놓아요');
+  const beforeArt = () => svg(`${bg('#eaf6ff')}${two()}`, '두 사람의 도토리');
+  const movingArt = () => svg(`${bg('#eaf6ff')}${group(2, 3, 40, false)}${group(1, 4, 440, true)}<path d="M520 60 C440 20 320 20 250 60" fill="none" stroke="#f76b15" stroke-width="11" stroke-linecap="round"/><path d="M284 26 L246 62 L298 74" fill="none" stroke="#f76b15" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>${tx(400, 490, '한곳에 모으는 중', 36, '#c2410c')}`, '동생 도토리를 한곳에 모아요');
+  const sumArt = () => svg(`${bg('#eaf6ff')}${merged()}${tx(150, 52, '봉지 3개', 36, '#c2410c')}${tx(460, 130, '낱개 7개', 36, '#2b78b5')}${chip(660, 380, '37')}`, '봉지 세 개와 낱개 일곱 개');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const PL = {
+    one: { btn: '☝️ 하나씩 세기', name: '하나씩 다 세기', ok: true, result: '알 수 있어요', note: '그런데 오래 걸리고 놓치기 쉬워요', art: () => sheet(`${two()}${tx(400, 486, '하나, 둘, 셋, …', 36, '#1d5b8f')}`, '하나씩 세어요') },
+    digit: { btn: '🔢 숫자 다 더하기', name: '숫자를 모두 더하기', ok: false, result: '틀려요', note: '23의 2는 2개가 아니라 20개예요', art: () => sheet(`${tx(400, 170, '23 + 14', 80, '#1d3b57')}${tx(400, 290, '2 + 3 + 1 + 4 = 10', 60, '#c22a30')}${tx(400, 410, '23개보다 적어졌네?', 40, '#51708f')}`, '숫자를 모두 더하면 십') },
+    mix: { btn: '🔀 섞어 더하기', name: '봉지 수와 낱개 수 섞어 더하기', ok: false, result: '틀려요', note: '10개짜리와 1개짜리는 섞으면 안 돼요', art: () => sheet(`${bag(90, 90, .6)}${bag(300, 90, .6)}${tx(560, 172, '+', 70, '#c22a30')}${[0, 1, 2, 3].map(i => acorn(610 + i * 52, 150, .66)).join('')}${tx(400, 310, '2 + 4 = 6 (무엇이 6개?)', 46, '#c22a30')}${tx(400, 420, '봉지와 낱개는 크기가 달라요', 40, '#51708f')}`, '봉지 두 개와 낱개 네 개를 섞어 세어요') },
+    same: { btn: '📦 끼리끼리 더하기', name: '봉지끼리, 낱개끼리', ok: true, result: '금방 알 수 있어요', note: '봉지 3개와 낱개 7개라서 37', art: () => sumArt() },
+  };
+
+  /* 자리 표: 10개 묶음 | 낱개 */
+  const table = () => { const cell = (x, y, s, c) => tx(x, y, s, 62, c, 'middle', false); return `<rect x="190" y="90" width="420" height="340" rx="26" fill="#fff" stroke="#9cc8ea" stroke-width="6"/><path d="M400 90 V430 M190 172 H610 M190 340 H610" stroke="#9cc8ea" stroke-width="5"/>${tx(295, 144, '10개 묶음', 32, '#c2410c', 'middle', false)}${tx(505, 144, '낱개', 32, '#2b78b5', 'middle', false)}${cell(295, 242, '2', '#c2410c')}${cell(505, 242, '3', '#2b78b5')}${cell(235, 314, '+', '#1d3b57')}${cell(295, 314, '1', '#c2410c')}${cell(505, 314, '4', '#2b78b5')}${cell(295, 408, '3', '#c2410c')}${cell(505, 408, '7', '#2b78b5')}`; };
+  const cross = (x, y, w, h_) => `<path d="M${x} ${y} L${x + w} ${y + h_} M${x + w} ${y} L${x} ${y + h_}" stroke="#e5484d" stroke-width="10" stroke-linecap="round"/>`;
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) s += merged() + tx(520, 70, '23 + 14 = 37', 54, '#c2410c') + tx(530, 420, '끼리끼리 모아요', 38, '#1d5b8f');
+    else if (i === 1) s += tx(400, 58, '자리를 맞추어 더해요', 42) + table() + tx(400, 476, '23 + 14 = 37', 42, '#1d5b8f');
+    else if (i === 2) s += tx(520, 70, '37 − 14 = 23', 54, '#2b78b5') + merged() + cross(96, 342, 140, 84) + [3, 4, 5, 6].map(k => cross(360 + (k % 4) * 66 - 24, 190 + Math.floor(k / 4) * 76 - 24, 48, 48)).join('') + tx(540, 420, '빼기도 끼리끼리', 38, '#1d5b8f');
+    else s += tx(400, 64, '더한 것을 다시 빼면?', 44) + chip(180, 270, '23', '#c2410c', 180) + chip(620, 270, '37', '#2b78b5', 180) + `<path d="M230 196 C310 130 490 130 570 196 M570 310 C490 378 310 378 230 310" fill="none" stroke="#f76b15" stroke-width="9" stroke-linecap="round"/><path d="M536 196 L572 198 L566 162 M264 310 L228 308 L234 344" fill="none" stroke="#f76b15" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` + tx(400, 130, '+ 14', 44, '#c2410c') + tx(400, 424, '− 14', 44, '#2b78b5');
+    return svg(s, '같은 자리끼리 더하고 빼는 그림');
+  }
+
+  /* 직접 해 보기: 다른 수(42 + 15)를 수 모형으로 합친다 */
+  function explore() {
+    const el = h(`<div class="madd"><div class="madd-r"></div><button class="bigbtn alt" style="font-size:18px">🤝 같은 모형끼리 합치기</button></div>`);
+    const a = mBlocks({ tens: 4, ones: 2 }), b = mBlocks({ tens: 1, ones: 5, color: '#f472b6' }); const r = $('.madd-r', el); r.append(a.el, h('<span class="mbig">➕</span>'), b.el); let joined = false;
+    $('button', el).onclick = () => { if (joined) return; joined = true; r.innerHTML = ''; r.appendChild(mBlocks({ tens: 5, ones: 7 }).el); SFX.unlock(); };
+    return { prompt: '수 모형을 합쳐 봐요. 42 + 15는 얼마일까?', visual: el, kind: 'num', answer: 57, hints: ['합치기 버튼을 눌러 봐요.', '긴 막대가 몇 개, 낱개가 몇 개일까?', '긴 막대 하나는 10이에요.'], wrong: v => v === 12 ? '긴 막대 하나는 1이 아니라 10이에요!' : null };
+  }
+
+  MFLOW.add({
+    id: 'm122', icon: '🧮', title: '왜 같은 자리끼리 더할까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이는 도토리가 <em>23개</em> 있어요. 동생이 <em>14개</em>를 더 가져왔어요.',
+      sub: '처음부터 다 세어야 할까요?',
+    },
+    think: { art: storyArt, q: '모두 몇 개인지 <em>빨리</em> 알려면 어떻게 할까?', sub: '맞고 틀린 것은 없어요.', picks: ['처음부터 하나씩 다 세요', '봉지는 봉지끼리 모아요', '어른에게 물어봐요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 할 줄 아는 것! <em>20개</em>에 <em>10개</em>를 더하면 몇 개일까?', ['21개', '30개', '3개'], '30개', ['그림의 봉지를 열, 스물 하고 세어 봐요.'], '맞아요! 봉지 3개는 <em>30개</em>예요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('봉지 3개, 낱개 7개! 모두 <em>37개</em>예요.', P.pick === '37개' ? '예상이 맞았어요.' : '예상이랑 견주어 봐요.');
+      if (P.done) { env.art_(sumArt()); done_(); env.ready('더하는 방법 견주기 ▶'); return; }
+      env.art_(beforeArt());
+      env.say('<em>23 + 14</em>는 몇 개일까?', '먼저 예상해 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['10개', '37개', '64개', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">어떻게 생각했어요?</div>'); why = env.opts();
+          ['봉지끼리, 낱개끼리 더했어요', '숫자를 모두 더했어요', '하나씩 이어 셌어요', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🤝 한곳에 모아 보기'); env.reveal(go_);
+              go_.onclick = () => {
+                env.panel.innerHTML = ''; env.art_(movingArt()); SFX.pop();
+                env.later(() => { env.art_(sumArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('더하는 방법 견주기 ▶'); }, 1800);
+              };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(beforeArt());
+      const head = env.say('<em>23 + 14</em>를 하는 방법 <em>네 가지</em>를 모두 해 봐요.');
+      const box = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '왜 <em>봉지는 봉지끼리, 낱개는 낱개끼리</em> 더할까?', ['10개짜리와 1개짜리라서', '색깔이 달라서', '그냥 정해진 거라서'], '10개짜리와 1개짜리라서',
+          ['봉지 하나와 낱개 하나는 도토리 수가 같나요?'],
+          '발견했어요! <em>크기가 같은 묶음끼리</em> 더해야 해요. 그래서 <em>같은 자리끼리</em> 더해요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(box, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explore,
+    explainArt: () => svg(`${bg('#fff8e8')}${two()}`, '두 사람의 도토리'),
+    concept,
+    cards: [
+      { t: '<em>10개 묶음끼리, 낱개끼리</em> 더해요. 23 + 14 = 37', say: '열 개 묶음끼리, 낱개끼리 더해요. 이십삼 더하기 십사는 삼십칠.' },
+      { t: '식으로 쓸 때는 <em>같은 자리</em>를 위아래로 맞춰요.' },
+      { t: '뺄 때도 <em>같은 자리끼리</em>. 37 − 14 = 23', say: '뺄 때도 같은 자리끼리 빼요. 삼십칠 빼기 십사는 이십삼.' },
+      { t: '23 + 14 = 37이면 <em>37 − 14 = 23</em>이에요.', say: '이십삼 더하기 십사가 삼십칠이면, 삼십칠 빼기 십사는 이십삼이에요.' },
+    ],
+    practice: [u => u.gen(3, 0), u => u.gen(3, 1), u => u.gen(3, 2), u => u.gen(3, 3)],
+    now: { art: storyArt, q: '이제 다람이에게 <em>23과 14를 더하는 방법</em>을 알려 줄까?', sub: '그렇게 하는 까닭도 말해 봐요.', picks: ['봉지끼리, 낱개끼리 더해', '숫자를 모두 더해', '처음부터 하나씩 세', '아직 잘 모르겠어요'] },
+    wonder: ['낱개를 더해서 10이 넘으면 어떻게 될까?', '세 수도 한 번에 더할 수 있을까?', '마트에서는 언제 더하기를 쓸까?', '지금은 없어요'],
+    names: { count: '20개에 10개 더하기', same: '끼리끼리 더하는 까닭' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>23 + 14 (답: 37): 예상 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>해 본 방법 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '“23의 2는 도토리 몇 개를 말해?”',
+      '집에서: 10개씩 묶은 블록 두 무더기를 합치며 식 쓰기',
+      '“37에서 14를 빼면? 더하기로 확인해 볼래?”',
+    ],
+    notes: [
+      '다람이의 도토리는 이야기예요.',
+      '교육과정: 1학년 2학기 「덧셈과 뺄셈(1)」(받아올림·받아내림이 없는 두 자리 수의 덧셈과 뺄셈, 덧셈과 뺄셈의 관계).',
+    ],
+  });
+}
 })();
