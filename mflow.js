@@ -53,7 +53,7 @@
   .mw-panel .mhint-row{margin:4px 0}
   .mw-panel .mans .mpad{width:100%;gap:6px}
   .mw-panel .mpad-k{width:100%;max-width:400px;grid-template-columns:repeat(4,minmax(0,1fr))}
-  .mw-panel .mpad-k button{min-width:0;min-height:0;height:clamp(48px,8vh,70px);padding:0;font-size:30px}
+  .mw-panel .mpad-k button{min-width:0;min-height:0;height:clamp(40px,5.6vh,50px);padding:0;font-size:30px}
   .mw-panel .mpad-v{font-size:32px}
   .mw-res.tag{padding:5px 14px;font-size:clamp(16px,2.2vmin,22px);color:#51708f}
   .mw-opts.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -94,7 +94,7 @@
     .mw-opt,.mw-card,.mw-go,.mw-panel .choices.mch .choice{font-size:clamp(17px,4.4vw,26px)}
     .mw-panel .qprompt{font-size:clamp(19px,5vw,30px)}
     .mw-prev{min-width:88px}
-    .mw-panel .mpad-k button{height:clamp(44px,6.2vh,66px)}
+    .mw-panel .mpad-k button{height:clamp(40px,5.4vh,52px)}
   }
   @media (orientation:landscape) and (max-height:700px){
     .mw-say{font-size:20px;line-height:1.4;padding:9px 13px}
