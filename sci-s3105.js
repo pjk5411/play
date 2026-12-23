@@ -92,14 +92,14 @@
     if (solvedAll) return done();
     api.next(null, false);
     [1, 2, 3, 4].forEach(n => {
-      const b = api.el(`<button class="srm-opt ${T[pz.id].includes(n) ? 'ok' : ''}">${n}칸에 놓기</button>`); keys.appendChild(b);
+      const b = api.el(`<button class="srm-opt ${T[pz.id].includes(n) ? (n === pz.ans ? 'ok' : 'no') : ''}">${n}칸에 놓기</button>`); keys.appendChild(b);
       b.onclick = () => {
         if (busy || T[pz.id].includes(n)) return; busy = true; SFX.pop();
         $$('.srm-opt', keys).forEach(x => x.classList.toggle('sel', x === b));
         const R = { k: pz.R, d: n };
         api.anim(2100, g => api.setArt(release(pz.L, R, g)), () => {
           busy = false; T[pz.id].push(n); api.keepState();
-          const c = card(pz, n); out.appendChild(c); api.reveal(c); b.classList.remove('sel'); b.classList.add('ok');
+          const c = card(pz, n); out.appendChild(c); api.reveal(c); b.classList.remove('sel'); b.classList.add(n === pz.ans ? 'ok' : 'no');
           const s = side(pz.L, R), say_ = s === 0 ? '수평이 되었어요!' : s < 0 ? '아직 왼쪽이 내려가요. 다른 자리에 놓아 봐요.' : '오른쪽이 내려가요. 다른 자리에 놓아 봐요.';
           api.speak(say_);
           if (s !== 0) return;
