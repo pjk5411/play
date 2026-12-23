@@ -48,8 +48,8 @@
     }
     const ew = ['sight', 'aneng', 'balloon', 'picword', 'bingo', 'simon', 'convo'][n % 7];
     add('eng2', ew);
-    // 과학: 1학년에게 맞는 탐구 5개 중 2개씩 번갈아
-    const sp = ['sfloat', 'smag', 'ssun', 'slife', 'swx', 'ssound'];
+    // 과학: 1·2학년 탐구 가운데 2개씩 번갈아
+    const sp = ['sfloat', 'smag', 'ssun', 'slife', 'swx', 'ssound'].concat(window.SCI12_IDS || []);
     [sp[(2 * n) % sp.length], sp[(2 * n + 1) % sp.length]].forEach((id, i) => add('sci' + (i + 1), id));
     // 국어·한자·토론
     const kp = ['hread', 'hblock', 'hchain', 'hmimic', 'hbatchim', 'hspell'], kr = kp[n % kp.length];
@@ -209,7 +209,7 @@
     hjtrace: '한자는 정해진 순서(획순)대로 쓰면 바르게 쓸 수 있어요. 보통 위에서 아래로, 왼쪽에서 오른쪽으로 써요.',
     think: '생각은 사람마다 달라도 괜찮아요. 까닭을 말하고 다른 사람의 생각을 들으면 내 생각이 더 넓어져요.',
   };
-  const conceptOf = gid => CONCEPT[gid] || (/^ort\d+$/.test(gid) ? CONCEPT.ort : null);
+  const conceptOf = gid => CONCEPT[gid] || (window.SCI12_CONCEPT || {})[gid] || (/^ort\d+$/.test(gid) ? CONCEPT.ort : null);
   /* ---------- 게임이 끝나면 그 칸에 「했어요」 ---------- */
   const _finish = finishGame;
   finishGame = function (right, total, opt) {
