@@ -224,7 +224,7 @@
     const b = h('<div class="row" style="margin:0 0 10px"><button class="bigbtn blue" id="pdOpen" style="font-size:22px">📊 아빠 진도판</button></div>');
     const title = $('#ovp h3');
     if (title) title.insertAdjacentElement('afterend', b); else box.parentNode.insertBefore(b, box);
-    $('#ovp').scrollTop = 0;
+    $('#ovp').scrollTop = 0; setTimeout(() => { $('#ovp').scrollTop = 0; }, 60);
     $('#pdOpen').onclick = () => { SFX.pop(); openParentBoard(); };
   };
 })();
