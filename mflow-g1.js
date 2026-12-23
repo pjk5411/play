@@ -823,7 +823,7 @@ MFLOW.add({
     const el = h('<div></div>'); el.appendChild(b.el);
     const more = h(`<button class="bigbtn alt" style="font-size:18px">🍬 남은 사탕도 붓기</button>`);
     more.onclick = () => { if (!extra) return; b.set(b.tens, b.ones + extra); extra = 0; more.remove(); SFX.pop(); }; el.appendChild(more);
-    return { prompt: '이번에는 사탕이에요. 📦 10개씩 묶어 봐요. 모두 몇 개일까?', visual: el, kind: 'num', check: v => v === 31 && b.tens === 3, hints: ['먼저 남은 사탕도 부어요. 그리고 📦 버튼을 눌러 10개씩 묶어요.', '봉지 1개는 사탕 10개예요. 봉지가 몇 개, 낱개가 몇 개일까?', '봉지를 열, 스물, 서른 하고 세고 낱개를 이어 세요.'], wrong: () => b.tens < 3 ? '10개씩 다 묶었는지 봐요. 남은 사탕도 부었나요?' : null };
+    return { prompt: '사탕을 10개씩 묶어요. 모두 몇 개일까?', visual: el, kind: 'num', check: v => v === 31 && b.tens === 3, hints: ['먼저 남은 사탕도 부어요. 그리고 📦 버튼을 눌러 10개씩 묶어요.', '봉지 1개는 사탕 10개예요. 봉지가 몇 개, 낱개가 몇 개일까?', '봉지를 열, 스물, 서른 하고 세고 낱개를 이어 세요.'], wrong: () => b.tens < 3 ? '10개씩 다 묶었는지 봐요. 남은 사탕도 부었나요?' : null };
   }
 
   MFLOW.add({

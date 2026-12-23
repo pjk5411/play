@@ -35,7 +35,7 @@
   .mw-main{flex:1 1 0;min-height:0;display:flex;gap:14px}
   .mw-art{flex:1.15 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:24px;box-shadow:0 5px 0 rgba(22,70,122,.09);padding:8px;overflow:hidden;container-type:size}
   .mw-art>.mw-svg{width:100%;flex:1 1 0;min-height:0;display:block;font-family:'Jua',sans-serif}
-  .mw-art>.mvis{flex:0 1 auto;width:100%;min-height:0;max-height:100%;overflow:auto;margin:0}
+  .mw-art>.mvis{flex:0 1 auto;width:100%;min-height:0;max-height:100%;overflow:auto;margin:0;padding-bottom:7px}
   .mw-art .mlab{max-width:none;padding:2px 4px 12px}
   .mw-art .mlab-i{font-size:clamp(34px,8cqh,60px)}
   .mw-art .mlab-r button{font-size:clamp(17px,3.8cqh,24px);padding:clamp(6px,1.4cqh,11px) 14px}
@@ -53,7 +53,7 @@
   .mw-panel .mhint-row{margin:4px 0}
   .mw-panel .mans .mpad{width:100%;gap:6px}
   .mw-panel .mpad-k{width:100%;max-width:400px;grid-template-columns:repeat(4,minmax(0,1fr))}
-  .mw-panel .mpad-k button{min-width:0;padding:7px 0;font-size:30px}
+  .mw-panel .mpad-k button{min-width:0;min-height:0;height:clamp(48px,8vh,70px);padding:0;font-size:30px}
   .mw-panel .mpad-v{font-size:32px}
   .mw-res.tag{padding:5px 14px;font-size:clamp(16px,2.2vmin,22px);color:#51708f}
   .mw-opts.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -94,6 +94,7 @@
     .mw-opt,.mw-card,.mw-go,.mw-panel .choices.mch .choice{font-size:clamp(17px,4.4vw,26px)}
     .mw-panel .qprompt{font-size:clamp(19px,5vw,30px)}
     .mw-prev{min-width:88px}
+    .mw-panel .mpad-k button{height:clamp(44px,6.2vh,66px)}
   }
   @media (orientation:landscape) and (max-height:700px){
     .mw-say{font-size:20px;line-height:1.4;padding:9px 13px}
