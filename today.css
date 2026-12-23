@@ -103,3 +103,7 @@
 #map .map-title small{display:table;margin-left:auto;margin-right:auto;font-size:.46em;margin-top:8px;padding:.18em .9em;border-radius:999px;background:rgba(13,74,130,.55);text-shadow:none;letter-spacing:0}
 /* 아직 누를 수 없는 버튼은 흐리게 */
 .th-wrap .bigbtn:disabled,.th-rec .bigbtn:disabled{opacity:.42;filter:grayscale(.7);box-shadow:none;cursor:default}
+
+/* 오늘 배운 생각 (게임 끝 창) */
+.td-concept{background:#fff8e1;border:2.5px solid #ffd56b;border-radius:18px;padding:10px 14px;margin:8px 0;font-size:clamp(17px,2.6vw,20px);line-height:1.5;word-break:keep-all;text-align:left}
+.td-concept b{display:block;font-weight:normal;color:#b26a00;font-size:.92em;margin-bottom:2px}
