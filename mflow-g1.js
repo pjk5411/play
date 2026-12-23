@@ -658,7 +658,7 @@ MFLOW.add({
     return svg(s, '여러 가지를 견주는 방법 그림');
   }
 
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mw-seew{gap:10px}.mw-art .mw-seew .ssw{width:min(100cqw,108cqh,640px)}.mw-art .mw-seew .sci-seesaw{width:100%}.mw-art .mw-seew .mpair{margin-top:4px}.mw-art .mw-seew .mpair{flex-wrap:nowrap;gap:5px}.mw-art .mw-seew .mpair button{font-size:clamp(14px,2.8cqw,19px);padding:6px 8px;white-space:nowrap}.mw-art .mw-seew .mpair button svg{max-width:8cqw;height:auto}.mw-res.mw-seeline{font-size:clamp(17px,2.4vmin,21px);padding:8px 10px}.mw-art .mw-seew .mw-pick{aspect-ratio:360/230;display:grid;place-items:center;text-align:center;background:#eaf6ff;border-radius:18px;font-size:clamp(18px,4.6cqh,28px);padding:12px}` }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mw-seew{gap:10px;padding-bottom:6px}.mw-art .mw-seew .ssw{width:min(100cqw,108cqh,640px)}.mw-art .mw-seew .sci-seesaw{width:100%}.mw-art .mw-seew .mpair{margin-top:4px}.mw-art .mw-seew .mpair{flex-wrap:nowrap;gap:5px}.mw-art .mw-seew .mpair button{font-size:clamp(14px,2.8cqw,19px);padding:6px 8px;white-space:nowrap}.mw-art .mw-seew .mpair button svg{max-width:8cqw;height:auto}.mw-res.mw-seeline{font-size:clamp(17px,2.4vmin,21px);padding:8px 10px}.mw-art .mw-seew .mw-pick{aspect-ratio:360/230;display:grid;place-items:center;text-align:center;background:#eaf6ff;border-radius:18px;font-size:clamp(18px,4.6cqh,28px);padding:12px}` }));
 
   /* 직접 해 보기: 세 짝을 시소에 올리고, 결과를 아래에 쌓아 견준다 */
   function explore() {
