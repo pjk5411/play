@@ -317,9 +317,9 @@
         <path d="M150 260 C150 208 230 190 390 190 C540 190 640 222 660 260 C640 298 540 330 390 330 C230 330 150 312 150 260 Z" fill="#ffcc3d" stroke="#9a6f0c" stroke-width="6"/>
         <path d="M656 260 L712 222 L704 260 L712 298 Z" fill="#8d97a6" stroke="#56636f" stroke-width="4" stroke-linejoin="round"/>
         <g fill="#bfeaff" stroke="#9a6f0c" stroke-width="6"><circle cx="222" cy="246" r="22"/><circle cx="360" cy="164" r="13"/></g>
-        <rect x="270" y="262" width="300" height="48" rx="22" fill="#fff4cf" stroke="#9a6f0c" stroke-width="4"/>
+        <g class="fl-tankg"><rect x="270" y="262" width="300" height="48" rx="22" fill="#fff4cf" stroke="#9a6f0c" stroke-width="4"/>
         <rect class="fl-tankwater" x="274" y="266" width="292" height="40" rx="18" fill="#2f9fd8"/>
-        <text x="420" y="250" font-size="26" text-anchor="middle" fill="#6b4a00">몸속의 물통</text>
+        <text x="420" y="250" font-size="26" text-anchor="middle" fill="#6b4a00">몸속의 물통</text></g>
       </g>
     </svg>`;
   }
@@ -404,6 +404,8 @@
   .fl-sub,.fl-tankwater{transition:transform 2.6s cubic-bezier(.45,0,.3,1)}
   .fl-tankwater{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
   .fl-subsvg.down .fl-tankwater{transform:scaleY(1);transition-duration:1.4s}
+  .fl-tankg{opacity:0;transition:opacity .6s}
+  .fl-subsvg.down .fl-tankg{opacity:1}
   .fl-subsvg.down .fl-sub{transform:translateY(128px);transition-delay:.9s}
   .fl-inwater{transition:opacity 1s}
   .fl-egg2{transition:transform 1.8s cubic-bezier(.3,0,.3,1.25)}
@@ -970,13 +972,6 @@
   const _start = startGame;
   startGame = function (g) { if (g && g.id === GID && window.__curScr && !['game', 'flab'].includes(window.__curScr)) back = window.__curScr; return _start.apply(this, arguments); };
   function openLesson() { const g = GAMES.find(x => x.id === GID); if (g) { SFX.gameIn(); startGame(g); } }
-
-  // 잠깐 점검용: #floatcheck?a=푼 문제 수
-  if (location.hash.startsWith('#floatcheck')) setTimeout(() => {
-    const n = +(location.hash.split('=')[1] || 0), c = fresh(); c.step = 8;
-    ['sub', 'vest', 'tang'].slice(0, n).forEach(k => c.apply[k] = true);
-    D = load(); D.cur = c; save_(); openLesson();
-  }, 500);
 
   /* ---------- 아빠 진도판 카드 ---------- */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
