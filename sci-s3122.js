@@ -233,6 +233,6 @@
     preds: rec => [['prior', PRIOR], ['conflict', COUNT]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '“이 벌레는 곤충일까? 어디를 세어 보면 알 수 있을까?”', '산책하며 만난 작은 동물의 다리를 세어 보기 (만지지 않고 눈으로)'],
     limits: ['그림은 몸의 부분과 다리가 잘 보이게 단순하게 그렸어요. 머리·가슴·배의 색은 구분하려고 칠한 것이고 실제 색이 아니에요.', '거미의 입 옆에 있는 짧은 더듬이다리는 다리로 세지 않아 그리지 않았어요.', '실제 크기 비율과 달라요.'],
-  }, { live: false });
+  });
   window.SROOM._art3122 = { antTop, spiderTop, butterflyUnder, dragonflyUnder, bugScene, pair, critScene, partScene, trio };
 })();
