@@ -596,4 +596,187 @@ MFLOW.add({
   });
 }
 
+
+/* =========================================================
+   1-1-4 비교하기: 눈으로만 봐도 알까?
+   ========================================================= */
+{
+  const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
+  const table = `${bg('#fff8e8')}<path d="M0 392 H800 V476 C800 490 790 500 776 500 H24 C10 500 0 490 0 476Z" fill="#e8c48f"/><path d="M0 392 H800" stroke="#c79a5c" stroke-width="7"/><path d="M60 440 q90-10 180 0 M420 466 q100-10 210 0" fill="none" stroke="#d6ab70" stroke-width="5" stroke-linecap="round"/>`;
+  /* 연필: 왼쪽 끝(지우개) x, 가운데 y, 길이 len (뾰족한 끝은 x+len) */
+  const pencil = (x, y, len, c = '#ffcf4a', d = '#d99a12') => `<g transform="translate(${x} ${y})">
+    <path d="M14-23 H34 V23 H14 C4 23 0 14 0 0 C0-14 4-23 14-23Z" fill="#ff9fb0" stroke="#a24257" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M34-24 H62 V24 H34Z" fill="#cdd6df" stroke="#66747f" stroke-width="4" stroke-linejoin="round"/><path d="M44-24 V24 M53-24 V24" stroke="#8d9aa6" stroke-width="3"/>
+    <path d="M62-23 H${len - 52} V23 H62Z" fill="${c}" stroke="${d}" stroke-width="4" stroke-linejoin="round"/><path d="M62-8 H${len - 52} M62 8 H${len - 52}" stroke="${d}" stroke-width="2.5" opacity=".7"/>
+    <path d="M${len - 52}-23 L${len} 0 L${len - 52} 23 C${len - 46} 15 ${len - 46} 8 ${len - 52} 8 C${len - 46} 2 ${len - 46}-2 ${len - 52}-8 C${len - 46}-10 ${len - 46}-16 ${len - 52}-23Z" fill="#f4d3a3" stroke="#a8773d" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M${len - 18}-8 L${len} 0 L${len - 18} 8Z" fill="#39434d"/></g>`;
+  const red = ['#ff8a7a', '#c84536'], blue = ['#7cc4f5', '#2b78b5'], green = ['#8fd673', '#3e8b2c'];
+  const tag = (x, y, s, fill = '#1d3b57') => `<circle cx="${x}" cy="${y}" r="30" fill="#fff" stroke="${fill}" stroke-width="5"/>${tx(x, y + 13, s, 36, fill, 'middle', false)}`;
+  const startLine = (x, y1, y2) => `<path d="M${x} ${y1} V${y2}" stroke="#e5484d" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round"/>`;
+
+  /* 베개: 가운데 x, 바닥 y, 너비 260 · 높이 150 */
+  const pillow = (x, y) => `<g transform="translate(${x} ${y})">
+    <path d="M-128-138 C-96-150-60-130 0-134 C60-130 96-150 128-138 C138-132 114-108 116-75 C114-42 138-18 128-10 C96 4 60-12 0-8 C-60-12-96 4-128-10 C-138-18-114-42-116-75 C-114-108-138-132-128-138Z" fill="#cfe6ff" stroke="#4d7fb3" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-66-128 C-74-92-74-52-66-16 M0-131 C-6-92-6-52 0-12 M66-128 C74-92 74-52 66-16" fill="none" stroke="#9cc6f0" stroke-width="9" stroke-linecap="round"/>
+    <path d="M-104-124 C-90-126-78-122-70-120" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>`;
+  /* 수박: 가운데 x, 바닥 y, 지름 130 */
+  const melon = (x, y) => `<g transform="translate(${x} ${y - 65})">
+    <path d="M0-65 C40-65 68-36 68 0 C68 38 38 65 0 65 C-38 65-68 38-68 0 C-68-36-40-65 0-65Z" fill="#4fae46" stroke="#1f5f22" stroke-width="5"/>
+    <path d="M0-62 C-10-40 8-20-4 0 C8 22-10 42 0 62 M-30-55 C-48-36-32-18-46 0 C-32 20-48 38-30 55 M30-55 C48-36 32-18 46 0 C32 20 48 38 30 55" fill="none" stroke="#216b27" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-40-38 C-32-48-22-53-14-55" fill="none" stroke="#c9f0b8" stroke-width="7" stroke-linecap="round"/>
+    <path d="M0-65 C0-76 8-80 16-78" fill="none" stroke="#5a7a2a" stroke-width="7" stroke-linecap="round"/></g>`;
+  const floor = (y = 420) => `<path d="M24 ${y} H776" stroke="#c79a5c" stroke-width="8" stroke-linecap="round"/>`;
+  const two = () => `${floor()}${pillow(250, 416)}${melon(570, 416)}`;
+  /* 시소: 받침점에서 두 물건까지 거리가 같다. 오른쪽(수박)이 내려간다 */
+  const seesaw = () => `<path d="M24 470 H776" stroke="#5aa84f" stroke-width="10" stroke-linecap="round"/><path d="M356 466 L400 372 L444 466Z" fill="#6b7280" stroke="#4b5563" stroke-width="5" stroke-linejoin="round"/>
+    <g transform="rotate(10 400 362)"><path d="M62 352 H738 C748 352 748 372 738 372 H62 C52 372 52 352 62 352Z" fill="#b45309" stroke="#7c3a05" stroke-width="4"/>${pillow(195, 361)}${melon(605, 351)}</g><circle cx="400" cy="362" r="10" fill="#374151"/>`;
+
+  const storyArt = () => svg(`${bg('#fff8e8')}<g transform="rotate(-14 240 120)">${pencil(50, 120, 380, ...red)}</g><g transform="rotate(16 560 190)">${pencil(360, 190, 390, ...blue)}</g>${floor(478)}${squirrel(190, 478, .92, false, false)}${squirrel(610, 478, .8, true, false)}${tx(400, 300, '내 거!', 40, '#c22a30')}`, '다람이와 동생이 삐뚤게 놓인 연필을 서로 더 길다고 해요');
+  const knowArt = () => svg(`${table}${startLine(100, 90, 370)}${pencil(100, 160, 500, ...red)}${pencil(100, 300, 320, ...blue)}${tag(52, 160, '가')}${tag(52, 300, '나')}`, '왼쪽 끝을 맞춘 연필 두 자루');
+  /* 예상: 오른쪽 끝은 나가 더 나가 있지만 길이는 가가 길다 */
+  const looseArt = (move = '') => svg(`${table}${pencil(80, 160, 500, ...red)}<g transform="translate(${move === 'done' ? -170 : 0} 0)">${move === 'anim' ? '<animateTransform attributeName="transform" type="translate" values="0 0;-170 0" dur="1.1s" begin="indefinite" fill="freeze"/>' : ''}${pencil(250, 300, 420, ...blue)}${tag(212, 300, '나', '#2b78b5')}</g>${tag(42, 160, '가', '#c84536')}${move ? startLine(80, 90, 370) : ''}`, move ? '왼쪽 끝을 맞춘 연필 두 자루' : '끝이 맞지 않게 놓인 연필 두 자루');
+  const startMoves = env => $$('.mw-svg animateTransform', env.art).forEach(a => { try { a.beginElement(); } catch (e) { } });
+
+  const weighArt = () => svg(`${bg('#eaf6ff')}${two()}`, '커다란 베개와 수박');
+  const scene = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const PL = {
+    eye: { btn: '👀 크기 보기', name: '눈으로 크기 보기', ok: false, result: '잘못 알 수 있어요', note: '커 보여도 가벼울 수 있어요', art: () => scene(`${two()}${tx(400, 90, '베개가 더 커 보여요', 42)}${tx(400, 160, '그럼 더 무거울까?', 38, '#51708f')}`, '눈으로 크기를 보면 베개가 더 커요') },
+    tall: { btn: '📏 높이 재기', name: '높이 재어 보기', ok: false, result: '무게는 몰라요', note: '높이는 크기를 알려 줄 뿐이에요', art: () => scene(`${two()}<path d="M84 272 H446 M476 286 H664" stroke="#2a8fd8" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round"/>${tx(400, 100, '베개가 조금 더 높아요', 42)}${tx(400, 170, '무게도 알 수 있을까?', 38, '#51708f')}`, '베개와 수박의 높이를 재어요') },
+    band: { btn: '🪢 고무줄에 매달기', name: '고무줄에 매달기', ok: true, result: '알 수 있어요', note: '더 많이 늘어난 쪽이 더 무거워요', art: () => scene(`<path d="M60 46 H740" stroke="#8a5a2b" stroke-width="22" stroke-linecap="round"/><path d="M236 52 C224 80 248 96 236 124 M264 52 C276 80 252 96 264 124" fill="none" stroke="#e5678a" stroke-width="9" stroke-linecap="round"/><path d="M556 52 C548 120 566 170 556 240 M584 52 C592 120 574 170 584 240" fill="none" stroke="#e5678a" stroke-width="6" stroke-linecap="round"/><path d="M250 122 L140 168 M250 122 L360 168 M570 238 L522 300 M570 238 L618 300" stroke="#8d7a5c" stroke-width="6" stroke-linecap="round"/>${pillow(250, 304)}${melon(570, 416)}${tx(250, 380, '조금 늘어남', 34)}${tx(570, 468, '많이 늘어남', 34, '#c2410c')}`, '똑같은 고무줄에 매달면 수박 쪽이 더 많이 늘어나요') },
+    seesaw: { btn: '⚖️ 시소에 올리기', name: '시소에 올리기', ok: true, result: '알 수 있어요', note: '내려간 쪽이 더 무거워요', art: () => scene(`${seesaw()}${tx(400, 80, '수박 쪽이 내려갔어요!', 44, '#c2410c')}`, '시소에 올리면 수박 쪽이 내려가요') },
+  };
+
+  /* 개념 카드 */
+  const water = (x, y, w, h_, level) => `<path d="M${x} ${y - h_ * level} H${x + w} V${y - 12} C${x + w} ${y - 4} ${x + w - 4} ${y} ${x + w - 12} ${y} H${x + 12} C${x + 4} ${y} ${x} ${y - 4} ${x} ${y - 12}Z" fill="#6cb8ee"/><path d="M${x} ${y - h_} V${y - 12} C${x} ${y - 4} ${x + 4} ${y} ${x + 12} ${y} H${x + w - 12} C${x + w - 4} ${y} ${x + w} ${y - 4} ${x + w} ${y - 12} V${y - h_}" fill="none" stroke="#5a7a94" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) s += tx(400, 60, '길이: 한쪽 끝을 맞춰요', 44) + startLine(100, 100, 390) + pencil(100, 180, 520, ...red) + pencil(100, 310, 330, ...blue) + tx(690, 140, '더 길다', 38, '#c2410c') + tx(520, 366, '더 짧다', 38, '#2b78b5');
+    else if (i === 1) s += seesaw() + tx(400, 56, '무게: 올리거나 매달아 봐요', 42) + tx(165, 150, '더 가볍다', 38, '#2b78b5') + tx(668, 250, '더 무겁다', 38, '#c2410c');
+    else if (i === 2) s += tx(400, 60, '넓이: 겹쳐 봐요', 44) + `<rect x="220" y="110" width="360" height="270" rx="12" fill="#ffd3e2" stroke="#c4487a" stroke-width="6"/><rect x="220" y="110" width="230" height="180" rx="12" fill="#bfe3ff" stroke="#2b78b5" stroke-width="6"/>` + tx(335, 212, '더 좁다', 36, '#2b78b5') + tx(400, 344, '남는 곳이 있다: 더 넓다', 34, '#a3245a') + tx(400, 450, '끝을 맞춰 겹쳐요', 36, '#51708f');
+    else if (i === 3) s += tx(400, 60, '담는 양: 옮겨 담아 봐요', 44) + water(120, 390, 110, 190, .04) + water(520, 390, 170, 230, .5) + `<path d="M180 160 C260 90 460 80 570 140" fill="none" stroke="#2a8fd8" stroke-width="9" stroke-linecap="round"/><path d="M548 108 L576 144 L530 150" fill="none" stroke="#2a8fd8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` + tag(175, 446, '가') + tag(605, 446, '나') + tx(400, 270, '자리가 남으면', 34, '#51708f') + tx(400, 320, '나가 더 많이 담아요', 34, '#c2410c');
+    else s += tx(400, 60, '셋을 견줄 때: 가장', 44) + startLine(90, 100, 420) + pencil(90, 160, 540, ...red) + pencil(90, 265, 400, ...green) + pencil(90, 370, 260, ...blue) + tx(706, 130, '가장', 34, '#c2410c') + tx(706, 176, '길다', 34, '#c2410c') + tx(450, 384, '가장 짧다', 36, '#2b78b5');
+    return svg(s, '여러 가지를 견주는 방법 그림');
+  }
+
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mw-seew{gap:10px}.mw-art .mw-seew .ssw{width:min(100cqw,122cqh,640px)}.mw-art .mw-seew .sci-seesaw{width:100%}.mw-art .mw-seew .mpair{margin-top:4px}.mw-art .mw-seew .mpair button{font-size:22px;padding:8px 14px}.mw-art .mw-seew .mw-pick{aspect-ratio:360/230;display:grid;place-items:center;text-align:center;background:#eaf6ff;border-radius:18px;font-size:clamp(18px,4.6cqh,28px);padding:12px}` }));
+
+  /* 직접 해 보기: 세 짝을 시소에 올리고, 결과를 아래에 쌓아 견준다 */
+  function explore() {
+    const pairs = [['elephant', 'mouse'], ['watermelon', 'cherry'], ['stone', 'feather']], done = new Set(); let tk = 0;
+    const el = h(`<div class="sci-seewrap mw-seew"><div class="ssw"><div class="mw-pick">아래에서 짝을 하나 골라<br>시소에 올려요</div></div><div class="mpair"></div></div>`);
+    const anim = (L, R) => { const tg = seeTilt(L, R), t0 = performance.now(), my = ++tk, box = $('.ssw', el); box.innerHTML = seesawSVG(L, R, 0); const f = now => { if (my !== tk) return; const k = Math.max(0, Math.min(1, (now - t0 - 350) / 800)), e = 1 - Math.pow(1 - k, 3); box.innerHTML = seesawSVG(L, R, tg * e); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    const stack = h('<div class="mw-opts"></div>');
+    const show = () => {
+      $('.mpair', el).innerHTML = pairs.map((p, i) => `<button data-i="${i}" class="${done.has(i) ? 'done' : ''}">${icoSVG(p[0], 30)} 와 ${icoSVG(p[1], 30)}</button>`).join('');
+      $$('.mpair button', el).forEach(b => b.onclick = () => {
+        const i = +b.dataset.i, p = pairs[i], first = !done.has(i); anim(p[0], p[1]); SFX.pop(); done.add(i); show();
+        const panel = $('#gbody .mw-panel');
+        if (panel && !stack.isConnected) panel.appendChild(stack);
+        if (first) setTimeout(() => { const line = h(`<div class="mw-res">${OB_NAME[p[0]]} ⬇️ <b>더 무겁다</b> · ${OB_NAME[p[1]]} ⬆️ 더 가볍다</div>`); stack.appendChild(line); try { line.scrollIntoView({ block: 'nearest' }); } catch (e) { } }, 1200);
+      });
+    };
+    show();
+    return { prompt: '짝을 골라 시소에 올려 봐요! 세 짝 모두 해 보고 확인을 눌러요.', visual: el, kind: 'check', checkLabel: '다 해 봤어요 ✔', check: () => done.size >= 3, hints: ['아래 버튼 3개를 모두 눌러 봐요.', '내려가는 쪽은 어느 쪽일까요?'], wrong: () => '아직 안 올려 본 짝이 있어요!' };
+  }
+
+  MFLOW.add({
+    id: 'm114', icon: '⚖️', title: '눈으로만 봐도 알까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이와 동생이 다퉈요. 둘 다 <em>“내 연필이 더 길어!”</em> 해요.',
+      sub: '누구 말이 맞는지 알려 주고 싶어요.',
+    },
+    think: { art: storyArt, q: '누구 연필이 더 긴지 <em>어떻게</em> 알 수 있을까?', sub: '맞고 틀린 것은 없어요.', picks: ['눈으로 보면 알아요', '나란히 놓아 봐요', '어른에게 물어봐요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 쉬운 것부터! <em>더 긴</em> 연필은 어느 것일까?', ['가', '나', '똑같아요'], '가', ['어느 연필이 더 멀리까지 갔는지 봐요.'], '맞아요! <em>가</em>가 더 길어요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('끝을 맞추니 <em>가</em>가 더 길어요!', P.pick === '가' ? '예상이 맞았어요.' : '예상이랑 견주어 봐요. 오른쪽 끝만 보면 속을 수 있어요.');
+      if (P.done) { env.art_(looseArt('done')); done_(); env.ready('무게도 견줘 보기 ▶'); return; }
+      env.art_(looseArt());
+      env.say('이번에는 이렇게 놓았어요. <em>더 긴</em> 연필은 어느 것일까?', '먼저 예상해 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['가', '나', '똑같아요', '아직 몰라요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 생각해요?</div>'); why = env.opts();
+          ['오른쪽 끝이 더 나가 있어서', '몸이 더 길어 보여서', '시작하는 곳이 달라서', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('✋ 끝을 맞춰 보기'); env.reveal(go_);
+              go_.onclick = () => {
+                env.panel.innerHTML = ''; env.art_(looseArt('anim')); startMoves(env); SFX.pop();
+                env.later(() => { P.done = 1; env.keep(); done_(); env.ready('무게도 견줘 보기 ▶'); }, 1300);
+              };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(weighArt());
+      const head = env.say('베개랑 수박, 어느 것이 <em>더 무거울까?</em> 방법 <em>네 가지</em>를 모두 해 봐요.');
+      const box = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '<em>무게를 알려 준 두 방법</em>은 무엇이 같았을까?', ['크기를 눈으로 봤어요', '둘을 매달거나 올려 봤어요', '색깔을 봤어요'], '둘을 매달거나 올려 봤어요',
+          ['고무줄과 시소에서는 두 물건을 어떻게 했나요?'],
+          '발견했어요! 눈으로만 보면 속을 수 있어요. <em>견주는 것에 맞는 방법</em>이 필요해요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(box, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explore,
+    explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 110, '시소에 올렸던 것을', 46)}${tx(400, 180, '떠올려 봐요', 46)}<path d="M350 400 L400 296 L450 400Z" fill="#6b7280" stroke="#4b5563" stroke-width="5" stroke-linejoin="round"/><path d="M110 278 H690 C700 278 700 298 690 298 H110 C100 298 100 278 110 278Z" fill="#b45309" stroke="#7c3a05" stroke-width="4"/>${floor(404)}`, '아무것도 올리지 않은 시소'),
+    concept,
+    cards: [
+      { t: '<em>길이</em>는 한쪽 끝을 맞추고 견줘요. 더 길다, 더 짧다.' },
+      { t: '<em>무게</em>는 올리거나 매달아 봐요. 더 무겁다, 더 가볍다.' },
+      { t: '<em>넓이</em>는 겹쳐 봐요. 남는 쪽이 더 넓다, 다른 쪽은 더 좁다.' },
+      { t: '<em>담을 수 있는 양</em>은 옮겨 담아 봐요. 더 많다, 더 적다.' },
+      { t: '셋 넘게 견줄 때는 <em>가장</em> 길다, <em>가장</em> 짧다라고 해요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 2), u => u.gen(2, 4)],
+    now: { art: storyArt, q: '이제 다람이에게 누구 연필이 더 긴지 <em>어떻게</em> 알아보라고 할까?', sub: '그 방법이 좋은 까닭도 말해 봐요.', picks: ['눈으로 보고 말해요', '한쪽 끝을 맞춰 놓고 견줘요', '어른에게 물어봐요', '아직 잘 모르겠어요'] },
+    wonder: ['아주 멀리 있는 것은 어떻게 견줄까?', '아주 무거운 코끼리는 어떻게 견줄까?', '울퉁불퉁한 것의 길이는 어떻게 견줄까?', '지금은 없어요'],
+    names: { count: '끝을 맞춘 연필 견주기', same: '무게를 알려 준 방법' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>끝이 안 맞는 연필(답: 가): 예상 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>해 본 방법 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '“숟가락 두 개 중에 어느 게 더 긴지 어떻게 알아볼래?”',
+      '집에서: 컵 두 개에 물을 옮겨 담아 어느 컵이 더 많이 담는지 알아보기',
+      '“커다란데 가벼운 것을 집에서 찾아볼까?”',
+    ],
+    notes: [
+      '베개와 수박, 고무줄, 시소 그림은 견주는 방법을 보여 주는 모형이에요. 늘어난 길이와 기운 각도는 실제 수치가 아니에요.',
+      '시소 그림은 받침에서 두 물건까지 거리가 같을 때예요. 거리가 다르면 내려간 쪽이 꼭 더 무겁지는 않아요.',
+      '교육과정: 1학년 1학기 「비교하기」(길이·무게·넓이·담을 수 있는 양). cm, kg 같은 단위는 나중 학년에서 배워요.',
+    ],
+  });
+}
 })();
