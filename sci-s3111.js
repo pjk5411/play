@@ -141,13 +141,13 @@
     const x = 330 + 80 * a * a + 150 * (1.9 * b - .9 * b * b);
     const hx = 330 + (p < .12 ? -26 * (1 - seg(p, 0, .12)) : 80 * a * a) + (p >= .45 ? 22 * ease(seg(p, .45, .65)) : 0);
     const on = p > .12 && p <= .46;
-    return svg(`${room_()}${p > .5 && p < 1 ? trail(x + 95, 320, 0, 100, 60) : ''}${cart(x, x - 330)}${pushHand(hx, 310, { sc: 1.05 })}${on ? force(x - 30, 196, x + 120, 196, '미는 힘') : ''}`, '손으로 장난감 수레를 미는 모습');
+    return svg(`${room_()}${p > .5 && p < 1 ? trail(x + 95, 320, 0, 100, 60) : ''}${cart(x, x - 330)}${pushHand(hx, 310, { sc: 1.05 })}${on ? force(x - 30, 166, x + 120, 166, '미는 힘') : ''}`, '손으로 장난감 수레를 미는 모습');
   }
   function pullCart(p) {
     const a = seg(p, .12, .7), hx = 250 - 150 * ease(a);
     const x = p < .12 ? 400 : 400 - 150 * ease(clamp((p - .16) / .62));
     const on = p > .12 && p <= .72;
-    return svg(`${room_()}${p > .25 && p < .78 ? trail(x + 95, 320, Math.PI, 100, 50) : ''}${cart(x, x - 400)}<path d="M${f1(x + 4)} 312 Q${f1((x + hx) / 2)} ${p < .12 ? 340 : 314} ${f1(hx)} 312" fill="none" stroke="#c2410c" stroke-width="8" stroke-linecap="round"/><circle cx="${f1(x + 4)}" cy="312" r="10" fill="#8a5525"/>${gripHand(hx, 312, { bar: '<circle cx="0" cy="0" r="12" fill="#c2410c"/>' })}${on ? force(x - 6, 200, x - 160, 200, '당기는 힘') : ''}`, '끈을 잡고 장난감 수레를 당기는 모습');
+    return svg(`${room_()}${p > .25 && p < .78 ? trail(x + 95, 320, Math.PI, 100, 50) : ''}${cart(x, x - 400)}<path d="M${f1(x + 4)} 312 Q${f1((x + hx) / 2)} ${p < .12 ? 340 : 314} ${f1(hx)} 312" fill="none" stroke="#c2410c" stroke-width="8" stroke-linecap="round"/><circle cx="${f1(x + 4)}" cy="312" r="10" fill="#8a5525"/>${gripHand(hx, 312, { bar: '<circle cx="0" cy="0" r="12" fill="#c2410c"/>' })}${on ? force(x - 6, 188, x - 160, 188, '당기는 힘') : ''}`, '끈을 잡고 장난감 수레를 당기는 모습');
   }
   // 찰흙 누르기
   function clayPress(p, o = {}) {
@@ -162,7 +162,7 @@
     const x = x0 + 46 * c * c + 270 * (1.25 * r - .25 * r * r);
     const toe = p < tc ? x0 - R - 130 * (1 - seg(p, 0, tc) * seg(p, 0, tc)) : x0 - R + 46 * c * c + 26 * ease(seg(p, tr, .75));
     const on = p > tc && p <= tr + .01;
-    return svg(`${room_()}${shade(x, 52)}${p > tr + .03 && p < 1 ? trail(x, 345, 0, R, 74) : ''}${kicker(toe, 340)}${ball(x, 345, R, (x - x0) / R * 57.3)}${on ? force(x - 30, 250, x + 130, 250, '차는 힘') : ''}`, '멈춰 있는 공을 발로 차는 모습', o.cls);
+    return svg(`${room_()}${shade(x, 52)}${p > tr + .03 && p < 1 ? trail(x, 345, 0, R, 74) : ''}${kicker(toe, 340)}${ball(x, 345, R, (x - x0) / R * 57.3)}${on ? force(x - 30, 236, x + 130, 236, '차는 힘') : ''}`, '멈춰 있는 공을 발로 차는 모습', o.cls);
   }
   // 천천히 보기: 발이 닿아 있는 동안 공이 살짝 찌그러짐
   function kickSlow(p) {
@@ -179,7 +179,7 @@
     const c = seg(p, tc, .66), d = 30 * (2 * c - c * c);
     const x = p < tc ? x0 - (x0 - xc) * seg(p, 0, tc) : xc - d, hx = hx0 - (p < tc ? 0 : d);
     const on = p >= tc && p < .68;
-    return svg(`${room_()}${shade(x, 52)}${p > .04 && p < tc ? trail(x, 345, Math.PI, R, 74) : ''}${ball(x, 345, R, -(x0 - x) / R * 57.3)}${pushHand(hx, 352, { sc: 1.05 })}${on ? force(hx - 10, 222, hx + 170, 222, '막는 힘') : ''}`, '굴러오는 공을 손으로 막는 모습', o.cls);
+    return svg(`${room_()}${shade(x, 52)}${p > .04 && p < tc ? trail(x, 345, Math.PI, R, 74) : ''}${ball(x, 345, R, -(x0 - x) / R * 57.3)}${pushHand(hx, 352, { sc: 1.05 })}${on ? force(hx - 10, 196, hx + 170, 196, '막는 힘') : ''}`, '굴러오는 공을 손으로 막는 모습', o.cls);
   }
   // 굴러가는 공을 옆에서 톡 (위에서 내려다봄): 힘은 위쪽, 공은 비스듬히
   function turnBall(p, o = {}) {
@@ -210,8 +210,8 @@
   function hookArt() {
     return svg(`${room_()}${table()}
       ${ball(215, 308, 42)}${clayBlob(365, 350, 0).replace(/^/, '<g transform="translate(365 350) scale(.62) translate(-365 -350)">')}</g>
-      <g transform="translate(560 350) scale(.55) translate(-425 -400)">${cart(330)}</g>
-      <g fill="none" stroke="#e11d62" stroke-width="9"><ellipse cx="640" cy="332" rx="40" ry="14" transform="rotate(-8 640 332)"/></g>
+      <g transform="translate(520 350) scale(.55) translate(-425 -400)">${cart(330)}</g>
+      <g fill="none" stroke="#e11d62" stroke-width="9"><ellipse cx="638" cy="336" rx="36" ry="13" transform="rotate(-8 638 336)"/></g>
       <g transform="translate(400 130)"><circle r="78" fill="#fff" stroke="#0ea5a0" stroke-width="14"/><path d="M56 56 L108 112" stroke="#0f6b5c" stroke-width="24" stroke-linecap="round"/><text y="24" font-size="68" text-anchor="middle" fill="#1d3b57">힘?</text></g>`, '공, 찰흙, 수레, 고무줄이 놓인 책상과 힘을 찾는 돋보기');
   }
 
@@ -323,7 +323,7 @@
       S_.hook({ art: hookArt, text: () => `${S.name}, <em>힘</em>은 눈에 보일까요? 공에게 힘을 줘도 “힘”이라는 알갱이는 안 보여요.`, sub: '그럼 힘을 줬는지 안 줬는지는 <em>무엇을 보면</em> 알 수 있을까요? 직접 해 보고 알아내 봐요!' }),
       S_.first({ art: art0, q: '물체에 <em>힘을 주면</em> 어떤 일이 생길까요? 지금 내 생각을 골라요.', opts: FIRST }),
       S_.trials({
-        key: 'prior', head: '먼저 <em>아는 것</em>으로 해 봐요. 힘은 <em>밀거나 당길 때</em> 줘요. 두 가지를 모두 해 봐요.',
+        key: 'prior', head: '먼저 <em>아는 것</em>으로 해 봐요. <em>밀거나 당기면</em> 힘을 주는 거예요. 두 가지를 모두 해 봐요.',
         art: () => svg(`${room_()}${cart(330)}`, '바닥에 놓인 장난감 수레'), thumb: k => THUMB[k]().replace('class="srm-svg "', 'class="srm-svg thumb"'), cases: PRIOR,
         after: done => { const w = api.add('<div class="srm-why">밀어도, 당겨도 수레가 움직였어요. 그럼 <em>“힘을 주면 움직여요!”</em> 라고 하면 될까요? 정말 늘 그런지 더 해 봐요.</div>'); api.reveal(w); api.speak('밀어도, 당겨도 수레가 움직였어요. 그럼 힘을 주면 움직여요 라고 하면 될까요? 정말 늘 그런지 더 해 봐요.'); done(); },
       }),

@@ -442,6 +442,7 @@
     R = def; my = ctx; review = null;
     const c = room(R.id).cur;
     st = c && c.v === 1 && c.step < R.steps.length ? c : fresh();
+    const jump = location.hash.match(new RegExp(`^#${R.id}-new:(\\d)$`)); if (jump) st.step = Math.min(+jump[1], R.steps.length - 1); // 점검용: 단계 바로 열기
     keep();
     $('.srm-top b', scr).textContent = `${R.icon} ${R.name}`;
     show('srm'); render();
@@ -457,7 +458,7 @@
     const open_ = () => { SFX.gameIn(); startGame(g); };
     if (o.live !== false) { g.noChar = true; g.start = ctx => begin(def, ctx || G); }
     // 주소 뒤에 #방이름-new 를 붙이면 새 수업이 바로 열림(점검용)
-    if (location.hash === `#${def.id}-new`) { g.noChar = true; g.start = ctx => begin(def, ctx || G); setTimeout(open_, 1600); } // 첫 화면(오늘의 학습)이 뜬 뒤에
+    if (location.hash.split(':')[0] === `#${def.id}-new`) { g.noChar = true; g.start = ctx => begin(def, ctx || G); setTimeout(open_, 1600); } // 첫 화면(오늘의 학습)이 뜬 뒤에
   }
 
   /* ---------- 아빠 진도판 카드 (해 본 방만) ---------- */
