@@ -189,6 +189,6 @@
     preds: rec => [['prior', PRIOR], ['conflict', STUCK]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })).concat(rec.tr.lab && rec.tr.lab.length ? [`판 길이 실험 순서: ${rec.tr.lab.map(k => PLANK[k].btn).join(' → ')}`] : []),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '“우리 동네에서 경사로를 본 곳은 어디야? 왜 거기에 있을까?”', '집에서: 책으로 높이를 만들고 긴 판·짧은 판에 장난감을 밀어 올려 손에 드는 힘 견주기'],
     limits: ['짐 무게와 밀 수 있는 힘은 정해 놓은 값이에요. 빨간 화살표 길이는 힘을 견주려고 그린 것이에요.', '바닥과 상자 사이의 마찰은 생각하지 않았어요. 실제로는 끌리는 힘이 더 들고, 상자가 미끄러져 내려올 수도 있어요.'],
-  }, { live: false });
+  });
   window.SROOM._art3108 = { hookArt, scene, liftArt, leverArt, conceptArt, three, rampWay, road };
 })();
