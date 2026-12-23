@@ -40,7 +40,7 @@
     let marks = '';
     for (let i = 1; i <= 4; i++) for (const s of [-1, 1]) marks += `<path d="M${PX + s * i * U} ${PY - 9}v7" stroke="#8a5525" stroke-width="4"/><text x="${PX + s * i * U}" y="${PY + 17}" font-size="27" text-anchor="middle" fill="#4a2c10">${i}</text>`;
     const item = (it, s) => it ? `<g transform="translate(0 ${PY - 9})">${ITEMS[it.k](PX + s * it.d * U)}</g>` : '';
-    const lbl = lab.map(([s, d, t]) => chip(PX + s * d * U, 96, t, 30)).join('');
+    const lbl = lab.map(([s, d, t, y]) => chip(PX + s * d * U, y || 96, t, 30)).join('');
     const prop = props ? [-1, 1].map(s => `<rect x="${PX + s * (HALF - 26) - 18}" y="${PY + 21}" width="36" height="${FLOOR - PY - 21}" rx="6" fill="#c4ccd8" stroke="#64748b" stroke-width="4"/>`).join('') : '';
     return svg(`${room_()}
       <path d="M${PX} ${PY + 20} L${PX + 52} ${FLOOR} H${PX - 52}Z" fill="#9aa5b8" stroke="#475569" stroke-width="5" stroke-linejoin="round"/>
@@ -142,7 +142,7 @@
   const two = (p1, p2) => svg(`<rect width="800" height="500" rx="28" fill="#eaf6ff"/>${inset(p1[0], p1[1], 1, 40, 10, 720, 235, '40 200 720 235')}<path d="M60 250H740" stroke="#b9d6ec" stroke-width="5" stroke-dasharray="14 12"/>${inset(p2[0], p2[1], 1, 40, 255, 720, 235, '40 200 720 235')}`, '수평대 두 개');
   const Q_PRAC = [
     { q: '사과와 귤을 받침점에서 <em>같은 칸</em>에 올렸더니 이렇게 되었어요. 더 무거운 것은?', opts: ['사과', '귤', '둘이 같아요'], ans: '사과', hints: ['어느 쪽 막대가 아래로 내려갔나요?', '무거운 쪽이 아래로 눌러요.'], why: '맞아요! 같은 칸에서 <em>내려간 쪽</em>인 사과가 더 무거워요.', art: () => release({ k: 'apple', d: 3 }, { k: 'tanger', d: 3 }, 1) },
-    { q: '무거운 상자(아빠)와 가벼운 상자(로희)가 시소를 타요. 로희 상자는 <em>4칸</em>에 있어요. 수평을 잡으려면 아빠 상자는?', opts: ['받침점에 더 가까이', '로희처럼 4칸에', '받침점에서 더 멀리'], ans: '받침점에 더 가까이', hints: ['블록 도전에서 블록이 많은 쪽은 어디에 놓았나요?', '무거운 것은 가운데 가까이!'], why: '맞아요! 무거운 아빠 상자는 <em>받침점 가까이</em>, 가벼운 로희 상자는 멀리 앉으면 수평이 돼요.', art: s => s ? release({ k: 'cube3', d: 1 }, { k: 'cube1', d: 3 }, 1, { lab: [[-1, 1, '아빠'], [1, 3, '로희']] }) : beam({ R: { k: 'cube1', d: 4 }, props: true, lab: [[1, 4, '로희']] }) },
+    { q: '시소에 탄 것처럼 <em>블록 2개는 아빠</em>, <em>블록 1개는 로희</em>라고 해요. 로희 블록은 <em>4칸</em>에 있어요. 수평을 잡으려면 아빠 블록은?', opts: ['받침점에 더 가까이', '로희처럼 4칸에', '받침점에서 더 멀리'], ans: '받침점에 더 가까이', hints: ['블록 도전에서 블록이 많은 쪽은 어디에 놓았나요?', '무거운 것은 가운데 가까이!'], why: '맞아요! 더 무거운 아빠는 <em>받침점 가까이</em>, 가벼운 로희는 멀리 앉으면 수평이 돼요.', art: s => s ? release({ k: 'cube2', d: 2 }, { k: 'cube1', d: 4 }, 1, { lab: [[-1, 2, '아빠', 205], [1, 4, '로희', 255]] }) : beam({ R: { k: 'cube1', d: 4 }, props: true, lab: [[1, 4, '로희', 255]] }) },
     { q: '모두 같은 칸에 올렸어요. <em>가장 무거운</em> 것은?', opts: ['배', '사과', '귤'], ans: '배', hints: ['왼쪽 그림에서 배와 사과 중 무엇이 내려갔나요?', '사과는 귤보다 무겁고, 배는 사과보다 무거워요.'], why: '맞아요! 배 > 사과 > 귤 순서예요. 두 번 견주면 <em>세 개의 순서</em>도 알 수 있어요.', art: () => two([{ k: 'pear', d: 3 }, { k: 'apple', d: 3 }], [{ k: 'apple', d: 3 }, { k: 'tanger', d: 3 }]) },
     { q: '사과와 배 중 어느 것이 더 무거운지 <em>바르게 견주는</em> 방법은?', opts: ['①', '②', '③'], ans: '②', keepOrder: true, cls: 'c3', hints: ['받침점에서의 거리가 같아야 무게만 견줄 수 있어요.', '① 그림은 두 과일이 놓인 칸이 달라요.'], why: '맞아요! <em>같은 칸</em>에 올려야 무게만 견줄 수 있어요. 칸이 다르면 가벼운 것이 내려가기도 해요.', art: methods },
   ];
