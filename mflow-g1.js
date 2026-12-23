@@ -1520,4 +1520,150 @@ MFLOW.add({
     ],
   });
 }
+
+/* =========================================================
+   1-2-5 규칙 찾기: 다음 구슬은 어떻게 알까?
+   ========================================================= */
+{
+  const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
+  const COL = { R: ['#e5484d', '#9f1d22'], B: ['#3b82f6', '#1d4fa8'], Y: ['#fbbf24', '#b45309'], G: ['#34a853', '#1c6b33'] };
+  const bead = (x, y, c, r = 34) => {
+    if (c === '?') return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#7a8ba0" stroke-width="5" stroke-dasharray="11 9"/>${tx(x, y + r * .42, '?', r * 1.25, '#51708f')}`;
+    const [f, e] = COL[c];
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${e}" stroke-width="5"/><path d="M${x - r * .62} ${y - r * .12} C${x - r * .56} ${y - r * .52} ${x - r * .24} ${y - r * .66} ${x + r * .02} ${y - r * .66}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="${r * .18}" stroke-linecap="round"/>`;
+  };
+  /* 실에 꿴 구슬 한 줄: 가운데 높이 y, 가운데가 sag만큼 처짐 */
+  const string = (seq, y, sag = 30, r = 34) => {
+    const step = r * 2 + 8, x0 = 400 - (seq.length - 1) * step / 2;
+    const py = x => y + sag * (1 - ((x - 400) / 360) ** 2);
+    const line = Array.from({ length: 37 }, (_, i) => 40 + i * 20).map(x => `${x},${py(x).toFixed(1)}`).join(' ');
+    return `<polyline points="${line}" fill="none" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>${[...seq].map((c, i) => bead(x0 + i * step, py(x0 + i * step), c, r)).join('')}`;
+  };
+  /* 묶음 테두리: seq를 n개씩 점선 상자로 */
+  const groups = (seq, n, y, r = 34) => {
+    const step = r * 2 + 8, x0 = 400 - (seq.length - 1) * step / 2;
+    let s = `<path d="M40 ${y} H760" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>`;
+    for (let i = 0; i < seq.length; i += n) s += `<rect x="${x0 + i * step - r - 3}" y="${y - r - 16}" width="${(Math.min(n, seq.length - i) - 1) * step + r * 2 + 6}" height="${r * 2 + 32}" rx="22" fill="#fff6d6" fill-opacity=".8" stroke="#f59e0b" stroke-width="5" stroke-dasharray="13 9"/>`;
+    return s + [...seq].map((c, i) => bead(x0 + i * step, y, c, r)).join('');
+  };
+  const fallen = list => list.map(([x, y, c]) => `<ellipse cx="${x}" cy="${y + 27}" rx="30" ry="8" fill="#000" opacity=".1"/>${bead(x, y, c, 28)}`).join('');
+
+  const storyArt = () => svg(`${bg('#fff8e8')}${squirrel(400, 190, .62, false, false)}${string('RBRBR', 270, 26, 32)}${fallen([[150, 420, 'B'], [290, 440, 'R'], [520, 432, 'B'], [660, 415, 'R']])}${tx(590, 100, '툭! 끊어졌네', 38, '#c22a30')}`, '끊어진 구슬 목걸이');
+  const brokenArt = () => svg(`${bg('#fff8e8')}${string('RBRBR', 220, 30, 34)}${fallen([[180, 400, 'B'], [320, 425, 'R'], [500, 418, 'B'], [640, 398, 'R']])}`, '끊어진 구슬 목걸이');
+  const knowArt = () => svg(`${bg('#eaf6ff')}${string('RBRBR?', 220, 30, 36)}${tx(400, 420, '다음 구슬은?', 48)}`, '빨강 파랑이 번갈아 꿰인 목걸이');
+  const predArt = () => svg(`${bg('#eaf6ff')}${string('YYGYYGY?', 230, 28, 36)}${tx(400, 100, '새 목걸이', 46)}`, '노랑과 초록 구슬 목걸이');
+  const doneArt = () => svg(`${bg('#eaf6ff')}${groups('YYGYYGYY', 3, 230, 36)}${tx(400, 100, '노랑 노랑 초록', 52, '#b45309')}${tx(400, 390, '묶음이 되풀이돼요', 44)}`, '노랑 노랑 초록이 되풀이됨');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const Q = 'RBBRBBRB?';
+  const PL = {
+    last: { btn: '👉 끝 구슬만 보기', name: '끝 구슬 하나만 보기', ok: false, result: '정할 수 없어요', note: '파랑 뒤에는 파랑도, 빨강도 온 적이 있어요', art: () => sheet(`${string(Q, 250, 28, 34)}<circle cx="${400 + 3 * 76}" cy="273" r="50" fill="none" stroke="#c22a30" stroke-width="8"/>${tx(400, 110, '파랑 다음은…?', 46, '#c22a30')}`, '마지막 구슬만 봐요') },
+    swap: { btn: '🔁 번갈아 바꾸기', name: '번갈아 바뀐다고 생각하기', ok: false, result: '안 맞아요', note: '파랑이 두 번 붙어 있는 곳이 있어요', art: () => sheet(`${string(Q, 250, 28, 34)}${tx(400, 110, '빨강, 파랑, 빨강, 파랑?', 42, '#c22a30')}${tx(400, 420, '파랑 파랑이 붙어 있는데?', 40)}`, '번갈아 바뀌는지 견줘요') },
+    most: { btn: '🔵 많은 색 고르기', name: '가장 많은 색 고르기', ok: false, result: '언제나 맞진 않아요', note: '빨강이 올 차례를 알 수 없어요', art: () => sheet(`${string(Q, 250, 28, 34)}${tx(400, 110, '파랑이 더 많으니까?', 44, '#c22a30')}${tx(400, 420, '그럼 빨강은 언제 오지?', 40)}`, '많은 색을 골라요') },
+    unit: { btn: '📦 묶음 찾기', name: '되풀이되는 묶음 찾기', ok: true, result: '알 수 있어요', note: '빨강 파랑 파랑이 되풀이 → 다음은 파랑', art: () => sheet(`${groups('RBBRBBRBB', 3, 250, 34)}${tx(400, 110, '빨강 파랑 파랑', 52, '#1d4fa8')}${tx(400, 420, '다음은 파랑!', 46, '#c2410c')}`, '빨강 파랑 파랑 묶음이 되풀이됨') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) s += tx(400, 80, '되풀이되는 묶음', 48) + groups('RBRBRB', 2, 260, 40) + tx(400, 420, '빨강 파랑 / 빨강 파랑 / 빨강 파랑', 36, '#51708f');
+    else if (i === 1) s += tx(400, 80, '묶음은 세 개일 수도 있어요', 44) + groups('YYGYYGYYG', 3, 260, 34) + tx(400, 420, '노랑 노랑 초록', 44, '#b45309');
+    else if (i === 2) s += tx(400, 80, '수에도 규칙이 있어요', 44) + [2, 4, 6, 8, 10].map((n, k) => `<circle cx="${100 + k * 150}" cy="300" r="55" fill="#fff" stroke="#1d5b8f" stroke-width="6"/>${tx(100 + k * 150, 318, n, 52, '#1d3b57')}${k < 4 ? `<path d="M${112 + k * 150} 232 C${140 + k * 150} 180 ${210 + k * 150} 180 ${238 + k * 150} 232" fill="none" stroke="#f76b15" stroke-width="7" stroke-linecap="round"/>${tx(175 + k * 150, 172, '+2', 36, '#c2410c')}` : ''}`).join('') + tx(400, 440, '2씩 커져요', 48, '#c2410c');
+    else s += tx(400, 70, '수 배열표의 규칙', 44) + Array.from({ length: 20 }, (_, k) => { const x = 100 + (k % 10) * 60, y = 140 + Math.floor(k / 10) * 80, on = (k + 1) % 5 === 0; return `<rect x="${x}" y="${y}" width="60" height="80" fill="${on ? '#fde68a' : '#fff'}" stroke="#7a8ba0" stroke-width="3"/>${tx(x + 30, y + 52, k + 1, 30, '#1d3b57', 'middle', false)}`; }).join('') + tx(400, 400, '5, 10, 15, 20', 56, '#1d5b8f') + tx(400, 466, '5씩 커져요', 40, '#c2410c');
+    return svg(s, '규칙을 보여 주는 그림');
+  }
+
+  MFLOW.add({
+    id: 'm125', icon: '🔁', title: '다음은 어떻게 알까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이의 구슬 목걸이가 <em>툭</em> 끊어졌어요! 원래 무늬대로 다시 꿰고 싶대요.',
+      sub: '다음에 올 구슬을 어떻게 알 수 있을까요?',
+    },
+    think: { art: brokenArt, q: '원래 무늬대로 <em>다시 꿰려면</em> 무엇을 보면 될까?', sub: '맞고 틀린 것은 없어요.', picks: ['맨 끝 구슬을 봐요', '되풀이되는 곳을 찾아요', '좋아하는 색부터 꿰어요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 할 줄 아는 것! 빨강, 파랑, 빨강, 파랑, 빨강 <em>다음</em>은?', ['빨강', '파랑', '초록'], '파랑', ['두 색이 어떻게 놓였는지 봐요.'], '맞아요! 여기서는 <em>번갈아</em> 놓였어요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('<em>노랑</em>! 번갈아가 아니라 <em>노랑 노랑 초록</em>이 되풀이돼요.', P.pick === '노랑' ? '예상한 색이 왔어요. 까닭도 견주어 봐요.' : '번갈아 놓는 생각만으로는 알 수 없었어요.');
+      if (P.done) { env.art_(doneArt()); done_(); env.ready('다른 목걸이도 보기 ▶'); return; }
+      env.art_(predArt());
+      env.say('이 목걸이의 <em>빈자리</em>에는 무슨 색이 올까?', '먼저 골라 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['노랑', '초록', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 골랐어요?</div>'); why = env.opts();
+          ['앞과 다른 색으로 번갈아 올 것 같아서', '되풀이되는 묶음이 보여서', '그 색이 더 많아서', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🧵 빈자리에 꿰어 보기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(doneArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('다른 목걸이도 보기 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(svg(`${bg('#eaf6ff')}${string(Q, 250, 28, 34)}`, '빨강과 파랑 구슬 목걸이'));
+      const head = env.say('또 다른 목걸이! 다음 색을 알아내는 <em>네 가지</em>를 모두 해 봐요.');
+      const box = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '왜 <em>묶음</em>을 찾으면 다음을 알 수 있을까?', ['같은 묶음이 똑같이 되풀이돼서', '파랑이 예뻐서', '구슬이 동그래서'], '같은 묶음이 똑같이 되풀이돼서',
+          ['상자 안의 색들을 견주어 봐요.'],
+          '발견했어요! <em>되풀이되는 묶음</em>을 알면 그다음도 알 수 있어요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(box, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 100, '목걸이를 떠올려 봐요', 44)}${string('RBBRBBRB?', 260, 28, 34)}`, '구슬 목걸이'),
+    concept,
+    cards: [
+      { t: '똑같이 <em>되풀이되는 묶음</em>을 찾으면 다음을 알 수 있어요.' },
+      { t: '묶음은 두 개일 수도, <em>세 개</em>일 수도 있어요.' },
+      { t: '수에도 규칙이 있어요. <em>2씩</em> 커지는 수처럼요.', say: '수에도 규칙이 있어요. 이씩 커지는 수처럼요.' },
+      { t: '수 배열표에서 색칠한 수를 읽으면 <em>규칙</em>이 보여요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 2), u => u.boss(0)],
+    now: { art: brokenArt, q: '이제 다람이에게 <em>목걸이를 다시 꿰는 방법</em>을 알려 줄까?', sub: '그 방법이 통하는 까닭도 말해 봐요.', picks: ['맨 끝 구슬만 보면 돼', '되풀이되는 묶음을 찾으면 돼', '좋아하는 색을 꿰면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['되풀이가 없는 것도 있을까?', '노래나 춤에도 규칙이 있을까?', '나만의 무늬를 만들 수 있을까?', '지금은 없어요'],
+    names: { count: '번갈아 놓인 규칙', same: '묶음을 찾는 까닭' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>노랑 노랑 초록 목걸이의 빈자리 예상: 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>해 본 방법 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '집에서: 숟가락·포크를 늘어놓고 “다음은 뭘까? 왜?”',
+      '“손뼉 - 손뼉 - 발 구르기”처럼 몸으로 규칙 만들기',
+      '로희가 만든 규칙을 아빠가 맞혀 보기',
+    ],
+    notes: [
+      '다람이의 목걸이는 이야기예요. 규칙 문제는 “정해진 묶음이 계속 되풀이된다”고 약속하고 풀어요.',
+      '교육과정: 1학년 2학기 「규칙 찾기」(물체·무늬·수의 규칙, 수 배열표).',
+    ],
+  });
+}
 })();
