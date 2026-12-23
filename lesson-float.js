@@ -7,9 +7,6 @@
 (function () {
   'use strict';
   const KEY = 'papa-play-float-v1', GID = 'floatlab';
-  // 점검이 끝나기 전에는 주소 뒤에 #floatlab 을 붙였을 때만 켜짐
-  const LIVE = false, PREVIEW = location.hash === '#floatlab';
-  if (!LIVE && !PREVIEW) return;
 
   /* ---------- 저장 ---------- */
   const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === 'object') return Object.assign({ cur: null, done: [] }, d); } catch (e) { } return { cur: null, done: [] }; };
@@ -950,20 +947,6 @@
     todayButton: () => `<button class="td-extra" data-flab><span class="ic">🧪</span><span class="tx"><span class="nm">탐구 수업: 왜 뜰까?</span><span class="ds">뜰까 가라앉을까 · 천천히 해도 돼요</span></span></button>`,
   };
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-flab]')) openLesson(); });
-  // 점검용: ?s=단계번호 (예상·견주기까지 끝낸 상태로 바로 열기)
-  if (PREVIEW) setTimeout(() => {
-    const n = +new URLSearchParams(location.search).get('s') || 0;
-    if (n && n < 99) {
-      const c = fresh(); c.step = n - 1; c.first = { pick: FIRST[0], said: true };
-      if (n > 3) THINGS.forEach(k => c.pred[k] = { p: true, why: WHY[0], done: true });
-      if (n > 4) { c.bal1 = c.q4 = true; }
-      if (n > 5) { THINGS.forEach(k => c.water[k] = true); c.q5 = true; }
-      if (n > 6) c.concept = 4;
-      if (n > 8) Object.assign(c.clay, { ball: { p: false }, boat: { p: true }, same: true, why: true });
-      if (n > 9) c.apply = { vest: true, sub: true };
-      D.cur = c; save_();
-    }
-    if (n === 99) { openDad(); const b = document.getElementById('pdOpen'); if (b) b.click(); return; }
-    openLesson();
-  }, 400);
+  // 주소 뒤에 #floatlab 을 붙이면 이 수업이 바로 열림
+  if (location.hash === '#floatlab') setTimeout(openLesson, 400);
 })();
