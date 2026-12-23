@@ -131,19 +131,19 @@
 #island .top{gap:10px;padding:10px max(14px,calc((100vw - 1080px)/2));background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.55));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 0 rgba(0,0,0,.05)}
 #island.isl-dark .top{background:linear-gradient(rgba(20,16,50,.75),rgba(20,16,50,.45))}
 #island #islBack{width:52px;height:52px;font-size:26px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.14)}
-#island h2{font-size:clamp(26px,4.6vw,36px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#island .top h2{font-size:clamp(26px,4.6vw,36px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #island .top .pill{box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:20px!important;padding:7px 14px!important}
 #island .top .td-isl-today{display:flex;align-items:center;gap:6px;background:linear-gradient(#ffe066,#ffc93c);color:#7a4a00;border-radius:999px;padding:7px 14px;font-size:19px;box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap}
 #island .top .td-isl-today b{font-weight:normal;background:#fff;border-radius:99px;padding:0 8px;font-size:16px}
-@media (max-width:520px){#island .top .td-isl-today .lb{display:none}#island h2{font-size:24px}}
+@media (max-width:520px){#island .top .td-isl-today .lb{display:none}#island .top h2{font-size:24px}}
 /* 길 위 이름표를 더 크고 또렷하게 */
-.snode .nm{font-size:clamp(17px,calc(var(--d) * .17),22px);background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.1);padding:3px 10px;border-radius:12px}
-.snode .need{font-size:clamp(15px,calc(var(--d) * .155),19px)}
-.snode .st.rep{font-size:clamp(15px,calc(var(--d) * .15),19px)}
+#island .snode .nm{font-size:clamp(17px,calc(var(--d) * .17),22px);background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.1);padding:3px 10px;border-radius:12px}
+#island .snode .need{font-size:clamp(15px,calc(var(--d) * .155),19px)}
+#island .snode .st.rep{font-size:clamp(15px,calc(var(--d) * .15),19px)}
 /* 「도전!」 깃발이 캐릭터 얼굴을 가리지 않게 머리 위로 */
-.snode.here .flag{left:50%;top:calc(var(--d) * -.7);transform:translateX(-50%)}
+#island .snode.here .flag{left:50%;top:calc(var(--d) * -.7);transform:translateX(-50%)}
 /* 옆으로 더 있다는 표시 */
-#island .spath-cue{position:absolute;top:50%;z-index:6;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 3px 0 rgba(0,0,0,.14);display:grid;place-items:center;font-size:22px;color:#2a6fb0;pointer-events:none;transition:opacity .25s;animation:cueNudge 1.6s ease-in-out infinite}
+#island .spath-cue{position:absolute;bottom:16px;z-index:6;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 3px 0 rgba(0,0,0,.14);display:grid;place-items:center;font-size:22px;color:#2a6fb0;pointer-events:none;transition:opacity .25s;animation:cueNudge 1.6s ease-in-out infinite}
 #island .spath-cue.r{right:10px}#island .spath-cue.l{left:10px;animation-direction:reverse}
 #island .spath-cue.off{opacity:0}
 @keyframes cueNudge{50%{transform:translateX(5px)}}
@@ -151,3 +151,6 @@
 /* 지도(2D) 섬 이름표 크게 */
 #map .island .lbl .nm{font-size:clamp(19px,2.8vmin,30px);padding:.18em .95em}
 #map .island .lbl .pr{font-size:clamp(14px,2vmin,18px);padding:.18em .85em}
+/* 지도(2D): 아래쪽 섬(한글·한자·과학)이 잘리지 않게 위아래로 밀어 볼 수 있게 */
+#map .map-stage{overflow-y:auto;-webkit-overflow-scrolling:touch;place-items:start center;padding-bottom:40px;scrollbar-width:none}
+#map .map-stage::-webkit-scrollbar{display:none}
