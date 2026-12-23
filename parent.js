@@ -216,6 +216,14 @@
     closeModal(); render(); show('pdash');
   }
 
+  /* 노트북·PC(화면 확대 중)에서 긴 팝업 창의 위쪽과 ✕ 버튼이 화면 밖으로 잘리지 않게 */
+  const _modal = modal;
+  modal = function () {
+    const p = _modal.apply(this, arguments);
+    if (p) p.style.maxHeight = window.__fz ? `calc(92vh / ${window.__fz})` : '';
+    return p;
+  };
+
   /* ---------- 아빠 모드에 들어가는 버튼 ---------- */
   const _dad = openDad;
   openDad = function () {
@@ -224,7 +232,7 @@
     const b = h('<div class="row" style="margin:0 0 10px"><button class="bigbtn blue" id="pdOpen" style="font-size:22px">📊 아빠 진도판</button></div>');
     const title = $('#ovp h3');
     if (title) title.insertAdjacentElement('afterend', b); else box.parentNode.insertBefore(b, box);
-    $('#ovp').scrollTop = 0; setTimeout(() => { $('#ovp').scrollTop = 0; }, 60);
+    $('#ovp').scrollTop = 0;
     $('#pdOpen').onclick = () => { SFX.pop(); openParentBoard(); };
   };
 })();
