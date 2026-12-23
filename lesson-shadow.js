@@ -592,12 +592,12 @@
     },
     /* 6. 오개념 점검 */
     function myth() {
-      art.innerHTML = conceptSVG(1);
+      art.innerHTML = labSVG(ANG.mid, !!st.m2); // 그림자가 보이면 답이 드러나므로 맞힌 뒤에 켬
       const O = '⭕ 맞아요', X = '❌ 아니에요';
       const q2 = () => ask('m2', '친구가 말해요. “그림자는 <em>빛이 있는 쪽</em>에 생겨.” 맞을까요?', [O, X], X,
         '손전등 실험에서 손전등은 왼쪽에 있었어요. 그림자는 어느 쪽에 있었나요?',
         '맞아요! 나무가 빛을 막으니까, 그림자는 <em>빛의 반대쪽</em>에 생겨요.',
-        () => { st.m2 = true; keep(); ready(); }, { solved: st.m2, cls: 'c2', keepOrder: true, review: true });
+        () => { st.m2 = true; keep(); art.innerHTML = labSVG(ANG.mid, true); ready(); }, { solved: st.m2, cls: 'c2', keepOrder: true, review: true });
       next(null, false);
       ask('m1', '친구가 말해요. “저녁에 그림자가 긴 건 <em>해가 멀어져서</em>야.” 맞을까요?', [O, X], X,
         '손전등 실험에서 나무와 손전등 사이 거리는 똑같았어요. 무엇만 바꿨지요?',
