@@ -31,11 +31,12 @@
     const n = dayNo(d), plan = [];
     const has = id => !!game(id);
     const add = (slot, gid) => { if (has(gid)) plan.push({ slot, gid }); };
-    // 수학: 수학 탑 1학년 다음 방 + 복습·연습
+    // 수학: 수학 탑 다음 방 + 복습·연습. 1학년을 다 통과하면 2학년 방으로 이어짐
     const g1 = MATH_UNITS.filter(u => u.g === 1);
-    const next = g1.find(u => !S.best[u.id]) || g1.slice().sort((a, b) => (S.best[a.id] || 0) - (S.best[b.id] || 0))[0];
+    const rooms = g1.every(u => S.best[u.id]) ? MATH_UNITS.filter(u => u.g <= 2) : g1;
+    const next = rooms.find(u => !S.best[u.id]) || rooms.slice().sort((a, b) => (S.best[a.id] || 0) - (S.best[b.id] || 0))[0];
     add('math1', next.id);
-    const cleared = g1.filter(u => S.best[u.id] && u.id !== next.id).sort((a, b) => (S.best[a.id] || 0) - (S.best[b.id] || 0));
+    const cleared = rooms.filter(u => S.best[u.id] && u.id !== next.id).sort((a, b) => (S.best[a.id] || 0) - (S.best[b.id] || 0));
     const m2 = ['review', 'farm', 'clock'][n % 3];
     add('math2', m2 === 'review' && cleared.length ? cleared[0].id : m2 === 'clock' ? 'clock' : 'farm');
     // 영어: 책 읽기 또는 소리 탐험 + 단어 놀이
