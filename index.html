@@ -453,7 +453,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;background:none
 button.sx-fl.open{cursor:pointer;min-height:84px}button.sx-fl.open:active{transform:translateY(3px)}
 .sx-fn{font-size:clamp(20px,5vw,26px);color:#3730a3;min-width:140px}.sx-fs{font-size:clamp(15px,3.8vw,18px);color:#4338ca}.sx-go2{margin-left:auto;background:#6366f1;color:#fff;border-radius:16px;padding:8px 14px;font-size:clamp(15px,3.8vw,18px)}
 .sx-fl.soon{opacity:.6;filter:grayscale(.6);box-shadow:0 3px 0 #c7d2fe;padding:8px 16px}.sx-fl.soon .sx-fn{font-size:18px}.sx-soon{color:#6366f1;font-size:17px;padding:6px}
-.sx-fl.pil{padding:6px 12px;flex-wrap:nowrap}.sx-fl.pil .sx-fn{font-size:15px;min-width:82px}.sx-fl.pil svg{height:48px;width:100%;border-radius:8px}
+.sx-fl.lab{background:linear-gradient(#fff6dd,#ffe9b8);border-color:#ffc46b;box-shadow:0 6px 0 #e8a23a}.sx-fl.lab .sx-fn{color:#8a5200}.sx-lab{display:flex;align-items:center;gap:8px;font-size:clamp(19px,4.6vw,24px);color:#6b3f00;word-break:keep-all}.sx-lab i{font-style:normal;font-size:1.3em}.sx-fl.lab .sx-go2{background:#f08c00}
 .sx-bar{display:block;height:12px;background:#c7d2fe;border-radius:8px;overflow:hidden;flex:1;min-width:80px}.sx-bar i{display:block;height:100%;background:#22c55e;border-radius:8px}
 .sx-top{display:flex;align-items:center;gap:12px;width:100%;max-width:900px;margin:0 auto 10px}.sx-t{font-size:clamp(22px,5.5vw,30px);color:#3730a3}
 .sx-back{background:#fff;border:3px solid #a5b4fc;border-radius:18px;padding:10px 16px;font-size:clamp(17px,4.4vw,22px);color:#4338ca;font-family:inherit;box-shadow:0 4px 0 #c7d2fe}
@@ -4744,11 +4744,11 @@ const lifeBig = (c, i, px = 150) => h(`<div class="sci-hookrow">${lifePic(c, i, 
 
 
 /* =========================================================
-   🔬 과학 탑 — 3~6학년 (1·2층은 필로티)
+   🔬 과학 탑 — 1·2층은 「왜?」를 품는 탐구방, 3~6층은 3~6학년
    ========================================================= */
 const SCI_UNITS = [];
 const addSci = u => { u.list = SCI_UNITS; u.sci = true; SCI_UNITS.push(u); };
-const SCI_FLOORS = [{ g: 6, n: '6층 · 6학년' }, { g: 5, n: '5층 · 5학년' }, { g: 4, n: '4층 · 4학년' }, { g: 3, n: '3층 · 3학년' }, { g: 0, n: '2층 · 필로티', pil: true }, { g: -1, n: '1층 · 필로티', pil: true }];
+const SCI_FLOORS = [{ g: 6, n: '6층 · 6학년' }, { g: 5, n: '5층 · 5학년' }, { g: 4, n: '4층 · 4학년' }, { g: 3, n: '3층 · 3학년' }, { g: 0, n: '2층 · 궁금방', lab: 'shadowlab', ic: '🔦', t: '그림자는 왜 길어질까?' }, { g: -1, n: '1층 · 궁금방', lab: 'floatlab', ic: '🛟', t: '왜 뜨고 가라앉을까?' }];
 const SCI_PLAN = { // 2022 개정 교과서 단원(출판사 공통): 지도서와 대조해 성취기준 확인
   '3-1': ['힘과 우리 생활', '동물의 생활', '식물의 생활', '생물의 한살이'], '3-2': ['물체와 물질', '지구와 바다', '소리의 성질', '감염병과 건강한 생활'],
   '4-1': ['자석의 이용', '물의 상태 변화', '땅의 변화', '다양한 생물과 우리 생활'], '4-2': ['밤하늘 관찰', '생물과 환경', '여러 가지 기체', '기후변화와 우리 생활'],
@@ -4756,11 +4756,6 @@ const SCI_PLAN = { // 2022 개정 교과서 단원(출판사 공통): 지도서�
   '6-1': ['산과 염기', '물체의 운동', '식물의 구조와 기능', '지구의 운동'], '6-2': ['계절의 변화', '물질의 연소', '전기의 이용', '과학과 나의 진로'],
 };
 function sciOpen(ui) { if (S.set.unlockAll || ui === 0) return true; const u = SCI_UNITS[ui]; if (u.after) return !!S.best[u.after]; let j = ui - 1; while (j > 0 && SCI_UNITS[j].after) j--; return !!S.best[SCI_UNITS[j].id]; }
-function pilotiSVG(kind) {
-  const bikes = `<g stroke="#64748b" stroke-width="2.5" fill="none"><circle cx="30" cy="84" r="8"/><circle cx="54" cy="84" r="8"/><path d="M30 84 L40 70 L52 70 L54 84 M40 70 L44 84"/></g>`;
-  return `<svg viewBox="0 0 360 100" class="sci-pil"><rect width="360" height="100" fill="#e8edf3"/><rect y="88" width="360" height="12" fill="#cbd5e1"/>${[40, 140, 240, 330].map(x => `<rect x="${x - 9}" y="6" width="18" height="84" fill="#94a3b8"/><rect x="${x - 12}" y="6" width="24" height="6" fill="#7b8794"/>`).join('')}
-  ${kind === 'a' ? `<g transform="translate(70 0)">${bikes}</g><g transform="translate(170 0)">${bikes}</g><text x="270" y="60" font-size="13" fill="#475569">자전거 주차</text>` : `<rect x="90" y="40" width="150" height="48" rx="4" fill="#fff" stroke="#94a3b8"/><text x="165" y="60" text-anchor="middle" font-size="13" fill="#334155">과학탑 안내</text><text x="165" y="78" text-anchor="middle" font-size="12" fill="#64748b">3층부터 올라가요 ▲</text>`}</svg>`;
-}
 regGame({
   id: 'stower', isl: 'sci', name: '과학 탑', icon: '🔬', color: '#d9f5ef', desc: '3~6학년 과학 · 방마다 ★3', need: 0, shelf: true,
   shelfInfo() { const d = SCI_UNITS.filter(u => S.best[u.id]).length, st = SCI_UNITS.reduce((a, u) => a + (S.best[u.id] || 0), 0); return `🚪 ${d}/${SCI_UNITS.length}방 · ★${st}`; },
@@ -4782,7 +4777,12 @@ regGame({
       const tw = $('.sx-tw', my.body);
       if (nu) $('.sx-go', my.body).onclick = () => { const k = kindOf(nu); S.sciLast = { g: nu.g, tab: k, unit: nu.unit }; save(); V.back = true; SFX.pop(); startGame(GAMES.find(g => g.id === nu.id)); };
       SCI_FLOORS.forEach(f => {
-        if (f.pil) { tw.appendChild(h(`<div class="sx-fl pil"><span class="sx-fn">${f.n}</span>${pilotiSVG(f.g === 0 ? 'b' : 'a')}</div>`)); return; }
+        if (f.lab) { // 1·2층: 해 보고 「왜?」를 품는 방. 3층은 이 방을 거치지 않아도 열려요
+          const g = GAMES.find(x => x.id === f.lab); if (!g) return;
+          const b = h(`<button class="sx-fl open lab"><span class="sx-fn">${f.n}</span><span class="sx-lab"><i>${f.ic}</i>${f.t}</span><span class="sx-fs">${starsHTML(S.best[g.id] || 0)}</span><span class="sx-go2">들어가기 ▶</span></button>`);
+          b.onclick = () => { SFX.pop(); window.__labBack = 'tower'; startGame(g); };
+          tw.appendChild(b); return;
+        }
         const us = SCI_UNITS.filter(u => u.g === f.g), s = stat(us);
         if (!us.length) { tw.appendChild(h(`<div class="sx-fl soon"><span class="sx-fn">${f.n}</span><span class="sx-soon">🚧 곧 공사가 끝나요!</span></div>`)); return; }
         const b = h(`<button class="sx-fl open"><span class="sx-fn">${f.n}</span><span class="sx-bar"><i style="width:${Math.round(s.d / s.n * 100)}%"></i></span><span class="sx-fs">🚪 ${s.d}/${s.n}방 · ★${s.st}</span><span class="sx-go2">들어가기 ▶</span></button>`);
@@ -8973,7 +8973,8 @@ escapeGame(makeGenDef('random'));
 </script>
 <script src="science12.js?v=20261223s3"></script>
 <script src="math2.js?v=20261223m3"></script>
-<script src="lesson-float.js?v=20261223f11"></script>
-<script src="today.js?v=20261223f1"></script>
-<script src="parent.js?v=20261223f1"></script>
+<script src="lesson-float.js?v=20261223f12"></script>
+<script src="lesson-shadow.js?v=20261223h1"></script>
+<script src="today.js?v=20261223h1"></script>
+<script src="parent.js?v=20261223h1"></script>
 </body></html>

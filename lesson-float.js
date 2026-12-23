@@ -957,7 +957,8 @@
   $('[data-say]', scr).onclick = () => { SFX.tap(); say(spoken, 'ko-KR', true); };
   $('[data-x]', scr).onclick = () => {
     stopRec(true); if (G) G.alive = false; try { speechSynthesis.cancel(); } catch (e) { } closeModal(); SFX.gameOut();
-    if (back === 'today' && window.openToday) window.openToday({ quiet: true }); else openIsland('sci');
+    if (back === 'tower') { window._sciV = { v: 'tower', back: true }; startGame(GAMES.find(x => x.id === 'stower'), true); }
+    else if (back === 'today' && window.openToday) window.openToday({ quiet: true }); else openIsland('sci');
   };
 
   function begin(ctx) {
@@ -970,7 +971,7 @@
   regGame({ id: GID, isl: 'sci', name: '탐구 수업: 왜 뜰까?', icon: '🧪', color: '#d9f6ee', desc: '왜 뜰까? 예상하고, 견주고, 내 말로 설명해요', need: 0, noChar: true, start(ctx) { begin(ctx || G); } });
   { const me = GAMES.pop(), i = GAMES.findIndex(g => g.isl === 'sci'); GAMES.splice(i < 0 ? GAMES.length : i, 0, me); }
   const _start = startGame;
-  startGame = function (g) { if (g && g.id === GID && window.__curScr && !['game', 'flab'].includes(window.__curScr)) back = window.__curScr; return _start.apply(this, arguments); };
+  startGame = function (g) { if (g && g.id === GID) { if (window.__labBack) { back = window.__labBack; window.__labBack = null; } else if (window.__curScr && !['game', 'flab'].includes(window.__curScr)) back = window.__curScr; } return _start.apply(this, arguments); };
   function openLesson() { const g = GAMES.find(x => x.id === GID); if (g) { SFX.gameIn(); startGame(g); } }
 
   /* ---------- 아빠 진도판 카드 ---------- */
@@ -979,7 +980,7 @@
     if (!wrap_) return;
     D = load();
     const rec = D.cur && D.cur.first && D.cur.first.pick && (!D.done.length || D.cur.id > D.done[D.done.length - 1].id) ? D.cur : D.done[D.done.length - 1];
-    let body = '<p class="pd-empty">아직 이 수업을 하지 않았어요. 「오늘의 학습」의 과학 칸이나 과학섬에서 열 수 있어요.</p>';
+    let body = '<p class="pd-empty">아직 이 수업을 하지 않았어요. 「오늘의 학습」의 과학 칸이나 과학 탑 1층에서 열 수 있어요.</p>';
     if (rec) {
       const mind = (t, m) => `<div class="fl-pd-row"><b>${t}</b>: ${esc(m.pick || '아직')}${m.rec ? `<audio controls data-flrec="${esc(m.rec)}"></audio>` : m.said ? ' · 말로 했어요' : ''}</div>`;
       const preds = THINGS.filter(k => rec.pred[k]).map(k => `<li>${OBJ[k].n}: 예상 「${floatWord(rec.pred[k].p)}」(${esc(rec.pred[k].why)}) → 결과 「${floatWord(OBJ[k].floats)}」</li>`).join('');

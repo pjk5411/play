@@ -72,7 +72,7 @@
           { t: '단어·말하기 놀이', label: '단어·말하기', items: eng.filter(g => !/^ph\d/.test(g.id)) },
         ]
       },
-      { k: 'sci', n: '과학', ic: '🔬', c: '#14a88f', groups: [{ t: '탐구 놀이', label: '탐구 놀이', items: inIsl('sci') }, ...byGrade(SCI_UNITS, g => `과학 탑 ${g}학년`, g => `과학 탑 ${g}학년`, [])] },
+      { k: 'sci', n: '과학', ic: '🔬', c: '#14a88f', groups: [{ t: '탐구 놀이', label: '탐구 놀이', items: inIsl('sci') }, { t: '과학 탑 1·2층 궁금방', label: '1·2층 궁금방', items: GAMES.filter(g => g.id === 'floatlab' || g.id === 'shadowlab').map(unit) }, ...byGrade(SCI_UNITS, g => `과학 탑 ${g}학년`, g => `과학 탑 ${g}학년`, [])] },
       { k: 'think', n: '토론', ic: '💭', c: '#8b5cf6', groups: [] },
       { k: 'hanja', n: '한자', ic: '漢', c: '#a8743c', groups: [{ t: '한자 활동', label: '활동', items: inIsl('hanja') }] },
     ].sort((a, b) => ['kor', 'math', 'eng', 'sci', 'think', 'hanja'].indexOf(a.k) - ['kor', 'math', 'eng', 'sci', 'think', 'hanja'].indexOf(b.k));
@@ -201,6 +201,7 @@
         <div class="pd-grid">${subs.map(s => subjectCard(s, T, P)).join('')}</div>
         <p class="pd-foot">이 기기의 이 브라우저에서 한 기록만 보여요. ${esc(S.name)}가 태블릿으로 공부하면 태블릿에서 열어 주세요.</p>
       </div></div>`;
+    if (window.SHLAB) window.SHLAB.parentCard($('.pd-wrap', scr));
     if (window.FLAB) window.FLAB.parentCard($('.pd-wrap', scr)); // 과학 수업 기록·녹음
     open.forEach(k => { const d = $(`details[data-key="${k}"]`, scr); if (d) d.open = true; });
     $('.pd-main', scr).scrollTop = y;
