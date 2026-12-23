@@ -219,19 +219,20 @@
   /* ---------- 개념 그림: 카드 하나 = 한 부분 ---------- */
   const panel_ = (x, w, title) => `<rect x="${x}" y="26" width="${w}" height="448" rx="24" fill="#fff" stroke="#cfe2f2" stroke-width="4"/>${chip(x + w / 2, 446, title, 32)}`;
   const half = (inner, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
-  const nested = (markup, x, y, w, h_) => markup.replace('<svg class="srm-svg "', `<svg x="${x}" y="${y}" width="${w}" height="${h_}" preserveAspectRatio="xMidYMid meet"`);
+  // 장면에서 필요한 곳(vb)만 크게 잘라 넣음
+  const nested = (markup, x, y, w, h_, vb) => markup.replace(/<svg class="srm-svg [^"]*" viewBox="0 0 800 500"/, `<svg x="${x}" y="${y}" width="${w}" height="${h_}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"`);
   function conceptArt(i) {
     let b = '<rect width="800" height="500" rx="28" fill="#eaf6ff"/>';
     if (i === 0) {
-      b += panel_(20, 372, '밀기') + panel_(408, 372, '당기기') + nested(pushCart(.4), 26, 100, 360, 270) + nested(pullCart(.45), 414, 100, 360, 270);
+      b += panel_(20, 372, '밀기') + panel_(408, 372, '당기기') + nested(pushCart(.4), 30, 60, 352, 330, '150 110 480 310') + nested(pullCart(.45), 418, 60, 352, 330, '60 130 500 290');
     } else if (i === 1) {
       b += panel_(14, 252, '움직이기 시작') + panel_(274, 252, '멈추기') + panel_(534, 252, '방향 바꾸기')
-        + nested(kickBall(.45), 18, 130, 244, 190) + nested(stopBall(.55), 278, 130, 244, 190) + nested(turnBall(.82), 538, 130, 244, 190);
+        + nested(kickBall(.45), 20, 80, 240, 300, '190 150 320 280') + nested(stopBall(.55), 280, 80, 240, 300, '140 140 300 290') + nested(turnBall(.82), 540, 80, 240, 300, '290 40 440 440');
     } else if (i === 2) {
-      b += panel_(20, 372, '누르면 납작') + panel_(408, 372, '당기면 길쭉') + nested(clayPress(.72), 26, 100, 360, 270) + nested(bandPull(.55), 414, 100, 360, 270);
+      b += panel_(20, 372, '누르면 납작') + panel_(408, 372, '당기면 길쭉') + nested(clayPress(.72), 30, 60, 352, 330, '170 80 520 420') + nested(bandPull(.55), 418, 60, 352, 330, '60 100 690 270');
     } else {
       b += panel_(20, 372, '움직임이 바뀌었다') + panel_(408, 372, '모양이 바뀌었다')
-        + nested(kickBall(.85), 26, 60, 360, 270) + nested(clayPress(1), 414, 60, 360, 270)
+        + nested(kickBall(.85), 30, 50, 352, 290, '260 150 460 270') + nested(clayPress(1), 418, 50, 352, 290, '140 80 540 410')
         + `<g font-size="40" text-anchor="middle"><text x="206" y="390" fill="#0f7a37">→ 힘이 일했어요!</text><text x="594" y="390" fill="#0f7a37">→ 힘이 일했어요!</text></g>`;
     }
     return svg(b, '힘이 하는 일을 정리한 그림');
@@ -244,7 +245,7 @@
     return svg(`${room_()}<clipPath id="wl"><rect x="470" y="0" width="330" height="400"/></clipPath><g clip-path="url(#wl)"><rect x="470" y="0" width="330" height="400" fill="#f1ded2"/>${bricks}</g><path d="M470 0V400" stroke="#8a3f2e" stroke-width="6"/>${pushHand(466, 250, { sc: 1.35 })}${push ? force(230, 80, 440, 80, '미는 힘') : ''}`, '손바닥으로 벽을 힘껏 미는 모습');
   }
   function moveOnlyArt(solved) {
-    return solved ? svg(`<rect width="800" height="500" rx="28" fill="#eaf6ff"/>${panel_(20, 372, '모양이 바뀜')}${panel_(408, 372, '모양이 바뀜')}${nested(clayPress(.72), 26, 100, 360, 270)}${nested(bandPull(.55), 414, 100, 360, 270)}`, '찰흙과 고무줄의 모양이 바뀐 모습')
+    return solved ? svg(`<rect width="800" height="500" rx="28" fill="#eaf6ff"/>${panel_(20, 372, '모양이 바뀜')}${panel_(408, 372, '모양이 바뀜')}${nested(clayPress(.72), 30, 60, 352, 330, '170 80 520 420')}${nested(bandPull(.55), 418, 60, 352, 330, '60 100 690 270')}`, '찰흙과 고무줄의 모양이 바뀐 모습')
       : svg(`<rect width="800" height="500" rx="28" fill="#eaf6ff"/><g transform="translate(400 240)"><path d="M-260 -130 h520 q30 0 30 30 v180 q0 30 -30 30 h-290 l-60 70 l6 -70 h-176 q-30 0 -30 -30 v-180 q0 -30 30 -30z" fill="#fff" stroke="#2a8fd8" stroke-width="7" stroke-linejoin="round"/><text y="-36" font-size="52" text-anchor="middle" fill="#1d3b57">“힘은 물체를</text><text y="40" font-size="52" text-anchor="middle" fill="#1d3b57">움직이게만 해.”</text></g>`, '친구의 말풍선');
   }
   // 눈 뭉치기
