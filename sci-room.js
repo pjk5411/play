@@ -49,7 +49,8 @@
   .srm-opts.c3{grid-template-columns:repeat(3,1fr)}
   .srm-opt{background:#fff;border:3px solid #cdeee3;border-radius:20px;padding:12px;font-size:clamp(21px,3.1vmin,31px);color:#1d3b57;line-height:1.3;min-height:62px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 4px 0 rgba(15,90,75,.09)}
   .srm-opt.sel{border-color:#2a8fd8;background:#e3f3ff}
-  .srm-opt.ok{border-color:#22c55e;background:#e7fbee}
+  .srm-ani{flex:none;width:clamp(56px,9vmin,86px);height:auto}
+.srm-opt.ok{border-color:#22c55e;background:#e7fbee}
   .srm-opt.no{border-color:#f59e0b;background:#fff6e2}
   .srm-opt:disabled{opacity:.55;cursor:default}
   .srm-opt.ok:disabled,.srm-opt.sel:disabled{opacity:1}
