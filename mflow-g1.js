@@ -1126,6 +1126,8 @@ MFLOW.add({
     return svg(s, '같은 자리끼리 더하고 빼는 그림');
   }
 
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .madd{gap:12px;padding:4px 0 6px}.mw-art .madd .madd-r{flex-wrap:nowrap;gap:14px}.mw-art .madd .mb-show{flex-wrap:nowrap;gap:8px;min-height:0}.mw-art .madd .mb-bar{width:13px;height:min(130px,26cqh)}.mw-art .madd .mb-ones{grid-template-columns:repeat(4,13px)}.mw-art .madd .mb-one{width:13px}.mw-art .madd .mbig{font-size:28px}.mw-art .madd button{font-size:19px}` }));
+
   /* 직접 해 보기: 다른 수(42 + 15)를 수 모형으로 합친다 */
   function explore() {
     const el = h(`<div class="madd"><div class="madd-r"></div><button class="bigbtn alt" style="font-size:18px">🤝 같은 모형끼리 합치기</button></div>`);
