@@ -372,6 +372,6 @@
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '“힘은 안 보이는데, 방금 아빠가 힘을 줬는지 어떻게 알아?” (문 밀기, 수건 짜기로 해 보기)', '집에서: 점토를 누르고, 비틀고, 당겨 모양 바꾸기 / 굴러가는 공을 여러 쪽에서 살짝 쳐서 어디로 가는지 보기'],
     limits: ['초록 화살표는 손이나 발이 물체에 주는 힘만 그렸어요. 실제로는 지구가 당기는 힘, 바닥이 받치는 힘, 바닥과의 마찰력 등도 함께 있어요.', '점선 자국은 물체가 지나온 길이에요. 힘의 방향(화살표)과 움직이는 방향(점선)은 다를 수 있어요. “옆에서 톡” 그림에서 볼 수 있어요.', '공이 발에 닿는 시간은 실제로 아주 짧아요(눈 깜짝할 새보다 훨씬 짧게). 천천히 보기는 시간을 늘리고 찌그러짐을 크게 그렸어요.', '벽도 밀면 아주아주 조금은 모양이 바뀌지만 눈으로 알 수 없어요.'],
   });
-  window.SROOM.hands = { pressHand };
+  window.SROOM.hands = { pressHand, pushHand };
   window.SROOM._art3111 = { hookArt, pushCart, pullCart, clayPress, kickBall, kickSlow, stopBall, turnBall, bandPull, conceptArt, wallArt, moveOnlyArt, snowArt, badmintonArt, drawerArt, canArt };
 })();
