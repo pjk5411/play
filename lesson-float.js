@@ -260,10 +260,10 @@
     box.innerHTML = tankSVG('물속의 물건에 작용하는 힘');
     const svg = $('svg', box), over = $('.over', svg);
     if (n < 2) { // 물속에서 막 놓은 순간: 위로 미는 힘 > 무게
-      put(svg, 'log', 250, 340); setWater(svg); setWater(svg);
-      addG(over, arrow(232, 340, -125, UP, 'a-up' + (n === 1 ? ' hi' : ''), '물이 위로 미는 힘', 232, 190) + arrow(272, 340, 76, DOWN, 'a-dn dim', '무게', 326, 420));
+      put(svg, 'log', 250, 368); setWater(svg); setWater(svg);
+      addG(over, arrow(232, 368, -125, UP, 'a-up' + (n === 1 ? ' hi' : ''), '물이 위로 미는 힘', 232, 230) + arrow(272, 368, 76, DOWN, 'a-dn dim', '무게', 326, 448));
       if (n === 1) {
-        addG(over, `<g transform="translate(590 340)">${waterLump('log')}</g><text x="590" y="262" font-size="30" text-anchor="middle" fill="#0b5a86" stroke="#fff" stroke-width="7" paint-order="stroke">똑같은 크기의 물</text>` + arrow(590, 340, 125, '#0a7d6c', 'a-ghost', '이 물의 무게', 484, 456), 'hi');
+        addG(over, `<g transform="translate(590 368)">${waterLump('log')}</g><text x="590" y="290" font-size="30" text-anchor="middle" fill="#0b5a86" stroke="#fff" stroke-width="7" paint-order="stroke">똑같은 크기의 물</text>` + arrow(590, 342, 125, '#0a7d6c', 'a-ghost', '이 물의 무게', 484, 462), 'hi');
       }
     } else if (n === 2) { // 떠서 멈춤: 두 힘이 같음
       const it = put(svg, 'log', 400, 330);
@@ -329,7 +329,7 @@
   .fl-panel>*{flex:none}
   .fl-say{background:#fff;border-radius:22px;padding:14px 18px;font-size:clamp(22px,3.3vmin,34px);line-height:1.45;box-shadow:0 4px 0 rgba(22,70,122,.09)}
   .fl-say small{display:block;font-size:.72em;color:#51708f;margin-top:6px}
-  .fl-say em{font-style:normal;color:#0b63c5}
+  #flab em{font-style:normal;color:#0b63c5}
   .fl-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
   .fl-opts.fl-c2{grid-template-columns:1fr 1fr}
   .fl-opts.fl-c1{grid-template-columns:1fr}
