@@ -16,7 +16,8 @@
 
   /* ---------- 공통 그림 ---------- */
   const SK = '#f9cfa8', SK2 = '#eab08a', LN = '#8d5836';
-  const svg = (body, label, cls = '') => `<svg class="srm-svg ${cls}" viewBox="0 0 800 500" role="img" aria-label="${label}">${body}</svg>`;
+  let uid = 0; // 그림 밖으로 나가는 팔·손가락은 둥근 틀 안에서 잘라요
+  const svg = (body, label, cls = '') => { const id = 'sc' + (++uid); return `<svg class="srm-svg ${cls}" viewBox="0 0 800 500" role="img" aria-label="${label}"><clipPath id="${id}"><rect width="800" height="500" rx="28"/></clipPath><g clip-path="url(#${id})">${body}</g></svg>`; };
   const room_ = () => `<rect width="800" height="500" rx="28" fill="#eaf6ff"/><path d="M0 400 H800 V472 Q800 500 772 500 H28 Q0 500 0 472Z" fill="#e9c795"/><path d="M0 400H800" stroke="#a67c46" stroke-width="5"/><path d="M0 448H800 M150 400v48 M420 400v48 M660 400v48 M280 448v52 M560 448v52" stroke="#c9a46b" stroke-width="3" opacity=".7"/>`;
   // 힘 화살표: 힘을 준 쪽을 가리킴
   function force(x1, y1, x2, y2, label, o = {}) {
