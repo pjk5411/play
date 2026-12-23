@@ -205,6 +205,7 @@
     if (window.FLAB) window.FLAB.parentCard($('.pd-wrap', scr)); // 과학 수업 기록·녹음
     if (window.LLAB) window.LLAB.parentCard($('.pd-wrap', scr)); // 수학 수업 기록·녹음
     if (window.MFLOW) window.MFLOW.parentCard($('.pd-wrap', scr)); // 수학 탑 「왜?」 방
+    if (window.SROOM) window.SROOM.parentCard($('.pd-wrap', scr)); // 과학 탑 새 방식 방 기록·녹음
     open.forEach(k => { const d = $(`details[data-key="${k}"]`, scr); if (d) d.open = true; });
     $('.pd-main', scr).scrollTop = y;
     $('#pdBack', scr).onclick = () => { SFX.tap(); show(back); };
