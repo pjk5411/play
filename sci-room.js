@@ -486,6 +486,6 @@
   }
 
   // 방 정의의 after() 에서 쓰는 도구
-  const api = { add, ask, reveal, speak, keepState: () => keep(), get st() { return st; } };
+  const api = { add, ask, reveal, speak, anim, setArt, ready, next, el, get review() { return !!review; }, keepState: () => keep(), get st() { return st; } };
   window.SROOM = { add: add_, steps: S_, parentCard, rooms: ROOMS, api };
 })();
