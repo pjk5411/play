@@ -651,9 +651,9 @@ MFLOW.add({
   function concept(i) {
     let s = bg('#fff8e8');
     if (i === 0) s += tx(400, 60, '길이: 한쪽 끝을 맞춰요', 44) + startLine(100, 100, 390) + pencil(100, 180, 520, ...red) + pencil(100, 310, 330, ...blue) + tx(690, 140, '더 길다', 38, '#c2410c') + tx(520, 366, '더 짧다', 38, '#2b78b5');
-    else if (i === 1) s += seesaw() + tx(400, 56, '무게: 올리거나 매달아 봐요', 42) + tx(165, 150, '더 가볍다', 38, '#2b78b5') + tx(668, 250, '더 무겁다', 38, '#c2410c');
+    else if (i === 1) s += seesaw() + tx(400, 56, '무게: 올리거나 매달아 봐요', 42) + tx(165, 150, '더 가볍다', 38, '#2b78b5') + tx(668, 214, '더 무겁다', 38, '#c2410c');
     else if (i === 2) s += tx(400, 60, '넓이: 겹쳐 봐요', 44) + `<rect x="220" y="110" width="360" height="270" rx="12" fill="#ffd3e2" stroke="#c4487a" stroke-width="6"/><rect x="220" y="110" width="230" height="180" rx="12" fill="#bfe3ff" stroke="#2b78b5" stroke-width="6"/>` + tx(335, 212, '더 좁다', 36, '#2b78b5') + tx(400, 344, '남는 곳이 있다: 더 넓다', 34, '#a3245a') + tx(400, 450, '끝을 맞춰 겹쳐요', 36, '#51708f');
-    else if (i === 3) s += tx(400, 60, '담는 양: 옮겨 담아 봐요', 44) + water(120, 390, 110, 190, .04) + water(520, 390, 170, 230, .5) + `<path d="M180 160 C260 90 460 80 570 140" fill="none" stroke="#2a8fd8" stroke-width="9" stroke-linecap="round"/><path d="M548 108 L576 144 L530 150" fill="none" stroke="#2a8fd8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` + tag(175, 446, '가') + tag(605, 446, '나') + tx(400, 270, '자리가 남으면', 34, '#51708f') + tx(400, 320, '나가 더 많이 담아요', 34, '#c2410c');
+    else if (i === 3) s += tx(400, 60, '담는 양: 옮겨 담아 봐요', 44) + water(80, 390, 110, 190, .04) + water(560, 390, 170, 230, .5) + `<path d="M140 160 C240 80 500 76 610 140" fill="none" stroke="#2a8fd8" stroke-width="9" stroke-linecap="round"/><path d="M588 108 L616 144 L570 150" fill="none" stroke="#2a8fd8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` + tag(135, 446, '가') + tag(645, 446, '나') + tx(375, 228, '가의 물을 다 부어도', 30, '#51708f') + tx(375, 276, '나에 자리가 남으면', 30, '#51708f') + tx(375, 334, '나가 더 많이 담아요', 32, '#c2410c');
     else s += tx(400, 60, '셋을 견줄 때: 가장', 44) + startLine(90, 100, 420) + pencil(90, 160, 540, ...red) + pencil(90, 265, 400, ...green) + pencil(90, 370, 260, ...blue) + tx(706, 130, '가장', 34, '#c2410c') + tx(706, 176, '길다', 34, '#c2410c') + tx(450, 384, '가장 짧다', 36, '#2b78b5');
     return svg(s, '여러 가지를 견주는 방법 그림');
   }
