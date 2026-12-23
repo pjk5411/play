@@ -88,11 +88,11 @@
     const x = 190 + dist, n = web ? 6 : 2;
     const drops = kick > 0 && p < 1 ? Array.from({ length: n }, (_, i) => `<circle cx="${160 - go * 90 - (i % 3) * 22}" cy="${318 + (i % 2) * 20 + Math.floor(i / 3) * 16}" r="7" fill="#fff" opacity=".9"/>`).join('') : '';
     return svg(`<rect width="800" height="500" fill="#e3f4ff"/><rect y="262" width="800" height="238" fill="#7cc7f0"/><path d="M0 262 q25 -8 50 0 ${'t50 0 '.repeat(15)}" fill="none" stroke="#fff" stroke-width="5"/>
-      <path d="M190 120 V430" stroke="#475569" stroke-width="4" stroke-dasharray="10 10"/>${chip(190, 464, '출발', 32)}
+      <path d="M190 214 V450" stroke="#475569" stroke-width="4" stroke-dasharray="10 10"/>${chip(190, 488, '출발', 32)}
       ${drops}<g>${duck(x, 262, 1.5, web ? 1 : 0, kick)}</g><rect y="262" width="800" height="238" fill="#38a0e8" opacity=".18"/>
-      ${p > .1 ? arrow(x - 20, 392, x - 170, '#dc2626') + chip(x - 70, 436, '발이 물을 뒤로', 30, '#b91c1c') : ''}
+      ${p > .1 ? arrow(x - 20, 388, x - 170, '#dc2626') + chip(x - 70, 432, '발이 물을 뒤로', 30, '#b91c1c') : ''}
       ${go > .2 ? arrow(x - 30, 66, x + 110, '#1d4ed8') + chip(x + 40, 46, '몸은 앞으로', 30, '#1d4ed8') : ''}
-      <circle cx="690" cy="160" r="72" fill="#fff" stroke="#b9d6ec" stroke-width="4"/>${footShape(690, 154, .95, web)}${chip(690, 262, '발바닥 모양', 28)}`, (web ? '물갈퀴가 있는 발' : '물갈퀴가 없는 발') + (p >= 1 ? (web ? ': 멀리 나아감' : ': 조금 나아감') : ''), o.cls || '');
+      <circle cx="90" cy="100" r="70" fill="#fff" stroke="#b9d6ec" stroke-width="4"/>${footShape(90, 94, .92, web)}${chip(90, 204, '발바닥 모양', 28)}`, (web ? '물갈퀴가 있는 발' : '물갈퀴가 없는 발') + (p >= 1 ? (web ? ': 멀리 나아감' : ': 조금 나아감') : ''), o.cls || '');
   }
   const feetPair = () => svg(`<rect width="800" height="500" fill="#eaf6ff"/><rect x="24" y="40" width="364" height="420" rx="18" fill="#fff" stroke="#b9d6ec" stroke-width="4"/><rect x="412" y="40" width="364" height="420" rx="18" fill="#fff" stroke="#b9d6ec" stroke-width="4"/>${footShape(206, 224, 2.4, false)}${footShape(594, 224, 2.4, true)}${chip(206, 424, '물갈퀴 없는 발', 34)}${chip(594, 424, '물갈퀴 있는 발', 34)}`, '물갈퀴 없는 발과 있는 발');
   const talk = (a, b) => svg(`<rect width="800" height="500" rx="28" fill="#eaf6ff"/><g transform="translate(400 230)"><path d="M-340 -130 h680 q30 0 30 30 v180 q0 30 -30 30 h-370 l-60 70 l6 -70 h-256 q-30 0 -30 -30 v-180 q0 -30 30 -30z" fill="#fff" stroke="#2a8fd8" stroke-width="7" stroke-linejoin="round"/><text y="-36" font-size="48" text-anchor="middle" fill="#1d3b57">${a}</text><text y="40" font-size="48" text-anchor="middle" fill="#1d3b57">${b}</text></g>`, '친구의 말풍선');
@@ -177,6 +177,6 @@
     preds: rec => [['prior', KNOW], ['conflict', NOLEG], ['feet', FEET]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '목욕할 때 손가락을 벌리고, 모으고 물을 저어 보며 어느 쪽이 물을 더 많이 미는지 느껴 보기', '“이 동물은 몸을 보니 어디에서 살 것 같아?”'],
     limits: ['그림의 크기와 오리가 나아간 거리는 실제와 달라요. 물갈퀴가 있으면 더 잘 나아간다는 것만 보여 줘요.', '새와 나비는 늘 하늘에만 있지 않고, 쉴 때는 나무·땅·풀 위에서 지내요. 그래서 “날아다니는 동물”이라고 했어요.'],
-  }, { live: false });
+  });
   window.SROOM._art3123 = { world, moveScene, paddle, feetPair, moleArt, one, waterPals };
 })();
