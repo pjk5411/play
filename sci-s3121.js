@@ -53,7 +53,7 @@
     const ck = !full('leg') ? 'leg' : 'wing', C = CRIT[ck], all = full('leg') && full('wing');
     api.setArt(trays(ck, T[ck]));
     const head = api.add('<div class="srm-say"></div>');
-    const keys = api.add('<div class="srm-opts c2"></div>');
+    const keys = api.add('<div class="srm-opts an4"></div>');
     const trayBtns = api.add('<div class="srm-opts c2"></div>');
     const out = api.add('<div class="srm-stack"></div>');
     const card = k => api.el(`<div class="srm-res">${trays(k, ZOO, { cls: 'thumb' })}<div>기준 「${CRIT[k].q}」: <b>${CRIT[k].yl.replace(' 있어요', ' 있음')} ${CRIT[k].yes.length}마리 · 없음 ${ZOO.length - CRIT[k].yes.length}마리</b></div></div>`);
