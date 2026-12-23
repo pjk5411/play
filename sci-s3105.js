@@ -18,7 +18,7 @@
 
   /* ---------- 수평대 ---------- */
   const PX = 400, PY = 336, U = 76, FLOOR = 420, HALF = 335;
-  const MAXA = Math.asin((FLOOR - PY - 9) / HALF) * 180 / Math.PI; // 막대 끝이 바닥에 닿는 각
+  const MAXA = Math.asin((FLOOR - PY - 21) / HALF) * 180 / Math.PI; // 막대 끝이 바닥에 닿는 각
   const room_ = () => `<rect width="800" height="500" rx="28" fill="#eaf6ff"/><path d="M0 ${FLOOR} H800 V472 Q800 500 772 500 H28 Q0 500 0 472Z" fill="#e9c795"/><path d="M0 ${FLOOR}H800" stroke="#a67c46" stroke-width="5"/><path d="M0 460H800 M170 ${FLOOR}v40 M450 ${FLOOR}v40 M690 ${FLOOR}v40 M300 460v40 M590 460v40" stroke="#c9a46b" stroke-width="3" opacity=".7"/>`;
   // 쌓기 블록(모두 같은 블록). 바닥 가운데가 (x, 0)
   const cube = (x, y, c = '#60a5fa', d = '#1d4ed8') => `<g transform="translate(${f1(x)} ${f1(y)})"><rect x="-27" y="-52" width="54" height="52" rx="8" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="-19" y="-45" width="26" height="9" rx="4" fill="#fff" opacity=".55"/><circle cx="0" cy="-22" r="9" fill="none" stroke="${d}" stroke-width="3" opacity=".5"/></g>`;
@@ -38,15 +38,15 @@
   function beam(o = {}) {
     const { L, R, tilt = 0, props = false, label = '수평대', lab = [], cls = '' } = o;
     let marks = '';
-    for (let i = 1; i <= 4; i++) for (const s of [-1, 1]) marks += `<path d="M${PX + s * i * U} ${PY - 9}v18" stroke="#8a5525" stroke-width="4"/>` + chip(PX + s * i * U, PY + 8, i, 25, '#5b3a1a');
+    for (let i = 1; i <= 4; i++) for (const s of [-1, 1]) marks += `<path d="M${PX + s * i * U} ${PY - 9}v7" stroke="#8a5525" stroke-width="4"/><text x="${PX + s * i * U}" y="${PY + 17}" font-size="27" text-anchor="middle" fill="#4a2c10">${i}</text>`;
     const item = (it, s) => it ? `<g transform="translate(0 ${PY - 9})">${ITEMS[it.k](PX + s * it.d * U)}</g>` : '';
     const lbl = lab.map(([s, d, t]) => chip(PX + s * d * U, 96, t, 30)).join('');
-    const prop = props ? [-1, 1].map(s => `<rect x="${PX + s * (HALF - 26) - 18}" y="${PY + 9}" width="36" height="${FLOOR - PY - 9}" rx="6" fill="#c4ccd8" stroke="#64748b" stroke-width="4"/>`).join('') : '';
+    const prop = props ? [-1, 1].map(s => `<rect x="${PX + s * (HALF - 26) - 18}" y="${PY + 21}" width="36" height="${FLOOR - PY - 21}" rx="6" fill="#c4ccd8" stroke="#64748b" stroke-width="4"/>`).join('') : '';
     return svg(`${room_()}
-      <path d="M${PX} ${PY + 8} L${PX + 52} ${FLOOR} H${PX - 52}Z" fill="#9aa5b8" stroke="#475569" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M${PX} ${PY + 20} L${PX + 52} ${FLOOR} H${PX - 52}Z" fill="#9aa5b8" stroke="#475569" stroke-width="5" stroke-linejoin="round"/>
       ${prop}
-      <g transform="rotate(${f1(tilt)} ${PX} ${PY})"><rect x="${PX - HALF}" y="${PY - 9}" width="${HALF * 2}" height="18" rx="7" fill="#e5b275" stroke="#8a5525" stroke-width="4"/>${marks}${item(L, -1)}${item(R, 1)}</g>
-      <circle cx="${PX}" cy="${PY + 6}" r="7" fill="#334155"/>${lbl}`, label, cls);
+      <g transform="rotate(${f1(tilt)} ${PX} ${PY})"><rect x="${PX - HALF}" y="${PY - 9}" width="${HALF * 2}" height="30" rx="7" fill="#e5b275" stroke="#8a5525" stroke-width="4"/>${marks}${item(L, -1)}${item(R, 1)}</g>
+      <circle cx="${PX}" cy="${PY + 16}" r="6" fill="#334155"/>${lbl}`, label, cls);
   }
   // 받침목을 빼면: 무게 × 거리가 큰 쪽이 내려감
   const W = { cube1: 1, cube2: 2, cube3: 3, big: 1, small: 3, same: 2, apple: 3, tanger: 2, pear: 4 };
