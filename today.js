@@ -239,7 +239,7 @@
   };
   backBtn.textContent = '🏝️';
   const _openIsland = openIsland;
-  openIsland = function () { cur = null; return _openIsland.apply(this, arguments); };
+  openIsland = function () { cur = null; const r = _openIsland.apply(this, arguments); islandDecor(); return r; };
   const _openMap = openMap;
   openMap = function () { cur = null; const r = _openMap.apply(this, arguments); addMapBtn(); return r; };
   // 게임 안에서는 🏝️ 대신 📅 모양으로 보여 주기
@@ -254,6 +254,24 @@
     const { day } = today(); $('b', b).textContent = `${doneCount(day)}/${day.plan.length}`;
   }
 
+  /* ---------- 섬 안 화면: 오늘의 학습 버튼, 옆으로 더 있다는 표시 ---------- */
+  function islandDecor() {
+    const top = $('#island .top'); if (!top) return;
+    let b = $('.td-isl-today', top);
+    if (!b) { b = h(`<button class="td-isl-today">📅 <span class="lb">오늘의 학습</span> <b></b></button>`); top.appendChild(b); b.onclick = () => { SFX.warpIn(); openToday(); }; }
+    const { day } = today(); $('b', b).textContent = `${doneCount(day)}/${day.plan.length}`;
+    const scr = $('#island'), sp = $('#islStage'); if (!sp) return;
+    let cl = $('.spath-cue.l', scr), cr = $('.spath-cue.r', scr);
+    if (!cr) { cl = h('<div class="spath-cue l" aria-hidden="true">◀</div>'); cr = h('<div class="spath-cue r" aria-hidden="true">▶</div>'); scr.appendChild(cl); scr.appendChild(cr); sp.addEventListener('scroll', cue, { passive: true }); addEventListener('resize', () => setTimeout(cue, 250)); }
+    cue();
+  }
+  function cue() {
+    const sp = $('#islStage'), scr = $('#island'); if (!sp || !scr) return;
+    const cl = $('.spath-cue.l', scr), cr = $('.spath-cue.r', scr); if (!cl) return;
+    const horiz = sp.scrollWidth > sp.clientWidth + 8;
+    cl.classList.toggle('off', !horiz || sp.scrollLeft < 20);
+    cr.classList.toggle('off', !horiz || sp.scrollLeft + sp.clientWidth > sp.scrollWidth - 20);
+  }
   /* ---------- 처음 고른 뒤에도 오늘의 학습으로 ---------- */
   const _cs = openCharSelect;
   openCharSelect = function () {
