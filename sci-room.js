@@ -188,7 +188,7 @@
   }
   // 예상 → 까닭 → 해 보기 단추. 단추를 누르기 전에는 결과가 안 보임
   function predict(work, o, run) {
-    work.innerHTML = `<div class="srm-say">${o.q}</div><div class="srm-opts ${o.picks.length > 2 ? 'c3' : 'c2'}" data-p></div>`; speak(o.q);
+    work.innerHTML = `<div class="srm-say">${o.q}</div><div class="srm-opts ${o.picks.length === 3 ? 'c3' : 'c2'}" data-p></div>`; speak(o.q);
     let p = null, why = null;
     const pbox = $('[data-p]', work);
     o.picks.forEach(([val, label]) => {
