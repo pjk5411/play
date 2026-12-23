@@ -181,3 +181,20 @@
   #today .td-title b{font-size:20px}
   #today .td-top .pill{padding:3px 8px;font-size:15px}
 }
+
+/* 폰(좁은 화면): 섬 위쪽 줄에서 섬 이름이 잘리지 않게 */
+#island .top h2{flex:1 1 auto;min-width:0}
+#island .top .pill,#island .top .td-isl-today,#island #islBack{flex:none}
+@media (max-width:560px){
+  #island .top{gap:6px;padding:8px 10px}
+  #island #islBack{width:44px;height:44px;font-size:22px}
+  #island .top h2{font-size:23px;margin:0}
+  #island .top .pill{font-size:16px!important;padding:4px 10px!important}
+  #island .top .td-isl-today{padding:4px 10px;font-size:16px;gap:4px}
+  #island .top .td-isl-today b{font-size:15px;padding:0 6px}
+}
+@media (max-width:380px){
+  #island .top h2{font-size:21px}
+  #island .top .pill{padding:3px 8px!important}
+  #island .top .td-isl-today{padding:3px 8px}
+}
