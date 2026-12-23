@@ -209,6 +209,6 @@
     preds: rec => [['prior', PRIOR], ['conflict', FAR]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })).concat(rec.tr.find ? PUZZLES.filter(p => rec.tr.find[p.id].length).map(p => `수평 도전 ${p.id === 'a' ? '첫째' : '둘째'}: 놓아 본 칸 ${rec.tr.find[p.id].join('→')}칸`) : []),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '“아빠랑 시소를 타면 아빠는 어디에 앉아야 할까? 왜?”', '집에서: 30 cm 자 가운데를 지우개에 받치고 동전을 올려 수평 잡기. 칸(눈금)을 세며 해 보기'],
     limits: ['그림의 상자·블록 무게는 정해 놓은 값이에요. 블록은 모두 같은 무게예요.', '실제 수평대는 조금만 달라도 끝까지 기울고, 막대 자체의 무게도 있어요. 그림은 막대가 가운데를 받쳐 스스로 수평인 것으로 그렸어요.', '받침목을 빼면 막대가 움직이는 모습은 보기 좋게 시간을 늘렸어요.'],
-  }, { live: false });
+  });
   window.SROOM._art3105 = { hookArt, beam, release, conceptArt, methods, two };
 })();
