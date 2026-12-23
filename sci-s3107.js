@@ -191,6 +191,6 @@
     preds: rec => [['prior', PRIOR], ['conflict', STUCK]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })).concat(rec.tr.lab && rec.tr.lab.length ? [`받침돌 자리 실험 순서: ${rec.tr.lab.map(k => POS[k].btn).join(' → ')}`] : []),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '“시소에서 로희가 아빠를 들어 올리려면 어디에 앉아야 할까? 왜?”', '집에서: 병따개나 장도리를 보며 받침점·힘 주는 곳 찾아보기 (도구는 어른과 함께)'],
     limits: ['바위 무게와 누를 수 있는 힘의 크기는 정해 놓은 값이에요. 빨간 화살표 길이는 힘을 견주려고 그린 것이에요.', '막대 무게와 휘어짐, 받침돌이 밀리는 것은 생각하지 않았어요.', '실제로 무거운 것은 어른과 함께 들어야 해요. 지레가 미끄러지면 위험해요.'],
-  }, { live: false });
+  });
   window.SROOM._art3107 = { hookArt, scene, conceptArt, hammerArt, three };
 })();
