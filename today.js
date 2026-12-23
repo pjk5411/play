@@ -268,7 +268,7 @@
   function cue() {
     const sp = $('#islStage'), scr = $('#island'); if (!sp || !scr) return;
     const cl = $('.spath-cue.l', scr), cr = $('.spath-cue.r', scr); if (!cl) return;
-    const horiz = sp.scrollWidth > sp.clientWidth + 8;
+    const horiz = !!(sp._st && sp._st.horiz) && sp.scrollWidth > sp.clientWidth + 8;
     cl.classList.toggle('off', !horiz || sp.scrollLeft < 20);
     cr.classList.toggle('off', !horiz || sp.scrollLeft + sp.clientWidth > sp.scrollWidth - 20);
   }

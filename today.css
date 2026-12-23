@@ -140,8 +140,8 @@
 #island .snode .nm{font-size:clamp(17px,calc(var(--d) * .17),22px);background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.1);padding:3px 10px;border-radius:12px}
 #island .snode .need{font-size:clamp(15px,calc(var(--d) * .155),19px)}
 #island .snode .st.rep{font-size:clamp(15px,calc(var(--d) * .15),19px)}
-/* 「도전!」 깃발이 캐릭터 얼굴을 가리지 않게 머리 위로 */
-#island .snode.here .flag{left:50%;top:calc(var(--d) * -.7);transform:translateX(-50%)}
+/* 캐릭터가 서 있는 발판에는 「도전!」 깃발을 숨겨 얼굴·이름표와 겹치지 않게 */
+#island .snode.here .flag{display:none}
 /* 옆으로 더 있다는 표시 */
 #island .spath-cue{position:absolute;bottom:16px;z-index:6;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 3px 0 rgba(0,0,0,.14);display:grid;place-items:center;font-size:22px;color:#2a6fb0;pointer-events:none;transition:opacity .25s;animation:cueNudge 1.6s ease-in-out infinite}
 #island .spath-cue.r{right:10px}#island .spath-cue.l{left:10px;animation-direction:reverse}
