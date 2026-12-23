@@ -47,8 +47,12 @@
   .mw-panel .choices{margin:4px 0 0;padding:0 0 8px;max-width:none}
   .mw-panel .choices.mch .choice{font-size:clamp(20px,3.2vmin,30px);min-height:clamp(56px,8vmin,80px);padding:8px}
   .mw-panel .mhint-row{margin:4px 0}
-  .mw-panel .mpad-k{grid-template-columns:repeat(3,clamp(60px,10vmin,88px))}
-  .mw-panel .mpad-k button{padding:clamp(4px,1vmin,10px) 0}
+  .mw-panel .mpad-k{grid-template-columns:repeat(4,clamp(58px,10vmin,96px))}
+  .mw-panel .mpad-k button{padding:clamp(6px,1.3vmin,14px) 0}
+  .mw-panel .mpad-v{font-size:clamp(28px,4.4vmin,40px)}
+  .mw-res.tag{padding:5px 14px;font-size:clamp(16px,2.2vmin,22px);color:#51708f}
+  .mw-opts.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mw-opts.cmp .mw-res{font-size:clamp(17px,2.3vmin,23px);padding:8px 10px}
   .mw-say{background:#fff;border-radius:22px;padding:14px 18px;font-size:clamp(21px,3.3vmin,33px);line-height:1.45;box-shadow:0 4px 0 rgba(22,70,122,.09)}
   .mw-say small{display:block;font-size:.74em;color:#51708f;margin-top:6px}
   .mw-opts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -240,7 +244,7 @@
       try { mAsk(p, r => { if (my.mtok === mine && tok === t) done(r); }); } finally { my.body = real; }
       const vis = $('.mvis', host);
       if (vis && vis.childNodes.length) { wrap.classList.remove('noart'); art.appendChild(vis); } else wrap.classList.add('noart');
-      if (head) host.prepend(h(`<div class="mw-res">${head}</div>`));
+      if (head) host.prepend(h(`<div class="mw-res tag">${head}</div>`));
     }
 
     const STEPS = [];
@@ -254,7 +258,7 @@
 
     // 직접 해 보기: 기존 방의 조작 활동
     step('explore', () => {
-      const E = u.explore();
+      const E = (spec.explore || (x => x.explore()))(u);
       env.next(null, false);
       if (st.mark.explore) {
         env.art_(spec.concept(0)); env.say('직접 해 보기를 마쳤어요.'); env.ready(); return;

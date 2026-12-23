@@ -76,9 +76,9 @@ function pairArt(mode) {
   const an = mode === 'anim', done = mode === 'done';
   const fade = '<animate attributeName="opacity" from="0" to="1" begin="indefinite" dur=".25s" fill="freeze"/>';
   let s = `<rect width="800" height="500" rx="24" fill="#fff8e8"/>`;
-  if (an || done) CX.forEach((x, i) => { s += `<path d="M${AX[i]} 178 L${x} 326" stroke="#2a8fd8" stroke-width="8" stroke-linecap="round" opacity="${an ? 0 : 1}">${an ? fade : ''}</path>`; });
+  if (an || done || mode === 'found') CX.forEach((x, i) => { s += `<path d="M${AX[i]} 178 L${x} 326" stroke="#2a8fd8" stroke-width="8" stroke-linecap="round" opacity="${an ? 0 : 1}">${an ? fade : ''}</path>`; });
   s += tx(400, 62, '도토리', 46) + AX.map(x => acorn(x, 138, 1.05)).join('') + CX.map(x => chestnut(x, 366, 1.1)).join('') + tx(400, 462, '밤', 46);
-  if (an || done) s += `<circle cx="${AX[5]}" cy="136" r="58" fill="none" stroke="#e5484d" stroke-width="7" stroke-dasharray="12 9" opacity="${an ? 0 : 1}">${an ? fade : ''}</circle>`;
+  if (mode === 'found') s += `<circle cx="${AX[5]}" cy="136" r="58" fill="none" stroke="#e5484d" stroke-width="7" stroke-dasharray="12 9"  />`;
   return svg(s, '도토리와 밤을 하나씩 선으로 짝짓기');
 }
 
@@ -140,7 +140,7 @@ MFLOW.add({
   know(env) {
     const st = env.st;
     const q = () => env.ask('pair', '어느 것이 더 많을까?', ['도토리', '밤', '똑같아요'], '도토리',
-      ['선으로 이어지지 않고 <em>남은 것</em>을 찾아봐요.'], '맞아요! 하나씩 짝을 지으면, <em>남는 쪽</em>이 더 많아요.', () => env.ready());
+      ['선으로 이어지지 않고 <em>남은 것</em>을 찾아봐요.'], '맞아요! 하나씩 짝을 지으면, <em>남는 쪽</em>이 더 많아요.', () => { env.art_(pairArt('found')); env.ready(); });
     if (st.mark.paired) { env.art_(pairArt('done')); q(); return; }
     env.art_(pairArt(false));
     const s = env.say('이미 할 줄 아는 것부터! <em>도토리</em>와 <em>밤</em>을 하나씩 짝지어 봐요.');
@@ -204,7 +204,7 @@ MFLOW.add({
     const covered = () => env.art_(peekArt());
     covered();
     const head = env.say('어젯밤으로 다시 돌아가요. 어떻게 해야 <em>확실히</em> 알까? <em>네 가지</em>를 모두 해 봐요.');
-    const box = env.opts('c2'), stack = env.opts();
+    const box = env.opts('c2'), stack = env.opts('cmp');
     let asked = false;
     const card = k => { const v = PLANS[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
     const q = () => {
@@ -226,6 +226,10 @@ MFLOW.add({
     st.plans.forEach(k => stack.appendChild(h(card(k))));
     q();
   },
+  explore: u => Object.assign(u.explore(), {
+    prompt: '도토리를 하나씩 톡톡 눌러 세어 봐요. 모두 몇 개일까?',
+    visual: mCountTap(7, `<svg viewBox="-34 -48 68 92" width="1.25em" height="1.6em" aria-label="도토리">${acorn(0, 0)}</svg>`),
+  }),
   concept: conceptArt,
   cards: [
     { t: '세는 말은 <em>하나, 둘, 셋…</em> 순서가 늘 같아요. 도토리 <em>하나에 말 하나</em>씩 붙여요.' },
