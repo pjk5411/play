@@ -37,7 +37,7 @@
   .mw-art>.mw-svg{width:100%;flex:1 1 0;min-height:0;display:block;font-family:'Jua',sans-serif}
   .mw-art>.mvis{flex:0 1 auto;min-height:0;max-height:100%;overflow:auto;margin:0}
   .mw-art .mct{width:min(100cqw,138cqh,620px);max-width:100%;flex:none}
-  .mw-art .mct-i{font-size:clamp(34px,6vmin,58px)}
+  .mw-art .mct-i{font-size:clamp(28px,7cqh,48px)}
   .mw-art .mct-i b{font-size:20px;min-width:28px}
   .mw-panel{flex:1 1 0;min-width:0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding:2px 2px 10px}
   .mw-panel>*{flex:none}
@@ -47,9 +47,10 @@
   .mw-panel .choices{margin:4px 0 0;padding:0 0 8px;max-width:none}
   .mw-panel .choices.mch .choice{font-size:clamp(20px,3.2vmin,30px);min-height:clamp(56px,8vmin,80px);padding:8px}
   .mw-panel .mhint-row{margin:4px 0}
-  .mw-panel .mpad-k{grid-template-columns:repeat(4,clamp(58px,10vmin,96px))}
-  .mw-panel .mpad-k button{padding:clamp(6px,1.3vmin,14px) 0}
-  .mw-panel .mpad-v{font-size:clamp(28px,4.4vmin,40px)}
+  .mw-panel .mans .mpad{width:100%;gap:6px}
+  .mw-panel .mpad-k{width:100%;max-width:400px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mw-panel .mpad-k button{min-width:0;padding:7px 0;font-size:30px}
+  .mw-panel .mpad-v{font-size:32px}
   .mw-res.tag{padding:5px 14px;font-size:clamp(16px,2.2vmin,22px);color:#51708f}
   .mw-opts.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mw-opts.cmp .mw-res{font-size:clamp(17px,2.3vmin,23px);padding:8px 10px}
