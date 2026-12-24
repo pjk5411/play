@@ -1098,9 +1098,9 @@ function room(R) {
           if (n >= 4) { btn.disabled = true; btn.style.opacity = .45; }
         };
         return {
-          prompt: '반지름을 세 번 넘게 그어요.<br>끝에서 끝까지, <b>지름</b>은?', visual: el, kind: 'num', check: v => n >= 3 && v === 10,
+          prompt: '반지름을 세 번 그어 봐요.<br>끝에서 끝까지, <b>지름</b>은?', visual: el, kind: 'num', check: v => n >= 3 && v === 10,
           hints: ['반지름의 길이가 늘 같은지 봐요.', '지름은 중심을 지나 원 끝에서 끝까지예요.', '반지름 두 개를 이은 것과 같아요.'],
-          wrong: v => n < 3 ? '반지름을 세 번 넘게 그어 봐요!' : +v === 5 ? '5 cm는 중심까지만이에요. 끝에서 끝까지는?' : null,
+          wrong: v => n < 3 ? '반지름을 세 번 그어 봐요!' : +v === 5 ? '5 cm는 중심까지만이에요. 끝에서 끝까지는?' : null,
         };
       },
       explain: { q: '지름은 왜 반지름의 2배일까?', c: [
@@ -1154,6 +1154,122 @@ function room(R) {
     names: { count: '원 알아보기', same: '한 점에서 똑같이' },
     tips: ['집에서: 실과 연필로 원 그려 보기 (핀은 어른이)', '접시를 본뜬 뒤 반으로 접어 지름 찾기', '컴퍼스 침은 뾰족해서 함께 써 주세요'],
     notes: ['그림의 길이는 화면에 맞춰 키웠어요. 5 cm는 문제 속 길이예요.', '교육과정: 3학년 2학기 「원」([4수03-06], [4수03-07]).'],
+  });
+}
+
+/* =========================================================
+   3-2-4 분수: 수의 분수만큼, 진분수·가분수·대분수
+   ========================================================= */
+{
+  const INK = '#1d3b57';
+  const F = (n, d) => `<span style="display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.05;font-size:.85em;margin:0 2px"><span style="border-bottom:2px solid currentColor;padding:0 4px">${n}</span><span>${d}</span></span>`;
+  const word = (n, d) => `${d}분의 ${n}`, mixed = (w, n, d) => `${w}과 ${d}분의 ${n}`;
+  const fr = (x, y, n, d, size = 56, c = INK) => `${tx(x, y - size * .18, n, size, c)}<path d="M${x - size * .5} ${y}h${size}" stroke="${c}" stroke-width="${size / 11}" stroke-linecap="round"/>${tx(x, y + size * .95, d, size, c)}`;
+  /* 도토리 n개를 g묶음으로. pick 묶음은 색 바탕 */
+  const groups = (n, g, pick_ = 0, y = 250) => {
+    const per = n / g, w = 720 / g;
+    return Array.from({ length: g }, (_, k) => {
+      const x = 40 + w * (k + .5);
+      return `<rect x="${x - w / 2 + 12}" y="${y - 50}" width="${w - 24}" height="${per > 2 ? 160 : 100}" rx="30" fill="${k < pick_ ? '#fde68a' : '#fff'}" stroke="#64748b" stroke-width="4"/>${Array.from({ length: per }, (_, i) => acorn(x + (i % 2 ? 1 : -1) * 34, y - 6 + Math.floor(i / 2) * 70, .7)).join('')}`;
+    }).join('');
+  };
+  const loose = (n, y = 200) => Array.from({ length: n }, (_, k) => acorn(150 + (k % 6) * 100, y + Math.floor(k / 6) * 90, .8)).join('');
+  /* 피자: d조각 중 fill조각 */
+  const pizza = (cx, cy, r, d, fill) => Array.from({ length: d }, (_, k) => {
+    const p = a => [cx + r * Math.sin(a), cy - r * Math.cos(a)].map(v => v.toFixed(1)).join(' ');
+    const a = k * 2 * Math.PI / d, b = (k + 1) * 2 * Math.PI / d;
+    return `<path d="M${cx} ${cy}L${p(a)}A${r} ${r} 0 0 1 ${p(b)}Z" fill="${k < fill ? '#fdba74' : '#fff'}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  }).join('');
+
+  const PLA = {
+    two: { btn: '✌️ 2개만 고르기', name: '2개 고르기', ok: false, result: '2개', note: '3분의 2의 2는 묶음의 수예요', art: () => cream(`${loose(12)}<rect x="100" y="150" width="200" height="100" rx="24" fill="none" stroke="#c22a30" stroke-width="7"/>${tx(400, 430, '2개면 3분의 2일까?', 46, '#c22a30')}`, '두 개만 고름') },
+    four: { btn: '🔢 3개씩 2묶음', name: '3개씩 2묶음', ok: false, result: '6개', note: '3개씩이면 4묶음이라 4로 나눈 거예요', art: () => cream(`${tx(400, 100, '3개씩 묶으면 4묶음', 44, '#c22a30')}${Array.from({ length: 4 }, (_, k) => `<rect x="${60 + k * 175}" y="160" width="155" height="260" rx="28" fill="${k < 2 ? '#fde68a' : '#fff'}" stroke="#64748b" stroke-width="4"/>${[0, 1, 2].map(i => acorn(137 + k * 175, 215 + i * 75, .65)).join('')}`).join('')}`, '세 개씩 네 묶음') },
+    split: { btn: '🧺 3묶음으로 나누고 2묶음', name: '3묶음 중 2묶음', ok: true, result: '8개', note: '똑같이 3묶음, 그중 2묶음', art: () => cream(`${tx(400, 100, '3묶음 중 2묶음', 48)}${groups(12, 3, 2, 210)}${tx(400, 450, '4 + 4 = 8', 56, '#15803d')}`, '세 묶음 중 두 묶음') },
+    twice: { btn: '✖️ 3분의 1을 두 번', name: '3분의 1을 두 번', ok: true, result: '8개', note: '3분의 1이 4개, 그 2배', art: () => cream(`${groups(12, 3, 2, 210)}${tx(400, 100, '3분의 1 = 4개', 48)}${tx(400, 450, '4 × 2 = 8', 56, '#15803d')}`, '네 개의 두 배') },
+  };
+
+  room({
+    unit: {
+      id: 'm324', s: 2, name: '분수', icon: '🍕',
+      concept: '전체를 똑같이 나눈 묶음으로 분수만큼을 알아요. 1과 같거나 큰 분수는 가분수, 자연수와 진분수를 합친 것은 대분수예요.',
+      explore() {
+        let k = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 420 200" style="width:100%;display:block"></svg>
+          <button class="bigbtn alt" style="margin:0;font-size:21px;padding:9px">🍕 4분의 1 조각 올리기</button>
+          <div class="m324-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:18px"></div></div>`);
+        const draw = () => $('svg', el).innerHTML = pizza(105, 100, 94, 4, Math.min(k, 4)) + pizza(315, 100, 94, 4, Math.max(0, k - 4));
+        draw();
+        const btn = $('button', el);
+        btn.onclick = () => {
+          if (k >= 7) return;
+          k++; SFX.pop(); draw();
+          $('.m324-l', el).appendChild(h(`<span style="padding:2px 7px;border-radius:10px;background:${k >= 4 ? '#fde68a' : '#ffedd5'}">${F(k, 4)}${k === 4 ? ' = 1' : ''}</span>`));
+          if (k >= 7) { btn.disabled = true; btn.style.opacity = .45; }
+        };
+        return {
+          prompt: `일곱 조각을 올려 봐요.<br>${F(7, 4)}을 <b>대분수</b>로?`, visual: el, kind: 'choice', choices: ['1과 4분의 1', '1과 4분의 3', '7과 4분의 1', '4분의 3'], answer: '1과 4분의 3',
+          hints: ['꽉 찬 판은 몇 판인가요?', '한 판은 4분의 4예요.', '한 판과 남은 조각을 말해요.'],
+          wrong: v => k < 7 ? '일곱 조각을 모두 올려 봐요!' : String(v) === '4분의 3' ? '꽉 찬 한 판도 있어요!' : null,
+        };
+      },
+      explain: { q: '4분의 5를 왜 “1과 4분의 1”이라고도 할까?', c: [
+        { t: '4조각이 한 판(1)이 되고 1조각이 남아서', ok: true, fb: '맞아요! 같은 양을 두 가지로 말하는 거예요.' },
+        { t: '5에서 4를 빼면 분수가 없어져서', ok: false, fb: '남은 1조각도 있어요. 없어지지 않아요.' },
+        { t: '5와 4를 붙여 쓰면 되니까', ok: false, fb: '판이 몇 개이고 조각이 몇 개인지 봐요.' }] },
+      gen(lv, i) {
+        const t = i % 4, d = rand(3, 7);
+        if (t === 0) { const m = rand(2, 6), n = rand(1, d - 1), total = d * m; return { prompt: `${total}의 ${F(n, d)}은 얼마일까?`, visual: '<div class="mbig">🌰</div>', kind: 'num', answer: m * n, hints: [`${total}을 똑같이 ${d}묶음으로 나눠요.`, `한 묶음은 ${m}개예요.`, `${m}개가 ${n}묶음`], wrong: v => +v === m && n > 1 ? `그건 1묶음이에요. ${n}묶음은?` : null }; }
+        if (t === 1) {
+          const kind = pick(['진분수', '가분수', '대분수']), a = rand(1, d - 1);
+          const text = kind === '진분수' ? F(a, d) : kind === '가분수' ? F(d + rand(0, 4), d) : `${rand(1, 4)}과 ${F(a, d)}`;
+          return { prompt: `${text}은 어떤 분수일까?`, visual: '<div class="mbig">🍕</div>', kind: 'choice', choices: ['진분수', '가분수', '대분수'], answer: kind, hints: ['분자와 분모의 크기를 견주어요.', '자연수가 함께 있는지 봐요.', '진분수는 분자가 분모보다 작아요.'] };
+        }
+        const w = rand(1, 3), n = rand(1, d - 1), imp = w * d + n;
+        if (t === 2) { const a = mixed(w, n, d); return { prompt: `${F(imp, d)}을 <b>대분수</b>로 바꾸면?`, visual: '<div class="mbig">🔁</div>', kind: 'choice', choices: shuffle([a, mixed(w + 1, n, d), mixed(w, (n % (d - 1)) + 1, d), word(n, d)]), answer: a, hints: [`${d}조각이 모이면 1이에요.`, `${imp} 안에 ${d}가 몇 번 들어갈까?`, '남은 조각은 분수로 써요.'] }; }
+        const other = imp + pick([-2, -1, 1, 2]), big = other > imp ? word(other, d) : mixed(w, n, d), small = other > imp ? mixed(w, n, d) : word(other, d);
+        return { prompt: '더 <b>큰</b> 분수는?', visual: '<div class="mbig">🍕 ⚖️</div>', kind: 'choice', choices: shuffle([big, small]), answer: big, hints: ['둘 다 가분수로 바꿔 봐요.', `1은 ${d}분의 ${d}예요.`, '분모가 같으면 분자를 견주어요.'] };
+      },
+    },
+    title: '12개의 3분의 1은 몇 개일까?',
+    story: {
+      art: () => cream(`${tx(400, 90, '도토리 12개', 50)}${loose(12)}${tx(400, 430, '3분의 1만큼 나눠 줄래요', 44, '#c22a30')}`, '도토리 열두 개'),
+      text: '{name}, 다람이가 도토리 <em>12개</em>의 <em>3분의 1</em>을 친구에게 주겠대요.',
+      sub: '떡 한 개가 아니라 여러 개의 3분의 1은 몇 개일까요?',
+    },
+    think: { art: () => cream(loose(12), '도토리 열두 개'), q: '<em>여러 개</em>의 <em>몇 분의 몇</em>은 어떻게 구할까?', sub: '맞고 틀린 것은 없어요.', picks: ['3개를 골라요', '똑같이 3묶음으로 나눠요', '반으로 나눠요', '잘 모르겠어요'] },
+    know: { art: () => blue(pizza(400, 250, 200, 4, 1), '넷으로 나눈 피자'), q: '먼저 아는 것! 색칠한 부분은?', choices: ['3분의 1', '4분의 1', '4분의 3'], answer: '4분의 1', hint: '똑같이 몇 조각으로 나눴나요?', fb: '맞아요! 4조각 중 1조각은 4분의 1이에요.' },
+    predict: {
+      art: () => cream(`${tx(400, 90, '12개의 3분의 1은?', 50)}${loose(12)}`, '도토리 열두 개'),
+      done: () => cream(`${tx(400, 100, '3묶음 중 1묶음 = 4개', 50, '#15803d')}${groups(12, 3, 1, 230)}`, '세 묶음 중 한 묶음'),
+      q: '도토리 12개의 <em>3분의 1</em>은 몇 개일까?', picks: ['3개', '4개', '6개'], right: '4개',
+      whys: ['3묶음으로 똑같이 나눠 생각했어요', '3분의 1이니까 3이에요', '반보다 조금 작을 것 같아요'], go: '🧺 묶어 보기',
+      say: '12개를 똑같이 <em>3묶음</em>으로 나누면 한 묶음이 4개예요.', next: '두 묶음도 구해 보기 ▶', label: '12의 3분의 1 예상',
+    },
+    plans: {
+      art: () => cream(`${tx(400, 90, '12개의 3분의 2는?', 50)}${loose(12)}`, '도토리 열두 개'),
+      head: '<em>12개의 3분의 2</em>를 <em>네 가지</em>로 해 봐요.', items: PLA, label: '12의 3분의 2 해 보기',
+      ask: { q: '✅ 두 방법에서 <em>먼저</em> 한 일은?', choices: ['똑같이 3묶음으로 나눴어요', '2개를 골랐어요', '3개씩 묶었어요'], answer: '똑같이 3묶음으로 나눴어요', hint: '분모 3은 무엇을 말했나요?', fb: '발견! <em>분모</em>만큼 똑같이 나누고, <em>분자</em>만큼 골라요.' },
+    },
+    explainArt: () => blue(`${pizza(230, 260, 150, 4, 4)}${pizza(570, 260, 150, 4, 1)}`, '피자 한 판과 한 조각'),
+    concept: i => {
+      if (i === 0) return cream(`${groups(12, 3, 2, 190)}${tx(400, 100, '12의 3분의 2 = 8', 52)}${tx(400, 440, '묶음을 먼저, 그다음 개수', 40, '#c2410c')}`, '수의 분수만큼');
+      if (i === 1) return cream(`${pizza(160, 230, 105, 4, 3)}${fr(160, 420, '3', '4', 44)}${pizza(400, 230, 105, 4, 4)}${fr(400, 420, '4', '4', 44)}${pizza(640, 230, 105, 4, 4)}${tx(640, 430, '= 1', 46)}${tx(160, 80, '진분수', 46, '#15803d')}${tx(400, 80, '가분수', 46, '#c2410c')}`, '진분수와 가분수');
+      if (i === 2) return cream(`${pizza(240, 230, 130, 4, 4)}${pizza(560, 230, 130, 4, 1)}${tx(400, 440, '4분의 5 = 1과 4분의 1', 48, '#c2410c')}${tx(400, 60, '대분수', 46)}`, '대분수');
+      return cream(`${tx(400, 100, '어느 것이 더 클까?', 50)}${tx(400, 220, '1과 4분의 3  ○  4분의 6', 52)}${tx(400, 330, '4분의 7  >  4분의 6', 60, '#c2410c')}${tx(400, 440, '같은 꼴로 바꾸어 견주어요', 40, '#1d5b8f')}`, '분수의 크기');
+    },
+    cards: [
+      { t: '<em>분모</em>만큼 똑같이 나누고 <em>분자</em>만큼 골라요.' },
+      { t: '분자가 분모보다 작으면 <em>진분수</em>, 같거나 크면 <em>가분수</em>예요.' },
+      { t: '자연수와 진분수를 합친 수가 <em>대분수</em>예요.' },
+      { t: '가분수와 대분수는 <em>같은 꼴</em>로 바꾸어 크기를 견주어요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => cream(`${groups(12, 3, 2, 190)}`, '세 묶음 중 두 묶음'), q: '다람이에게 <em>도토리의 3분의 2</em>를 구하는 법을 알려 줄래?', sub: '“묶음”이라는 말도 써 봐요.', picks: ['2개만 고르면 돼', '똑같이 3묶음으로 나누고 2묶음을 골라', '3개씩 묶으면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['분수끼리 더할 수도 있을까?', '분모가 다른 분수는 어떻게 견줄까?', '나누어떨어지지 않으면 어떻게 할까?', '지금은 없어요'],
+    names: { count: '분수 알아보기', same: '똑같이 묶기' },
+    tips: ['집에서: 귤이나 과자 12개로 “3분의 1 주세요” 놀이', '피자·케이크를 보며 “한 판하고 몇 조각?” 말하기', '어려워하면 3학년 1학기 「분수와 소수」 방을 먼저 다시 해 보기'],
+    notes: ['교육과정: 3학년 2학기 「분수」([4수01-09]~[4수01-11]).'],
   });
 }
 
