@@ -527,6 +527,8 @@
       const groups = s.groups.filter(g => g.items.length);
       body = groups.filter((g, i) => i === 0 || s.k === 'eng' || g.items.some(x => best(x.id)))
         .map(g => bar(g.label, g.items.filter(x => best(x.id)).length, g.items.length)).join('');
+      // 한자는 급수가 층: 「오늘의 학습」에서 배운 글자 수
+      if (s.k === 'hanja' && window.tdHanjaFloors) body = window.tdHanjaFloors().map(f => bar(f.label, f.n, f.tot)).join('') + body;
       detail = groups.map(g => `<div class="pd-gt">${g.t}</div><ul class="pd-list">${g.items.map(x => {
         const b = best(x.id);
         const lock = !b && window.tdIsLesson && window.tdIsLesson(x.id) && !window.lessonOpen(x.id);

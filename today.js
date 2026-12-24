@@ -62,6 +62,10 @@
   // 복습: 이미 한 것 가운데 별이 가장 적은 것
   const reviewOf = (seq, n) => { const done = seq.filter(cleared); if (!done.length) return null; return done.slice().sort((x, y) => ((S.best[x] || 0) - (S.best[y] || 0)) || (seq.indexOf(y) - seq.indexOf(x)))[0]; };
   const lastDone = seq => { const d = seq.filter(cleared); return d.length ? d[d.length - 1] : null; };
+  // 한자 급수(8급 → 7급Ⅱ → 7급) 이름표 (hanja-levels.js가 있을 때)
+  const lvOf = c => (c && window.HJLEVEL ? HJLEVEL.of(c) + ' · ' : '');
+  // 아빠 진도판의 급수별(층별) 막대
+  window.tdHanjaFloors = () => (typeof HJ === 'undefined' || !window.HJLEVEL) ? [] : HJLEVEL.list.map((L, i) => ({ label: `${L.f}층 ${L.n}`, n: HJ.filter((x, j) => HJLEVEL.ofStage(x.st) === i && j < (T.hjNext || 0)).length, tot: HJLEVEL.chars(i).length }));
   // 한자 2글자: 오늘 할 일에 정해진 두 글자 (hanja-day.js가 씀)
   window.tdHanjaChars = () => { const { day } = today(), p = day.plan.find(x => x.gid === 'hjday'); if (p && p.chars) return p.chars; const f = (T.hjNext || 0) % HJ.length; return [HJ[f].c, HJ[(f + 1) % HJ.length].c]; };
   function makePlan(d) {
@@ -104,7 +108,7 @@
   }
   function labelOf(p) {
     const g = game(p.gid) || {}, u = MATH_UNITS.find(x => x.id === p.gid), oi = /^ort(\d+)$/.exec(p.gid);
-    if (p.gid === 'hjday') return [`한자 2글자: ${(p.chars || []).join(' ')}`, '글자가 생긴 까닭부터 · 뜻 · 소리 · 쓰기'];
+    if (p.gid === 'hjday') return [`한자 2글자: ${(p.chars || []).join(' ')}`, lvOf((p.chars || [])[0]) + '글자가 생긴 까닭부터 · 뜻 · 소리 · 쓰기'];
     if (u) return [u.name, p.rev ? '복습 · 지난 방 다시' : '수학 · 오늘 나갈 방'];
     if (oi) { const b = ORT[+oi[1] - 1]; return [b.t, p.rev ? `영어 책 다시 읽기 · ${b.k}` : `영어 책 읽기 · ${b.k}`]; }
     if (p.rev) return [g.name || '', '복습 · 한 번 더'];
@@ -131,7 +135,7 @@
     const nm = id => { const g = game(id), u = MATH_UNITS.find(x => x.id === id), oi = /^ort(\d+)$/.exec(id); return u ? u.name : oi ? ORT[+oi[1] - 1].t : g ? g.name : id; };
     const row = (k, n, c) => { const seq = SEQ[k](), done = seq.filter(id => seqDone(k, seq, id)).length, nx = seq.find(id => !seqDone(k, seq, id)); return { n, c, done, tot: seq.length, next: nx ? nm(nx) : '다 했어요 · 이제 복습' }; };
     const rows = [row('math', '수학', '#3a86ff'), row('eng', '영어', '#f2559a'), row('sci', '과학', '#14a88f'), row('kor', '국어', '#f08419')];
-    if (typeof HJ !== 'undefined' && HJ.length) { const f = (T.hjNext || 0) % HJ.length; rows.push({ n: '한자', c: '#a8743c', done: Math.min(T.hjNext || 0, HJ.length), tot: HJ.length, next: `${HJ[f].c} ${HJ[(f + 1) % HJ.length].c} (두 글자)` }); }
+    if (typeof HJ !== 'undefined' && HJ.length) { const f = (T.hjNext || 0) % HJ.length; rows.push({ n: '한자', c: '#a8743c', done: Math.min(T.hjNext || 0, HJ.length), tot: HJ.length, next: `${lvOf(HJ[f].c)}${HJ[f].c} ${HJ[(f + 1) % HJ.length].c} (두 글자)` }); }
     return rows;
   };
 
@@ -149,7 +153,7 @@
   window.tdStart = {
     subjects: [['math', '수학'], ['eng', '영어'], ['sci', '과학'], ['kor', '국어'], ['hanja', '한자']],
     items(k) {
-      if (k === 'hanja') return HJ.map((x, i) => i).filter(i => i % 2 === 0).map(i => ({ id: i, n: `${HJ[i].c} ${HJ[(i + 1) % HJ.length].c} (${i / 2 + 1}번째)`, done: i < T.hjNext }));
+      if (k === 'hanja') return HJ.map((x, i) => i).filter(i => i % 2 === 0).map(i => ({ id: i, n: `${lvOf(HJ[i].c)}${HJ[i].c} ${HJ[(i + 1) % HJ.length].c} (${i / 2 + 1}번째)`, done: i < T.hjNext }));
       const seq = SEQ[k](); return seq.map(id => ({ id, n: fullName(id), done: seqDone(k, seq, id) }));
     },
     cur(k) {
