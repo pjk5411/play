@@ -42,6 +42,8 @@
   /* 옆에서 본 발 (발끝이 오른쪽) */
   const foot = (x, y, s) => G_(x, y, s, P('M-40 -170C-30 -90 -34 -30 -62 10C-92 45 -96 96 -56 100C-18 108 20 82 66 86C100 92 140 108 178 98C208 88 206 58 176 52C140 46 96 24 66 -16C44 -52 38 -110 46 -170Z', SK, SD, 7) + L('M150 62q-6 18 2 36M126 52q-8 18 -2 40', SD, 4) + E(184, 68, 12, 9, '#fbe3d0', SD, 3) + C(-6, -14, 9, '#eab98c'));
 
+  A.palm = palm;
+
   const g6 = HJSTAGE(1, '🧭 위·아래·앞·뒤'), g7 = HJSTAGE(1, '👨‍👩‍👧 사람과 가족'), g8 = HJSTAGE(1, '🏞️ 자연과 장소'), g9 = HJSTAGE(1, '⚡ 움직임과 힘'), g10 = HJSTAGE(1, '💬 말과 생활');
   const add = (st, c, hun, eum, ask, q, qc, a, ac, mc, words, extra = {}, easy = '') => HJADD(st, c, hun, eum, Object.assign({ ask, q, qc, a, ac, mc, words }, extra), easy);
 
