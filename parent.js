@@ -268,7 +268,8 @@
       const s = subjectOf(x.gid) || (x.gid === 'think' ? 'think' : 'etc');
       return `<li class="${x.done ? '' : 'no'}">${tag(s)}<div><b>${esc(x.name)}</b><small>${x.done ? '✔ 끝까지 했어요' : d.k === todayKey() ? '아직 안 했어요' : '그날 하지 않았어요'}${x.rev ? ' · 복습' : ''}${wrong(x.gid)}</small></div></li>`;
     }).concat(d.extra.map(x => `<li>${tag(subjectOf(x.id) || 'etc')}<div><b>${esc(gameName(x.id))}</b><small>${x.n ? `✔ 자유롭게 ${x.n}번 했어요` : '하다가 나왔어요'}${wrong(x.id)}</small></div></li>`));
-    return rows.length ? `<ul class="pd-done">${rows.join('')}</ul>` : '<p class="pd-empty">이 날은 기록이 없어요.</p>';
+    const N = 6;
+    return rows.length ? `<ul class="pd-done">${rows.slice(0, N).join('')}</ul>${rows.length > N ? `<details class="pd-more" data-key="done-${d.k}"><summary>${rows.length - N}개 더 보기</summary><ul class="pd-done">${rows.slice(N).join('')}</ul></details>` : ''}` : '<p class="pd-empty">이 날은 기록이 없어요.</p>';
   }
   function saidList(d) {
     return d.said.map(t => {
@@ -302,6 +303,8 @@
     return ctx.lessons;
   }
   const lessonSlots = list => list.map(l => `<details class="pd-lesson" data-key="ls${l.i}" data-lesson="${l.i}"><summary>${esc(l.title)}${l.date ? `<em>${md(l.date)}</em>` : ''}</summary><div class="pd-lbody"></div></details>`).join('');
+  // 많으면 몇 개만 보이고 접어 둠 (아래로 끝없이 쌓이지 않게)
+  const foldLessons = (list, n, key) => lessonSlots(list.slice(0, n)) + (list.length > n ? `<details class="pd-more" data-key="${key}"><summary>수업 기록 ${list.length - n}개 더 보기</summary>${lessonSlots(list.slice(n))}</details>` : '');
   function fillLesson(det) {
     const l = lessons().find(x => x.i === +det.dataset.lesson), box = $('.pd-lbody', det);
     if (l && box && !box.firstChild) box.appendChild(l.el);
@@ -314,8 +317,8 @@
       <div class="pd-title">${md(k)} (${dow(k)}) 한 것 ${d.stamp ? `<span class="pd-mini">${STAMP}</span>` : ''}</div>
       ${doneList(d)}${saidList(d)}
       ${d.studied ? `<div class="pd-acts">${praiseBtn('day:' + k, k, '이 날 공부')}</div>` : ''}
-      ${d.recs.length ? `<div class="pd-sub">🎧 이 날 녹음 ${d.recs.length}개</div>${d.recs.map(recItem).join('')}` : ''}
-      ${ls.length ? `<div class="pd-sub">📒 수업 기록</div>${lessonSlots(ls)}` : ''}
+      ${d.recs.length ? `<div class="pd-sub">🎧 이 날 녹음 ${d.recs.length}개</div>${d.recs.slice(0, 3).map(recItem).join('')}${d.recs.length > 3 ? `<details class="pd-more" data-key="recs-${k}"><summary>녹음 ${d.recs.length - 3}개 더 보기</summary>${d.recs.slice(3).map(recItem).join('')}</details>` : ''}` : ''}
+      ${ls.length ? `<div class="pd-sub">📒 수업 기록 ${ls.length}개</div>${foldLessons(ls, 3, 'dls-' + k)}` : ''}
     </div>`;
   }
 
@@ -341,7 +344,7 @@
       <div class="pd-two">
         <div class="pd-card"><div class="pd-title">✏️ 오늘 한 것</div>${doneList(d)}${saidList(d)}
           ${d.studied ? `<div class="pd-acts">${praiseBtn('day:' + k, k, '오늘 공부')}</div>` : ''}
-          ${ls.length ? `<div class="pd-sub">📒 오늘 수업 기록</div>${lessonSlots(ls)}` : ''}</div>
+          ${ls.length ? `<div class="pd-sub">📒 오늘 수업 기록 ${ls.length}개</div>${foldLessons(ls, 3, 'tls')}` : ''}</div>
         <div class="pd-col">
           <div class="pd-card"><div class="pd-title">🎧 아직 안 들은 녹음</div>
             ${fresh.length ? fresh.slice(0, 3).map(recItem).join('') : '<p class="pd-empty">아직 안 들은 녹음이 없어요.</p>'}
@@ -461,7 +464,7 @@
     const subs = subjects(), ls = lessons(), stamps = Object.values(ctx.T.days).filter(x => x.stamp).length;
     return `<div class="pd-two">${progressCard()}
         <div class="pd-card"><div class="pd-title">📒 해 본 수업 기록 ${ls.length}개</div>
-          ${ls.length ? `${lessonSlots(ls.slice(0, 6))}${ls.length > 6 ? `<details data-key="morels"><summary>${ls.length - 6}개 더 보기</summary>${lessonSlots(ls.slice(6))}</details>` : ''}` : '<p class="pd-empty">아직 해 본 수업이 없어요.</p>'}
+          ${ls.length ? foldLessons(ls, 6, 'morels') : '<p class="pd-empty">아직 해 본 수업이 없어요.</p>'}
           <p class="pd-help">방마다 가장 최근 한 번을 보여 줘요. 모은 도장은 모두 ${stamps}개예요.</p></div></div>
       <div class="pd-sec">교과별 진도</div>
       <div class="pd-grid">${subs.map(s => subjectCard(s, ctx.T, ctx.P)).join('')}</div>`;
