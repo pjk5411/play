@@ -308,7 +308,7 @@ const bag = (x, y) => `<g transform="translate(${x} ${y})"><path d="M7 16 C-4 40
   }
 
   /* 기존 수 모형 실험이 그림 칸에 다 들어오게 */
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .m213-r>div{flex-wrap:nowrap!important;gap:8px!important}.mw-art .m213-r .mb-show{min-height:0;gap:8px;flex-wrap:nowrap;padding:4px 0}.mw-art .m213-r .mb-ones{grid-template-columns:repeat(5,13px);gap:3px}.mw-art .m213-b{margin:8px 0 4px}` }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .m213-r>div{flex-wrap:nowrap!important;gap:8px!important}.mw-art .m213-r .mb-show{min-height:0;gap:8px;flex-wrap:nowrap;padding:4px 0}.mw-art .m213-r .mb-ones{grid-template-columns:repeat(5,14px);gap:5px}.mw-art .m213-r .mb-one{width:14px}.mw-art .m213-b{margin:8px 0 4px}` }));
 
   MFLOW.add({
     id: 'm213', icon: '🥕', title: '낱개가 10개를 넘으면?',
