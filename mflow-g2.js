@@ -584,7 +584,7 @@ const bag = (x, y) => `<g transform="translate(${x} ${y})"><path d="M7 16 C-4 40
   }
 
   /* 기존 실험(세 가지 기준)이 그림 칸에 다 들어오게 */
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mvis:has(.m215-log)>div{gap:6px!important;margin:auto}.mw-art .mvis:has(.m215-log) button[data-k]{min-height:40px!important;font-size:16px!important;padding:4px 10px!important}.mw-art .mvis .m215-log{gap:5px!important}.mw-art .mvis .m215-log>div{padding:4px 8px!important;gap:3px!important}.mw-art .mvis .m215-log b{font-size:16px!important}` }));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mvis:has(.m215-log)>div{gap:6px!important;margin:auto}.mw-art .mvis:has(.m215-log) button[data-k]{min-height:40px!important;font-size:16px!important;padding:4px 10px!important}.mw-art .mvis .m215-log{gap:5px!important}.mw-art .mvis .m215-log>div{padding:4px 8px!important;gap:3px!important}.mw-art .mvis .m215-log b{font-size:14px!important;line-height:1.1}.mw-art .mvis:has(.m215-log)>div>div:first-child svg{width:36px!important;height:36px!important}.mw-art .mvis .m215-log svg{width:23px!important;height:23px!important}.mw-art .mvis .m215-log span{padding-top:1px!important;padding-bottom:1px!important;font-size:15px!important}.mw-art .mvis .m215-log>div>div{line-height:1}` }));
 
   MFLOW.add({
     id: 'm215', icon: '🧺', title: '둘이 나눠도 똑같으려면?',
