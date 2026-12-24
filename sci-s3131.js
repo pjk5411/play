@@ -32,11 +32,11 @@
   }
   /* ---------- 벚나무 잎과 감나무 잎 ---------- */
   function twoLeaves(p = 0, o = {}) {
-    const moved = clamp((p - .1) / .75);
+    const moved = clamp((p - .1) / .55);
     const lerp = (a, b) => a + (b - a) * moved;
     return svg(`${bg()}${panel(16, 214, 500, 274)}${panel(534, 214, 250, 274)}${chip(266, 262, '넓적한 잎', 36, '#2f6b22')}${chip(659, 262, '가늘고 긴 잎', 32, '#2f6b22')}
       ${at('cherry', lerp(280, 150), lerp(92, 358), .8)}${at('persimmon', lerp(520, 382), lerp(92, 358), .8)}
-      ${chip(lerp(280, 150), lerp(200, 468), NAME.cherry, 30)}${chip(lerp(520, 382), lerp(200, 468), NAME.persimmon, 30)}`, moved >= 1 ? '벚나무 잎과 감나무 잎이 모두 넓적한 잎 바구니에 있어요' : '벚나무 잎과 감나무 잎', o.cls || '');
+      ${moved > .02 && moved < 1 ? '' : chip(lerp(280, 150), lerp(200, 468), NAME.cherry, 30) + chip(lerp(520, 382), lerp(200, 468), NAME.persimmon, 30)}`, moved >= 1 ? '벚나무 잎과 감나무 잎이 모두 넓적한 잎 바구니에 있어요' : '벚나무 잎과 감나무 잎', o.cls || '');
   }
   const bigTwo = (mag, o = {}) => svg(`${bg()}${panel(16, 16, 376, 468)}${panel(408, 16, 376, 468)}
     ${at('cherry', 204, mag ? 150 : 228, mag ? 1.25 : 1.8)}${at('persimmon', 596, mag ? 150 : 228, mag ? 1.25 : 1.8)}
@@ -154,7 +154,8 @@
         art: () => twoLeaves(0), thumb: k => THUMB[k](), cases: HARD, readyLabel: '직접 나눠 보기 ▶',
         after: (done, head, keys) => {
           keys.style.display = 'none';
-          api.setArt(bigTwo(!!api.st.q.tq));
+          if (api.st.q.tq) api.setArt(bigTwo(true));
+          else { api.setArt(twoLeaves(1)); setTimeout(() => { if (head.isConnected && !api.st.q.tq) api.setArt(bigTwo(false)); }, 1800); }
           api.ask('tq', { q: '두 잎을 <em>가르려면</em> 어디를 더 살펴보면 좋을까요?', opts: ['잎 가장자리의 모양', '주운 곳', '내가 더 좋아하는 쪽'], ans: '잎 가장자리의 모양', hints: ['두 잎 그림에서 테두리를 천천히 따라가 봐요.', '누가 봐도 알 수 있는 생김새를 골라요.'], why: '맞아요! 벚나무 잎 가장자리는 <em>톱니</em>처럼 뾰족뾰족하고, 감나무 잎은 <em>매끈해요</em>. 이렇게 나눌 때 살펴보는 것을 <em>기준</em>이라고 해요.' }, fresh => { api.setArt(bigTwo(true)); done(fresh); });
         },
       }),
@@ -181,6 +182,6 @@
     preds: rec => [['prior', PRIOR], ['conflict', HARD]].flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '산책하며 잎 두 장을 주워 “어떤 기준이면 둘을 가를 수 있을까?”', '집에 있는 양말이나 단추를 기준 두 개로 차례차례 나눠 보기'],
     limits: ['소나무·강아지풀 잎 가장자리에도 아주 작은 톱니가 있어요. 그래서 톱니 기준은 넓적한 잎에만 썼어요.', '같은 나무라도 잎마다 모양과 색이 조금씩 달라요. 그림의 크기 비율은 실제와 달라요.', '가을에 잎 색이 변하는 모습은 나무마다 달라요.'],
-  }, { live: false });
+  });
   window.SROOM._art3131 = { leavesArt, seasons, twoLeaves, bigTwo, trays, groups, needleTalk, colorTalk, oneLeaf };
 })();
