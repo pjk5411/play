@@ -38,7 +38,7 @@
   const MATH_SEQ = () => {
     const g1 = MATH_UNITS.filter(u => u.g === 1).map(u => u.id), g2 = MATH_UNITS.filter(u => u.g === 2).map(u => u.id);
     const i = g1.indexOf('m114'); if (game('lenlab')) g1.splice(i >= 0 ? i + 1 : g1.length, 0, 'lenlab');
-    return g1.concat(g2).filter(id => game(id));
+    return g1.concat(g2, MATH_UNITS.filter(u => u.g === 3).map(u => u.id)).filter(id => game(id));
   };
   const ENG_SEQ = () => ['ort1', 'ort2', 'ph1', 'ort3', 'ort4', 'ph2', 'ort5', 'ort6', 'ph3', 'ort7', 'ort8', 'ort9', 'ort10'].filter(id => game(id));
   const SCI_SEQ = () => {
