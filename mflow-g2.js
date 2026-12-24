@@ -405,4 +405,139 @@ const bag = (x, y) => `<g transform="translate(${x} ${y})"><path d="M7 16 C-4 40
   });
 }
 
+/* =========================================================
+   2-1-4 길이 재기: 자만 대면 알 수 있을까?
+   ========================================================= */
+{
+  const U = 72, X0 = 76, at = v => X0 + v * U;
+  /* 자: 0~9 cm, 위쪽 y */
+  const ruler = y => `<rect x="${X0 - 26}" y="${y}" width="${9 * U + 52}" height="96" rx="12" fill="#fde68a" stroke="#b7791f" stroke-width="5"/>${Array.from({ length: 10 }, (_, i) => `<path d="M${at(i)} ${y + 3} v34" stroke="#5a3d0b" stroke-width="6" stroke-linecap="round"/>${tx(at(i), y + 80, i, 36, '#1d3b57', 'middle', false)}${i < 9 ? `<path d="M${at(i) + U / 2} ${y + 3} v18" stroke="#8a6a25" stroke-width="3"/>` : ''}`).join('')}`;
+  /* 나뭇가지: a cm 부터 b cm 까지, 가운데 높이 y */
+  const twig = (a, b, y) => { const x1 = at(a), x2 = at(b), m = (x1 + x2) / 2; return `<path d="M${x1 + 8} ${y} C${x1 + (x2 - x1) * .3} ${y - 9} ${x1 + (x2 - x1) * .7} ${y + 9} ${x2 - 8} ${y}" fill="none" stroke="#8a5a2b" stroke-width="17" stroke-linecap="round"/><path d="M${m} ${y - 2} C${m + 6} ${y - 46} ${m + 44} ${y - 54} ${m + 62} ${y - 48} C${m + 54} ${y - 20} ${m + 30} ${y - 6} ${m} ${y - 2}Z" fill="#4caf50" stroke="#1c6b33" stroke-width="4" stroke-linejoin="round"/>`; };
+  const guides = (a, b, y1, y2) => [a, b].map(v => `<path d="M${at(v)} ${y1} V${y2}" stroke="#e5484d" stroke-width="4" stroke-dasharray="10 8"/>`).join('');
+  const measure = (a, b) => `${twig(a, b, 190)}${guides(a, b, 190, 262)}${ruler(262)}`;
+  const cellsMark = (a, b) => Array.from({ length: b - a }, (_, i) => `<rect x="${at(a + i) + 3}" y="220" width="${U - 6}" height="38" rx="8" fill="${i % 2 ? '#bfdbfe' : '#93c5fd'}"/>${tx(at(a + i) + U / 2, 250, i + 1, 32, '#1d3b57', 'middle', false)}`).join('');
+
+  const storyArt = () => svg(`${bg('#fff8e8')}${twig(2.6, 7.4, 250)}${ruler(330)}${squirrel(118, 312, .72, false, false)}${tx(470, 110, '이 가지, 몇 cm일까?', 44, '#c22a30')}`, '다람이와 나뭇가지와 자');
+  const thinkArt = () => svg(`${bg('#fff8e8')}${twig(2, 7, 150)}${ruler(300)}`, '나뭇가지와 떨어져 있는 자');
+  const clip = (x, y) => `<path d="M${x + 118} ${y + 8} H${x + 22} C${x + 6} ${y + 8} ${x + 6} ${y + 40} ${x + 22} ${y + 40} H${x + 136} C${x + 156} ${y + 40} ${x + 156} ${y - 4} ${x + 136} ${y - 4} H${x + 40} C${x + 28} ${y - 4} ${x + 28} ${y + 24} ${x + 40} ${y + 24} H${x + 110}" fill="none" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>`;
+  const knowArt = () => svg(`${bg('#eaf6ff')}<path d="M80 190 H656 V250 H80Z" fill="#f59e0b" stroke="#8a4b08" stroke-width="5" stroke-linejoin="round"/><path d="M656 190 L736 220 L656 250Z" fill="#fde7c2" stroke="#8a4b08" stroke-width="5" stroke-linejoin="round"/><path d="M712 211 L736 220 L712 229Z" fill="#1d3b57"/>${[0, 1, 2, 3].map(i => clip(80 + i * 164, 300)).join('')}${tx(400, 110, '연필을 클립으로 재었어요', 44)}`, '연필 아래에 클립 네 개');
+  const predArt = () => svg(`${bg('#eaf6ff')}${tx(400, 80, '나뭇가지의 길이는?', 46)}${measure(2, 7)}`, '자의 눈금 2부터 7까지 놓인 나뭇가지');
+  const doneArt = () => svg(`${bg('#eaf6ff')}${tx(400, 80, '1 cm 칸이 5개', 46)}${twig(2, 7, 176)}${guides(2, 7, 176, 262)}${cellsMark(2, 7)}${ruler(262)}${tx(400, 440, '5 cm', 66, '#c2410c')}`, '눈금 2부터 7까지 칸이 다섯 개');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const PL = {
+    hand: { btn: '✋ 내 뼘으로 재기', name: '내 뼘으로 재기', ok: false, result: '친구에게 그대로 안 통해요', note: '사람마다 뼘의 길이가 달라요', art: () => sheet(`${twig(3, 9, 190)}${tx(400, 90, '“내 뼘으로 반 뼘쯤이야”', 42)}${tx(400, 330, '큰 손? 작은 손?', 56, '#c22a30')}${tx(400, 420, '누구의 뼘인지에 따라 달라요', 40, '#51708f')}`, '뼘으로 말하기') },
+    end: { btn: '👉 끝 눈금만 읽기', name: '오른쪽 끝 눈금만 읽기', ok: false, result: '안 맞아요', note: '0에서 시작하지 않았는데 9를 읽었어요', art: () => sheet(`${tx(400, 80, '“끝이 9니까 9 cm”?', 46, '#c22a30')}${measure(3, 9)}<circle cx="${at(9)}" cy="330" r="34" fill="none" stroke="#e5484d" stroke-width="7"/>${tx(400, 430, '0 ~ 3 에는 가지가 없어요', 40)}`, '끝 눈금만 읽기') },
+    zero: { btn: '0️⃣ 0에 맞추고 읽기', name: '한쪽 끝을 0에 맞추고 읽기', ok: true, result: '알 수 있어요', note: '끝이 0이면 반대쪽 눈금이 바로 길이', art: () => sheet(`${tx(400, 80, '가지를 0으로 옮겼어요', 46, '#1d5b8f')}${measure(0, 6)}${tx(400, 440, '6 cm', 62, '#c2410c')}`, '눈금 0에 맞춰 재기') },
+    count: { btn: '🔢 칸 수 세기', name: '1 cm 칸의 수 세기', ok: true, result: '알 수 있어요', note: '3에서 9까지 1 cm 칸이 6개', art: () => sheet(`${tx(400, 80, '그대로 두고 칸을 세요', 46, '#1d5b8f')}${twig(3, 9, 176)}${guides(3, 9, 176, 262)}${cellsMark(3, 9)}${ruler(262)}${tx(400, 440, '6 cm', 62, '#c2410c')}`, '칸을 세어 재기') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) s += tx(400, 70, '1 cm', 72, '#c2410c') + `<g transform="translate(400 250) scale(3) translate(${-at(4) - U / 2} -310)">${`<rect x="${at(4) - 14}" y="262" width="${U + 28}" height="96" rx="8" fill="#fde68a" stroke="#b7791f" stroke-width="3"/><path d="M${at(4)} 265 v34 M${at(5)} 265 v34" stroke="#5a3d0b" stroke-width="4" stroke-linecap="round"/>${tx(at(4), 342, 4, 30, '#1d3b57', 'middle', false)}${tx(at(5), 342, 5, 30, '#1d3b57', 'middle', false)}`}</g>` + tx(400, 462, '눈금 한 칸의 길이는 어디서나 1 cm', 38, '#51708f');
+    else if (i === 1) s += tx(400, 80, '한쪽 끝을 0에!', 52) + measure(0, 5) + tx(400, 440, '5 cm', 62, '#c2410c');
+    else if (i === 2) s += tx(400, 80, '0이 아니면 칸을 세요', 48) + twig(1, 5, 176) + guides(1, 5, 176, 262) + cellsMark(1, 5) + ruler(262) + tx(400, 440, '4 cm', 62, '#c2410c');
+    else s += tx(400, 80, '딱 맞지 않으면 “약”', 50) + measure(0, 5.8) + tx(400, 440, '약 6 cm', 62, '#c2410c');
+    return svg(s, '자로 길이를 재는 그림');
+  }
+
+  /* 기존 실험(세 가지 물건으로 재기)이 그림 칸에 다 들어오게 */
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mvis:has(.m214-log)>div{gap:6px!important;margin:auto}.mw-art .mvis:has(.m214-log) svg{max-width:400px;margin:auto}.mw-art .mvis .m214-log{gap:4px!important}.mw-art .mvis .m214-log>div{padding:2px 0!important}.mw-art .mvis .m214-log>div>div{font-size:17px!important}.mw-art .mvis:has(.m214-log) button{min-height:44px!important;font-size:17px!important;padding:6px 10px!important}` }));
+
+  MFLOW.add({
+    id: 'm214', icon: '📏', title: '자만 대면 알 수 있을까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이가 <em>나뭇가지 길이</em>를 친구에게 알려 주려고 자를 가져왔어요.',
+      sub: '그런데 자의 어디를 읽어야 할까요?',
+    },
+    think: { art: thinkArt, q: '자로 재려면 나뭇가지를 <em>어디에</em> 어떻게 놓을까?', sub: '맞고 틀린 것은 없어요.', picks: ['아무 데나 놓아도 돼요', '한쪽 끝을 0에 맞춰요', '가운데를 맞춰요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 해 본 것! 연필의 길이는 <em>클립</em>으로 몇 번일까?', ['3번', '4번', '5번'], '4번', ['클립을 하나씩 짚으며 세어 봐요.'], '맞아요! 클립 <em>4번</em>만큼이에요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('<em>5 cm</em>! 가지는 눈금 2에서 7까지, 1 cm 칸이 <em>5개</em>예요.', P.pick === '5 cm' ? '예상이 맞았어요. 까닭도 견주어 봐요.' : '예상이랑 견주어 봐요.');
+      if (P.done) { env.art_(doneArt()); done_(); env.ready('여러 방법 견주기 ▶'); return; }
+      env.art_(predArt());
+      env.say('이 <em>나뭇가지</em>의 길이는 몇 cm일까?', '먼저 골라 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['2 cm', '5 cm', '7 cm', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 골랐어요?</div>'); why = env.opts();
+          ['가지 끝에 있는 수를 읽었어요', '가지가 있는 칸을 세었어요', '가지가 시작하는 수를 읽었어요', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🔍 칸을 하나씩 세어 보기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(doneArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('여러 방법 견주기 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(sheet(`${tx(400, 80, '새 나뭇가지', 46)}${measure(3, 9)}`, '눈금 3부터 9까지 놓인 나뭇가지'));
+      const head = env.say('이 가지의 길이를 친구에게 알려 주려면? <em>네 가지</em>를 모두 해 봐요.');
+      const list = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '<em>0에 맞춰 읽기</em>와 <em>칸 세기</em>는 왜 답이 같을까?', ['둘 다 1 cm 칸이 몇 개인지 알아서', '자가 노란색이라서', '가지가 가벼워서'], '둘 다 1 cm 칸이 몇 개인지 알아서',
+          ['0에서 6까지는 칸이 몇 개일까요?'],
+          '발견했어요! 길이는 <em>1 cm 칸의 수</em>예요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(list, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 90, '재는 것의 길이를 떠올려 봐요', 44)}${clip(140, 200)}<path d="M430 200 H690 V240 H430Z" fill="#f59e0b" stroke="#8a4b08" stroke-width="5"/><path d="M690 200 L736 220 L690 240Z" fill="#fde7c2" stroke="#8a4b08" stroke-width="5"/>${ruler(320)}`, '클립과 연필과 자'),
+    concept,
+    cards: [
+      { t: '자의 큰 눈금 한 칸은 <em>1 cm</em>, 1 센티미터예요. 누가 재어도 같아요.', say: '자의 큰 눈금 한 칸은 일 센티미터예요. 누가 재어도 같아요.' },
+      { t: '잴 때는 <em>한쪽 끝을 0</em>에 맞추고 다른 쪽 끝을 읽어요.', say: '잴 때는 한쪽 끝을 영에 맞추고 다른 쪽 끝을 읽어요.' },
+      { t: '0에서 시작하지 않으면 <em>1 cm 칸의 수</em>를 세요.', say: '영에서 시작하지 않으면 일 센티미터 칸의 수를 세요.' },
+      { t: '눈금에 딱 맞지 않으면 가까운 쪽을 읽고 <em>“약”</em>을 붙여요.' },
+    ],
+    practice: [u => u.gen(2, 1), u => u.gen(2, 2), u => u.gen(2, 3), u => u.boss(0)],
+    now: { art: thinkArt, q: '이제 다람이에게 <em>자로 길이를 재는 방법</em>을 알려 줄까?', sub: '왜 그렇게 해야 하는지도 말해 봐요.', picks: ['끝에 있는 수만 읽으면 돼', '0에 맞추거나 1 cm 칸을 세면 돼', '눈으로 보면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['자보다 긴 것은 어떻게 잴까?', '1 cm보다 작은 것은 어떻게 잴까?', '내 뼘은 약 몇 cm일까?', '지금은 없어요'],
+    names: { count: '클립으로 재기', same: '칸의 수가 길이인 까닭' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>눈금 2~7에 놓인 가지 길이 예상: 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>눈금 3~9 가지, 해 본 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '집에서: 자를 일부러 1부터 대고 “몇 cm일까?” 묻기',
+      '지우개·숟가락 길이를 먼저 어림하고 자로 확인하기',
+      '“왜 뼘 대신 cm를 쓸까?” 하고 묻기',
+    ],
+    notes: [
+      '화면 속 자와 1 cm는 그림이라 실제 크기와 달라요. 실제 1 cm는 진짜 자에서 확인해 주세요.',
+      '교육과정: 2학년 1학기 「길이 재기」(여러 가지 단위, 1 cm, 자로 재기, 길이 어림).',
+    ],
+  });
+}
+
 })();
