@@ -704,4 +704,127 @@ function room(R) {
   });
 }
 
+/* =========================================================
+   3-1-6 분수와 소수: 똑같이 나누기, 분수의 크기, 소수 한 자리
+   ========================================================= */
+{
+  const INK = '#1d3b57';
+  /* 막대 떡: ws = 조각 너비 비율, fill = 색칠한 조각 수 */
+  const bar = (x, y, w, h_, ws, fill = 0, c = '#f9a8d4') => {
+    const sum = ws.reduce((a, b) => a + b, 0); let at = x, s = '';
+    ws.forEach((v, k) => { const pw = w * v / sum; s += `<rect x="${at.toFixed(1)}" y="${y}" width="${pw.toFixed(1)}" height="${h_}" fill="${k < fill ? c : '#fff'}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`; at += pw; });
+    return s;
+  };
+  const eq = n => Array(n).fill(1);
+  /* 세로로 쓴 분수 */
+  const fr = (x, y, n, d, size = 60, c = INK) => `${tx(x, y - size * .18, n, size, c)}<path d="M${x - size * .5} ${y}h${size}" stroke="${c}" stroke-width="${size / 11}" stroke-linecap="round"/>${tx(x, y + size * .95, d, size, c)}`;
+  const cut = (x, kind) => { // 네모 케이크를 넷으로
+    const a = 130, b = 390, m = x + 130;
+    const box_ = `<rect x="${x}" y="${a}" width="260" height="260" fill="#fde68a" stroke="${INK}" stroke-width="7"/>`;
+    const d = { equal: `M${m} ${a}V${b}M${x} 260h260`, tri: `M${x} ${a}l260 260M${x + 260} ${a}l-260 260`, uneven: `M${x + 60} ${a}V${b}M${x + 100} ${a}V${b}M${x + 210} ${a}V${b}` }[kind];
+    return box_ + `<path d="${d}" fill="none" stroke="${INK}" stroke-width="6"/>`;
+  };
+  const two = (q) => `${tx(400, 70, q, 46)}${tx(105, 195, '가', 46)}${bar(170, 140, 540, 90, eq(3))}${tx(105, 345, '나', 46)}${bar(170, 290, 540, 90, eq(4))}`;
+
+  const PLA = {
+    any: { btn: '🔪 아무렇게나 4조각', name: '아무렇게나 4조각', ok: false, result: '몫이 달라요', note: '4조각이어도 크기가 제각각이에요', art: () => blue(`${cut(270, 'uneven')}${tx(400, 460, '누구 것이 가장 클까?', 44, '#c22a30')}`, '크기가 다른 네 조각') },
+    count: { btn: '🔢 “1조각 먹었어” 말하기', name: '조각 수만 말하기', ok: false, result: '크기를 몰라요', note: '같은 1조각도 큰 것과 작은 것이 있어요', art: () => blue(`${tx(400, 90, '둘 다 1조각', 50, '#c22a30')}${bar(120, 160, 560, 90, eq(2), 1)}${bar(120, 320, 560, 90, eq(8), 1)}`, '크기가 다른 한 조각') },
+    equal: { btn: '➕ 똑같이 네모 4조각', name: '똑같이 4로 나누기', ok: true, result: '4개 중 1개', note: '어느 조각을 먹어도 크기가 같아요', art: () => blue(`${cut(270, 'equal')}${tx(400, 460, '4조각의 크기가 같아요', 44, '#15803d')}`, '똑같은 네 조각') },
+    tri: { btn: '✖️ 똑같이 세모 4조각', name: '세모 모양으로 똑같이', ok: true, result: '4개 중 1개', note: '모양이 달라도 똑같이 넷이면 돼요', art: () => blue(`${cut(270, 'tri')}${tx(400, 460, '4조각의 크기가 같아요', 44, '#15803d')}`, '세모 모양 똑같은 네 조각') },
+  };
+
+  const F = (n, d) => `<span style="display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.05;font-size:.85em;margin:0 2px"><span style="border-bottom:2px solid currentColor;padding:0 4px">${n}</span><span>${d}</span></span>`;
+  const pic = inner => `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px;height:auto;display:block;margin:auto">${inner}</svg>`;
+  const word = (n, d) => `${d}분의 ${n}`;
+
+  room({
+    unit: {
+      id: 'm316', s: 1, name: '분수와 소수', icon: '🍰',
+      concept: '전체를 똑같이 나눈 것 중 몇인지를 분수로 나타내요. 10으로 나눈 하나는 0.1이라고도 써요.',
+      explore() {
+        let k = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:8px;text-align:center">
+          <svg viewBox="0 0 420 90" style="width:100%;display:block"></svg>
+          <button class="bigbtn alt" style="margin:0;font-size:22px;padding:10px">🖍️ 한 칸 색칠</button>
+          <div class="m316-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:22px"></div></div>`);
+        const draw = () => $('svg', el).innerHTML = bar(10, 10, 400, 70, eq(10), k);
+        draw();
+        const btn = $('button', el);
+        btn.onclick = () => {
+          if (k >= 6) return;
+          k++; SFX.pop(); draw();
+          $('.m316-l', el).appendChild(h(`<span style="padding:3px 9px;border-radius:12px;background:#fce7f3">${F(k, 10)}${k === 1 ? ' = 0.1' : ''}</span>`));
+          if (k >= 6) { btn.disabled = true; btn.style.opacity = .45; }
+        };
+        return {
+          prompt: `여섯 칸을 색칠해 봐요.<br>${F(6, 10)}을 <b>소수</b>로 쓰면?`, visual: el, kind: 'choice', choices: ['6', '0.4', '0.6', '1.6'], answer: '0.6',
+          hints: ['첫 칸은 어떻게 썼나요?', '0.1이 몇 개인지 세어 봐요.', '0.1이 6개예요.'],
+          wrong: v => k < 6 ? '여섯 칸을 모두 색칠해 봐요!' : String(v) === '6' ? '6은 막대 6개만큼이에요. 6칸은 1보다 작아요!' : null,
+        };
+      },
+      explain: { q: '같은 떡인데 왜 4분의 1이 3분의 1보다 작을까?', c: [
+        { t: '더 많이 나누면 한 조각이 작아져서', ok: true, fb: '맞아요! 같은 것을 넷이 나누면 셋이 나눌 때보다 조금씩 가져요.' },
+        { t: '4는 3보다 크니까 4분의 1이 더 커요', ok: false, fb: '막대 두 개를 다시 떠올려 봐요. 어느 조각이 길었나요?' },
+        { t: '조각 모양이 달라서', ok: false, fb: '모양이 아니라 몇으로 나눴는지가 중요해요.' }] },
+      gen(lv, i) {
+        const t = i % 4;
+        if (t === 0) {
+          const d = rand(3, 8), n = rand(1, d - 1), a = word(n, d);
+          return { prompt: '색칠한 부분은 전체의 몇?', visual: pic(bar(10, 25, 380, 80, eq(d), n)), kind: 'choice', choices: shuffle([...new Set([a, word(d - n, d), word(n, d + 1), word(d, n)])]), answer: a, hints: ['전체를 똑같이 몇으로 나눴나요?', '그중 몇 칸이 색칠됐나요?', '“○분의 △”에서 ○는 전체 칸 수예요.'] };
+        }
+        if (t === 1) {
+          const same = rand(0, 1), d = rand(4, 9), a = rand(1, d - 2), b = rand(a + 1, d - 1), p = rand(2, 5), q = rand(p + 1, 9);
+          const big = same ? word(b, d) : word(1, p), small = same ? word(a, d) : word(1, q);
+          return { prompt: '더 <b>큰</b> 분수는?', visual: '<div class="mbig">🍰 ⚖️</div>', kind: 'choice', choices: shuffle([big, small]), answer: big, hints: same ? ['나눈 수가 같아요.', '몇 칸을 가졌는지 견주어요.', '칸이 많을수록 커요.'] : ['둘 다 한 조각이에요.', '더 적게 나눈 조각이 커요.', '같은 떡을 떠올려 봐요.'] };
+        }
+        if (t === 2) {
+          const n = rand(2, 9), a = '0.' + n;
+          return { prompt: `<b>0.1</b>이 <b>${n}개</b>면?`, visual: '<div class="mbig">📏</div>', kind: 'choice', choices: shuffle([a, String(n), '1.' + n, n + '.1']), answer: a, hints: ['0.1은 1을 10으로 나눈 하나예요.', `${n}칸을 색칠했다고 생각해요.`, '10개가 안 되면 1보다 작아요.'] };
+        }
+        const w = rand(1, 7), n = pick([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== w)), a = `${w}.${n}`;
+        return { prompt: `떡 <b>${w}개</b>와 한 개의 ${F(n, 10)}은 모두 몇 개?`, visual: '<div class="mbig">🍡</div>', kind: 'choice', choices: shuffle([a, `${n}.${w}`, String(w + n), `0.${w}`]), answer: a, hints: [`${F(n, 10)}은 0.${n}이에요.`, `${w}과 0.${n}을 합쳐요.`, '점 앞에는 통째로 있는 수를 써요.'] };
+      },
+    },
+    title: '조각은 어떻게 말할까?',
+    story: {
+      art: () => cream(`${tx(400, 80, '똑같은 떡 두 개', 46)}${bar(130, 150, 540, 90, [1], 1)}${bar(130, 300, 540, 90, [1], 1)}${tx(400, 462, '나눠 먹으면 뭐라고 말하지?', 42, '#c22a30')}`, '똑같은 떡 두 개'),
+      text: '{name}, 다람이네는 떡 하나를 <em>3명</em>이, 토끼네는 똑같은 떡 하나를 <em>4명</em>이 똑같이 나눠 먹어요.',
+      sub: '한 사람 몫은 1개도 안 되는데, 뭐라고 말할까요?',
+    },
+    think: { art: () => cream(two('가: 3명, 나: 4명'), '세 조각 떡과 네 조각 떡'), q: '<em>1개보다 작은 몫</em>은 <em>어떻게</em> 말할까?', sub: '맞고 틀린 것은 없어요.', picks: ['조금이라고 해요', '1조각이라고만 해요', '몇 중의 몇인지 말해요', '잘 모르겠어요'] },
+    know: { art: () => blue(`${tx(105, 195, '가', 46)}${bar(170, 140, 540, 90, [1, 1])}${tx(105, 345, '나', 46)}${bar(170, 290, 540, 90, [1, 2.4])}`, '두 가지로 나눈 떡'), q: '먼저 살펴봐요! <em>똑같이</em> 둘로 나눈 것은?', choices: ['가', '나', '둘 다'], answer: '가', hint: '두 조각의 길이를 견주어요.', fb: '맞아요! 가는 두 조각의 크기가 같아요.' },
+    predict: {
+      art: () => cream(two('똑같은 떡을 한 조각씩'), '세 조각 떡과 네 조각 떡'),
+      done: () => cream(`${tx(400, 70, '3조각 중 하나가 더 커요', 46, '#15803d')}${tx(105, 195, '가', 46)}${bar(170, 140, 540, 90, eq(3), 1)}${tx(105, 345, '나', 46)}${bar(170, 290, 540, 90, eq(4), 1)}<path d="M350 130V400" stroke="#2563eb" stroke-width="5" stroke-dasharray="12 10"/>`, '세 조각 중 하나가 네 조각 중 하나보다 큼'),
+      q: '<em>한 조각</em>은 어느 쪽이 <em>클까</em>?', picks: ['가(3명)의 조각', '나(4명)의 조각', '똑같아요'], right: '가(3명)의 조각',
+      whys: ['적게 나눌수록 조각이 커요', '4가 3보다 커서', '같은 떡이라서'], go: '🍡 조각 견주기',
+      say: '같은 떡을 <em>3명</em>이 나누면 <em>4명</em>이 나눌 때보다 한 조각이 커요.', next: '몫을 말하는 법 찾기 ▶', label: '3명 몫과 4명 몫의 크기 예상',
+    },
+    plans: {
+      art: () => blue(`<rect x="270" y="130" width="260" height="260" fill="#fde68a" stroke="${INK}" stroke-width="7"/>${tx(400, 80, '케이크를 4명이', 48)}`, '네모 케이크'),
+      head: '<em>4명</em>이 나눠 먹을 방법을 <em>네 가지</em>로 해 봐요.', items: PLA, label: '케이크를 4명이 나누기',
+      ask: { q: '✅ 두 방법에서 <em>똑같이</em> 한 일은?', choices: ['크기가 같은 4조각을 냈어요', '4조각이면 아무래도 됐어요', '큰 조각을 골랐어요'], answer: '크기가 같은 4조각을 냈어요', hint: '조각끼리 겹쳐 보면 어땠을까요?', fb: '발견! 똑같이 4로 나눈 것 중 1을 <em>4분의 1</em>이라고 해요.' },
+    },
+    explainArt: () => cream(`${tx(105, 195, '3', 46)}${bar(170, 140, 540, 90, eq(3), 1)}${tx(105, 345, '4', 46)}${bar(170, 290, 540, 90, eq(4), 1)}${tx(400, 70, '3으로 나누기와 4로 나누기', 42)}`, '삼분의 일과 사분의 일'),
+    concept: i => {
+      if (i === 0) return cream(`${bar(80, 150, 440, 120, eq(4), 1)}${fr(660, 210, '1', '4', 100)}${tx(300, 360, '똑같이 4로 나눈 것 중 1', 38)}${tx(300, 430, '4분의 1', 50, '#c2410c')}`, '사분의 일');
+      if (i === 1) return cream(`${[2, 3, 4].map((d, j) => `${bar(200, 60 + j * 140, 520, 90, eq(d), 1)}${fr(100, 105 + j * 140, '1', d, 46)}`).join('')}`, '단위분수의 크기');
+      if (i === 2) return cream(`${tx(400, 70, '나눈 수가 같으면', 46)}${bar(200, 130, 520, 90, eq(5), 2)}${fr(100, 175, '2', '5', 46)}${bar(200, 290, 520, 90, eq(5), 4)}${fr(100, 335, '4', '5', 46)}${tx(460, 460, '칸이 많을수록 커요', 42, '#c2410c')}`, '분모가 같은 분수');
+      return cream(`${tx(400, 80, '10으로 나눈 하나 = 0.1', 46)}${bar(100, 140, 600, 90, eq(10), 7)}${fr(230, 330, '7', '10', 56)}${tx(400, 345, '=', 70)}${tx(560, 350, '0.7', 80, '#c2410c')}${tx(400, 465, '“영 점 칠”이라고 읽어요', 36, '#1d5b8f')}`, '소수 영 점 칠');
+    },
+    cards: [
+      { t: '전체를 <em>똑같이</em> 4로 나눈 것 중 1은 <em>4분의 1</em>이에요. 아래 수는 <em>분모</em>, 위 수는 <em>분자</em>!', say: '전체를 똑같이 사로 나눈 것 중 일은 사분의 일이에요. 아래 수는 분모, 위 수는 분자예요.' },
+      { t: '분자가 1이면 <em>분모가 작을수록</em> 커요.' },
+      { t: '분모가 같으면 <em>분자가 클수록</em> 커요.' },
+      { t: '10분의 1은 <em>0.1</em>이라고도 써요. 이런 수를 <em>소수</em>라고 해요.', say: '십분의 일은 영 점 일이라고도 써요. 이런 수를 소수라고 해요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => cream(two('가와 나'), '세 조각 떡과 네 조각 떡'), q: '다람이에게 <em>조각의 크기</em>를 말하는 법을 알려 줄래?', sub: '“몇분의 몇”으로 말해 봐요.', picks: ['조각 수만 말하면 돼', '똑같이 나눈 것 중 몇인지 말하면 돼', '수가 큰 쪽이 늘 커', '아직 잘 모르겠어요'] },
+    wonder: ['1보다 큰 분수도 있을까?', '0.1보다 작은 수도 있을까?', '분수끼리 더할 수도 있을까?', '지금은 없어요'],
+    names: { count: '똑같이 나누기', same: '크기가 같은 조각' },
+    tips: ['집에서: 색종이를 똑같이 접고 “몇 중의 몇” 말하기', '피자·과일을 나눌 때 “똑같이 나눴니?” 물어보기', '키나 몸무게에서 소수 찾아 읽기'],
+    notes: ['교육과정: 3학년 1학기 「분수와 소수」([4수01-09]~[4수01-12]).'],
+  });
+}
+
 })();
