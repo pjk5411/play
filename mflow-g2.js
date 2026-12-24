@@ -1269,7 +1269,7 @@ const crate = (x, y, n = 100) => `<g transform="translate(${x} ${y})"><rect widt
   }
 
   const css = document.createElement('style');
-  css.textContent = '.mw-art .mvis:has(.m224m)>div{gap:5px!important;margin:auto}.mw-art .mvis:has(.m224m) .m224c{max-width:180px!important}.mw-art .mvis:has(.m224m) button{min-height:0!important;padding-top:8px!important;padding-bottom:8px!important}';
+  css.textContent = '.mw-art .mvis:has(.m224m)>div{gap:5px!important;margin:auto}.mw-art .mvis:has(.m224m) .m224c{max-width:170px!important}.mw-art .mvis .m224o{gap:2px!important}.mw-art .mvis .m224o>div{padding:2px 8px!important;margin:0!important;line-height:1.35!important}.mw-art .mvis:has(.m224m) button{min-height:0!important;padding-top:8px!important;padding-bottom:8px!important}';
   document.head.appendChild(css);
 
   MFLOW.add({
