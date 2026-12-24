@@ -22,7 +22,7 @@
   const tts = t => strip(t).replace(/([一-龥])/g, m => (HJ_MAP[m] ? HJ_MAP[m].eum : ''));
 
   const ga = w => { const k = w.charCodeAt(w.length - 1) - 0xAC00; return k >= 0 && k % 28 ? '이' : '가'; };
-  const svg = (inner, cls = '') => `<svg class="hs-svg ${cls}" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${window.HJART_DEFS || ''}${inner}</svg>`;
+  const svg = (inner, cls = '') => `<svg class="hst-svg ${cls}" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${window.HJART_DEFS || ''}${inner}</svg>`;
 
   /* ---------- 글자가 획순대로 그려지는 그림 ---------- */
   let uid = 0;
@@ -36,11 +36,11 @@
     const body = D.s.map((d, i) => {
       const m = D.m[i]; let L = 0; for (let k = 1; k < m.length; k++) L += Math.hypot(m[k][0] - m[k - 1][0], m[k][1] - m[k - 1][1]);
       const dur = Math.max(.28, Math.min(.75, L / 1300)), at = t; t += dur + .08;
-      return `<clipPath id="${u}-${i}"><path d="${d}"/></clipPath><path class="hs-ink" pathLength="1" clip-path="url(#${u}-${i})" d="M${m.map(p => p.join(' ')).join('L')}" fill="none" stroke="${color}" stroke-width="240" stroke-linecap="round" stroke-linejoin="round" style="animation-duration:${dur.toFixed(2)}s;animation-delay:${at.toFixed(2)}s"/>`;
+      return `<clipPath id="${u}-${i}"><path d="${d}"/></clipPath><path class="hst-ink" pathLength="1" clip-path="url(#${u}-${i})" d="M${m.map(p => p.join(' ')).join('L')}" fill="none" stroke="${color}" stroke-width="240" stroke-linecap="round" stroke-linejoin="round" style="animation-duration:${dur.toFixed(2)}s;animation-delay:${at.toFixed(2)}s"/>`;
     }).join('');
-    return `<g ${F}><g class="hs-halo">${halo}</g>${body}</g>`;
+    return `<g ${F}><g class="hst-halo">${halo}</g>${body}</g>`;
   }
-  const label = x => `<div class="hs-label"><span>${x.hun}</span><b>${x.eum}</b></div>`;
+  const label = x => `<div class="hst-label"><span>${x.hun}</span><b>${x.eum}</b></div>`;
 
   /* ---------- 장면 만들기 ---------- */
   function scenes(x) {
@@ -56,15 +56,15 @@
   }
   const val = v => typeof v === 'function' ? v() : (v || '');
   function sceneHTML(x, s) {
-    if (s.t === 'title') return `<div class="hs-title">〈 아주 먼 옛날… 〉</div>`;
+    if (s.t === 'title') return `<div class="hst-title">〈 아주 먼 옛날… 〉</div>`;
     if (s.t === 'ask') {
       const me = typeof avatarHTML === 'function' ? avatarHTML(80, 'idle') : '🦉';
-      return `<div class="hs-ask"><div class="hs-art">${svg(val(s.art))}</div><div class="hs-me"><div class="hs-qm"><i>?</i><i>?</i><i>?</i></div>${me}</div></div>`;
+      return `<div class="hst-ask"><div class="hst-art">${svg(val(s.art))}</div><div class="hst-me"><div class="hst-qm"><i>?</i><i>?</i><i>?</i></div>${me}</div></div>`;
     }
-    if (s.t === 'art') return `${s.tag ? `<div class="hs-tag">${s.tag}</div>` : ''}<div class="hs-art hs-in">${svg((val(s.art)) + (s.ink ? glyph(s.ink) : ''))}</div>`;
-    if (s.t === 'glyph') return `<div class="hs-art">${svg(`<g class="hs-under">${val(s.art)}</g>` + glyph(x.c))}</div>${label(x)}`;
-    return `<div class="hs-words"><div class="hs-gl"><div class="hs-art">${svg(glyph(x.c, { animate: false }))}</div>${label(x)}</div>
-      <div class="hs-list">${s.words.map((w, i) => `<button class="hs-word" data-w="${i}" style="animation-delay:${(.15 + i * .35).toFixed(2)}s">${ruby(w)}</button>`).join('')}</div></div>`;
+    if (s.t === 'art') return `${s.tag ? `<div class="hst-tag">${s.tag}</div>` : ''}<div class="hst-art hst-in">${svg((val(s.art)) + (s.ink ? glyph(s.ink) : ''))}</div>`;
+    if (s.t === 'glyph') return `<div class="hst-art">${svg(`<g class="hst-under">${val(s.art)}</g>` + glyph(x.c))}</div>${label(x)}`;
+    return `<div class="hst-words"><div class="hst-gl"><div class="hst-art">${svg(glyph(x.c, { animate: false }))}</div>${label(x)}</div>
+      <div class="hst-list">${s.words.map((w, i) => `<button class="hst-word" data-w="${i}" style="animation-delay:${(.15 + i * .35).toFixed(2)}s">${ruby(w)}</button>`).join('')}</div></div>`;
   }
   function sceneSpeech(x, s) {
     if (s.t === 'title') return '아주 먼 옛날. ' + tts(s.cap);
@@ -80,9 +80,9 @@
       if (!STORY[x.c]) { done({ skip: true }); return; }
       const list = scenes(x), canSkip = seenSet().has(x.c);
       let at = 0, last = 0, over = false;
-      my.body.innerHTML = `<div class="hs"><div class="hs-stage"></div><div class="hs-cap"></div>
-        <div class="hs-nav"><button class="bigbtn alt hs-prev">◀ 이전</button><div class="hs-dots">${list.map(() => '<i></i>').join('')}</div>${canSkip ? '<button class="bigbtn alt hs-skip">건너뛰기</button>' : ''}<button class="bigbtn hs-next"></button></div></div>`;
-      const root = $('.hs', my.body), stage = $('.hs-stage', root), cap = $('.hs-cap', root), prev = $('.hs-prev', root), next = $('.hs-next', root), dots = [...root.querySelectorAll('.hs-dots i')];
+      my.body.innerHTML = `<div class="hst"><div class="hst-stage"></div><div class="hst-cap"></div>
+        <div class="hst-nav"><button class="bigbtn alt hst-prev">◀ 이전</button><div class="hst-dots">${list.map(() => '<i></i>').join('')}</div>${canSkip ? '<button class="bigbtn alt hst-skip">건너뛰기</button>' : ''}<button class="bigbtn hst-next"></button></div></div>`;
+      const root = $('.hst', my.body), stage = $('.hst-stage', root), cap = $('.hst-cap', root), prev = $('.hst-prev', root), next = $('.hst-next', root), dots = [...root.querySelectorAll('.hst-dots i')];
       const finish = () => { if (over || !my.alive || !root.isConnected) return; over = true; try { speechSynthesis.cancel(); } catch (e) { } done({ skip: true }); };
       const draw = () => {
         const s = list[at], speech = sceneSpeech(x, s);
@@ -90,7 +90,7 @@
         dots.forEach((d, i) => d.className = i === at ? 'on' : i < at ? 'done' : '');
         prev.disabled = at === 0;
         next.textContent = at === list.length - 1 ? (opt.nextLabel || '✍️ 써 보기 ▶') : '다음 ▶';
-        $$('.hs-word', stage).forEach(b => b.onclick = e => { e.stopPropagation(); SFX.tap(); say(tts(s.words[+b.dataset.w])); });
+        $$('.hst-word', stage).forEach(b => b.onclick = e => { e.stopPropagation(); SFX.tap(); say(tts(s.words[+b.dataset.w])); });
         say(speech); setRepeat(() => say(speech));
         if (at === list.length - 1) setSeen(x.c);
       };
@@ -102,7 +102,7 @@
       };
       next.onclick = () => go(1); prev.onclick = () => go(-1);
       stage.onclick = () => { if (at < list.length - 1) go(1); };
-      const sk = $('.hs-skip', root); if (sk) sk.onclick = () => { SFX.tap(); finish(); };
+      const sk = $('.hst-skip', root); if (sk) sk.onclick = () => { SFX.tap(); finish(); };
       window.__hs = { c: x.c, get at() { return at; }, n: list.length };
       draw();
     };
@@ -150,44 +150,44 @@
 
   /* ---------- 모양 ---------- */
   const css = `
-#game:has(.hs) #gchar,#game:has(.hs) .bubble,#game:has(.hs) #combo{display:none!important}
-#game #gbody:has(>.hs){padding:8px 10px 10px}
-.hs{flex:1 1 0;min-height:0;width:100%;max-width:1000px;display:flex;flex-direction:column;gap:8px;word-break:keep-all}
-.hs-stage{flex:1 1 0;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;background:#fff;border:3px solid #eadfc6;border-radius:24px;overflow:hidden;cursor:pointer;container-type:size;color:#1b1612}
-.hs-art{flex:1 1 0;min-height:0;min-width:0;width:100%;align-self:stretch;position:relative}
-.hs-art>svg{position:absolute;inset:0;width:100%;height:100%}
-.hs-title{font-size:clamp(30px,11cqmin,92px);text-align:center;line-height:1.3;animation:hsIn .7s both}
-.hs-in>svg{animation:hsIn .45s both}
-.hs-under{opacity:.42}
-.hs-halo{animation:hsIn .5s both}
-.hs-ink{stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0;animation-name:hsInk;animation-fill-mode:forwards;animation-timing-function:linear}
+#game:has(.hst) #gchar,#game:has(.hst) .bubble,#game:has(.hst) #combo{display:none!important}
+#game #gbody:has(>.hst){padding:8px 10px 10px}
+.hst{flex:1 1 0;min-height:0;width:100%;max-width:1000px;display:flex;flex-direction:column;gap:8px;word-break:keep-all}
+.hst-stage{flex:1 1 0;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;background:#fff;border:3px solid #eadfc6;border-radius:24px;overflow:hidden;cursor:pointer;container-type:size;color:#1b1612}
+.hst-art{flex:1 1 0;min-height:0;min-width:0;width:100%;align-self:stretch;position:relative}
+.hst-art>svg{position:absolute;inset:0;width:100%;height:100%}
+.hst-title{font-size:clamp(30px,11cqmin,92px);text-align:center;line-height:1.3;animation:hsIn .7s both}
+.hst-in>svg{animation:hsIn .45s both}
+.hst-under{opacity:.42}
+.hst-halo{animation:hsIn .5s both}
+.hst-ink{stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0;animation-name:hsInk;animation-fill-mode:forwards;animation-timing-function:linear}
 @keyframes hsInk{0%{stroke-dashoffset:1;opacity:0}2%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
 @keyframes hsIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.hs-ask{display:flex;align-items:center;justify-content:center;gap:3cqw;width:100%;height:100%;min-height:0}
-.hs-ask>.hs-art{flex:1 1 0;height:100%}
-.hs-me{flex:none;display:flex;flex-direction:column;align-items:center;line-height:1}
-.hs-me .avatar{font-size:clamp(56px,24cqmin,170px)!important}
-.hs-qm{display:flex;gap:.35em;font-size:clamp(28px,9cqmin,70px);margin-bottom:.15em;color:#e8590c}
-.hs-qm i{font-style:normal;animation:hsQ 1.4s ease-in-out infinite}.hs-qm i:nth-child(2){animation-delay:.2s;transform:translateY(-.3em)}.hs-qm i:nth-child(3){animation-delay:.4s}
+.hst-ask{display:flex;align-items:center;justify-content:center;gap:3cqw;width:100%;height:100%;min-height:0}
+.hst-ask>.hst-art{flex:1 1 0;height:100%}
+.hst-me{flex:none;display:flex;flex-direction:column;align-items:center;line-height:1}
+.hst-me .avatar{font-size:clamp(56px,24cqmin,170px)!important}
+.hst-qm{display:flex;gap:.35em;font-size:clamp(28px,9cqmin,70px);margin-bottom:.15em;color:#e8590c}
+.hst-qm i{font-style:normal;animation:hsQ 1.4s ease-in-out infinite}.hst-qm i:nth-child(2){animation-delay:.2s;transform:translateY(-.3em)}.hst-qm i:nth-child(3){animation-delay:.4s}
 @keyframes hsQ{0%,100%{translate:0 0}50%{translate:0 -.18em}}
-@container (max-aspect-ratio:1/1){.hs-ask{flex-direction:column;gap:2cqh}.hs-ask>.hs-art{width:100%;height:auto}.hs-words{flex-direction:column}.hs-words>.hs-gl{width:100%;flex:1 1 0}.hs-words>.hs-list{width:100%;flex:none}}
-.hs-label{flex:none;display:flex;align-items:center;gap:.35em;font-size:clamp(28px,9cqmin,66px);line-height:1.2;animation:hsIn .5s .9s both}
-.hs-label b{display:grid;place-items:center;width:1.45em;height:1.45em;border:.08em solid #1b1612;border-radius:50%;color:#1c6fd1;font-weight:400}
-.hs-tag{flex:none;background:#ffe066;border-radius:999px;padding:4px 18px;font-size:clamp(18px,5cqmin,34px)}
-.hs-words{display:flex;align-items:center;justify-content:center;gap:3cqw;width:100%;height:100%;min-height:0}
-.hs-gl{display:flex;flex-direction:column;align-items:center;width:34%;height:100%;min-height:0}
-.hs-gl .hs-label{animation:none;font-size:clamp(26px,8cqmin,56px)}
-.hs-list{flex:1;display:flex;flex-direction:column;gap:clamp(8px,2.5cqh,20px);min-width:0}
-.hs-word{background:#ffb400;color:#fff;border-radius:14px;padding:.35em .6em;font-size:clamp(19px,5.4cqmin,38px);line-height:1.5;text-align:left;text-shadow:0 1px 2px rgba(0,0,0,.35);word-break:keep-all;animation:hsIn .45s both}
-.hs-word ruby{color:#0b4f9e;background:#fff;border-radius:8px;padding:0 .12em;margin:0 .06em;text-shadow:none;font-family:'Noto Serif KR','Noto Serif CJK KR','Batang',serif;font-weight:700}
-.hs-word rt{font-family:'Jua',sans-serif;font-weight:400;font-size:.5em;color:#0b4f9e}
-.hs-cap{flex:none;display:flex;align-items:center;justify-content:center;min-height:2.9em;padding:8px 14px;background:#17130f;color:#fff;border-radius:14px;text-align:center;line-height:1.35;font-size:clamp(18px,min(4.8vw,3.8vh),32px)}
-.hs-nav{flex:none;display:flex;gap:8px;align-items:center;padding-bottom:6px}
-.hs-nav .bigbtn{flex:none;font-size:clamp(17px,4.4vw,26px);padding:10px 18px;white-space:nowrap}
-.hs-prev:disabled{opacity:.35}
-.hs-dots{flex:1;min-width:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.hs-dots i{width:9px;height:9px;border-radius:50%;background:#d9cfba}.hs-dots i.done{background:#b9a67c}.hs-dots i.on{background:#e8590c}
-@media (max-width:430px){.hs-dots{visibility:hidden}.hs-nav .bigbtn{padding:10px 14px}}
+@container (max-aspect-ratio:1/1){.hst-ask{flex-direction:column;gap:2cqh}.hst-ask>.hst-art{width:100%;height:auto}.hst-words{flex-direction:column}.hst-words>.hst-gl{width:100%;flex:1 1 0}.hst-words>.hst-list{width:100%;flex:none}}
+.hst-label{flex:none;display:flex;align-items:center;gap:.35em;font-size:clamp(28px,9cqmin,66px);line-height:1.2;animation:hsIn .5s .9s both}
+.hst-label b{display:grid;place-items:center;width:1.45em;height:1.45em;border:.08em solid #1b1612;border-radius:50%;color:#1c6fd1;font-weight:400}
+.hst-tag{flex:none;background:#ffe066;border-radius:999px;padding:4px 18px;font-size:clamp(18px,5cqmin,34px)}
+.hst-words{display:flex;align-items:center;justify-content:center;gap:3cqw;width:100%;height:100%;min-height:0}
+.hst-gl{display:flex;flex-direction:column;align-items:center;width:34%;height:100%;min-height:0}
+.hst-gl .hst-label{animation:none;font-size:clamp(26px,8cqmin,56px)}
+.hst-list{flex:1;display:flex;flex-direction:column;gap:clamp(8px,2.5cqh,20px);min-width:0}
+.hst-word{background:#ffb400;color:#fff;border-radius:14px;padding:.35em .6em;font-size:clamp(19px,5.4cqmin,38px);line-height:1.5;text-align:left;text-shadow:0 1px 2px rgba(0,0,0,.35);word-break:keep-all;animation:hsIn .45s both}
+.hst-word ruby{color:#0b4f9e;background:#fff;border-radius:8px;padding:0 .12em;margin:0 .06em;text-shadow:none;font-family:'Noto Serif KR','Noto Serif CJK KR','Batang',serif;font-weight:700}
+.hst-word rt{font-family:'Jua',sans-serif;font-weight:400;font-size:.5em;color:#0b4f9e}
+.hst-cap{flex:none;display:flex;align-items:center;justify-content:center;min-height:2.9em;padding:8px 14px;background:#17130f;color:#fff;border-radius:14px;text-align:center;line-height:1.35;font-size:clamp(18px,min(4.8vw,3.8vh),32px)}
+.hst-nav{flex:none;display:flex;gap:8px;align-items:center;padding-bottom:6px}
+.hst-nav .bigbtn{flex:none;font-size:clamp(17px,4.4vw,26px);padding:10px 18px;white-space:nowrap}
+.hst-prev:disabled{opacity:.35}
+.hst-dots{flex:1;min-width:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.hst-dots i{width:9px;height:9px;border-radius:50%;background:#d9cfba}.hst-dots i.done{background:#b9a67c}.hst-dots i.on{background:#e8590c}
+@media (max-width:430px){.hst-dots{visibility:hidden}.hst-nav .bigbtn{padding:10px 14px}}
 `;
-  document.head.insertAdjacentHTML('beforeend', `<style id="hs-css">${css}</style>`);
+  document.head.insertAdjacentHTML('beforeend', `<style id="hst-css">${css}</style>`);
 })();
