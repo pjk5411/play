@@ -374,7 +374,7 @@
     const k = todayKey(), d = dayData(k), fresh = newGroups(), tot = d.plan.length, ls = lessons().filter(l => l.date === k);
     return `<div class="pd-card pd-now">
         <div class="pd-title">${md(k)} (${dow(k)})</div>
-        <div class="pd-nowrow">${ring(d.done, tot, 'mid')}<div class="pd-sum"><span>${d.stamp ? '🔴 도장 받음' : '⬜ 도장 아직'}</span><span>✅ 할 일 <b>${d.done} / ${tot}</b></span><span>🆕 새 녹음 <b data-newn>${fresh.length}</b></span></div></div>
+        <div class="pd-nowrow">${ring(d.done, tot, 'mid')}<div class="pd-sum"><span>${d.stamp ? '🔴 도장 받음' : '⬜ 도장 아직'}</span><span>📋 할 일 <b>${d.done} / ${tot}</b></span><span>🆕 새 녹음 <b data-newn>${fresh.length}</b></span></div></div>
         ${S.set.unlockAll ? '<p class="pd-help">🔓 「모든 게임 바로 열기」가 켜져 있어 놀이섬에서도 새 수업이 열려요. 잠그려면 설정에서 꺼 주세요.</p>' : ''}
       </div>
       <div class="pd-two">
