@@ -1044,4 +1044,117 @@ function room(R) {
   });
 }
 
+/* =========================================================
+   3-2-3 원: 중심, 반지름, 지름, 컴퍼스
+   ========================================================= */
+{
+  const INK = '#1d3b57', RED = '#dc2626', BLUE = '#2563eb', GREEN = '#15803d';
+  const pt = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy - r * Math.sin(deg * Math.PI / 180)].map(v => +v.toFixed(1));
+  const ring = (cx, cy, r, fill = '#fff') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${INK}" stroke-width="7"/>`;
+  const seg = (a, b, c, w = 9) => `<path d="M${a.join(' ')}L${b.join(' ')}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="11" fill="${INK}"/>`;
+  /* 중심에서 off만큼 떨어지고 dir 방향을 보는 현 */
+  const chord = (cx, cy, r, dir, off) => { const half = Math.acos(off / r) * 180 / Math.PI; return [pt(cx, cy, r, dir + half), pt(cx, cy, r, dir - half)]; };
+  const CH = (cx, cy, r) => ({ 가: chord(cx, cy, r, 90, r * .72), 나: [pt(cx, cy, r, 25), pt(cx, cy, r, 205)], 다: chord(cx, cy, r, 250, r * .5) });
+  const chords = (cx, cy, r, color = {}) => Object.entries(CH(cx, cy, r)).map(([k, [a, b]]) => {
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c = color[k] || BLUE, off = k === '나' ? [-30, -18] : k === '가' ? [0, 44] : [14, -20];
+    return `${seg(a, b, c)}${tx(m[0] + off[0], m[1] + off[1], k, 42, c)}`;
+  }).join('');
+  /* 컴퍼스: 침 끝 (x1,y), 연필 끝 (x2,y) */
+  const compass = (x1, x2, y) => { const m = (x1 + x2) / 2, top = y - 230; return `<path d="M${m - 14} ${top + 8}L${x1} ${y}L${m + 6} ${top + 30}Z" fill="#94a3b8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M${m + 14} ${top + 8}L${x2 + 10} ${y - 34}L${x2 - 12} ${y - 30}L${m - 6} ${top + 30}Z" fill="#94a3b8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M${x2 - 14} ${y - 36}L${x2} ${y}L${x2 + 12} ${y - 40}Z" fill="#fbbf24" stroke="#92400e" stroke-width="4" stroke-linejoin="round"/><circle cx="${m}" cy="${top + 14}" r="22" fill="#cbd5e1" stroke="${INK}" stroke-width="5"/><path d="M${m} ${top - 8}v-30" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>`; };
+
+  const wob = `M400 120C470 108 560 150 556 230C590 300 520 330 516 390C470 440 400 420 340 436C300 400 230 390 244 320C210 250 270 220 270 170C320 150 350 110 400 120Z`;
+  const PLA = {
+    free: { btn: '✍️ 손으로 그냥 그리기', name: '손으로 그리기', ok: false, result: '찌그러져요', note: '어떤 곳은 멀고 어떤 곳은 가까워요', art: () => blue(`<path d="${wob}" fill="#fff" stroke="${INK}" stroke-width="7"/>${dot(400, 280)}${seg([400, 280], [556, 230], RED, 6)}${seg([400, 280], [400, 420], RED, 6)}`, '찌그러진 동그라미') },
+    round: { btn: '⬜ 네모 모서리를 둥글리기', name: '네모 모서리 둥글리기', ok: false, result: '원이 아니에요', note: '모서리 쪽이 더 멀어요', art: () => blue(`<rect x="240" y="120" width="320" height="320" rx="90" fill="#fff" stroke="${INK}" stroke-width="7"/>${dot(400, 280)}${seg([400, 280], [400, 120], RED, 6)}${seg([400, 280], [534, 146], RED, 6)}`, '모서리가 둥근 네모') },
+    string: { btn: '🧵 핀에 실을 묶고 돌리기', name: '실과 핀', ok: true, result: '동그란 원', note: '실 길이만큼 늘 똑같이 떨어져요', art: () => blue(`${ring(400, 280, 170)}${[30, 150, 270].map(a => seg([400, 280], pt(400, 280, 170, a), GREEN, 6)).join('')}${dot(400, 280)}`, '실로 그린 원') },
+    comp: { btn: '📐 컴퍼스로 돌리기', name: '컴퍼스', ok: true, result: '동그란 원', note: '벌린 만큼 늘 똑같이 떨어져요', art: () => blue(`${ring(330, 280, 160)}${compass(330, 490, 280)}${dot(330, 280)}`, '컴퍼스로 그린 원') },
+  };
+  const picks3 = () => { // 연습: 지름 찾기
+    const names = shuffle(['ㄱ', 'ㄴ', 'ㄷ']), d = rand(0, 179);
+    const lines = [[pt(200, 150, 125, d), pt(200, 150, 125, d + 180)], chord(200, 150, 125, d + 80, 55), chord(200, 150, 125, d - 85, 82)];
+    const svg_ = `<svg viewBox="0 0 400 300" style="width:100%;max-width:400px;max-height:34vh;height:auto;display:block;margin:auto">${ring(200, 150, 125)}${lines.map(([a, b], k) => `${seg(a, b, ['#2563eb', '#c2410c', '#15803d'][k], 7)}${tx(a[0] + (a[0] > 200 ? 20 : -20), a[1] + 10, names[k], 34, ['#2563eb', '#c2410c', '#15803d'][k])}`).join('')}${dot(200, 150)}</svg>`;
+    return { prompt: '점은 원의 중심이에요. <b>지름</b>은?', visual: svg_, kind: 'choice', choices: ['ㄱ', 'ㄴ', 'ㄷ'], answer: names[0], hints: ['지름은 어디를 지나나요?', '가운데 점을 지나는 선분을 찾아요.', '지름은 가장 긴 선분이에요.'] };
+  };
+
+  room({
+    unit: {
+      id: 'm323', s: 2, name: '원', icon: '⭕',
+      concept: '원의 한가운데가 중심, 중심에서 원까지가 반지름이에요. 지름은 중심을 지나며 반지름의 두 배예요.',
+      explore() {
+        let n = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 300 300" style="width:100%;max-width:230px;margin:auto;display:block"></svg>
+          <button class="bigbtn alt" style="margin:0;font-size:22px;padding:10px">📏 반지름 긋기</button>
+          <div class="m323-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:18px"></div></div>`);
+        const A = [20, 110, 250, 325];
+        const draw = () => $('svg', el).innerHTML = `${ring(150, 150, 140)}${A.slice(0, n).map((a, k) => `${seg([150, 150], pt(150, 150, 140, a), ['#dc2626', '#2563eb', '#15803d', '#a21caf'][k], 7)}${tx(...pt(150, 150, 92, a + 13), '5 cm', 22, INK)}`).join('')}${dot(150, 150)}`;
+        draw();
+        const btn = $('button', el);
+        btn.onclick = () => {
+          if (n >= 4) return;
+          n++; SFX.pop(); draw();
+          $('.m323-l', el).appendChild(h(`<span style="padding:2px 9px;border-radius:12px;background:#e0f2fe">${n}번째 반지름 5 cm</span>`));
+          if (n >= 4) { btn.disabled = true; btn.style.opacity = .45; }
+        };
+        return {
+          prompt: '반지름을 세 번 넘게 그어요.<br>끝에서 끝까지, <b>지름</b>은?', visual: el, kind: 'num', check: v => n >= 3 && v === 10,
+          hints: ['반지름의 길이가 늘 같은지 봐요.', '지름은 중심을 지나 원 끝에서 끝까지예요.', '반지름 두 개를 이은 것과 같아요.'],
+          wrong: v => n < 3 ? '반지름을 세 번 넘게 그어 봐요!' : +v === 5 ? '5 cm는 중심까지만이에요. 끝에서 끝까지는?' : null,
+        };
+      },
+      explain: { q: '지름은 왜 반지름의 2배일까?', c: [
+        { t: '중심에서 양쪽으로 반지름이 하나씩 있어서', ok: true, fb: '맞아요! 반지름 두 개가 곧게 이어진 것이 지름이에요.' },
+        { t: '선을 두 번 그으면 늘 2배라서', ok: false, fb: '아무 선이나 두 번 긋는 것과는 달라요. 중심을 봐요.' },
+        { t: '원이 동그라미 두 개라서', ok: false, fb: '원은 하나예요. 중심에서 양쪽을 봐요.' }] },
+      gen(lv, i) {
+        const t = i % 4, circle = `<div class="mbig">⭕</div>`;
+        if (t === 0) { const r = rand(3, 15); return { prompt: `반지름이 <b>${r} cm</b>인 원의 지름은 몇 cm?`, visual: circle, kind: 'num', answer: r * 2, hints: ['지름은 반지름 몇 개일까?', `${r} + ${r}`, `${r} × 2`], wrong: v => +v === r ? '그건 반지름이에요!' : null }; }
+        if (t === 1) return picks3();
+        if (t === 2) { const r = rand(3, 15); return { prompt: `지름이 <b>${r * 2} cm</b>인 원의 반지름은 몇 cm?`, visual: circle, kind: 'num', answer: r, hints: ['지름을 반으로 나눠요.', '□ + □ = 지름', `□ × 2 = ${r * 2}`], wrong: v => +v === r * 4 ? '반지름은 지름보다 짧아요!' : null }; }
+        const r = rand(3, 9); return { prompt: `지름이 <b>${r * 2} cm</b>인 원을 그려요. 컴퍼스는 몇 cm 벌릴까?`, visual: `<svg viewBox="0 0 400 300" style="width:100%;max-width:300px;max-height:30vh;height:auto;display:block;margin:auto">${compass(140, 260, 280)}</svg>`, kind: 'num', answer: r, hints: ['컴퍼스를 벌린 만큼이 무엇이 될까?', '벌린 길이는 반지름이에요.', `${r * 2} cm의 반이에요.`], wrong: v => +v === r * 2 ? '그만큼 벌리면 지름이 두 배인 원이 돼요!' : null };
+      },
+    },
+    title: '원 안에서 가장 긴 선은?',
+    story: {
+      art: () => cream(`${tx(400, 60, '동그란 꽃밭을 가로지르는 길', 44)}${ring(400, 280, 180, '#dcfce7')}${[[330, 200], [480, 220], [350, 350], [460, 360], [400, 180]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-13" rx="8" ry="13" transform="rotate(${a})" fill="#f9a8d4" stroke="#be185d" stroke-width="2"/>`).join('')}<circle r="7" fill="#fde047"/></g>`).join('')}`, '동그란 꽃밭'),
+      text: '{name}, 다람이가 <em>동그란 꽃밭</em>에 곧은 길을 놓으려고 해요.',
+      sub: '가장 긴 길을 놓으려면 어디를 지나야 할까요?',
+    },
+    think: { art: () => cream(ring(400, 260, 190, '#dcfce7'), '동그란 꽃밭'), q: '<em>가장 긴 길</em>은 <em>어떻게</em> 놓을까?', sub: '맞고 틀린 것은 없어요.', picks: ['가장자리를 따라 놓아요', '한가운데를 지나게 놓아요', '아무 데나 놓아도 같아요', '잘 모르겠어요'] },
+    know: { art: () => blue(ring(400, 260, 190), '동그라미'), q: '먼저 아는 것! 이 도형의 이름은?', choices: ['삼각형', '원', '사각형'], answer: '원', hint: '곧은 선과 뾰족한 곳이 없어요.', fb: '맞아요! 동그란 모양의 도형, 원이에요.' },
+    predict: {
+      art: () => cream(`${ring(400, 270, 190, '#fff')}${chords(400, 270, 190)}`, '원 안의 선분 가 나 다'),
+      done: () => cream(`${ring(230, 270, 190)}${chords(230, 270, 190, { 나: RED })}${dot(230, 270)}${[['가', .694 * 2], ['나', 2], ['다', .866 * 2]].map(([k, l], j) => `${tx(470, 172 + j * 100, k, 40, k === '나' ? RED : BLUE)}<path d="M505 ${160 + j * 100}h${(l * 135).toFixed(0)}" stroke="${k === '나' ? RED : BLUE}" stroke-width="14" stroke-linecap="round"/>`).join('')}`, '선분 길이 견주기'),
+      q: '가장 <em>긴 선</em>은 어느 것일까?', picks: ['가', '나', '다'], right: '나',
+      whys: ['한가운데를 지나가서', '옆으로 눕거나 서 있어서', '아래쪽이 넓어 보여서'], go: '📏 길이 견주기',
+      say: '곧게 펴서 견주면 <em>나</em>가 가장 길어요. 한가운데를 지나요. 이런 선분이 <em>지름</em>이에요.', next: '원 그리는 법 찾기 ▶', label: '원 안에서 가장 긴 선분 예상',
+    },
+    plans: {
+      art: () => blue(`${tx(400, 90, '동그란 원을 어떻게 그릴까?', 48)}${dot(400, 290)}`, '점 하나'),
+      head: '원을 <em>네 가지</em>로 그려 봐요.', items: PLA, label: '원 그려 보기',
+      ask: { q: '✅ 두 방법에서 <em>똑같이</em> 한 일은?', choices: ['한 점에서 똑같이 떨어지게 그렸어요', '빨리 그렸어요', '네모부터 그렸어요'], answer: '한 점에서 똑같이 떨어지게 그렸어요', hint: '핀과 컴퍼스 침은 움직였나요?', fb: '발견! 가운데 점이 <em>중심</em>, 중심에서 원까지가 <em>반지름</em>이에요.' },
+    },
+    explainArt: () => blue(`${ring(400, 260, 190)}${seg([210, 260], [400, 260], RED)}${seg([400, 260], [590, 260], BLUE)}${dot(400, 260)}${tx(305, 235, '반지름', 38, RED)}${tx(495, 235, '반지름', 38, BLUE)}`, '반지름 두 개'),
+    concept: i => {
+      if (i === 0) return blue(`${ring(400, 270, 190)}${seg([400, 270], pt(400, 270, 190, 35), RED)}${dot(400, 270)}${tx(360, 320, '중심', 44)}${tx(470, 190, '반지름', 44, RED)}`, '중심과 반지름');
+      if (i === 1) return blue(`${tx(400, 52, '지름: 원에서 가장 긴 선분', 40)}${ring(400, 280, 190)}${seg([210, 280], [590, 280], RED)}${dot(400, 280)}${tx(400, 250, '지름', 46, RED)}`, '지름');
+      if (i === 2) return blue(`${ring(400, 200, 150)}${seg([250, 200], [400, 200], RED)}${seg([400, 200], [550, 200], BLUE)}${dot(400, 200)}${tx(325, 175, '3 cm', 34, RED)}${tx(475, 175, '3 cm', 34, BLUE)}${tx(400, 420, '지름 = 3 + 3 = 6 cm', 56, '#c2410c')}`, '지름은 반지름의 두 배');
+      return cream(`${tx(400, 52, '① 벌리기  ② 침 꽂기  ③ 돌리기', 36)}${ring(360, 355, 120, 'none')}${compass(360, 480, 355)}${dot(360, 355)}${tx(420, 395, '반지름', 36, RED)}${seg([360, 355], [480, 355], RED, 5)}`, '컴퍼스로 원 그리기');
+    },
+    cards: [
+      { t: '한가운데 점이 <em>중심</em>, 중심에서 원까지의 선분이 <em>반지름</em>이에요.' },
+      { t: '중심을 지나는 선분 <em>지름</em>은 원 안에서 가장 길어요.' },
+      { t: '한 원에서 지름은 <em>반지름의 2배</em>예요.', say: '한 원에서 지름은 반지름의 두 배예요.' },
+      { t: '컴퍼스를 <em>반지름만큼</em> 벌려 침을 중심에 꽂고 돌려요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => blue(`${ring(400, 260, 190)}${seg([210, 260], [590, 260], RED)}${dot(400, 260)}`, '지름을 그은 원'), q: '다람이에게 <em>가장 긴 길</em> 놓는 법을 알려 줄래?', sub: '“중심”이라는 말도 써 봐요.', picks: ['가장자리를 따라 놓아', '중심을 지나게 놓으면 가장 길어', '아무 데나 놓아도 같아', '아직 잘 모르겠어요'] },
+    wonder: ['바퀴는 왜 동그랄까?', '원의 둘레는 어떻게 잴까?', '원 안에 반지름은 몇 개나 있을까?', '지금은 없어요'],
+    names: { count: '원 알아보기', same: '한 점에서 똑같이' },
+    tips: ['집에서: 실과 연필로 원 그려 보기 (핀은 어른이)', '접시를 본뜬 뒤 반으로 접어 지름 찾기', '컴퍼스 침은 뾰족해서 함께 써 주세요'],
+    notes: ['그림의 길이는 화면에 맞춰 키웠어요. 5 cm는 문제 속 길이예요.', '교육과정: 3학년 2학기 「원」([4수03-06], [4수03-07]).'],
+  });
+}
+
 })();
