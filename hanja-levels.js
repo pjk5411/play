@@ -53,5 +53,6 @@
 .hj-fl-t small{font-size:.65em;opacity:.75}
 .hj-floor:not(:has(.lvl:not(.lk-lvl))) .hj-fl-t::after{content:' 🔒 아래층을 마치면 열려요';font-size:.65em}
 .hj-fl-b{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+body:has(.hj-floors) #gchar,body:has(.hj-floors) .bubble{display:none!important}
 </style>`);
 })();
