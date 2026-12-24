@@ -1315,7 +1315,7 @@ function room(R) {
           <svg viewBox="0 0 420 230" style="width:100%;max-width:340px;margin:auto;display:block"></svg>
           <button class="bigbtn alt" style="margin:0;font-size:21px;padding:9px">🍎 200 g 사과 올리기</button>
           <div class="m325-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:18px"></div></div>`);
-        const draw = () => $('svg', el).innerHTML = `<path d="M110 82H310L336 226H84Z" fill="#cbd5e1" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><rect x="86" y="68" width="248" height="16" rx="8" fill="#94a3b8" stroke="${INK}" stroke-width="4"/>${Array.from({ length: n }, (_, k) => apple(124 + (k % 4) * 58, k < 4 ? 48 : 20, .72)).join('')}${dial(210, 154, 66, n * 200)}`;
+        const draw = () => $('svg', el).innerHTML = `<path d="M110 82H310L336 226H84Z" fill="#cbd5e1" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><rect x="86" y="68" width="248" height="16" rx="8" fill="#94a3b8" stroke="${INK}" stroke-width="4"/>${Array.from({ length: n }, (_, k) => apple(108 + k * 41, 51, .52)).join('')}${dial(210, 154, 66, n * 200)}`;
         draw();
         const btn = $('button', el), name = g => g < 1000 ? `${g} g` : `1 kg${g % 1000 ? ' ' + g % 1000 + ' g' : ''}`;
         btn.onclick = () => {
