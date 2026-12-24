@@ -1084,4 +1084,143 @@ const crate = (x, y, n = 100) => `<g transform="translate(${x} ${y})"><rect widt
   });
 }
 
+/* =========================================================
+   2-2-3 길이 재기: 긴 길이는 어떻게 말할까?
+   ========================================================= */
+{
+  const K = 2.5, X0 = 112; /* 1 cm = 2.5px */
+  /* 줄: x,y 에서 길이 cm */
+  const rope = (x, y, cm) => `<path d="M${x} ${y} q${cm * K / 4} -14 ${cm * K / 2} 0 t${cm * K / 2} 0" fill="none" stroke="#a9713c" stroke-width="13" stroke-linecap="round"/><path d="M${x} ${y} q${cm * K / 4} -14 ${cm * K / 2} 0 t${cm * K / 2} 0" fill="none" stroke="#e3b778" stroke-width="4" stroke-dasharray="10 12"/><circle cx="${x}" cy="${y}" r="9" fill="#7a4a16"/><circle cx="${x + cm * K}" cy="${y}" r="9" fill="#7a4a16"/>`;
+  const ends = (y1, y2) => `<path d="M${X0} ${y1} V${y2} M${X0 + 230 * K} ${y1} V${y2}" stroke="#c22a30" stroke-width="4" stroke-dasharray="9 8"/>`;
+  /* 막대: cm 길이, 10cm 마다 눈금 */
+  const stick = (x, y, cm, color) => `<rect x="${x}" y="${y}" width="${cm * K}" height="44" rx="5" fill="${color}" stroke="#5b3a16" stroke-width="4"/>${Array.from({ length: cm / 10 - 1 }, (_, i) => `<path d="M${x + (i + 1) * 25} ${y} v${(i + 1) % 5 ? 13 : 21}" stroke="#5b3a16" stroke-width="3"/>`).join('')}`;
+  const sticks = y => stick(X0, y, 100, '#ffd45c') + stick(X0 + 250, y, 100, '#ffd45c') + stick(X0 + 500, y, 30, '#7dc4ee');
+
+  const storyArt = () => svg(`${bg('#fff8e8')}${tx(400, 80, '줄넘기 줄이 얼마나 길까?', 46)}${rope(X0, 210, 230)}${stick(X0, 300, 30, '#7dc4ee')}${tx(X0 + 37, 390, '30 cm 자', 34, '#1d5b8f')}${squirrel(720, 470, .56, false, true)}${tx(330, 455, '“몇 번을 옮겨야 해?”', 42, '#c22a30')}`, '긴 줄넘기 줄과 짧은 자');
+  const thinkArt = () => svg(`${bg('#fff8e8')}${tx(400, 90, '긴 줄, 짧은 자', 48)}${rope(X0, 230, 230)}${stick(X0, 320, 30, '#7dc4ee')}`, '긴 줄과 짧은 자');
+  const knowArt = () => svg(`${bg('#eaf6ff')}${tx(400, 90, '30 cm 자를 2번 이으면?', 46)}<g transform="translate(400 250) scale(2.2) translate(-400 -250)">${stick(400 - 30 * K, 228, 30, '#7dc4ee')}${stick(400, 228, 30, '#ffd45c')}</g>${tx(318, 180, '한 번', 40, '#1d5b8f')}${tx(482, 180, '두 번', 40, '#a5660f')}`, '자 두 개');
+  /* 두 팔을 벌린 아이: 가운데 x. 손끝 x±132 */
+  const half = `<path d="M20 236 C48 242 76 248 101 250 L101 265 C76 267 46 264 20 258 Z" fill="#f8cba6" stroke="#b9774c" stroke-width="3"/><path d="M16 232 C32 236 46 241 56 245 L52 266 C40 263 28 261 18 260 Z" fill="#4f8fd0" stroke="#2c5f93" stroke-width="4" stroke-linejoin="round"/><path d="M99 250 C105 247 108 243 111 238 C114 234 119 237 117 242 L114 248 C120 247 127 247 130 249 C134 251 132 256 127 255 L118 255 C125 256 131 258 130 262 C129 265 123 264 116 262 C121 265 124 269 120 271 C116 272 110 268 106 266 C103 267 101 266 99 265 Z" fill="#f8cba6" stroke="#b9774c" stroke-width="3" stroke-linejoin="round"/><path d="M8 405 C8 410 8 415 9 420 C18 424 36 425 40 419 C41 413 32 410 26 405 Z" fill="#c0392b" stroke="#7e2319" stroke-width="3"/>`;
+  const kid = (x) => `<g transform="translate(${x} 0)">${half}<g transform="scale(-1 1)">${half}</g><path d="M-26 330 C-27 358 -25 384 -26 407 H-9 C-7 384 -4 362 -2 344 Q0 340 2 344 C4 362 7 384 9 407 H26 C25 384 27 358 26 330 Z" fill="#3d4f68" stroke="#27344a" stroke-width="3"/><path d="M-11 218 C-11 228 -12 234 -14 238 H14 C12 234 11 228 11 218 Z" fill="#f8cba6"/><path d="M-27 233 C-30 270 -31 308 -28 334 C-10 340 10 340 28 334 C31 308 30 270 27 233 C18 228 12 227 9 228 C5 235 -5 235 -9 228 C-12 227 -18 228 -27 233 Z" fill="#4f8fd0" stroke="#2c5f93" stroke-width="4" stroke-linejoin="round"/><path d="M-43 178 C-55 174 -54 198 -41 198 M43 178 C55 174 54 198 41 198" fill="#f8cba6" stroke="#b9774c" stroke-width="3"/><path d="M-43 180 C-45 150 -24 139 0 139 C26 139 45 153 43 182 C42 210 22 226 0 226 C-21 226 -42 209 -43 180 Z" fill="#f8cba6" stroke="#b9774c" stroke-width="3"/><path d="M-45 182 C-52 126 50 122 45 182 C38 172 36 164 33 160 C20 168 4 166 -8 150 C-18 164 -30 166 -36 164 C-40 170 -43 176 -45 182 Z" fill="#4a2f1d"/><path d="M-23 180 q8 -5 15 -1 M8 179 q8 -4 15 1" fill="none" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/><ellipse cx="-15" cy="191" rx="4.5" ry="6" fill="#2b1b10"/><ellipse cx="15" cy="191" rx="4.5" ry="6" fill="#2b1b10"/><path d="M-13 207 C-6 217 6 217 13 207" fill="none" stroke="#8a3b22" stroke-width="4" stroke-linecap="round"/></g>`;
+  const predArt = () => svg(`${bg('#eaf6ff')}${tx(400, 66, '100 cm를 1 m라고 해요', 44)}${tx(400, 118, '1 m(미터)는 어느 것과 비슷할까?', 36, '#51708f')}${kid(400)}`, '두 팔을 벌린 어린이');
+  const doneArt = () => svg(`${bg('#eaf6ff')}${tx(400, 76, '1 m = 100 cm', 56, '#c2410c')}${kid(400)}<path d="M268 448 H532 M268 434 V462 M532 434 V462" stroke="#c2410c" stroke-width="6"/>${tx(400, 488, '두 팔을 벌리면 1 m쯤', 34, '#1d5b8f')}`, '두 팔을 벌린 길이는 약 일 미터');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const base = () => `${rope(X0, 150, 230)}${ends(170, 330)}${sticks(240)}`;
+  const PL = {
+    add: { btn: '➕ 2와 30 더하기', name: '2 + 30 = 32 cm', ok: false, result: '안 맞아요', note: '1 m 막대 2번은 2 cm가 아니라 200 cm예요', art: () => sheet(`${tx(400, 76, '32 cm?', 58, '#c22a30')}${base()}${tx(400, 400, '32 cm는 30 cm 자와 비슷한 길이예요', 40, '#c22a30')}`, '숫자만 더한 것') },
+    bit: { btn: '🤏 두 번이랑 조금', name: '“막대 두 번이랑 조금”', ok: false, result: '정확하지 않아요', note: '“조금”이 얼마인지 듣는 사람은 몰라요', art: () => sheet(`${tx(400, 76, '“두 번이랑 조금”', 54, '#c22a30')}${base()}${tx(400, 400, '조금이 10 cm? 50 cm?', 44, '#c22a30')}`, '두 번이랑 조금') },
+    cm: { btn: '📏 cm로만 말하기', name: '100 + 100 + 30 = 230 cm', ok: true, result: '알 수 있어요', note: '줄의 길이는 230 cm', art: () => sheet(`${tx(400, 76, '230 cm', 62, '#c2410c')}${base()}${tx(400, 400, '100 + 100 + 30', 50, '#1d5b8f')}`, '센티미터로 말하기') },
+    mcm: { btn: '🧩 m와 cm로 말하기', name: '1 m 2번, 30 cm → 2 m 30 cm', ok: true, result: '알 수 있어요', note: '줄의 길이는 2 m 30 cm', art: () => sheet(`${tx(400, 76, '2 m 30 cm', 62, '#c2410c')}${base()}${tx(237, 340, '1 m', 46, '#1d3b57')}${tx(487, 340, '1 m', 46, '#1d3b57')}${tx(650, 340, '30 cm', 40, '#1d5b8f')}${tx(400, 430, '이 미터 삼십 센티미터', 40, '#51708f')}`, '미터와 센티미터로 말하기') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    const bar = (x, y, cm, c, n) => `<rect x="${x}" y="${y}" width="${cm * 3}" height="54" rx="7" fill="${c}" stroke="#5b3a16" stroke-width="4"/>${n ? Array.from({ length: n - 1 }, (_, i) => `<path d="M${x + (i + 1) * cm * 3 / n} ${y} v54" stroke="#5b3a16" stroke-width="3"/>`).join('') : ''}`;
+    if (i === 0) s += tx(400, 90, '100 cm = 1 m', 66, '#c2410c') + bar(250, 190, 100, '#ffd45c', 10) + tx(400, 310, '10 cm씩 10칸', 44, '#1d3b57') + tx(400, 420, 'm는 “미터”라고 읽어요', 42, '#51708f');
+    else if (i === 1) s += tx(400, 90, '230 cm = 2 m 30 cm', 58, '#c2410c') + bar(55, 190, 100, '#ffd45c', 0) + bar(355, 190, 100, '#ffd45c', 0) + bar(655, 190, 30, '#7dc4ee', 0) + tx(205, 310, '1 m', 52, '#1d3b57') + tx(505, 310, '1 m', 52, '#1d3b57') + tx(700, 310, '30 cm', 40, '#1d5b8f') + tx(400, 420, '200 cm와 30 cm', 44, '#51708f');
+    else if (i === 2) s += tx(400, 80, 'm는 m끼리, cm는 cm끼리', 46) + tx(400, 200, '1 m 20 cm', 62, '#1d3b57') + tx(400, 290, '+ 2 m 30 cm', 62, '#1d3b57') + `<path d="M210 320 H590" stroke="#1d3b57" stroke-width="6"/>` + tx(400, 405, '3 m 50 cm', 66, '#c2410c');
+    else s += tx(400, 80, '어림해 보기', 50) + kid(235) + `<rect x="500" y="130" width="140" height="290" rx="8" fill="#c99460" stroke="#7a4a16" stroke-width="6"/><circle cx="615" cy="285" r="10" fill="#ffd45c" stroke="#7a4a16" stroke-width="3"/>` + tx(235, 476, '두 팔: 약 1 m', 40, '#c2410c') + tx(570, 476, '방문 높이: 약 2 m', 40, '#c2410c');
+    return svg(s, '미터와 센티미터를 보여 주는 그림');
+  }
+
+  const css = document.createElement('style');
+  css.textContent = '.mw-art .mvis:has(.m223-g){gap:8px}.mw-art .m223-l{font-size:19px}';
+  document.head.appendChild(css);
+
+  MFLOW.add({
+    id: 'm223', icon: '📏', title: '긴 것은 어떻게 말할까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이가 <em>긴 줄넘기 줄</em>의 길이를 친구에게 알려 주려고 해요.',
+      sub: '가진 것은 짧은 자뿐! 옮기고, 또 옮기고…',
+    },
+    think: { art: thinkArt, q: '<em>긴 것</em>의 길이를 <em>편하게</em> 알려면?', sub: '맞고 틀린 것은 없어요.', picks: ['짧은 자를 여러 번 옮겨요', '더 긴 자를 만들어요', '손으로 벌려서 보여 줘요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 할 줄 아는 것! <em>30 cm 자</em>로 <em>2번</em>이면 몇 cm일까?', ['32 cm', '60 cm', '302 cm'], '60 cm', ['30 cm와 30 cm를 더해요.'], '맞아요! 30 + 30 = <em>60 cm</em>예요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('<em>두 팔을 벌린 길이</em>가 <em>1 m</em>쯤이에요.', P.pick === '두 팔 벌린 길이' ? '예상이 맞았어요. 까닭도 견주어 봐요.' : '예상이랑 견주어 봐요.');
+      if (P.done) { env.art_(doneArt()); done_(); env.ready('긴 줄 재러 가기 ▶'); return; }
+      env.art_(predArt());
+      env.say('<em>100 cm</em>를 <em>1 m</em>라고 해요. 1 m는 어느 것과 비슷할까?', '먼저 골라 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['손가락 너비', '한 뼘', '두 팔 벌린 길이', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 골랐어요?</div>'); why = env.opts();
+          ['100은 큰 수니까 길 것 같아요', '1이니까 아주 짧을 것 같아요', '자의 눈금을 떠올려 봤어요', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🙆 팔 벌려 견주기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(doneArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('긴 줄 재러 가기 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(sheet(`${tx(400, 76, '줄의 길이를 어떻게 말할까?', 46)}${base()}${tx(400, 400, '1 m 막대 2번, 그리고 30 cm', 44)}`, '일 미터 막대 두 개와 삼십 센티미터'));
+      const head = env.say('<em>1 m 막대 2번</em>, 그리고 <em>30 cm</em>! <em>네 가지</em>로 말해 봐요.');
+      const list = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '<em>230 cm</em>와 <em>2 m 30 cm</em>는 어떤 사이일까?', ['2 m 30 cm가 더 길어요', '230 cm가 더 길어요', '같은 길이예요'], '같은 길이예요',
+          ['그림에서 두 말이 가리키는 줄은 몇 개였나요?'],
+          '발견했어요! <em>같은 길이</em>를 두 가지로 말할 수 있어요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(list, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 90, '교실의 긴 쪽', 50)}<rect x="90" y="140" width="620" height="260" rx="10" fill="#fdf0d5" stroke="#8a5a2b" stroke-width="7"/><rect x="130" y="175" width="300" height="110" rx="8" fill="#3f7d5a" stroke="#7a4a16" stroke-width="8"/>${[150, 290, 430, 570].map(x => `<rect x="${x}" y="325" width="90" height="34" rx="6" fill="#d9a15f" stroke="#7a4a16" stroke-width="4"/>`).join('')}<path d="M90 440 H710 M90 424 V456 M710 424 V456" stroke="#c2410c" stroke-width="6"/>`, '교실의 긴 쪽 길이'),
+    concept,
+    cards: [
+      { t: '<em>100 cm</em>는 <em>1 m</em>예요. m는 “미터”라고 읽어요.', say: '백 센티미터는 일 미터예요.' },
+      { t: '230 cm는 <em>2 m 30 cm</em>라고도 말해요.', say: '이백삼십 센티미터는 이 미터 삼십 센티미터라고도 말해요.' },
+      { t: '길이를 더할 때는 <em>m는 m끼리, cm는 cm끼리</em> 더해요.', say: '길이를 더할 때는 미터는 미터끼리, 센티미터는 센티미터끼리 더해요.' },
+      { t: '두 팔을 벌리면 <em>1 m</em>쯤이라 긴 길이를 어림할 수 있어요.', say: '두 팔을 벌리면 일 미터쯤이라 긴 길이를 어림할 수 있어요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 3), u => u.gen(2, 5)],
+    now: { art: thinkArt, q: '긴 줄의 길이를 친구에게 <em>어떻게 알려 주면</em> 좋을지 말해 줄래?', sub: 'm와 cm를 써서 말해 봐요.', picks: ['“조금 길어” 하면 돼', '1 m가 몇 번이고 남은 게 몇 cm인지 말해', '숫자만 더하면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['아빠 키는 몇 m 몇 cm일까?', 'm보다 더 긴 단위도 있을까?', '우리 집에서 2 m쯤 되는 것은?', '지금은 없어요'],
+    names: { count: '자 이어 재기', same: '같은 길이, 두 가지 말' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>1 m와 비슷한 것 예상: 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>긴 줄 길이 말해 보기, 해 본 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '집에서: 줄자로 키와 두 팔 벌린 길이를 재어 “몇 m 몇 cm”로 말하기',
+      '1 m 끈을 하나 만들어 “이것보다 길까, 짧을까?” 놀이',
+      '어려워하면 2학년 1학기 「길이 재기」 방을 먼저 다시 해 보기',
+    ],
+    notes: [
+      '다람이 이야기예요. 두 팔을 벌린 길이는 사람마다 달라서 “약 1 m”는 어림이에요.',
+      '교육과정: 2학년 2학기 「길이 재기」(1 m, m와 cm, 길이의 합과 차, 어림).',
+    ],
+  });
+}
+
 })();
