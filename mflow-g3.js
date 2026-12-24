@@ -391,7 +391,7 @@ function room(R) {
         let left = 18, round = 0;
         const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:8px;text-align:center">
           <div class="m313-s" style="font-size:22px"></div>
-          <svg viewBox="0 0 420 190" style="width:100%;display:block"></svg>
+          <svg viewBox="0 90 420 94" style="width:100%;display:block"></svg>
           <button class="bigbtn alt" style="margin:0;font-size:22px">🔁 한 바퀴 돌리기</button>
           <div class="m313-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:17px"></div></div>`);
         const draw = () => {
@@ -463,6 +463,109 @@ function room(R) {
     names: { count: '곱셈구구', same: '똑같이 나눠 갖기' },
     tips: ['집에서: 간식을 가족 수대로 똑같이 나눠 보고 나눗셈식 말하기', '같은 상황을 곱셈식과 나눗셈식 둘 다로 말해 보기', '어려워하면 2학년 「곱셈구구」 방을 먼저 다시 해 보기'],
     notes: ['교육과정: 3학년 1학기 「나눗셈」([4수01-05]).', '나머지가 있는 나눗셈은 3학년 2학기에서 배워요.'],
+  });
+}
+
+/* =========================================================
+   3-1-4 곱셈: 몇십몇 × 몇
+   ========================================================= */
+{
+  /* 십 막대 t개와 낱개 o개를 한 줄로 */
+  const row = (t, o, y, x0 = 120, dim) => {
+    let s = '';
+    for (let k = 0; k < t; k++) s += `<rect x="${x0 + k * 130}" y="${y}" width="120" height="30" rx="4" fill="#60a5fa" stroke="#1d4f91" stroke-width="3" opacity="${dim === 't' ? .25 : 1}"/><path d="${Array.from({ length: 9 }, (_, j) => `M${x0 + k * 130 + (j + 1) * 12} ${y}v30`).join('')}" stroke="#1d4f91" stroke-width="2" opacity="${dim === 't' ? .25 : 1}"/>`;
+    for (let k = 0; k < o; k++) s += `<rect x="${x0 + t * 130 + 14 + k * 38}" y="${y}" width="30" height="30" rx="5" fill="#facc15" stroke="#8a6d00" stroke-width="3" opacity="${dim === 'o' ? .25 : 1}"/>`;
+    return s;
+  };
+  const rows = (n, t, o, y0, gap, x0, dim) => Array.from({ length: n }, (_, k) => row(t, o, y0 + k * gap, x0, dim)).join('');
+  const box = (x, n) => `<g transform="translate(${x} 0)"><path d="M-105 215 L-80 185 H80 L105 215 Z" fill="#e2b97a" stroke="#7a4a16" stroke-width="5" stroke-linejoin="round"/><rect x="-105" y="215" width="210" height="140" fill="#f3d3a0" stroke="#7a4a16" stroke-width="5"/>${acorn(-55, 268, .7)}${acorn(0, 268, .7)}${acorn(55, 268, .7)}${tx(0, 340, n + '개', 44)}</g>`;
+  const boxes = () => `${box(160, 23)}${box(400, 23)}${box(640, 23)}`;
+
+  const PLA = {
+    add: { btn: '➕ 26과 3 더하기', name: '26 + 3 = 29', ok: false, result: '너무 적어요', note: '한 봉지만 26개이고 거기에 3개를 더한 거예요', art: () => blue(`${tx(400, 130, '26 × 3', 90)}${tx(400, 280, '26 + 3 = 29 ?', 80, '#c22a30')}${tx(400, 400, '26개씩 3묶음이어야 해요', 46)}`, '더하기로 잘못 계산') },
+    glue: { btn: '🧷 6×3, 2×3을 나란히 쓰기', name: '6, 18 → 618', ok: false, result: '너무 커요', note: '26이 3번이면 100도 안 돼요', art: () => blue(`${tx(400, 130, '26 × 3', 90)}${tx(400, 280, '618 ?', 100, '#c22a30')}${tx(400, 400, '30 × 3 = 90보다 작아야 해요', 46)}`, '숫자를 나란히 쓴 것') },
+    thrice: { btn: '🔁 26을 3번 더하기', name: '26+26+26 = 78', ok: true, result: '알 수 있어요', note: '26개씩 3묶음이에요', art: () => blue(`${tx(400, 110, '26 + 26 + 26 = 78', 66)}${rows(3, 2, 6, 180, 70, 130)}`, '스물여섯 세 줄') },
+    split: { btn: '✂️ 20×3과 6×3으로 나누기', name: '60 + 18 = 78', ok: true, result: '알 수 있어요', note: '십과 낱개를 따로 곱해 더해요', art: () => blue(`${tx(400, 130, '20 × 3 = 60', 72, '#1d4f91')}${tx(400, 250, '6 × 3 = 18', 72, '#7a6000')}${tx(400, 380, '60 + 18 = 78', 84, '#c2410c')}`, '십과 낱개를 따로 곱하기') },
+  };
+
+  room({
+    unit: {
+      id: 'm314', s: 1, name: '곱셈', icon: '✖️',
+      concept: '몇십몇 × 몇은 낱개와 몇십을 따로 곱해 더해요. 낱개의 곱이 10을 넘으면 십의 자리로 올려요.',
+      explore() {
+        const done = {};
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 440 170" style="width:100%;display:block"></svg>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="bigbtn alt" data-k="t" style="margin:0;font-size:20px;padding:10px 2px">🟦 십만 세기</button><button class="bigbtn alt" data-k="o" style="margin:0;font-size:20px;padding:10px 2px">🟨 낱개만 세기</button></div>
+          <div class="m314-l" style="display:flex;flex-direction:column;gap:3px;font-size:21px"></div></div>`);
+        const draw = dim => $('svg', el).innerHTML = [0, 1, 2].map(k => {
+          const y = 12 + k * 54;
+          return `<g opacity="${dim === 't' ? .22 : 1}">${[0, 1].map(j => `<rect x="${40 + j * 118}" y="${y}" width="110" height="34" rx="4" fill="#60a5fa" stroke="#1d4f91" stroke-width="3"/><path d="${Array.from({ length: 9 }, (_, i) => `M${40 + j * 118 + (i + 1) * 11} ${y}v34`).join('')}" stroke="#1d4f91" stroke-width="2"/>`).join('')}</g><g opacity="${dim === 'o' ? .22 : 1}">${[0, 1, 2, 3].map(j => `<rect x="${288 + j * 36}" y="${y}" width="30" height="34" rx="5" fill="#facc15" stroke="#8a6d00" stroke-width="3"/>`).join('')}</g>`;
+        }).join('');
+        draw();
+        $$('button', el).forEach(b => b.onclick = () => {
+          const k = b.dataset.k; SFX.pop(); draw(k === 't' ? 'o' : 't');
+          if (done[k]) return; done[k] = 1;
+          $('.m314-l', el).appendChild(h(k === 't' ? '<div style="color:#1d4f91">십 막대: 20 × 3 = 60</div>' : '<div style="color:#7a6000">낱개: 4 × 3 = 12</div>'));
+        });
+        return {
+          prompt: '한 줄에 24개씩 3줄이에요.<br><b>24 × 3</b>은?', visual: el, kind: 'num', check: v => done.t && done.o && v === 72,
+          hints: ['두 버튼을 모두 눌러 봤나요?', '60과 12를 어떻게 할까요?', '낱개 12개 안에는 십이 1개 있어요.'],
+          wrong: v => !(done.t && done.o) ? '십과 낱개를 모두 세어 봐요!' : +v === 62 ? '낱개에서 생긴 십 1개를 잊었어요!' : +v === 612 ? '60과 12는 나란히 쓰지 말고 더해요!' : null,
+        };
+      },
+      explain: { q: '4 × 3 = 12에서 생긴 십 1개는 어떻게 할까?', c: [
+        { t: '십의 자리로 올려서 6과 더해요', ok: true, fb: '맞아요! 십 6개와 1개를 합하면 7개, 그래서 72예요.' },
+        { t: '낱개가 아니니까 버려요', ok: false, fb: '버리면 도토리가 10개 줄어들어요.' },
+        { t: '낱개 자리에 12를 다 써요', ok: false, fb: '그러면 612가 돼서 너무 커져요.' }] },
+      gen(lv, i) {
+        const t = i % 4;
+        if (t === 0) { const a = rand(2, 9), b = rand(2, 9); return { prompt: `${a * 10} × ${b} = ?`, visual: '<div class="mbig">🟦 ✖️</div>', kind: 'num', answer: a * 10 * b, hints: [`${a * 10}은 십이 ${a}개예요.`, `십이 ${a} × ${b}개가 돼요.`, `${a} × ${b}를 구하고 0을 붙여요.`], wrong: v => +v === a * b ? '십의 개수예요. 몇십으로 바꿔요!' : null }; }
+        if (t === 1) { const b = rand(2, 4), o = rand(1, Math.floor(9 / b)), tn = rand(1, Math.floor(9 / b)), a = tn * 10 + o; return { prompt: `${a} × ${b} = ?`, visual: '<div class="mbig">✖️</div>', kind: 'num', answer: a * b, hints: ['낱개부터 곱해요.', `${o} × ${b}를 일의 자리에 써요.`, `${tn * 10} × ${b}와 더해요.`] }; }
+        const b = rand(2, 4), o = rand(Math.floor(9 / b) + 1, 9), tn = rand(1, Math.floor(9 / b)), a = tn * 10 + o, p = a * b, drop = p - Math.floor(o * b / 10) * 10;
+        if (t === 2) return { prompt: `${a} × ${b} = ?`, visual: '<div class="mbig">✖️ ⬆️</div>', kind: 'num', answer: p, hints: [`${o} × ${b} = ${o * b}, 십은 올려요.`, `${tn * 10} × ${b} = ${tn * 10 * b}`, `${tn * 10 * b}와 ${o * b}를 더해요.`], wrong: v => +v === drop ? '올림한 십을 잊었어요!' : null };
+        return { prompt: `한 상자에 사과 <b>${a}개</b>씩 <b>${b}상자</b>. 모두 몇 개?`, visual: '<div class="mbig">🍎📦</div>', kind: 'num', answer: p, hints: [`${a}개씩 ${b}묶음이에요.`, `${a} × ${b}`, '낱개와 몇십을 따로 곱해 더해요.'], wrong: v => +v === a + b ? '상자 수를 더하지 말고 곱해요!' : null };
+      },
+    },
+    title: '상자째 많으면 어떻게 셀까?',
+    story: {
+      art: () => cream(`${tx(400, 90, '한 상자에 23개씩, 3상자', 48)}${boxes()}${tx(400, 440, '모두 몇 개일까?', 44, '#c22a30')}`, '도토리 상자 세 개'),
+      text: '{name}, 다람이가 도토리를 상자에 담았어요. 한 상자에 <em>23개</em>씩 <em>3상자</em>예요.',
+      sub: '곱셈구구에는 23단이 없는데 어떻게 할까요?',
+    },
+    think: { art: () => cream(boxes(), '상자 세 개'), q: '<em>23개씩 3상자</em>는 <em>어떻게</em> 셀까?', sub: '맞고 틀린 것은 없어요.', picks: ['하나씩 다 세요', '23을 3번 더해요', '20과 3으로 나눠서 곱해요', '잘 모르겠어요'] },
+    know: { art: () => blue(tx(400, 280, '20 × 3 = ?', 120), '이십 곱하기 삼'), q: '먼저 아는 것! <em>20 × 3</em>은?', choices: ['23', '60', '6'], answer: '60', hint: '20을 3번 더해 봐요.', fb: '맞아요! 십이 6개라서 60이에요.' },
+    predict: {
+      art: () => cream(`${tx(400, 90, '23 × 3', 70)}${boxes()}`, '도토리 상자 세 개'),
+      done: () => blue(`${tx(400, 120, '20 × 3 = 60', 70, '#1d4f91')}${tx(400, 240, '3 × 3 = 9', 70, '#7a6000')}${tx(400, 370, '60 + 9 = 69', 80, '#c2410c')}`, '십과 낱개를 따로 곱하기'),
+      q: '<em>23 × 3</em>은 얼마일까?', picks: ['63', '69', '26'], right: '69',
+      whys: ['20과 3을 따로 곱했어요', '2만 3번 생각했어요', '두 수를 더했어요'], go: '📦 상자 열어 보기',
+      say: '20개씩 3상자는 60개, 3개씩 3상자는 9개. 모두 <em>69개</em>예요.', next: '더 큰 낱개도 해 보기 ▶', label: '23 × 3 예상',
+    },
+    plans: {
+      art: () => blue(`${tx(400, 100, '26 × 3 = ?', 80)}${rows(3, 2, 6, 180, 80, 130)}`, '스물여섯 개씩 세 줄'),
+      head: '<em>26 × 3</em>을 <em>네 가지</em>로 해 봐요.', items: PLA, label: '26 × 3 해 보기',
+      ask: { q: '✅ 두 방법의 <em>같은 점</em>은?', choices: ['26을 3묶음 모두 셌어요', '3을 한 번만 더했어요', '숫자를 붙여 썼어요'], answer: '26을 3묶음 모두 셌어요', hint: '6 세 개와 20 세 개를 다 셌나요?', fb: '발견! 26이 3번이면 <em>26 × 3</em>. 십과 낱개를 따로 곱해 더하면 빨라요.' },
+    },
+    explainArt: () => cream(`${tx(400, 80, '24 × 3', 66)}${rows(3, 2, 4, 150, 90, 160)}`, '스물네 개씩 세 줄'),
+    concept: i => {
+      if (i === 0) return cream(`${tx(400, 80, '낱개 먼저 곱하기', 50)}${rows(3, 2, 4, 150, 80, 160, 't')}${tx(400, 450, '4 × 3 = 12', 58, '#7a6000')}`, '낱개만 곱하기');
+      if (i === 1) return cream(`${tx(400, 80, '몇십 곱하기', 50)}${rows(3, 2, 4, 150, 80, 160, 'o')}${tx(400, 450, '20 × 3 = 60', 58, '#1d4f91')}`, '몇십 곱하기');
+      if (i === 2) return cream(`${tx(440, 90, '1', 46, '#c2410c')}${tx(520, 180, '24', 90, '#1d3b57', 'end')}${tx(520, 290, '3', 90, '#1d3b57', 'end')}${tx(270, 290, '×', 80)}<path d="M240 325 H550" stroke="#1d3b57" stroke-width="7"/>${tx(520, 420, '72', 96, '#c2410c', 'end')}`, '세로로 곱하기');
+      return cream(`${tx(400, 110, '어림으로 확인', 52)}${tx(400, 240, '29 × 3', 90)}${tx(400, 350, '30 × 3 = 90쯤', 60, '#1d5b8f')}${tx(400, 450, '답은 90보다 조금 작아요', 42, '#c2410c')}`, '어림하기');
+    },
+    cards: [
+      { t: '<em>낱개</em>부터 곱해요. 4 × 3 = 12' },
+      { t: '<em>몇십</em>을 곱해요. 20 × 3 = 60' },
+      { t: '낱개에서 생긴 십은 <em>올림</em>해서 더해요. 24 × 3 = 72', say: '낱개에서 생긴 십은 올림해서 더해요. 이십사 곱하기 삼은 칠십이예요.' },
+      { t: '<em>어림</em>해 보면 답이 알맞은지 알 수 있어요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => cream(boxes(), '상자 세 개'), q: '다람이에게 <em>큰 수를 곱하는 법</em>을 알려 줄래?', sub: '십과 낱개 이야기를 해 봐요.', picks: ['두 수를 더하면 돼', '십과 낱개를 따로 곱해 더하면 돼', '숫자를 나란히 쓰면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['백이 넘는 수도 곱할 수 있을까?', '두 자리 수끼리도 곱할 수 있을까?', '곱셈은 누가 처음 썼을까?', '지금은 없어요'],
+    names: { count: '몇십 곱하기', same: '묶음 모두 세기' },
+    tips: ['집에서: 달걀판·과자 상자처럼 같은 묶음을 찾아 곱셈으로 말하기', '“십은 몇 번, 낱개는 몇 번?” 하고 물어보기', '어려워하면 2학년 「곱셈구구」 방을 먼저 다시 해 보기'],
+    notes: ['교육과정: 3학년 1학기 「곱셈」([4수01-04], 두 자리 수 × 한 자리 수).'],
   });
 }
 
