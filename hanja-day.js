@@ -1,6 +1,6 @@
 /* =========================================================
    한자 오늘 2글자 (hjday) — 오늘 할 일에서 하루 2글자씩, 순서대로
-   흐름(글자마다): ① 이 글자는 무엇을 보고 만들었을까? → 까닭 보기
+   흐름(글자마다): ① 이야기 도입(hanja-story.js, 영상처럼 한 장면씩)
                    ② 뜻 맞히기 ③ 획순 따라 쓰기   마지막: 두 글자 다시 찾기
    유래는 갑골문·옛 글자 모양 기준으로 아이 말로 짧게.
    소리만 빌려 쓴 글자(四·東·南·萬 등)는 「소리를 빌려 썼다」고 바르게 알려 줌.
@@ -121,9 +121,11 @@
       const cs = (window.tdHanjaChars && window.tdHanjaChars()) || [HJ[0].c, HJ[1].c];
       const xs = cs.map(c => HJ_MAP[c]).filter(Boolean);
       const tasks = [];
-      xs.forEach(x => { tasks.push(originTask(x)); tasks.push(meaningTask(x)); if (typeof HJS !== 'undefined' && HJS[x.c]) tasks.push(hjTraceTask(x)); });
+      // 글자마다: 이야기 도입(없으면 까닭 카드) → 뜻 맞히기 → 따라 쓰기
+      const intro = x => (window.HJStory && window.HJStory.has(x.c) ? window.HJStory.task(x, { nextLabel: '뜻 맞히기 ▶' }) : originTask(x));
+      xs.forEach(x => { tasks.push(intro(x)); tasks.push(meaningTask(x)); if (typeof HJS !== 'undefined' && HJS[x.c]) tasks.push(hjTraceTask(x)); });
       shuffle(xs.slice()).forEach(x => tasks.push(findTask(x, xs)));
-      engIntro('📜', `오늘은 한자 <b>${xs.map(x => x.c).join(', ')}</b> 두 글자를 배워요.<br>먼저 <b>왜 이런 모양이 되었는지</b> 알아보고, 뜻과 소리를 익힌 다음 직접 써 봐요.`, '시작해요! 🖌️', () => {
+      engIntro('📜', `오늘은 한자 <b>${xs.map(x => x.c).join(', ')}</b> 두 글자를 배워요.<br>먼저 <b>왜 이런 모양이 되었는지</b> 옛날이야기를 보고, 뜻과 소리를 익힌 다음 직접 써 봐요.`, '시작해요! 🖌️', () => {
         engSeq(tasks, { title: `📜 오늘의 한자 ${xs.map(x => x.c).join(' ')} 끝!` });
       }, '🦉');
     }
