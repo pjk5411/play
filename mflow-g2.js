@@ -1368,4 +1368,146 @@ const crate = (x, y, n = 100) => `<g transform="translate(${x} ${y})"><rect widt
   });
 }
 
+/* =========================================================
+   2-2-5 표와 그래프: 뒤죽박죽을 어떻게 알려 줄까?
+   ========================================================= */
+{
+  const apple = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -18 C8 -28 30 -24 30 -2 C30 20 16 32 7 29 C3 27 -3 27 -7 29 C-16 32 -30 20 -30 -2 C-30 -24 -8 -28 0 -18 Z" fill="#e03131" stroke="#8f1d1d" stroke-width="3" stroke-linejoin="round"/><path d="M0 -18 C0 -26 2 -30 6 -34" fill="none" stroke="#6b4226" stroke-width="4" stroke-linecap="round"/><path d="M5 -28 C12 -38 24 -36 26 -31 C19 -24 10 -24 5 -28 Z" fill="#37b24d"/><path d="M-20 -8 C-19 -15 -13 -19 -8 -18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+  const banana = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 -18 C-22 8 6 20 32 4 C34 10 30 20 20 26 C-4 40 -34 20 -38 -14 Z" fill="#ffd43b" stroke="#a8780a" stroke-width="3" stroke-linejoin="round"/><path d="M-32 -6 C-22 18 4 28 26 14" fill="none" stroke="#a8780a" stroke-width="2"/><path d="M-30 -18 L-36 -27 L-42 -24 L-38 -14 Z" fill="#7a5a12"/></g>`;
+  const grape = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -18 C0 -28 4 -32 10 -34" fill="none" stroke="#6b4226" stroke-width="4" stroke-linecap="round"/>${[[-18, -10], [0, -10], [18, -10], [-9, 6], [9, 6], [0, 22]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="11" fill="#7048e8" stroke="#46279e" stroke-width="2.5"/><circle cx="${a - 4}" cy="${b - 4}" r="2.6" fill="#d0bfff"/>`).join('')}</g>`;
+  const F = [apple, banana, grape], NM = ['사과', '바나나', '포도'];
+  /* 뒤죽박죽 붙임판: seq = 0,1,2 */
+  const board = (seq, y0 = 140, ring = -1) => `<rect x="80" y="${y0 - 50}" width="640" height="300" rx="22" fill="#e8c99a" stroke="#8a5a2b" stroke-width="7"/>${seq.map((k, i) => { const c = i % 5, r = Math.floor(i / 5), x = 160 + c * 120 + (r % 2 ? 24 : -8), y = y0 + r * 92 + ((i * 37) % 17) - 8; return (k === ring ? `<circle cx="${x}" cy="${y}" r="45" fill="none" stroke="#1d5b8f" stroke-width="7"/>` : '') + F[k](x, y); }).join('')}`;
+  const PRED = [0, 2, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 1, 2, 0];          /* 사과 6 · 바나나 4 · 포도 5 */
+  const PLAN = [2, 0, 1, 0, 2, 2, 1, 0, 2, 1, 2, 0, 2, 1];             /* 사과 4 · 바나나 4 · 포도 6 */
+  const table = (n, y) => [...NM, '모두'].map((t, k) => { const x = 160 + k * 160; return `<rect x="${x - 80}" y="${y}" width="160" height="80" fill="#dbeafe" stroke="#475569" stroke-width="3"/><rect x="${x - 80}" y="${y + 80}" width="160" height="100" fill="#fff" stroke="#475569" stroke-width="3"/>` + tx(x, y + 55, t, 40, '#1d3b57') + tx(x, y + 152, String(k < 3 ? n[k] : n[0] + n[1] + n[2]), 62, k < 3 ? '#1d3b57' : '#c2410c'); }).join('');
+  const graph = (n, max = 6, label = true) => {
+    const B = 400, H = 44; let s = `<path d="M170 ${B - max * H - 12} V${B} H690" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round"/>`;
+    for (let r = 1; r <= max; r++) s += `<path d="M170 ${B - r * H} H690" stroke="#cbd5e1" stroke-width="2"/>` + tx(140, B - r * H + 34, String(r), 30, '#51708f');
+    n.forEach((v, c) => { const x = 260 + c * 170; for (let r = 0; r < v; r++) s += `<circle cx="${x}" cy="${B - r * H - H / 2}" r="17" fill="none" stroke="#4c6ef5" stroke-width="6"/>`; s += F[c](x, B + 44, .85); });
+    return s;
+  };
+
+  const storyArt = () => svg(`${bg('#fff8e8')}${tx(400, 56, '“할머니, 이 과일로 사 주세요!”', 42, '#c22a30')}${board(PLAN, 140)}${squirrel(92, 488, .44, false, false)}${tx(440, 452, '뭘 얼마나 사야 하지?', 40)}`, '친구들이 먹고 싶은 과일을 뒤죽박죽 붙인 판');
+  const thinkArt = () => svg(`${bg('#fff8e8')}${tx(400, 60, '붙임판', 44)}${board(PLAN, 160)}`, '뒤죽박죽 붙인 과일');
+  const knowArt = () => svg(`${bg('#eaf6ff')}${apple(200, 180, 1.6)}${banana(400, 180, 1.6)}${apple(600, 180, 1.6)}${banana(300, 340, 1.6)}${apple(500, 340, 1.6)}`, '과일 다섯 개');
+  const predArt = () => svg(`${bg('#eaf6ff')}${tx(400, 60, '어느 과일이 가장 많을까?', 44)}${board(PRED, 160)}`, '여러 과일이 섞인 판');
+  const doneArt = () => svg(`${bg('#eaf6ff')}${tx(400, 60, '사과 6 · 바나나 4 · 포도 5', 48, '#c2410c')}${board(PRED, 160, 0)}${tx(400, 462, '사과에 표시하며 세었어요', 38, '#1d5b8f')}`, '사과에 동그라미를 친 판');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const PL = {
+    eye: { btn: '👀 눈으로 대충 보기', name: '눈으로 대충 보기', ok: false, result: '헷갈려요', note: '섞여 있으면 몇 개씩인지 알기 어려워요', art: () => sheet(`${tx(400, 60, '포도가 많은가…?', 50, '#c22a30')}${board(PLAN, 160)}`, '눈으로 대충 보기') },
+    raw: { btn: '📌 붙임판 그대로 드리기', name: '붙임판 그대로 드리기', ok: false, result: '할머니가 다시 세야 해요', note: '얼마나 살지 바로 알 수 없어요', art: () => sheet(`${tx(400, 60, '“다 세어 봐야겠구나…”', 46, '#c22a30')}${board(PLAN, 160)}`, '붙임판 그대로') },
+    table: { btn: '📋 표로 만들기', name: '표로 만들기', ok: true, result: '몇 개씩인지 알 수 있어요', note: '사과 4, 바나나 4, 포도 6, 모두 14', art: () => sheet(`${tx(400, 100, '표', 60, '#c2410c')}${table([4, 4, 6], 150)}${tx(400, 420, '종류별 수와 모두의 수', 42, '#1d5b8f')}`, '과일 수를 정리한 표') },
+    graph: { btn: '📊 ○ 그래프로 그리기', name: '○ 그래프로 그리기', ok: true, result: '가장 많은 것이 보여요', note: '○의 높이를 견주면 바로 알 수 있어요', art: () => sheet(`${tx(400, 60, '○ 그래프', 48, '#c2410c')}${graph([4, 4, 6])}`, '과일 수를 나타낸 그래프') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) s += tx(400, 70, '같은 것끼리 모아 세요', 48) + [[0, 4], [1, 4], [2, 6]].map(([k, v], c) => { const x = 160 + c * 240; return `<rect x="${x - 100}" y="110" width="200" height="300" rx="20" fill="#fff" stroke="#8a5a2b" stroke-width="5"/>` + Array.from({ length: v }, (_, i) => F[k](x - 46 + (i % 2) * 92, 165 + Math.floor(i / 2) * 92)).join('') + tx(x, 462, NM[k] + ' ' + v, 42); }).join('');
+    else if (i === 1) s += tx(400, 100, '표: 수를 바로 알아요', 50) + table([4, 4, 6], 160) + tx(400, 430, '4 + 4 + 6 = 14', 52, '#1d5b8f');
+    else if (i === 2) s += tx(400, 60, '그래프: 한눈에 견주어요', 46) + graph([4, 4, 6]);
+    else s += tx(400, 66, '표시하면서 세면 빠뜨리지 않아요', 42) + board(PRED, 160, 2) + tx(400, 462, '센 것에 ○ 표시!', 42, '#1d5b8f');
+    return svg(s, '표와 그래프를 보여 주는 그림');
+  }
+
+  const css = document.createElement('style');
+  css.textContent = '.mw-art .mvis:has(.m225g){gap:6px}.mw-art .mvis:has(.m225g)>div{gap:5px!important;margin:auto}.mw-art .mvis .m225d button{width:42px!important;height:42px!important;min-height:0!important;font-size:25px!important;padding:0!important}.mw-art .mvis .m225g svg{max-width:200px!important}';
+  document.head.appendChild(css);
+
+  MFLOW.add({
+    id: 'm225', icon: '📊', title: '뒤죽박죽을 어떻게 알려 줄까?',
+    story: {
+      art: storyArt,
+      text: '{name}, 친구들이 <em>먹고 싶은 과일</em>을 판에 하나씩 붙였어요.',
+      sub: '뒤죽박죽! 할머니께 무엇을 몇 개 사 달라고 할까요?',
+    },
+    think: { art: thinkArt, q: '무엇이 <em>몇 개</em>인지 <em>잘 알려 주려면</em> 어떻게 할까?', sub: '맞고 틀린 것은 없어요.', picks: ['눈으로 보고 말해요', '같은 것끼리 모아 세요', '판을 통째로 드려요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 할 줄 아는 것! <em>사과</em>는 모두 몇 개일까?', ['2개', '3개', '5개'], '3개', ['빨간 사과만 골라 세어요.'], '맞아요! 사과는 <em>3개</em>예요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('세어 보니 <em>사과</em>가 <em>6개</em>로 가장 많아요.', P.pick === '사과' ? '예상이 맞았어요. 까닭도 견주어 봐요.' : '비슷한 수는 눈으로만 보면 헷갈려요.');
+      if (P.done) { env.art_(doneArt()); done_(); env.ready('할머니께 알려 드리기 ▶'); return; }
+      env.art_(predArt());
+      env.say('이 판에서 <em>가장 많은</em> 과일은 무엇일까?', '먼저 골라 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['사과', '바나나', '포도', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 골랐어요?</div>'); why = env.opts();
+          ['눈에 많이 띄어서', '하나씩 세어 봤어요', '제일 좋아하는 과일이라', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('👉 표시하며 세어 보기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(doneArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('할머니께 알려 드리기 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(thinkArt());
+      const head = env.say('할머니께 어떻게 알려 드릴까요? <em>네 가지</em>를 모두 해 봐요.');
+      const list = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '<em>표</em>와 <em>그래프</em>를 만들기 전에 먼저 무엇을 했을까?', ['같은 것끼리 나누어 세었어요', '과일을 색칠했어요', '좋아하는 것만 골랐어요'], '같은 것끼리 나누어 세었어요',
+          ['표의 사과 칸에는 무엇을 적었나요?'],
+          '발견했어요! <em>나누어 세면</em> 표와 그래프를 만들 수 있어요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(list, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => sheet(`${tx(400, 60, '○ 그래프', 48)}${graph([4, 4, 6])}`, '○ 그래프'),
+    concept,
+    cards: [
+      { t: '<em>같은 것끼리</em> 나누어 세면 자료가 정리돼요.' },
+      { t: '<em>표</em>는 종류마다 몇인지, 모두 몇인지 알기 쉬워요.' },
+      { t: '<em>○ 그래프</em>는 가장 많고 적은 것이 한눈에 보여요.', say: '동그라미 그래프는 가장 많고 적은 것이 한눈에 보여요.' },
+      { t: '센 것에 <em>표시</em>하면 빠뜨리거나 두 번 세지 않아요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 3), u => u.gen(2, 4), u => u.gen(2, 5)],
+    now: { art: thinkArt, q: '뒤죽박죽 붙임판을 <em>어떻게 정리하면</em> 좋을지 다람이에게 알려 줄래?', sub: '표나 그래프라는 말을 써 봐도 좋아요.', picks: ['눈으로 보면 충분해', '같은 것끼리 세어 표나 그래프로 나타내', '좋아하는 것만 적어', '아직 잘 모르겠어요'] },
+    wonder: ['우리 반이 좋아하는 놀이는?', '우리 집 신발은 어떤 색이 많을까?', '날씨도 그래프로 그릴 수 있을까?', '지금은 없어요'],
+    names: { count: '골라 세기', same: '나누어 세기' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>섞인 판에서 가장 많은 과일 예상: 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>알려 드리는 방법, 해 본 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '집에서: 가족이 좋아하는 음식을 물어 표와 ○ 그래프 만들기',
+      '“가장 많은 건 뭐야? 몇 명 더 많아?” 하고 묻기',
+      '어려워하면 2학년 1학기 「분류하기」 방을 먼저 다시 해 보기',
+    ],
+    notes: [
+      '다람이의 붙임판은 이야기예요.',
+      '교육과정: 2학년 2학기 「표와 그래프」(자료를 분류해 표로 나타내기, ○·×·/ 그래프).',
+    ],
+  });
+}
+
 })();
