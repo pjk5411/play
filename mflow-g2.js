@@ -1627,6 +1627,7 @@ const crate = (x, y, n = 100) => `<g transform="translate(${x} ${y})"><rect widt
       st.plans.forEach(k => stack.appendChild(h(card(k))));
       q();
     },
+    explore: u => Object.assign(u.explore(), { prompt: '3층까지 쌓아 봐요.<br><b>4층</b>은 블록이 몇 개일까?' }),
     explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 100, '계단을 떠올려 봐요', 48)}${[[1, 130], [2, 270], [3, 470]].map(([n, x0]) => { let g = ''; for (let c = 0; c < n; c++) for (let r = 0; r < n - c; r++) g += `<rect x="${x0 + c * 50}" y="${330 - r * 50}" width="50" height="50" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>`; return g + tx(x0 + n * 25, 440, n + '층', 42, '#1d3b57'); }).join('')}`, '일 층, 이 층, 삼 층 계단'),
     concept,
     cards: [
