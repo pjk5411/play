@@ -119,7 +119,7 @@ function room(R) {
         const c = { 100: 5, 10: 12, 1: 14 };
         const el = h(`<div class="m311-x" style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:6px;align-items:stretch;margin:auto">
           <div class="m311-c" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="bigbtn alt" data-k="1">낱개 10개 → 십 1개</button><button class="bigbtn alt" data-k="10">십 10개 → 백 1개</button></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="bigbtn alt" data-k="1" style="font-size:20px;padding:10px 2px;white-space:nowrap;min-width:0">낱개 10개<br>→ 십 1개</button><button class="bigbtn alt" data-k="10" style="font-size:20px;padding:10px 2px;white-space:nowrap;min-width:0">십 10개<br>→ 백 1개</button></div>
           <div class="m311-l" style="display:flex;flex-direction:column;gap:3px;font-size:18px;text-align:center"></div></div>`);
         const draw = () => $('.m311-c', el).innerHTML = [100, 10, 1].map(k => `<div style="background:#fff;border:3px solid #cbd5e1;border-radius:14px;padding:4px;text-align:center;font-size:18px">${k === 100 ? '백' : k === 10 ? '십' : '낱개'} ${c[k]}개${pile(k, c[k])}</div>`).join('');
         draw();
@@ -196,6 +196,167 @@ function room(R) {
     names: { count: '몇십 더하기', same: '같은 자리끼리' },
     tips: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '집에서: 가격표 두 개를 먼저 어림한 뒤 정확히 더하기', '틀리면 답을 말하기보다 “어느 자리에서 10이 넘었어?”', '어려워하면 2학년 「덧셈과 뺄셈」 방을 먼저 다시 해 보기'],
     notes: ['다람이의 창고는 이야기예요.', '교육과정: 3학년 1학기 「덧셈과 뺄셈」(세 자리 수의 덧셈과 뺄셈, [4수01-03]).'],
+  });
+}
+
+/* =========================================================
+   3-1-2 평면도형: 선분·반직선·직선, 각·직각, 직각삼각형·직사각형·정사각형
+   ========================================================= */
+{
+  const INK = '#1d3b57';
+  const poly = (pts, fill = '#bfe0ff', sw = 7) => `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${fill}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  const unit = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y); return [x / l, y / l]; };
+  /* 꼭짓점 v에 직각 자(삼각자 모서리)를 댄 그림: 한 변은 v→p 에 맞추고, 도형 안쪽(q 쪽)으로 직각 */
+  const tool = (v, p, q, len = 62) => {
+    const u = unit(v, p), w = unit(v, q); let n = [-u[1], u[0]];
+    if (n[0] * w[0] + n[1] * w[1] < 0) n = [-n[0], -n[1]];
+    const at = (a, b) => [v[0] + u[0] * a + n[0] * b, v[1] + u[1] * a + n[1] * b].map(x => x.toFixed(1)).join(',');
+    return `<path d="M${at(0, 0)} L${at(len, 0)} L${at(0, len)} Z" fill="#fdba74" fill-opacity=".75" stroke="#c2410c" stroke-width="4" stroke-linejoin="round"/><path d="M${at(16, 0)} L${at(16, 16)} L${at(0, 16)}" fill="none" stroke="#c2410c" stroke-width="4"/>`;
+  };
+  const mark = (v, p, q, len = 24, c = '#15803d') => {
+    const u = unit(v, p), w = unit(v, q), at = (a, b) => [v[0] + u[0] * a + w[0] * b, v[1] + u[1] * a + w[1] * b].map(x => x.toFixed(1)).join(',');
+    return `<path d="M${at(len, 0)} L${at(len, len)} L${at(0, len)}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`;
+  };
+  const marks = pts => pts.map((v, k) => mark(v, pts[(k + 1) % pts.length], pts[(k + pts.length - 1) % pts.length])).join('');
+
+  /* 창틀 두 개: 가 = 기울어진 네모, 나 = 직사각형 */
+  const GA = [[90, 150], [310, 150], [350, 380], [130, 380]], NA = [[480, 150], [710, 150], [710, 380], [480, 380]];
+  const frames = extra => `${poly(GA, '#fdf0d5', 14)}${poly(NA, '#fdf0d5', 14)}${tx(220, 450, '가', 46)}${tx(595, 450, '나', 46)}${extra || ''}`;
+
+  /* 연습용 작은 그림 */
+  const pic = inner => `<svg viewBox="0 0 400 300" style="width:100%;max-width:400px;max-height:34vh;height:auto;display:block;margin:auto">${inner}</svg>`;
+  const turn = (pts, deg, cx = 200, cy = 150) => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return pts.map(([x, y]) => [Math.round(cx + (x - cx) * c - (y - cy) * s), Math.round(cy + (x - cx) * s + (y - cy) * c)]); };
+  const SH = {
+    rect: [[90, 85], [310, 85], [310, 215], [90, 215]],
+    square: [[125, 75], [275, 75], [275, 225], [125, 225]],
+    rtri: [[120, 70], [120, 230], [300, 230]],
+    house: [[120, 250], [280, 250], [280, 140], [200, 60], [120, 140]],
+    trap: [[110, 80], [230, 80], [310, 220], [110, 220]],
+    etri: [[200, 65], [295, 230], [105, 230]],
+    slant: [[130, 85], [330, 85], [270, 215], [70, 215]],
+    diamond: [[105, 80], [245, 80], [305, 217], [165, 217]],
+  };
+  const RIGHTS = { rect: 4, square: 4, rtri: 1, house: 3, trap: 2, etri: 0 };
+
+  /* 곧은 선 셋 */
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="12" fill="#c2410c"/>`;
+  const head = (x, y, dir) => `<path d="M${x - dir * 22} ${y - 16} L${x} ${y} L${x - dir * 22} ${y + 16}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const line = (kind, y, x1, x2) => {
+    const a = kind === '직선' ? x1 - 60 : x1, b = kind === '선분' ? x2 : x2 + 60;
+    return `<path d="M${a} ${y}H${b}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>${dot(x1, y)}${dot(x2, y)}${b > x2 ? head(b, y, 1) : ''}${a < x1 ? head(a, y, -1) : ''}`;
+  };
+
+  const HP = SH.house.map(([x, y]) => [x, y]); // 실험용 집 모양
+  const NAMES = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ'], RIGHT = [true, true, false, true, false];
+
+  const corner = (kind) => { // 가·나의 왼쪽 위 모서리를 크게
+    const off = kind === 'off';
+    return off ? [[300, 150], [600, 150], [245, 462]] : [[300, 150], [600, 150], [300, 450]];
+  };
+  const big = c => `<path d="M${c[1].join(' ')} L${c[0].join(' ')} L${c[2].join(' ')}" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const PLA = {
+    eye: { btn: '👀 눈으로만 보기', name: '눈으로만 보기', ok: false, result: '헷갈려요', note: '조금 기운 각은 눈만으로 알기 어려워요', art: () => blue(`${big([[300, 180], [600, 180], [282, 440]])}${tx(400, 100, '반듯할까, 아닐까?', 48, '#c22a30')}`, '조금 기운 각') },
+    sides: { btn: '🔢 변의 수 세기', name: '변의 수 세기', ok: false, result: '둘 다 4개', note: '변의 수가 같아도 모양은 달라요', art: () => blue(`${frames(`${tx(220, 90, '변 4개', 46, '#c22a30')}${tx(595, 90, '변 4개', 46, '#c22a30')}`)}`, '둘 다 변이 네 개') },
+    paper: { btn: '📄 종이를 두 번 접어 대기', name: '접은 종이 모서리 대기', ok: true, result: '알 수 있어요', note: '딱 맞으면 반듯한 각이에요', art: () => { const c = corner('off'); return blue(`<path d="M300 150 H450 V300 H300 Z" fill="#fde68a" stroke="#a16207" stroke-width="5"/><path d="M300 225 H450 M375 150 V300" stroke="#a16207" stroke-width="3" stroke-dasharray="10 9"/>${big(c)}${tx(600, 330, '틈이 생겨요', 48, '#c22a30')}${tx(400, 80, '접은 종이를 모서리에 대요', 44)}`, '접은 종이 모서리를 대 보면 틈이 생김'); } },
+    ruler: { btn: '📐 삼각자의 직각 대기', name: '삼각자 직각 대기', ok: true, result: '알 수 있어요', note: '딱 맞으면 반듯한 각이에요', art: () => { const c = corner('on'); return blue(`${tool(c[0], c[1], c[2], 190)}${big(c)}${tx(590, 330, '딱 맞아요', 48, '#15803d')}${tx(400, 80, '삼각자를 모서리에 대요', 44)}`, '삼각자 모서리가 딱 맞음'); } },
+  };
+
+  room({
+    unit: {
+      id: 'm312', s: 1, name: '평면도형', icon: '📐',
+      concept: '선분·반직선·직선, 그리고 각과 직각. 네 각이 모두 직각이면 직사각형, 네 변의 길이까지 같으면 정사각형이에요.',
+      explore() {
+        const seen = [];
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:8px">
+          <svg viewBox="50 0 300 300" style="width:100%;max-width:380px;max-height:36vh;margin:auto;display:block;overflow:visible"></svg>
+          <div class="m312-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:19px;min-height:30px"></div></div>`);
+        const box = $('svg', el);
+        const draw = () => {
+          box.innerHTML = poly(HP, '#fdf0d5', 6) + seen.map(k => {
+            const v = HP[k], p = HP[(k + 1) % 5], q = HP[(k + 4) % 5];
+            return tool(v, p, q, 46);
+          }).join('') + HP.map(([x, y], k) => `<g data-k="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="23" fill="${seen.includes(k) ? (RIGHT[k] ? '#15803d' : '#b91c1c') : '#2563eb'}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 9}" font-size="26" fill="#fff" text-anchor="middle">${NAMES[k]}</text></g>`).join('');
+          $$('[data-k]', box).forEach(g => g.onclick = () => {
+            const k = +g.dataset.k; if (seen.includes(k)) return;
+            seen.push(k); SFX.pop(); draw();
+            $('.m312-l', el).appendChild(h(`<span style="padding:2px 10px;border-radius:12px;background:${RIGHT[k] ? '#dcfce7' : '#fee2e2'}">${NAMES[k]} ${RIGHT[k] ? '딱 맞아요' : '틈이 있어요'}</span>`));
+          });
+        };
+        draw();
+        return {
+          prompt: '동그라미를 눌러 자를 대 봐요.<br><b>직각</b>은 몇 개?', visual: el, kind: 'num', check: v => seen.length === 5 && v === 3,
+          hints: ['다섯 곳에 모두 대 봤나요?', '자가 두 변에 딱 맞으면 직각이에요.', '지붕 꼭대기처럼 비스듬해도 딱 맞으면 직각이에요.'],
+          wrong: v => seen.length < 5 ? '아직 자를 안 대 본 곳이 있어요!' : +v === 2 ? '비스듬히 놓인 곳도 다시 봐요!' : null,
+        };
+      },
+      explain: { q: '어떤 각이 직각인지 어떻게 알 수 있을까?', c: [
+        { t: '직각 자를 대서 두 변에 딱 맞으면 직각', ok: true, fb: '맞아요! 돌려 놓아도 딱 맞으면 직각이에요.' },
+        { t: '똑바로 선 ㄴ 모양만 직각', ok: false, fb: '비스듬히 돌려 놓은 직각도 있었어요.' },
+        { t: '뾰족하게 생기면 직각', ok: false, fb: '지붕 옆 모서리에는 틈이 있었어요.' }] },
+      gen(lv, i) {
+        const t = i % 4, deg = () => pick([0, -18, 24, 160, 90]);
+        if (t === 0) {
+          const k = pick(['선분', '반직선', '직선']);
+          return { prompt: '이 곧은 선의 이름은?', visual: pic(line(k, 150, 120, 280)), kind: 'choice', choices: ['선분', '반직선', '직선'], answer: k, hints: ['화살표가 있는 쪽은 끝없이 뻗어요.', '끝없이 뻗는 쪽이 몇 군데인가요?', '없으면 선분, 한쪽이면 반직선, 양쪽이면 직선이에요.'] };
+        }
+        if (t === 1) {
+          const k = pick(Object.keys(RIGHTS));
+          return { prompt: '이 도형에 <b>직각</b>은 몇 개?', visual: pic(poly(turn(SH[k], deg()))), kind: 'num', answer: RIGHTS[k], hints: ['종이를 접어 만든 자를 대 본다고 생각해요.', '비스듬히 놓여 있어도 직각일 수 있어요.', '한 꼭짓점씩 차례로 확인해요.'] };
+        }
+        if (t === 2) {
+          const [q, want, others] = pick([
+            ['직각삼각형은 어느 것?', 'rtri', ['etri', 'slant']],
+            ['직사각형이 <b>아닌</b> 것은?', 'slant', ['rect', 'square']],
+            ['정사각형은 어느 것?', 'square', ['rect', 'diamond']],
+          ]);
+          const all = shuffle([want, ...others]), L = ['가', '나', '다'];
+          const small = (k, j) => `<g transform="translate(${j * 133 + 67} 130) scale(.52) translate(-200 -150)">${poly(SH[k], '#bfe0ff', 12)}</g>${tx(j * 133 + 67, 265, L[j], 34)}`;
+          return { prompt: q, visual: pic(all.map(small).join('')), kind: 'choice', choices: L, answer: L[all.indexOf(want)], hints: ['각을 먼저 봐요.', '직각이 몇 개인지 세어 봐요.', '정사각형은 각과 변을 모두 살펴봐요.'] };
+        }
+        const a = rand(6, 9), b = rand(2, 5), long = rand(0, 1);
+        return { prompt: '직사각형이에요. <b>?</b>는 몇 cm?', visual: pic(`${poly([[80, 80], [320, 80], [320, 220], [80, 220]])}${marks([[80, 80], [320, 80], [320, 220], [80, 220]])}${tx(200, 60, a + ' cm', 34)}${tx(36, 162, b + ' cm', 30)}${long ? tx(200, 268, '?', 46, '#c2410c') : tx(358, 162, '?', 46, '#c2410c')}`), kind: 'num', answer: long ? a : b, hints: ['직사각형의 마주 보는 변을 봐요.', '?와 마주 보는 변은 어느 것일까?', '마주 보는 두 변은 길이가 같아요.'] };
+      },
+    },
+    title: '네모면 다 똑같을까?',
+    story: {
+      art: () => cream(`${tx(400, 76, '다람이가 새 창틀을 만들었어요', 44)}${frames()}`, '창틀 두 개'),
+      text: '{name}, 다람이가 창틀을 두 개 만들었어요. 둘 다 <em>네모</em>예요.',
+      sub: '그런데 반듯한 창문은 하나에만 딱 맞는대요.',
+    },
+    think: { art: () => cream(frames(), '창틀 두 개'), q: '<em>반듯한 네모</em>인지 어떻게 <em>알아볼</em>까?', sub: '맞고 틀린 것은 없어요.', picks: ['눈으로 보면 알아요', '모서리에 반듯한 것을 대 봐요', '변이 몇 개인지 세요', '잘 모르겠어요'] },
+    know: { art: () => blue(poly([[400, 90], [600, 410], [200, 410]], '#bfe0ff', 10), '세모'), q: '먼저 아는 것! <em>삼각형</em>은 변이 몇 개?', choices: ['2개', '3개', '4개'], answer: '3개', hint: '곧은 선을 하나씩 세어 봐요.', fb: '맞아요! 삼각형은 변이 3개, 꼭짓점도 3개예요.' },
+    predict: {
+      art: () => cream(`${tx(400, 76, '반듯한 창문을 끼워요', 46)}${frames()}`, '창틀 가와 나'),
+      done: () => cream(`${frames(marks(NA))}${tx(220, 90, '모서리가 기울었어요', 36, '#c22a30')}${tx(595, 90, '모서리가 반듯해요', 36, '#15803d')}`, '나의 모서리만 반듯함'),
+      q: '<em>반듯한 창문</em>이 딱 맞는 창틀은 어느 것일까?', picks: ['가', '나', '둘 다 맞아요'], right: '나',
+      whys: ['모서리가 반듯해 보여서', '네모면 다 맞으니까', '더 커 보여서'], go: '🪟 창문 끼워 보기',
+      say: '<em>나</em>에는 딱 맞고, 가에는 틈이 생겨요. 다른 점은 <em>모서리</em>예요.', next: '모서리 알아보기 ▶', label: '반듯한 창문이 맞는 창틀 예상',
+    },
+    plans: {
+      art: () => blue(`${big([[300, 170], [600, 170], [282, 440]])}${tx(400, 90, '이 모서리는 반듯할까?', 48)}`, '어떤 각'),
+      head: '모서리를 <em>네 가지</em>로 알아봐요.', items: PLA, label: '모서리 알아보기',
+      ask: { q: '✅ 두 방법에서 <em>똑같이</em> 한 일은?', choices: ['반듯한 모서리를 대 봤어요', '변의 수를 세었어요', '눈으로만 봤어요'], answer: '반듯한 모서리를 대 봤어요', hint: '종이와 삼각자를 어디에 댔나요?', fb: '발견! 종이를 두 번 접은 모서리 같은 각을 <em>직각</em>이라고 해요.' },
+    },
+    explainArt: () => cream(`${poly([[290, 410], [510, 410], [510, 260], [400, 150], [290, 260]], '#fdf0d5', 9)}${tx(400, 90, '직각은 어디에?', 46)}`, '집 모양'),
+    concept: i => {
+      if (i === 0) return cream(`${['선분', '반직선', '직선'].map((k, j) => `${tx(130, 122 + j * 140, k, 46)}${line(k, 106 + j * 140, 340, 600)}`).join('')}`, '선분 반직선 직선');
+      if (i === 1) { const v = [200, 400], a = [640, 400], b = [200, 110]; return cream(`${tx(400, 68, '각과 직각', 48)}<path d="M${a.join(' ')} L${v.join(' ')} L${b.join(' ')}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>${mark(v, a, b, 46)}${dot(v[0], v[1])}${tx(160, 450, '꼭짓점', 38)}${tx(460, 455, '변', 38)}${tx(150, 250, '변', 38)}${tx(340, 320, '직각', 44, '#15803d')}`, '직각'); }
+      if (i === 2) return cream(`${tx(400, 72, '직각삼각형', 50)}${poly([[250, 130], [250, 420], [580, 420]], '#bfe0ff', 9)}${mark([250, 420], [580, 420], [250, 130], 46)}`, '직각삼각형');
+      const R1 = [[60, 160], [420, 160], [420, 380], [60, 380]], S1 = [[500, 160], [720, 160], [720, 380], [500, 380]];
+      return cream(`${poly(R1, '#bfe0ff', 8)}${marks(R1)}${poly(S1, '#bbf7d0', 8)}${marks(S1)}${tx(240, 110, '직사각형', 46)}${tx(610, 110, '정사각형', 46)}${tx(240, 440, '마주 보는 변이 같아요', 34)}${tx(610, 440, '네 변이 같아요', 34)}`, '직사각형과 정사각형');
+    },
+    cards: [
+      { t: '<em>선분</em>은 두 점까지, <em>반직선</em>은 한쪽으로, <em>직선</em>은 양쪽으로 끝없이 가요.' },
+      { t: '한 점에서 그은 두 반직선이 <em>각</em>이에요. 종이를 두 번 접은 모서리 같은 각이 <em>직각</em>!' },
+      { t: '<em>직각삼각형</em>은 한 각이 직각인 삼각형이에요.' },
+      { t: '네 각이 모두 직각이면 <em>직사각형</em>, 네 변의 길이까지 같으면 <em>정사각형</em>!' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => cream(frames(), '창틀 두 개'), q: '다람이에게 <em>반듯한 창틀</em> 고르는 법을 알려 줄래?', sub: '‘직각’이라는 말도 써 봐요.', picks: ['네모면 다 돼', '네 각이 직각인지 대 보면 돼', '큰 것을 고르면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['직각보다 넓은 각도 있을까?', '동그라미에도 각이 있을까?', '우리 집에는 직각이 몇 개나 있을까?', '지금은 없어요'],
+    names: { count: '삼각형의 변', same: '모서리에 대 보기' },
+    tips: ['집에서: 종이를 두 번 접어 직각 자를 만들고 직각 찾기', '책·창문·타일 가운데 정사각형 찾아보기', '“왜 직사각형이야?” 하고 물어 각과 변을 말하게 하기'],
+    notes: ['교육과정: 3학년 1학기 「평면도형」([4수03-01], [4수03-02], [4수03-09], [4수03-10]).', '직각보다 작거나 큰 각의 이름은 4학년 내용이라 쓰지 않았어요.'],
   });
 }
 
