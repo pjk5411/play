@@ -1269,7 +1269,7 @@ const crate = (x, y, n = 100) => `<g transform="translate(${x} ${y})"><rect widt
   }
 
   const css = document.createElement('style');
-  css.textContent = '.mw-art .mvis:has(.m224m){gap:8px}.mw-art .mvis:has(.m224m) .m224c{max-width:240px!important}';
+  css.textContent = '.mw-art .mvis:has(.m224m)>div{gap:5px!important;margin:auto}.mw-art .mvis:has(.m224m) .m224c{max-width:180px!important}.mw-art .mvis:has(.m224m) button{min-height:0!important;padding-top:8px!important;padding-bottom:8px!important}';
   document.head.appendChild(css);
 
   MFLOW.add({
@@ -1336,6 +1336,7 @@ const crate = (x, y, n = 100) => `<g transform="translate(${x} ${y})"><rect widt
       st.plans.forEach(k => stack.appendChild(h(card(k))));
       q();
     },
+    explore: u => Object.assign(u.explore(), { prompt: '버튼을 다 눌러 봐요.<br>긴바늘이 <b>숫자 4</b>면 몇 분?' }),
     explainArt: () => svg(`${bg('#fff8e8')}${clk(400, 250, 215, 3, 5)}`, '긴바늘이 숫자 1을 가리키는 시계'),
     concept,
     cards: [
