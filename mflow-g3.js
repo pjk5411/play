@@ -1388,4 +1388,113 @@ function room(R) {
   });
 }
 
+/* =========================================================
+   3-2-6 그림그래프: 큰 그림과 작은 그림
+   ========================================================= */
+{
+  const INK = '#1d3b57';
+  const apple = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -20C14 -36 40 -28 38 0C36 24 20 38 8 32C3 30 -3 30 -8 32C-20 38 -36 24 -38 0C-40 -28 -14 -36 0 -20Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><path d="M0 -20q1 -12 9 -18" fill="none" stroke="#713f12" stroke-width="5" stroke-linecap="round"/><path d="M9 -30q14 -12 24 -4q-12 12 -24 4Z" fill="#65a30d"/><path d="M-24 -10q4 -12 14 -12" fill="none" stroke="#fecaca" stroke-width="5" stroke-linecap="round"/></g>`;
+  /* 한 줄의 그림: 큰 사과 = 10, 작은 사과 = 1 */
+  const icons = (n, x, y) => {
+    const b = Math.floor(n / 10), o = n % 10;
+    return Array.from({ length: b }, (_, k) => apple(x + 34 + k * 68, y, .8)).join('') + Array.from({ length: o }, (_, k) => apple(x + b * 68 + 18 + k * 33, y + 8, .38)).join('');
+  };
+  const legend = (y = 470) => `${apple(270, y - 6, .66)}${tx(345, y + 6, '10개', 34)}${apple(470, y, .36)}${tx(528, y + 6, '1개', 34)}`;
+  /* rows = [[이름, 수]] */
+  const graph = (rows, y0 = 110, gap = 90) => `<path d="M170 ${y0 - gap / 2}V${y0 + gap * (rows.length - .5)}" stroke="${INK}" stroke-width="4"/>` + rows.map(([name, n], k) => `${tx(90, y0 + k * gap + 14, name, 40)}${icons(n, 185, y0 + k * gap)}${k < rows.length - 1 ? `<path d="M30 ${y0 + k * gap + gap / 2}H770" stroke="#cbd5e1" stroke-width="3"/>` : ''}`).join('');
+  const table = (rows, y = 180) => rows.map(([name, n], k) => { const x = 130 + k * (540 / rows.length), w = 540 / rows.length; return `<rect x="${x}" y="${y}" width="${w}" height="80" fill="#e0f2fe" stroke="${INK}" stroke-width="4"/><rect x="${x}" y="${y + 80}" width="${w}" height="90" fill="#fff" stroke="${INK}" stroke-width="4"/>${tx(x + w / 2, y + 54, name, 38, INK, 'middle', false)}${tx(x + w / 2, y + 140, n, 46, INK, 'middle', false)}`; }).join('');
+  const TWO = [['해', 32], ['달', 27]], FOUR = [['해', 32], ['달', 27], ['별', 41], ['숲', 18]];
+  const pic = rows => `<svg viewBox="0 0 800 ${rows.length * 90 + 110}" style="width:100%;max-width:440px;max-height:36vh;height:auto;display:block;margin:auto">${graph(rows, 60)}${legend(rows.length * 90 + 70)}</svg>`;
+
+  const PLA = {
+    talk: { btn: '📝 글로 길게 쓰기', name: '글로 쓰기', ok: false, result: '한눈에 안 보여요', note: '다 읽어야 견줄 수 있어요', art: () => blue(`${['해 마을은 사과를 서른두 개 땄고,', '달 마을은 스물일곱 개를 땄고,', '별 마을은 마흔한 개, 그리고', '숲 마을은 열여덟 개를 땄답니다.'].map((t, k) => tx(400, 150 + k * 80, t, 40)).join('')}`, '긴 글') },
+    all: { btn: '🍎 사과를 하나하나 모두 그리기', name: '모두 그리기', ok: false, result: '세기 힘들어요', note: '118개를 그려야 해요', art: () => blue(`${Array.from({ length: 118 }, (_, k) => apple(70 + (k % 17) * 41, 90 + Math.floor(k / 17) * 52, .4)).join('')}${tx(400, 470, '어느 마을 것이 몇 개지?', 40, '#c22a30')}`, '아주 많은 사과') },
+    table: { btn: '📋 표로 정리하기', name: '표', ok: true, result: '수가 바로 보여요', note: '마을 이름과 수를 칸에 써요', art: () => blue(`${tx(400, 110, '마을별 딴 사과 (개)', 46)}${table(FOUR, 170)}`, '표') },
+    graph: { btn: '🖼️ 큰 그림과 작은 그림으로', name: '그림그래프', ok: true, result: '많고 적음이 보여요', note: '큰 그림은 10개, 작은 그림은 1개', art: () => blue(`${graph(FOUR, 70, 100)}${legend(470)}`, '그림그래프') },
+  };
+
+  room({
+    unit: {
+      id: 'm326', s: 2, name: '그림그래프', icon: '📊',
+      concept: '그림그래프는 큰 그림과 작은 그림으로 수를 나타내어 많고 적음을 한눈에 견주게 해요.',
+      explore() {
+        let b = 0, o = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 420 130" style="width:100%;display:block"></svg>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="bigbtn alt" data-k="b" style="margin:0;font-size:19px;padding:8px 2px">큰 사과 (10개)</button><button class="bigbtn alt" data-k="o" style="margin:0;font-size:19px;padding:8px 2px">작은 사과 (1개)</button></div>
+          <button class="bigbtn alt" data-k="x" style="margin:0;font-size:17px;padding:5px">🧽 다시 놓기</button>
+          <div class="m326-l" style="font-size:22px;min-height:30px"></div></div>`);
+        const draw = () => {
+          $('svg', el).innerHTML = Array.from({ length: b }, (_, k) => apple(36 + k * 68, 42, .8)).join('') + Array.from({ length: o }, (_, k) => apple(22 + k * 36, 100, .38)).join('');
+          $('.m326-l', el).textContent = `지금 나타낸 수: ${b * 10 + o}개`;
+        };
+        draw();
+        $$('button', el).forEach(x => x.onclick = () => {
+          const k = x.dataset.k;
+          if (k === 'x') { b = 0; o = 0; } else if (k === 'b') { if (b >= 5) return; b++; } else { if (o >= 9) return; o++; }
+          SFX.pop(); draw();
+        });
+        return {
+          prompt: '<b>34개</b>를 그림으로 놓아 봐요.<br>그림은 모두 <b>몇 개</b>?', visual: el, kind: 'num', check: v => b === 3 && o === 4 && v === 7,
+          hints: ['34는 10이 몇 번, 1이 몇 번일까?', '큰 사과 3개로 30개가 돼요.', '큰 그림과 작은 그림을 모두 세요.'],
+          wrong: v => b * 10 + o !== 34 || b !== 3 ? '큰 그림을 먼저 써서 34개를 맞춰 봐요!' : +v === 34 ? '34는 사과 수예요. 그림은 몇 개?' : null,
+        };
+      },
+      explain: { q: '왜 큰 그림과 작은 그림을 나눠 쓸까?', c: [
+        { t: '많은 수도 적은 그림으로 빨리 보여 주려고', ok: true, fb: '맞아요! 34개를 그림 7개로 나타냈어요.' },
+        { t: '예쁘게 꾸미려고', ok: false, fb: '사과를 하나하나 모두 그렸을 때를 떠올려 봐요.' },
+        { t: '작은 그림이 더 큰 수라서', ok: false, fb: '작은 그림은 1개, 큰 그림은 10개예요.' }] },
+      gen(lv, i) {
+        const t = i % 4, names = shuffle(['해', '달', '별', '숲']).slice(0, 3);
+        const nums = []; while (nums.length < 3) { const n = rand(1, 4) * 10 + rand(1, 8); if (!nums.includes(n)) nums.push(n); }
+        const rows = names.map((n, k) => [n, nums[k]]);
+        if (t === 0) { const k = rand(0, 2), n = nums[k]; return { prompt: `<b>${names[k]}</b> 마을이 딴 사과는 몇 개?`, visual: pic(rows), kind: 'num', answer: n, hints: ['큰 그림은 10개, 작은 그림은 1개예요.', `큰 그림이 ${Math.floor(n / 10)}개면?`, '작은 그림 수를 더해요.'], wrong: v => +v === Math.floor(n / 10) + n % 10 ? '그림 수가 아니라 사과 수예요!' : null }; }
+        if (t === 1) return { prompt: '사과를 <b>가장 많이</b> 딴 마을은?', visual: pic(rows), kind: 'choice', choices: names.map(n => n + ' 마을'), answer: names[nums.indexOf(Math.max(...nums))] + ' 마을', hints: ['큰 그림부터 견주어요.', '큰 그림이 같으면 작은 그림을 봐요.', '그림의 개수가 아니라 나타내는 수를 봐요.'] };
+        if (t === 2) { const hi = Math.max(...nums), lo = Math.min(...nums); return { prompt: `<b>${names[nums.indexOf(hi)]}</b> 마을은 <b>${names[nums.indexOf(lo)]}</b> 마을보다 몇 개 더 많을까?`, visual: pic(rows), kind: 'num', answer: hi - lo, hints: ['두 마을의 수를 먼저 읽어요.', `${hi}개와 ${lo}개예요.`, '큰 수에서 작은 수를 빼요.'] }; }
+        const b = rand(2, 5), o = rand(1, 9), n = b * 10 + o, askBig = rand(0, 1);
+        return { prompt: `<b>${n}개</b>를 나타내려면 <b>${askBig ? '큰' : '작은'} 그림</b>은 몇 개?`, visual: '<div class="mbig">🍎</div>', kind: 'num', answer: askBig ? b : o, hints: ['큰 그림은 10개를 나타내요.', `${n}은 10이 몇 번, 1이 몇 번?`, askBig ? '십의 자리를 봐요.' : '일의 자리를 봐요.'] };
+      },
+    },
+    title: '누가 가장 많이 땄을까?',
+    story: {
+      art: () => cream(`${tx(400, 80, '마을마다 사과를 땄어요', 46)}${[['해', 32], ['달', 27], ['별', 41], ['숲', 18]].map(([n, v], k) => `${tx(120 + k * 190, 200, n + ' 마을', 40)}${apple(120 + k * 190, 290, 1.3)}${tx(120 + k * 190, 400, v + '개', 46)}`).join('')}`, '네 마을의 사과 수'),
+      text: '{name}, 네 마을이 사과를 땄어요. 다람이가 <em>한눈에</em> 견줄 수 있게 알리고 싶대요.',
+      sub: '어떻게 보여 주면 좋을까요?',
+    },
+    think: { art: () => cream(`${[0, 1, 2, 3].map(k => apple(160 + k * 160, 260, 1.5)).join('')}`, '사과 네 개'), q: '여러 마을의 수를 <em>한눈에</em> 견주려면 <em>어떻게</em> 할까?', sub: '맞고 틀린 것은 없어요.', picks: ['말로 차례차례 알려 줘요', '표나 그림으로 정리해요', '사과를 모두 그려요', '잘 모르겠어요'] },
+    know: { art: () => blue(tx(400, 280, '10이 3개, 1이 2개', 70), '십 세 개와 일 두 개'), q: '먼저 아는 것! 10이 3개, 1이 2개면?', choices: ['5', '23', '32'], answer: '32', hint: '10이 3개면 30이에요.', fb: '맞아요! 30과 2를 합하면 32예요.' },
+    predict: {
+      art: () => cream(`${tx(400, 60, '어느 마을이 더 많이?', 46)}${graph(TWO, 190, 130)}${legend(460)}`, '두 마을의 그림그래프'),
+      done: () => cream(`${tx(400, 60, '해 32개, 달 27개', 50, '#15803d')}${graph(TWO, 190, 130)}${legend(460)}`, '해 마을이 더 많음'),
+      q: '사과를 <em>더 많이</em> 딴 마을은?', picks: ['해', '달', '똑같아요'], right: '해',
+      whys: ['큰 그림은 10개라서', '그림이 더 많은 쪽이라서', '윗줄에 있어서'], go: '🔍 수로 바꿔 읽기',
+      say: '그림 수는 달 마을이 많지만, 해 마을은 <em>32개</em>, 달 마을은 <em>27개</em>예요. 큰 그림이 중요해요.', next: '한눈에 보여 주는 법 찾기 ▶', label: '어느 마을이 더 많은지 예상',
+    },
+    plans: {
+      art: () => blue(`${tx(400, 110, '네 마을의 사과 수', 50)}${[0, 1, 2, 3].map(k => apple(160 + k * 160, 290, 1.5)).join('')}`, '사과 네 개'),
+      head: '네 마을의 수를 <em>네 가지</em>로 알려 봐요.', items: PLA, label: '마을별 사과 수 알리기',
+      ask: { q: '✅ 두 방법의 <em>좋은 점</em>은?', choices: ['정리해서 견주기 쉬워요', '글자가 아주 많아요', '그리는 데 오래 걸려요'], answer: '정리해서 견주기 쉬워요', hint: '어느 마을이 많은지 바로 보였나요?', fb: '발견! 수를 칸에 정리하면 <em>표</em>, 그림으로 나타내면 <em>그림그래프</em>예요.' },
+    },
+    explainArt: () => blue(`${graph([['별', 34]], 240)}${legend(420)}`, '서른네 개를 그림으로'),
+    concept: i => {
+      if (i === 0) return blue(`${tx(400, 70, '표', 50)}${table(FOUR, 130)}${tx(400, 390, '정확한 수를 알기 좋아요', 42, '#c2410c')}`, '표');
+      if (i === 1) return cream(`${apple(250, 220, 1.8)}${tx(250, 370, '10개', 60)}${apple(560, 250, .8)}${tx(560, 370, '1개', 60)}${tx(400, 80, '큰 그림, 작은 그림', 50)}`, '큰 그림과 작은 그림');
+      if (i === 2) return cream(`${tx(400, 50, '그림그래프', 46)}${graph(FOUR, 130, 90)}${legend(480)}`, '그림그래프');
+      return cream(`${tx(400, 110, '① 큰 그림부터 견주고', 52)}${tx(400, 230, '② 같으면 작은 그림', 52)}${tx(400, 370, '별 > 해 > 달 > 숲', 66, '#c2410c')}${tx(400, 450, '41 > 32 > 27 > 18', 46, '#1d5b8f')}`, '견주는 차례');
+    },
+    cards: [
+      { t: '수를 칸에 정리한 것이 <em>표</em>예요.' },
+      { t: '<em>그림그래프</em>는 큰 그림(10)과 작은 그림(1)으로 수를 나타내요.', say: '그림그래프는 큰 그림 십과 작은 그림 일로 수를 나타내요.' },
+      { t: '많고 적음이 <em>한눈에</em> 보여요.' },
+      { t: '견줄 때는 <em>큰 그림부터</em> 봐요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => cream(`${graph(FOUR, 80, 95)}${legend(470)}`, '그림그래프'), q: '다람이에게 <em>그림그래프 읽는 법</em>을 알려 줄래?', sub: '“큰 그림”이라는 말도 써 봐요.', picks: ['그림이 많은 쪽이 무조건 많아', '큰 그림은 10, 작은 그림은 1로 세면 돼', '윗줄이 항상 많아', '아직 잘 모르겠어요'] },
+    wonder: ['100개를 나타내는 그림도 만들 수 있을까?', '막대로 나타낼 수도 있을까?', '우리 반 친구들도 그래프로 만들 수 있을까?', '지금은 없어요'],
+    names: { count: '십과 일 세기', same: '정리해서 보여 주기' },
+    tips: ['집에서: 일주일 동안 먹은 과일을 세어 표와 그림으로 만들기', '신문이나 안내판의 그림그래프 함께 읽기', '“큰 그림 하나는 몇이야?”를 먼저 물어보기'],
+    notes: ['마을과 사과 수는 지어낸 예시예요.', '교육과정: 3학년 2학기 「그림그래프」([4수04-01]).'],
+  });
+}
+
 })();
