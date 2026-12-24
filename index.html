@@ -7880,7 +7880,7 @@ const hjPool = st => HJ.filter(x => x.st === st), hjUpTo = st => HJ.filter(x => 
 const hjLabel = x => `${x.hun}${x.eum === x.hun ? '' : ' '}${x.eum}`;
 const hjFont = t => `<span class="hj">${t}</span>`;
 const hjPick = (st, n) => { const base = hjPool(st); const pool = base.length >= n ? base : hjUpTo(st); return shuffle(pool.slice()).slice(0, n); };
-const hjDis = (x, n, st) => shuffle(hjUpTo(Math.max(st, 1)).filter(y => y.c !== x.c && y.hun !== x.hun)).slice(0, n);
+const hjDis = (x, n, st) => { const seen = new Set([x.hun]); return shuffle(hjUpTo(Math.max(st, 1)).filter(y => y.c !== x.c)).filter(y => !seen.has(y.hun) && seen.add(y.hun)).slice(0, n); }; // 보기에 같은 뜻이 두 번 나오지 않게
 const hjSay = x => koSay(`${x.hun} ${x.eum}`);
 
 function hjStageTasks(st) {
