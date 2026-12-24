@@ -221,6 +221,6 @@
     preds: rec => ALL.flatMap(([k, cases]) => (rec.tr[k + '_o'] || []).map(c => { const d = cases.find(x => x.k === c), t = rec.tr[k][c]; return `${d.result.name}: 예상 「${d.picks.find(x => x[0] === t.p)[1]}」(${t.why}) → 결과 「${d.result.what}」`; })),
     talk: ['처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”', '집이나 화원의 화분에서 잎이 두툼한 식물을 찾아 “어디에서 살기 좋을까?”', '젖은 수건을 펼쳐 널 때와 뭉쳐 둘 때를 같이 견줘 보기'],
     limits: ['실험 장면은 결과를 알아보기 쉽게 그린 것이고, 식물의 크기 비율은 실제와 달라요.', '휴지 말리기는 잎의 넓이를 흉내 낸 모형이에요. 실제 식물의 물 빠짐은 더 여러 가지가 함께 정해요.', '선인장을 직접 자를 때는 가시에 찔릴 수 있으니 어른과 함께해요.'],
-  }, { live: false });
+  });
   window.SROOM._art3133 = { homes, moved, cut, press, wet, dry, threeArt, conceptArt, pondArt, cactusArt, plantCard, hyacinth, aloe, at };
 })();
