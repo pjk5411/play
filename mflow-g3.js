@@ -927,4 +927,121 @@ function room(R) {
   });
 }
 
+/* =========================================================
+   3-2-2 나눗셈: 두 자리 ÷ 한 자리, 몫과 나머지
+   ========================================================= */
+{
+  const candy = (x, y, r = 16) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fb7185" stroke="#9f1239" stroke-width="3"/><path d="M${x - r * .5} ${y - r * .2}a${r * .6} ${r * .6} 0 0 1 ${r * .6} ${-r * .4}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+  const candies = (n, cx, y, per, gap = 42, r = 16) => Array.from({ length: n }, (_, k) => {
+    const row = Math.floor(k / per), inRow = Math.min(per, n - row * per);
+    return candy(cx + (k % per - (inRow - 1) / 2) * gap, y + row * gap, r);
+  }).join('');
+  const plate = (x, y, w) => `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${w / 4.6}" fill="#e2e8f0" stroke="#64748b" stroke-width="5"/>`;
+  const plates = (counts, y = 300) => counts.map((q, k) => {
+    const x = (800 / counts.length) * (k + .5);
+    return `${plate(x, y + 30, 720 / counts.length)}${candies(q, x, y, 3, 34, 14)}`;
+  }).join('');
+  const rest = (n, y = 440) => `${tx(230, y + 12, '남은 사탕', 34)}${candies(n, 440, y, 8, 40, 15)}`;
+
+  const PLA = {
+    unfair: { btn: '🙋 남은 것은 한 명에게 몰아주기', name: '한 명에게 몰아주기', ok: false, result: '똑같지 않아요', note: '한 명만 8개, 나머지는 5개', art: () => blue(`${tx(400, 80, '23개를 4명에게', 48)}${plates([8, 5, 5, 5], 200)}${tx(400, 430, '8개, 5개, 5개, 5개?', 46, '#c22a30')}`, '한 명이 더 많이 가짐') },
+    six: { btn: '6️⃣ 6개씩 주기', name: '6개씩 주기', ok: false, result: '1개가 모자라요', note: '4명이 6개씩이면 24개가 필요해요', art: () => blue(`${tx(400, 80, '6개씩이면 24개', 48)}${plates([6, 6, 6, 5], 200)}${tx(400, 430, '마지막 접시가 하나 모자라요', 44, '#c22a30')}`, '한 개가 모자람') },
+    five: { btn: '5️⃣ 5개씩 주고 남기기', name: '5개씩 주고 남기기', ok: true, result: '3개 남음', note: '4명 모두 5개씩, 남은 3개는 따로', art: () => blue(`${tx(400, 80, '5개씩 주면', 48)}${plates([5, 5, 5, 5], 200)}${rest(3, 430)}`, '다섯 개씩 주고 세 개 남음') },
+    times: { btn: '✖️ 곱셈으로 찾기', name: '곱셈으로 찾기', ok: true, result: '몫 5, 나머지 3', note: '4 × 5 = 20, 4 × 6 = 24는 넘어요', art: () => blue(`${tx(400, 140, '4 × 5 = 20', 80, '#15803d')}${tx(400, 260, '4 × 6 = 24  넘어요', 56, '#c22a30')}${tx(400, 390, '23 − 20 = 3 남아요', 62, '#c2410c')}`, '곱셈구구로 찾기') },
+  };
+
+  room({
+    unit: {
+      id: 'm322', s: 2, name: '나눗셈', icon: '🍬',
+      concept: '똑같이 나누고 남는 것을 나머지라고 해요. 나머지는 나누는 수보다 작아야 해요.',
+      explore() {
+        let step = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 420 210" style="width:100%;display:block"></svg>
+          <button class="bigbtn alt" style="margin:0;font-size:21px;padding:10px 4px"></button>
+          <div class="m322-l" style="display:flex;flex-direction:column;gap:3px;font-size:19px"></div></div>`);
+        const ten = (x, y) => `<rect x="${x}" y="${y}" width="12" height="70" rx="2" fill="#60a5fa" stroke="#1d4f91" stroke-width="2"/><path d="${Array.from({ length: 9 }, (_, i) => `M${x} ${y + (i + 1) * 7}h12`).join('')}" stroke="#1d4f91" stroke-width="1"/>`;
+        const one = (x, y) => `<rect x="${x}" y="${y}" width="13" height="13" rx="2" fill="#facc15" stroke="#8a6d00" stroke-width="2"/>`;
+        const ones = (n, x, y, per) => Array.from({ length: n }, (_, i) => one(x + (i % per) * 16, y + Math.floor(i / per) * 16)).join('');
+        const draw = () => {
+          const loose = step === 0 ? [4, 8] : step === 1 ? [1, 8] : step === 2 ? [0, 18] : [0, 0];
+          let s = `<text x="4" y="16" font-size="15" fill="#475569">나눌 것</text>${Array.from({ length: loose[0] }, (_, i) => ten(80 + i * 18, 2)).join('')}${ones(loose[1], 170, 14, 14)}`;
+          [0, 1, 2].forEach(k => {
+            const x = 70 + k * 140;
+            s += `<ellipse cx="${x}" cy="160" rx="66" ry="44" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>`;
+            if (step >= 1) s += ten(x - 45, 124);
+            if (step >= 3) s += ones(6, x - 20, 142, 3);
+          });
+          $('svg', el).innerHTML = s;
+        };
+        const btn = $('button', el), L = ['① 십 막대부터 나누기', '② 남은 십을 낱개로 바꾸기', '③ 낱개 나누기'];
+        const logs = ['십 막대 1개씩 → 십 1개 남음', '남은 십 → 낱개 10개, 모두 18개', '낱개를 6개씩 → 남는 것 없음'];
+        btn.textContent = L[0]; draw();
+        btn.onclick = () => {
+          if (step >= 3) return;
+          $('.m322-l', el).appendChild(h(`<div>${logs[step]}</div>`));
+          step++; SFX.pop(); draw();
+          btn.textContent = L[Math.min(step, 2)]; if (step >= 3) { btn.disabled = true; btn.style.opacity = .45; }
+        };
+        return {
+          prompt: '세 접시에 똑같이 나눠요.<br><b>48 ÷ 3</b>은?', visual: el, kind: 'num', check: v => step >= 3 && v === 16,
+          hints: ['버튼을 ③까지 눌러 봐요.', '접시 하나에 십 막대 몇 개, 낱개 몇 개?', '십 1개와 낱개 6개예요.'],
+          wrong: v => step < 3 ? '끝까지 나눠 봐요!' : +v === 7 ? '막대 1개는 낱개 10개예요!' : null,
+        };
+      },
+      explain: { q: '23 ÷ 4에서 나머지가 4가 될 수 있을까?', c: [
+        { t: '안 돼요. 4개가 남으면 한 개씩 더 줄 수 있어요', ok: true, fb: '맞아요! 그래서 나머지는 나누는 수보다 작아요.' },
+        { t: '돼요. 남는 것은 몇 개든 괜찮아요', ok: false, fb: '4명인데 4개가 남으면 어떻게 할까요?' },
+        { t: '안 돼요. 4는 나쁜 수라서요', ok: false, fb: '수의 생김새가 아니라 나눠 줄 수 있는지가 중요해요.' }] },
+      gen(lv, i) {
+        const t = i % 4;
+        if (t === 0) { const d = rand(2, 7), q = rand(11, Math.floor(98 / d)), a = d * q; return { prompt: `${a} ÷ ${d} = ?`, visual: '<div class="mbig">➗</div>', kind: 'num', answer: q, hints: ['십의 자리부터 나눠요.', '남은 십은 낱개로 바꿔요.', `${d} × □ = ${a}`], wrong: null }; }
+        const d = rand(3, 8), q = rand(3, 9), r = rand(1, d - 1), a = d * q + r;
+        if (t === 1) { const f = (x, y) => `몫 ${x}, 나머지 ${y}`, ans = f(q, r); return { prompt: `${a} ÷ ${d} = ?`, visual: '<div class="mbig">🍬 ➗</div>', kind: 'choice', choices: shuffle([...new Set([ans, f(q - 1, r + d), f(q + 1, r), f(q, r === 1 ? r + 1 : r - 1)])]), answer: ans, hints: [`${d}단에서 ${a}를 넘지 않는 가장 큰 곱을 찾아요.`, `${d} × ${q} = ${d * q}`, '나머지는 나누는 수보다 작아야 해요.'] }; }
+        if (t === 2) return { prompt: `어떤 수를 <b>${d}</b>로 나누었더니 몫이 <b>${q}</b>, 나머지가 <b>${r}</b>예요. 어떤 수는?`, visual: '<div class="mbig">❓ ➗</div>', kind: 'num', answer: a, hints: [`${d}개씩 ${q}묶음과 ${r}개가 남았어요.`, `${d} × ${q}를 먼저 구해요.`, `${d * q}에 ${r}을 더해요.`], wrong: v => +v === d * q ? '남은 것도 더해요!' : null };
+        return { prompt: `연필 <b>${a}자루</b>를 <b>${d}명</b>이 똑같이 나눠요. <b>남는</b> 연필은?`, visual: '<div class="mbig">✏️</div>', kind: 'num', answer: r, hints: [`${d}명이 몇 자루씩 가질 수 있을까?`, `${d} × ${q} = ${d * q}`, '전체에서 나눠 준 것을 빼요.'], wrong: v => +v === q ? '그건 한 명이 가지는 수예요. 남는 것은?' : null };
+      },
+    },
+    title: '딱 나누어지지 않으면?',
+    story: {
+      art: () => cream(`${tx(400, 80, '사탕 23개, 친구 4명', 48)}${candies(23, 400, 170, 12, 52, 20)}${tx(400, 440, '똑같이 나눌 수 있을까?', 44, '#c22a30')}`, '사탕 스물세 개'),
+      text: '{name}, 다람이에게 사탕 <em>23개</em>가 있어요. 친구 <em>4명</em>이 똑같이 나눠 가질 거예요.',
+      sub: '곱셈구구 4단에는 23이 없는데 어떻게 할까요?',
+    },
+    think: { art: () => cream(`${candies(23, 400, 180, 12, 52, 20)}${plates([0, 0, 0, 0], 330)}`, '사탕과 접시 네 개'), q: '<em>딱 떨어지지 않으면</em> <em>어떻게</em> 할까?', sub: '맞고 틀린 것은 없어요.', picks: ['남는 것은 따로 둬요', '한 친구에게 다 줘요', '나눌 수 없다고 해요', '잘 모르겠어요'] },
+    know: { art: () => blue(tx(400, 280, '4 × 5 = ?', 120), '사 곱하기 오'), q: '먼저 아는 것! <em>4 × 5</em>는?', choices: ['9', '20', '45'], answer: '20', hint: '4개씩 5묶음이에요.', fb: '맞아요! 4개씩 5묶음은 20개예요.' },
+    predict: {
+      art: () => cream(`${tx(400, 80, '23개를 4명이 똑같이', 46)}${candies(23, 400, 180, 12, 52, 20)}${plates([0, 0, 0, 0], 330)}`, '사탕과 접시 네 개'),
+      done: () => blue(`${tx(400, 80, '5개씩 주고 3개 남아요', 48, '#15803d')}${plates([5, 5, 5, 5], 190)}${rest(3, 420)}`, '다섯 개씩 주고 세 개 남음'),
+      q: '4명에게 <em>똑같이</em> 주면 어떻게 될까?', picks: ['남는 것 없이 다 나눠요', '몇 개가 남아요', '하나도 못 나눠요'], right: '몇 개가 남아요',
+      whys: ['4단에 23이 없어서', '짝수가 아니라서 못 나눠요', '하나씩 주면 다 없어져서'], go: '🍬 나눠 주기',
+      say: '5개씩 주면 20개를 써요. <em>3개</em>가 남는데 4명에게는 하나씩 줄 수 없어요.', next: '남는 것 다루기 ▶', label: '23개를 4명이 나누면 남는지 예상',
+    },
+    plans: {
+      art: () => blue(`${tx(400, 80, '23개를 4명에게', 48)}${candies(23, 400, 160, 12, 52, 20)}${plates([0, 0, 0, 0], 330)}`, '사탕과 접시 네 개'),
+      head: '<em>23개를 4명</em>에게 <em>네 가지</em>로 해 봐요.', items: PLA, label: '23개를 4명에게 나누기',
+      ask: { q: '✅ 두 방법에서 <em>똑같은 점</em>은?', choices: ['똑같이 5개씩 주고 3개가 남았어요', '한 명이 더 가졌어요', '6개씩 주었어요'], answer: '똑같이 5개씩 주고 3개가 남았어요', hint: '접시마다 몇 개였나요?', fb: '발견! 23 ÷ 4의 <em>몫</em>은 5, <em>나머지</em>는 3이에요.' },
+    },
+    explainArt: () => blue(`${tx(400, 80, '23 ÷ 4 = 5 ··· 3', 70)}${plates([5, 5, 5, 5], 190)}${rest(3, 420)}`, '몫 오 나머지 삼'),
+    concept: i => {
+      if (i === 0) return blue(`${tx(400, 80, '23 ÷ 4 = 5 ··· 3', 76)}${plates([5, 5, 5, 5], 190)}${rest(3, 420)}`, '몫과 나머지');
+      if (i === 1) return cream(`${tx(400, 110, '나머지 < 나누는 수', 66)}${tx(400, 250, '4로 나누면', 48)}${tx(400, 350, '나머지는 0, 1, 2, 3', 64, '#c2410c')}${tx(400, 450, '4가 남으면 한 개씩 더!', 46, '#1d5b8f')}`, '나머지는 나누는 수보다 작음');
+      if (i === 2) return cream(`${tx(400, 110, '맞게 했는지 확인', 52)}${tx(400, 250, '4 × 5 = 20', 80, '#1d5b8f')}${tx(400, 370, '20 + 3 = 23', 80, '#c2410c')}${tx(400, 460, '처음 수가 되면 맞아요', 42)}`, '검산');
+      return cream(`${tx(400, 90, '48 ÷ 3', 80)}${tx(400, 210, '40 ÷ 3 → 10씩, 10 남음', 50, '#1d4f91')}${tx(400, 310, '18 ÷ 3 = 6', 64, '#7a6000')}${tx(400, 430, '10 + 6 = 16', 80, '#c2410c')}`, '사십팔 나누기 삼');
+    },
+    cards: [
+      { t: '23 ÷ 4 = 5 ··· 3에서 5는 <em>몫</em>, 3은 <em>나머지</em>예요.', say: '이십삼 나누기 사는 몫이 오, 나머지가 삼이에요.' },
+      { t: '나머지는 <em>나누는 수보다 작아요</em>.' },
+      { t: '<em>나누는 수 × 몫 + 나머지</em>가 처음 수면 맞아요.', say: '나누는 수 곱하기 몫 더하기 나머지가 처음 수면 맞아요.' },
+      { t: '큰 수는 <em>십의 자리부터</em> 나누고, 남은 십은 낱개로 바꿔요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => blue(`${plates([5, 5, 5, 5], 190)}${rest(3, 420)}${tx(400, 80, '23 ÷ 4', 60)}`, '몫과 나머지'), q: '다람이에게 <em>남는 것이 있는 나눗셈</em>을 알려 줄래?', sub: '“몫”과 “나머지”를 써 봐요.', picks: ['남으면 틀린 거야', '똑같이 나누고 남는 것이 나머지야', '남는 것은 아무나 가지면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['남은 사탕도 쪼개서 나눌 수 있을까?', '백이 넘는 수도 나눌 수 있을까?', '나머지가 늘 0인 수도 있을까?', '지금은 없어요'],
+    names: { count: '곱셈구구', same: '똑같이 주고 남기기' },
+    tips: ['집에서: 간식을 나누고 “몇 개씩, 몇 개 남았어?” 묻기', '곱셈으로 다시 확인해 보기', '어려워하면 3학년 1학기 「나눗셈」 방을 먼저 다시 해 보기'],
+    notes: ['교육과정: 3학년 2학기 「나눗셈」([4수01-06]).'],
+  });
+}
+
 })();
