@@ -1273,4 +1273,119 @@ function room(R) {
   });
 }
 
+/* =========================================================
+   3-2-5 들이와 무게: L·mL, g·kg·t
+   ========================================================= */
+{
+  const INK = '#1d3b57', WATER = '#7dd3fc';
+  /* 원통 그릇: 가운데 cx, 바닥 y, 너비 w, 높이 ht, 물 높이 비율 lv */
+  const jar = (cx, y, w, ht, lv = 1) => {
+    const x = cx - w / 2, ry = w * .14, wy = y - ht * lv;
+    const water = lv ? `<path d="M${x} ${wy}V${y}a${w / 2} ${ry} 0 0 0 ${w} 0V${wy}Z" fill="${WATER}"/><ellipse cx="${cx}" cy="${wy}" rx="${w / 2}" ry="${ry}" fill="#bae6fd" stroke="#0369a1" stroke-width="3"/>` : '';
+    return `${water}
+      <path d="M${x} ${y - ht}V${y}a${w / 2} ${ry} 0 0 0 ${w} 0V${y - ht}" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><ellipse cx="${cx}" cy="${y - ht}" rx="${w / 2}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="6"/>`;
+  };
+  const cup = (cx, y, s = 1) => `<path d="M${cx - 26 * s} ${y - 52 * s}L${cx - 19 * s} ${y}H${cx + 19 * s}L${cx + 26 * s} ${y - 52 * s}Z" fill="${WATER}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  const pair = (lv = 1) => `${jar(250, 380, 120, 260, lv)}${jar(540, 380, 180, 180, lv)}${tx(250, 460, '가', 48)}${tx(540, 460, '나', 48)}`;
+  const apple = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -20C14 -36 40 -28 38 0C36 24 20 38 8 32C3 30 -3 30 -8 32C-20 38 -36 24 -38 0C-40 -28 -14 -36 0 -20Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><path d="M0 -20q1 -12 9 -18" fill="none" stroke="#713f12" stroke-width="5" stroke-linecap="round"/><path d="M9 -30q14 -12 24 -4q-12 12 -24 4Z" fill="#65a30d"/><path d="M-24 -10q4 -12 14 -12" fill="none" stroke="#fecaca" stroke-width="5" stroke-linecap="round"/></g>`;
+  /* 저울: 눈금판 0~2 kg */
+  const dial = (cx, cy, r, g) => {
+    const at = (v, len) => { const a = v / 2000 * 2 * Math.PI; return [cx + Math.sin(a) * len, cy - Math.cos(a) * len].map(n => n.toFixed(1)); };
+    let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="5"/>`;
+    for (let v = 0; v < 2000; v += 100) s += `<path d="M${at(v, r * .92)}L${at(v, r * (v % 500 ? .82 : .74))}" stroke="${INK}" stroke-width="${v % 500 ? 2 : 4}"/>`;
+    s += `<path d="M${cx} ${cy}L${at(g, r * .7)}" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="#dc2626"/>`;
+    return s + [[0, '0'], [500, '500'], [1000, '1 kg'], [1500, '1500']].map(([v, t]) => { const p = at(v, r * .52); return `<text x="${p[0]}" y="${+p[1] + 6}" font-size="${r * .17}" text-anchor="middle" fill="${INK}" stroke="#fff" stroke-width="6" paint-order="stroke">${t}</text>`; }).join('');
+  };
+  const q4 = (prompt, visual, answer, hints, wrong) => ({ prompt, visual, kind: 'num', digits: 4, answer, hints, wrong });
+
+  const PLA = {
+    height: { btn: '📏 물 높이만 보기', name: '높이만 보기', ok: false, result: '알 수 없어요', note: '가는 높지만 좁아요', art: () => blue(`${pair()}<path d="M150 120H700" stroke="#c22a30" stroke-width="4" stroke-dasharray="12 10"/>${tx(400, 60, '가가 더 높으니 더 많을까?', 42, '#c22a30')}`, '높이 견주기') },
+    mixed: { btn: '🥤 서로 다른 컵으로 세기', name: '다른 컵으로 세기', ok: false, result: '견줄 수 없어요', note: '컵 크기가 다르면 컵 수도 달라져요', art: () => blue(`${tx(400, 80, '가: 큰 컵 3개   나: 작은 컵 7개', 40, '#c22a30')}${[0, 1, 2].map(k => cup(130 + k * 110, 330, 1.7)).join('')}${[0, 1, 2, 3, 4, 5, 6].map(k => cup(480 + (k % 4) * 70, 260 + Math.floor(k / 4) * 90, 1)).join('')}`, '크기가 다른 컵') },
+    same: { btn: '🥛 똑같은 컵으로 세기', name: '똑같은 컵으로 세기', ok: true, result: '가 5컵, 나 7컵', note: '나에 더 많이 들어가요', art: () => blue(`${tx(200, 110, '가: 5컵', 50)}${tx(590, 110, '나: 7컵', 50)}${[0, 1, 2, 3, 4].map(k => cup(70 + (k % 3) * 100, 250 + Math.floor(k / 3) * 100, 1.3)).join('')}${[0, 1, 2, 3, 4, 5, 6].map(k => cup(450 + (k % 4) * 95, 250 + Math.floor(k / 4) * 100, 1.3)).join('')}`, '똑같은 컵 다섯 개와 일곱 개') },
+    ml: { btn: '🧪 눈금 있는 컵으로 재기', name: '눈금 있는 컵', ok: true, result: '500 mL, 700 mL', note: '누가 재도 같은 수로 말해요', art: () => blue(`${jar(250, 420, 130, 320, 500 / 800)}${jar(540, 420, 130, 320, 700 / 800)}${[1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M186 ${420 - k * 40}h30M476 ${420 - k * 40}h30" stroke="${INK}" stroke-width="3"/>`).join('')}${tx(250, 70, '500 mL', 50)}${tx(540, 70, '700 mL', 50)}${tx(250, 490, '가', 40)}${tx(540, 490, '나', 40)}`, '눈금 있는 컵') },
+  };
+
+  room({
+    unit: {
+      id: 'm325', s: 2, name: '들이와 무게', icon: '⚖️',
+      concept: '들이는 L와 mL, 무게는 kg과 g으로 재요. 1 L는 1000 mL, 1 kg은 1000 g, 1 t은 1000 kg이에요.',
+      explore() {
+        let n = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 420 230" style="width:100%;max-width:340px;margin:auto;display:block"></svg>
+          <button class="bigbtn alt" style="margin:0;font-size:21px;padding:9px">🍎 200 g 사과 올리기</button>
+          <div class="m325-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:18px"></div></div>`);
+        const draw = () => $('svg', el).innerHTML = `<path d="M110 82H310L336 226H84Z" fill="#cbd5e1" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><rect x="86" y="68" width="248" height="16" rx="8" fill="#94a3b8" stroke="${INK}" stroke-width="4"/>${Array.from({ length: n }, (_, k) => apple(124 + (k % 4) * 58, k < 4 ? 48 : 20, .72)).join('')}${dial(210, 154, 66, n * 200)}`;
+        draw();
+        const btn = $('button', el), name = g => g < 1000 ? `${g} g` : `1 kg${g % 1000 ? ' ' + g % 1000 + ' g' : ''}`;
+        btn.onclick = () => {
+          if (n >= 6) return;
+          n++; SFX.pop(); draw();
+          $('.m325-l', el).appendChild(h(`<span style="padding:2px 8px;border-radius:10px;background:${n >= 5 ? '#fde68a' : '#fee2e2'}">${name(n * 200)}</span>`));
+          if (n >= 6) { btn.disabled = true; btn.style.opacity = .45; }
+        };
+        return {
+          prompt: '<b>1 kg 200 g</b>까지 올려요.<br>모두 <b>몇 g</b>일까?', visual: el, kind: 'num', digits: 4, check: v => n >= 6 && v === 1200,
+          hints: ['1 kg 200 g이 될 때까지 올려요.', '바늘이 1 kg을 가리킬 때는 몇 g이었나요?', '1000 g에 200 g을 더해요.'],
+          wrong: v => n < 6 ? '1 kg 200 g까지 올려 봐요!' : +v === 300 ? '1 kg은 100 g이 아니라 1000 g이에요!' : null,
+        };
+      },
+      explain: { q: 'L나 kg 같은 단위는 왜 필요할까?', c: [
+        { t: '누가 재도 똑같이 말하려고', ok: true, fb: '맞아요! 컵이나 손이 달라도 같은 수가 나와요.' },
+        { t: '숫자를 크게 만들려고', ok: false, fb: '컵 크기가 서로 달랐을 때를 떠올려 봐요.' },
+        { t: '물은 셀 수 없어서 그냥 정한 이름', ok: false, fb: '단위로 재면 물도 수로 말할 수 있어요.' }] },
+      gen(lv, i) {
+        const t = i % 4;
+        if (t === 0) { const l = rand(1, 5), m = rand(1, 9) * 100; return q4(`<b>${l} L ${m} mL</b>는 몇 mL?`, '<div class="mbig">🧃</div>', l * 1000 + m, ['1 L는 1000 mL예요.', `${l} L는 몇 mL?`, `${l * 1000}에 ${m}을 더해요.`], v => +v === l * 100 + m ? '1 L는 1000 mL예요!' : null); }
+        if (t === 1) { const k = rand(1, 5), g = rand(1, 19) * 50; return q4(`<b>${k} kg ${g} g</b>은 몇 g?`, '<div class="mbig">⚖️</div>', k * 1000 + g, ['1 kg은 1000 g이에요.', `${k} kg은 몇 g?`, `${k * 1000}에 ${g}을 더해요.`], v => g < 100 && +v === k * 100 + g ? '1 kg은 1000 g이에요!' : null); }
+        if (t === 2) {
+          const [what, ic, ans, others] = pick([['우유 한 컵의 들이', '🥛', 'mL', ['L', 'kg', 't']], ['욕조에 담는 물의 들이', '🛁', 'L', ['mL', 'g', 't']], ['지우개 한 개의 무게', '🧽', 'g', ['kg', 't', 'L']], ['수박 한 통의 무게', '🍉', 'kg', ['g', 't', 'mL']], ['큰 트럭의 무게', '🚚', 't', ['g', 'mL', 'L']]]);
+          return { prompt: `<b>${what}</b>를 말할 때 알맞은 단위는?`, visual: `<div class="mbig">${ic}</div>`, kind: 'choice', choices: shuffle([ans, ...others]), answer: ans, hints: ['들이인지 무게인지 먼저 봐요.', '아주 작은가요, 아주 큰가요?', '들이는 mL·L, 무게는 g·kg·t예요.'] };
+        }
+        const a = rand(1, 3), x = rand(6, 9) * 100, b = rand(1, 3), y = rand(5, 9) * 100, L = a + b + 1, m = x + y - 1000, f = (p, q) => q ? `${p} L ${q} mL` : `${p} L`;
+        return { prompt: `${f(a, x)} + ${f(b, y)} = ?`, visual: '<div class="mbig">🧃 ➕</div>', kind: 'choice', choices: shuffle([f(L, m), f(L - 1, m), f(L + 1, m), f(L, m + 100)]), answer: f(L, m), hints: ['mL끼리, L끼리 더해요.', 'mL의 합이 1000을 넘으면 1 L가 돼요.', `${x} + ${y} = ${x + y} mL는 1 L 몇 mL?`] };
+      },
+    },
+    title: '어느 그릇에 물이 더 많이 들어갈까?',
+    story: {
+      art: () => cream(`${tx(400, 60, '키 큰 그릇과 넓은 그릇', 46)}${pair(0)}`, '빈 그릇 두 개'),
+      text: '{name}, 다람이는 <em>키가 큰</em> 그릇에, 토끼는 <em>넓은</em> 그릇에 주스를 담으려고 해요.',
+      sub: '어느 쪽에 더 많이 들어갈까요?',
+    },
+    think: { art: () => cream(pair(0), '빈 그릇 두 개'), q: '어느 그릇에 <em>더 많이</em> 들어가는지 <em>어떻게</em> 알까?', sub: '맞고 틀린 것은 없어요.', picks: ['키가 큰 쪽이 많아요', '똑같은 컵으로 부어 세요', '눈으로 보면 알아요', '잘 모르겠어요'] },
+    know: { art: () => blue(`${jar(250, 380, 160, 220, .85)}${jar(540, 380, 160, 220, .4)}${tx(250, 460, '가', 48)}${tx(540, 460, '나', 48)}`, '똑같은 그릇 두 개'), q: '똑같은 그릇이에요. 물이 <em>더 많은</em> 쪽은?', choices: ['가', '나', '똑같아요'], answer: '가', hint: '그릇이 같으니 물 높이를 봐요.', fb: '맞아요! 그릇이 똑같으면 높은 쪽이 많아요.' },
+    predict: {
+      art: () => cream(`${tx(400, 60, '어느 쪽이 더 많이?', 48)}${pair(0)}`, '빈 그릇 두 개'),
+      done: () => blue(`${tx(200, 90, '가: 5컵', 50)}${tx(590, 90, '나: 7컵', 50, '#15803d')}${pair()}`, '가 다섯 컵 나 일곱 컵'),
+      q: '주스가 <em>더 많이</em> 들어가는 그릇은?', picks: ['가', '나', '똑같아요'], right: '나',
+      whys: ['넓어서 많이 들어갈 것 같아요', '키가 크니까요', '둘 다 커 보여서'], go: '🥛 같은 컵으로 붓기',
+      say: '똑같은 컵으로 부으니 가는 5컵, <em>나는 7컵</em>. 키가 크다고 더 많은 건 아니에요.', next: '재는 법 찾기 ▶', label: '어느 그릇에 더 들어갈지 예상',
+    },
+    plans: {
+      art: () => blue(pair(), '물이 가득한 두 그릇'),
+      head: '두 그릇을 <em>네 가지</em>로 견줘 봐요.', items: PLA, label: '두 그릇의 들이 견주기',
+      ask: { q: '✅ 두 방법에서 <em>똑같은 점</em>은?', choices: ['똑같은 단위로 쟀어요', '물 높이만 봤어요', '서로 다른 컵을 썼어요'], answer: '똑같은 단위로 쟀어요', hint: '컵의 크기가 같았나요?', fb: '발견! 누구나 같게 정한 들이의 단위가 <em>L</em>와 <em>mL</em>예요.' },
+    },
+    explainArt: () => blue(`${jar(250, 400, 130, 320, 700 / 800)}${[1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M186 ${400 - k * 40}h30" stroke="${INK}" stroke-width="3"/>`).join('')}${dial(560, 260, 160, 700)}`, '눈금 컵과 저울'),
+    concept: i => {
+      if (i === 0) return blue(`${jar(220, 420, 200, 280, 1)}${tx(560, 200, '1 L', 90)}${tx(560, 320, '= 1000 mL', 66, '#c2410c')}${tx(560, 420, '들이의 단위', 40, '#1d5b8f')}`, '일 리터는 천 밀리리터');
+      if (i === 1) return cream(`${dial(220, 270, 170, 1000)}${tx(590, 200, '1 kg', 90)}${tx(590, 320, '= 1000 g', 66, '#c2410c')}${tx(590, 420, '무게의 단위', 40, '#1d5b8f')}`, '일 킬로그램은 천 그램');
+      if (i === 2) return cream(`${tx(400, 140, '1 t = 1000 kg', 84)}<g transform="translate(150 230)"><path d="M0 0H300V150H0Z" fill="#93c5fd" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M300 40H390L440 100V150H300Z" fill="#fca5a5" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M330 58H380L410 98H330Z" fill="#e0f2fe" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="80" cy="160" r="42" fill="#334155" stroke="#fff" stroke-width="12"/><circle cx="360" cy="160" r="42" fill="#334155" stroke="#fff" stroke-width="12"/></g>`, '일 톤은 천 킬로그램');
+      return cream(`${tx(400, 80, '들이의 덧셈', 52)}${tx(590, 200, '1 L 600 mL', 64, '#1d3b57', 'end')}${tx(590, 290, '2 L 700 mL', 64, '#1d3b57', 'end')}${tx(170, 290, '+', 70)}<path d="M140 320 H610" stroke="#1d3b57" stroke-width="7"/>${tx(590, 400, '4 L 300 mL', 68, '#c2410c', 'end')}${tx(400, 475, '1000 mL가 되면 1 L로 올려요', 36, '#1d5b8f')}`, '들이의 덧셈');
+    },
+    cards: [
+      { t: '들이의 단위: <em>1 L = 1000 mL</em>', say: '일 리터는 천 밀리리터예요.' },
+      { t: '무게의 단위: <em>1 kg = 1000 g</em>', say: '일 킬로그램은 천 그램이에요.' },
+      { t: '아주 무거운 것은 <em>t(톤)</em>으로 재요. 1 t = 1000 kg', say: '아주 무거운 것은 톤으로 재요. 일 톤은 천 킬로그램이에요.' },
+      { t: '더하거나 뺄 때는 <em>같은 단위끼리</em>, 1000이 되면 올려요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => cream(pair(), '그릇 두 개'), q: '다람이에게 <em>어느 쪽이 많은지</em> 알아보는 법을 알려 줄래?', sub: '“똑같은 컵”이나 “mL”를 말해 봐요.', picks: ['키가 큰 쪽을 고르면 돼', '똑같은 단위로 재서 견주면 돼', '눈으로 보면 알아', '아직 잘 모르겠어요'] },
+    wonder: ['1 mL는 얼마나 될까?', '코끼리는 몇 t일까?', '달에 가면 무게가 달라질까?', '지금은 없어요'],
+    names: { count: '물 높이 견주기', same: '똑같은 단위' },
+    tips: ['집에서: 우유갑과 음료수 병의 mL 표시 찾아 읽기', '과일을 들어 보고 무게를 어림한 뒤 저울로 재기', '키 큰 컵과 넓은 컵에 같은 물을 옮겨 담아 보기'],
+    notes: ['과학에서는 g·kg을 「질량」의 단위라고 해요. 초등 수학 교과서는 「무게」라고 불러서 그대로 썼어요.', '그릇은 둥근 통이라 넓은 쪽은 앞에서 보이는 것보다 더 많이 들어가요.', '교육과정: 3학년 2학기 「들이와 무게」([4수03-17]~[4수03-23]).'],
+  });
+}
+
 })();
