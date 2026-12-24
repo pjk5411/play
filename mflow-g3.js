@@ -274,7 +274,7 @@ function room(R) {
         const draw = () => {
           box.innerHTML = poly(HP, '#fdf0d5', 6) + seen.map(k => {
             const v = HP[k], p = HP[(k + 1) % 5], q = HP[(k + 4) % 5];
-            return tool(v, p, q, 46);
+            return tool(v, p, q, 82);
           }).join('') + HP.map(([x, y], k) => `<g data-k="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="23" fill="${seen.includes(k) ? (RIGHT[k] ? '#15803d' : '#b91c1c') : '#2563eb'}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 9}" font-size="26" fill="#fff" text-anchor="middle">${NAMES[k]}</text></g>`).join('');
           $$('[data-k]', box).forEach(g => g.onclick = () => {
             const k = +g.dataset.k; if (seen.includes(k)) return;
@@ -357,6 +357,112 @@ function room(R) {
     names: { count: '삼각형의 변', same: '모서리에 대 보기' },
     tips: ['집에서: 종이를 두 번 접어 직각 자를 만들고 직각 찾기', '책·창문·타일 가운데 정사각형 찾아보기', '“왜 직사각형이야?” 하고 물어 각과 변을 말하게 하기'],
     notes: ['교육과정: 3학년 1학기 「평면도형」([4수03-01], [4수03-02], [4수03-09], [4수03-10]).', '직각보다 작거나 큰 각의 이름은 4학년 내용이라 쓰지 않았어요.'],
+  });
+}
+
+/* =========================================================
+   3-1-3 나눗셈: 똑같이 나누기, 묶어 덜어내기, 곱셈과의 관계
+   ========================================================= */
+{
+  const nuts = (n, cx, y, per, gap = 36, sc = .4) => Array.from({ length: n }, (_, k) => {
+    const r = Math.floor(k / per), inRow = Math.min(per, n - r * per);
+    return acorn(cx + (k % per - (inRow - 1) / 2) * gap, y + r * gap * 1.05, sc);
+  }).join('');
+  const plate = (x, y, w, c = '#e2e8f0') => `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${w / 5}" fill="${c}" stroke="#64748b" stroke-width="5"/>`;
+  /* n명의 접시에 도토리 q개씩 */
+  const plates = (n, q, y = 280, label = true) => Array.from({ length: n }, (_, k) => {
+    const x = (800 / n) * (k + .5), w = 700 / n;
+    return `${plate(x, y + 60, w)}${q ? nuts(q, x, y + 30, 3, 38) : ''}${label ? tx(x, y + 150, (k + 1) + '번', 32) : ''}`;
+  }).join('');
+  const friends = () => Array.from({ length: 4 }, (_, k) => squirrel(100 + k * 200, 470, .6, k > 1, false)).join('');
+
+  const PLA = {
+    much: { btn: '🙋 한 명씩 6개 주기', name: '6개씩 주기', ok: false, result: '모자라요', note: '뒤의 친구는 2개, 마지막 친구는 0개', art: () => blue(`${[6, 6, 6, 2, 0].map((q, k) => `${plate(80 + k * 160, 340, 140)}${nuts(q, 80 + k * 160, 278, 2, 40)}${tx(80 + k * 160, 430, q + '개', 40, q === 6 ? '#1d3b57' : '#c22a30')}`).join('')}${tx(400, 90, '20개를 5명에게 6개씩?', 46)}`, '여섯 개씩 주면 모자람') },
+    once: { btn: '➖ 20에서 5를 한 번 빼기', name: '20 − 5', ok: false, result: '15개가 남아요', note: '한 번 빼면 1개씩만 준 거예요', art: () => blue(`${tx(400, 150, '20 − 5 = 15', 90)}${tx(400, 290, '한 명에 1개씩 주고', 48)}${tx(400, 380, '15개가 아직 남았어요', 52, '#c22a30')}`, '한 번만 뺀 것') },
+    turns: { btn: '🔁 하나씩 돌아가며 주기', name: '돌아가며 주기', ok: true, result: '4개씩', note: '4바퀴 돌면 20개가 모두 없어져요', art: () => blue(`${plates(5, 4, 250, false)}${tx(400, 90, '4바퀴 → 4개씩', 56, '#15803d')}${tx(400, 455, '20개를 모두 나눴어요', 40)}`, '다섯 접시에 네 개씩') },
+    times: { btn: '✖️ 곱셈으로 생각하기', name: '5 × □ = 20', ok: true, result: '□ = 4', note: '5명이 4개씩이면 20개', art: () => blue(`${tx(400, 130, '5 × □ = 20', 90)}${tx(400, 270, '5 × 3 = 15  모자라요', 48, '#64748b')}${tx(400, 380, '5 × 4 = 20  딱 맞아요', 56, '#15803d')}`, '곱셈구구로 찾기') },
+  };
+
+  room({
+    unit: {
+      id: 'm313', s: 1, name: '나눗셈', icon: '➗',
+      concept: '똑같이 나누거나 같은 수씩 묶는 것을 나눗셈이라고 해요. 나눗셈의 몫은 곱셈구구로 찾을 수 있어요.',
+      explore() {
+        let left = 18, round = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:8px;text-align:center">
+          <div class="m313-s" style="font-size:22px"></div>
+          <svg viewBox="0 0 420 190" style="width:100%;display:block"></svg>
+          <button class="bigbtn alt" style="margin:0;font-size:22px">🔁 한 바퀴 돌리기</button>
+          <div class="m313-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:17px"></div></div>`);
+        const draw = () => {
+          $('.m313-s', el).textContent = `남은 도토리 ${left}개`;
+          $('svg', el).innerHTML = [0, 1, 2].map(k => `${plate(70 + k * 140, 150, 130)}${nuts(round, 70 + k * 140, 118, 3, 36, .38)}`).join('');
+        };
+        draw();
+        const btn = $('button', el);
+        btn.onclick = () => {
+          if (!left) return;
+          left -= 3; round++; SFX.pop(); draw();
+          $('.m313-l', el).appendChild(h(`<span style="padding:2px 8px;border-radius:10px;background:#e0f2fe">${round}바퀴 → 남은 ${left}</span>`));
+          if (!left) { btn.disabled = true; btn.style.opacity = .45; }
+        };
+        return {
+          prompt: '세 접시에 똑같이 나눠요.<br><b>18 ÷ 3</b>은?', visual: el, kind: 'num', check: v => left === 0 && v === 6,
+          hints: ['남은 도토리가 0이 될 때까지 돌려요.', '접시 하나에 몇 개가 놓였나요?', '3 × □ = 18을 떠올려요.'],
+          wrong: v => left ? '아직 나눠 줄 도토리가 남았어요!' : +v === 3 ? '3은 접시 수예요. 한 접시에는 몇 개?' : null,
+        };
+      },
+      explain: { q: '18 ÷ 3 = 6이 맞는지 어떻게 확인할까?', c: [
+        { t: '6개씩 3접시면 3 × 6 = 18', ok: true, fb: '맞아요! 곱셈으로 되돌아가 보면 알 수 있어요.' },
+        { t: '18 − 3 = 15니까', ok: false, fb: '한 번만 빼면 아직 많이 남아 있어요.' },
+        { t: '18 + 3 = 21이니까', ok: false, fb: '더하면 처음보다 많아져요.' }] },
+      gen(lv, i) {
+        const t = i % 4, b = rand(2, 9), c = pick([2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== b)), a = b * c;
+        if (t === 0) return { prompt: `사탕 <b>${a}개</b>를 <b>${b}명</b>이 똑같이 나눠요. 한 명은 몇 개?`, visual: '<div class="mbig">🍬</div>', kind: 'num', answer: c, hints: ['하나씩 돌아가며 준다고 생각해요.', `${b} × □ = ${a}`, `${b}단에서 ${a}를 찾아요.`], wrong: v => +v === a - b ? '한 번만 빼면 남는 것이 있어요!' : null };
+        if (t === 1) return { prompt: `귤 <b>${a}개</b>를 <b>${b}개씩</b> 담아요. 몇 봉지?`, visual: '<div class="mbig">🍊</div>', kind: 'num', answer: c, hints: [`${a}에서 ${b}개씩 덜어내 봐요.`, `몇 번 덜어내면 0이 될까?`, `${b} × □ = ${a}`] };
+        if (t === 2) return { prompt: `<b>${b} × ${c} = ${a}</b>를 나눗셈식으로 바르게 바꾼 것은?`, visual: '<div class="mbig">✖️ ↔ ➗</div>', kind: 'choice', choices: shuffle([`${a} ÷ ${b} = ${c}`, `${b} ÷ ${c} = ${a}`, `${c} ÷ ${b} = ${a}`, `${a} − ${b} = ${c}`]), answer: `${a} ÷ ${b} = ${c}`, hints: ['나눗셈은 가장 큰 수에서 시작해요.', '모두 몇 개를 몇 묶음으로 나눌까?', '÷ 앞에는 전체 수를 써요.'] };
+        return { prompt: `${a} ÷ ${b} = ?`, visual: '<div class="mbig">➗</div>', kind: 'num', answer: c, hints: [`${b}단 곱셈구구를 떠올려요.`, `${b} × □ = ${a}`, `${b}씩 몇 번 뛰면 ${a}가 될까?`] };
+      },
+    },
+    title: '똑같이 나눠 줄 수 있을까?',
+    story: {
+      art: () => cream(`${tx(400, 60, '도토리 24개, 친구 4명', 46)}${nuts(24, 400, 110, 12, 46, .48)}${friends()}`, '도토리 스물네 개와 친구 네 명'),
+      text: '{name}, 다람이에게 도토리 <em>24개</em>가 있어요. 친구 <em>4명</em>에게 나눠 줄 거예요.',
+      sub: '누구도 서운하지 않게 주려면?',
+    },
+    think: { art: () => cream(`${nuts(24, 400, 110, 12, 46, .48)}${friends()}`, '도토리와 친구들'), q: '모두 <em>똑같이</em> 주려면 <em>어떻게</em> 할까?', sub: '맞고 틀린 것은 없어요.', picks: ['하나씩 돌아가며 줘요', '먼저 온 친구에게 많이 줘요', '곱셈을 거꾸로 생각해요', '잘 모르겠어요'] },
+    know: { art: () => blue(tx(400, 280, '3 × 5 = ?', 120), '삼 곱하기 오'), q: '먼저 아는 것! <em>3 × 5</em>는?', choices: ['8', '15', '35'], answer: '15', hint: '3개씩 5묶음이에요.', fb: '맞아요! 3개씩 5묶음은 15개예요.' },
+    predict: {
+      art: () => cream(`${tx(400, 60, '24개를 4명이 똑같이', 46)}${nuts(24, 400, 110, 12, 46, .48)}${friends()}`, '도토리 스물네 개와 친구 네 명'),
+      done: () => cream(`${plates(4, 6)}${tx(400, 100, '한 명에게 6개씩', 60, '#15803d')}`, '네 접시에 여섯 개씩'),
+      q: '한 친구는 도토리를 <em>몇 개</em> 받을까?', picks: ['4개', '6개', '8개'], right: '6개',
+      whys: ['하나씩 나눠 주는 걸 생각했어요', '곱셈을 떠올렸어요', '4명이라서 4와 관계있어요'], go: '🌰 나눠 주기',
+      say: '4명에게 하나씩 돌아가며 주면 <em>6개씩</em>이에요. 4 × 6 = 24!', next: '나누는 방법 알아보기 ▶', label: '24개를 4명이 나누면 몇 개씩인지 예상',
+    },
+    plans: {
+      art: () => blue(`${tx(400, 100, '20개를 5명에게', 60)}${nuts(20, 400, 180, 10, 56, .55)}${plates(5, 0, 310, false)}`, '도토리 스무 개와 접시 다섯'),
+      head: '<em>20개를 5명</em>에게 <em>네 가지</em>로 해 봐요.', items: PLA, label: '20개를 5명에게 나누기',
+      ask: { q: '✅ 두 방법의 <em>똑같은 점</em>은?', choices: ['모두 똑같은 수를 가졌어요', '한 명이 많이 가졌어요', '5를 한 번만 뺐어요'], answer: '모두 똑같은 수를 가졌어요', hint: '접시마다 몇 개였나요?', fb: '발견! 똑같이 나누는 것을 <em>나눗셈</em> 20 ÷ 5 = 4로 써요.' },
+    },
+    explainArt: () => cream(`${plates(3, 6)}${tx(400, 100, '18 ÷ 3 = 6', 70)}`, '세 접시에 여섯 개씩'),
+    concept: i => {
+      if (i === 0) return cream(`${tx(400, 90, '18 ÷ 3 = 6', 80)}${plates(3, 6, 240, false)}${tx(400, 460, '6이 몫이에요', 46, '#c2410c')}`, '똑같이 나누기');
+      if (i === 1) return cream(`${tx(400, 80, '3개씩 묶어 덜어내기', 48)}${Array.from({ length: 6 }, (_, k) => { const x = 160 + (k % 3) * 240, y = 190 + Math.floor(k / 3) * 140; return `<ellipse cx="${x}" cy="${y}" rx="100" ry="50" fill="#e0f2fe" stroke="#1d4f91" stroke-width="5"/>${nuts(3, x, y, 3, 48, .55)}`; }).join('')}${tx(400, 450, '18 ÷ 3 = 6묶음', 52, '#c2410c')}`, '세 개씩 여섯 묶음');
+      if (i === 2) return cream(`${tx(400, 110, '곱셈과 나눗셈은 짝', 52)}${tx(400, 240, '3 × 6 = 18', 76, '#1d5b8f')}${tx(400, 340, '18 ÷ 3 = 6', 76, '#c2410c')}${tx(400, 430, '18 ÷ 6 = 3', 76, '#c2410c')}`, '곱셈식과 나눗셈식');
+      return cream(`${tx(400, 110, '56 ÷ 7 = □', 80)}${tx(400, 250, '7단에서 56을 찾아요', 52)}${tx(400, 380, '7 × 8 = 56  →  □ = 8', 58, '#15803d')}`, '곱셈구구로 몫 찾기');
+    },
+    cards: [
+      { t: '똑같이 나누는 것을 <em>나눗셈</em>이라고 해요. 18 ÷ 3 = 6에서 6은 <em>몫</em>이에요.', say: '똑같이 나누는 것을 나눗셈이라고 해요. 십팔 나누기 삼은 육, 육은 몫이에요.' },
+      { t: '3개씩 <em>묶어 덜어내기</em>도 나눗셈이에요.', say: '세 개씩 묶어 덜어내기도 나눗셈이에요.' },
+      { t: '<em>곱셈</em>과 <em>나눗셈</em>은 서로 짝이에요.' },
+      { t: '몫은 <em>곱셈구구</em>로 찾을 수 있어요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => cream(`${plates(4, 6)}${tx(400, 100, '24 ÷ 4', 66)}`, '네 접시에 여섯 개씩'), q: '다람이에게 <em>똑같이 나누는 법</em>을 알려 줄래?', sub: '곱셈 이야기도 해 봐요.', picks: ['먼저 온 친구에게 많이 줘', '하나씩 돌아가며 주거나 곱셈으로 찾아', '4를 한 번만 빼면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['딱 나누어지지 않으면 어떻게 할까?', '0개를 나누면 어떻게 될까?', '친구가 100명이면 어떻게 나눌까?', '지금은 없어요'],
+    names: { count: '곱셈구구', same: '똑같이 나눠 갖기' },
+    tips: ['집에서: 간식을 가족 수대로 똑같이 나눠 보고 나눗셈식 말하기', '같은 상황을 곱셈식과 나눗셈식 둘 다로 말해 보기', '어려워하면 2학년 「곱셈구구」 방을 먼저 다시 해 보기'],
+    notes: ['교육과정: 3학년 1학기 「나눗셈」([4수01-05]).', '나머지가 있는 나눗셈은 3학년 2학기에서 배워요.'],
   });
 }
 
