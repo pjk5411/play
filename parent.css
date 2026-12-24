@@ -152,3 +152,8 @@
 .pd-praiselist{list-style:none;margin:6px 0;padding:0;text-align:center;font-size:21px;line-height:1.5;word-break:keep-all}
 
 @media (max-width:420px){#pdash .pd-top{gap:6px;padding:8px}#pdash .pd-back{font-size:16px;padding:9px 11px}#pdash .pd-ttl{flex:1 0 100%;order:3;text-align:center}#pdash #pdSave{margin-left:auto}}
+
+/* 아빠 모드 쿠폰 값 칸: 숫자가 잘려 보이던 것 */
+#ovp .dad .cp{grid-template-columns:32px 42px minmax(0,1fr) 60px 34px}
+#ovp .dad .cp input[type=number]{padding:8px 3px;text-align:center;-moz-appearance:textfield;appearance:textfield}
+#ovp .dad .cp input[type=number]::-webkit-inner-spin-button,#ovp .dad .cp input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
