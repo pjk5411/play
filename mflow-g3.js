@@ -827,4 +827,104 @@ function room(R) {
   });
 }
 
+/* =========================================================
+   3-2-1 곱셈: 세 자리 × 한 자리, 두 자리 × 두 자리
+   ========================================================= */
+{
+  const INK = '#1d3b57', C = ['#93c5fd', '#fcd34d', '#86efac', '#f9a8d4'];
+  /* 의자를 w칸 × h줄 놓은 모눈. parts = [[x0,y0,x1,y1,색]] */
+  const grid = (w, h_, cell, x, y, parts = []) => {
+    let s = `<rect x="${x}" y="${y}" width="${w * cell}" height="${h_ * cell}" fill="#fff"/>`;
+    parts.forEach(([a, b, c, d, col]) => { s += `<rect x="${x + a * cell}" y="${y + b * cell}" width="${(c - a) * cell}" height="${(d - b) * cell}" fill="${col}"/>`; });
+    for (let i = 0; i <= w; i++) s += `<path d="M${x + i * cell} ${y}v${h_ * cell}" stroke="${INK}" stroke-width="${i % 10 ? 1.5 : 3}"/>`;
+    for (let j = 0; j <= h_; j++) s += `<path d="M${x} ${y + j * cell}h${w * cell}" stroke="${INK}" stroke-width="${j % 10 ? 1.5 : 3}"/>`;
+    return s;
+  };
+  const chairs = () => grid(14, 12, 26, 218, 110);
+  const G = (parts, extra) => blue(`${grid(13, 12, 28, 218, 70, parts)}${extra}`, '13칸씩 12줄 모눈');
+
+  const PLA = {
+    corner: { btn: '🟦 10×10과 3×2만 더하기', name: '100 + 6 = 106', ok: false, result: '빈 곳이 있어요', note: '색칠 안 된 두 곳을 빠뜨렸어요', art: () => G([[0, 0, 10, 10, C[0]], [10, 10, 13, 12, C[1]]], tx(400, 460, '100 + 6 = 106 ?', 50, '#c22a30')) },
+    plus: { btn: '➕ 13과 12 더하기', name: '13 + 12 = 25', ok: false, result: '너무 적어요', note: '한 줄과 몇 칸밖에 안 돼요', art: () => G([[0, 0, 13, 1, C[0]], [0, 1, 12, 2, C[0]]], tx(400, 460, '13 + 12 = 25 ?', 50, '#c22a30')) },
+    two: { btn: '✂️ 10줄과 2줄로 나누기', name: '130 + 26 = 156', ok: true, result: '알 수 있어요', note: '13×10과 13×2', art: () => G([[0, 0, 13, 10, C[0]], [0, 10, 13, 12, C[1]]], tx(400, 460, '130 + 26 = 156', 56, '#15803d')) },
+    four: { btn: '🔲 네 칸으로 나누기', name: '100+30+20+6 = 156', ok: true, result: '알 수 있어요', note: '십과 낱개를 빠짐없이 곱해요', art: () => G([[0, 0, 10, 10, C[0]], [10, 0, 13, 10, C[1]], [0, 10, 10, 12, C[2]], [10, 10, 13, 12, C[3]]], tx(400, 460, '100 + 30 + 20 + 6 = 156', 48, '#15803d')) },
+  };
+
+  room({
+    unit: {
+      id: 'm321', s: 2, name: '곱셈', icon: '🔲',
+      concept: '큰 수의 곱셈은 몇백·몇십·낱개로 나누어 빠짐없이 곱한 뒤 더해요.',
+      explore() {
+        const done = {};
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 364 312" style="width:100%;max-width:300px;margin:auto;display:block"></svg>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="bigbtn alt" data-k="a" style="margin:0;font-size:20px;padding:8px 2px">🟦 위 10줄</button><button class="bigbtn alt" data-k="b" style="margin:0;font-size:20px;padding:8px 2px">🟨 아래 2줄</button></div>
+          <div class="m321-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:20px"></div></div>`);
+        const draw = () => $('svg', el).innerHTML = grid(14, 12, 26, 0, 0, [done.a ? [0, 0, 14, 10, C[0]] : null, done.b ? [0, 10, 14, 12, C[1]] : null].filter(Boolean));
+        draw();
+        $$('button', el).forEach(b => b.onclick = () => {
+          const k = b.dataset.k; if (done[k]) return; done[k] = 1; SFX.pop(); draw(); b.disabled = true; b.style.opacity = .45;
+          $('.m321-l', el).appendChild(h(`<span style="padding:2px 10px;border-radius:12px;background:${k === 'a' ? '#dbeafe' : '#fef3c7'}">${k === 'a' ? '14 × 10 = 140' : '14 × 2 = 28'}</span>`));
+        });
+        return {
+          prompt: '14칸씩 12줄이에요.<br><b>14 × 12</b>는?', visual: el, kind: 'num', check: v => done.a && done.b && v === 168,
+          hints: ['두 버튼을 모두 눌러 봤나요?', '12줄은 10줄과 2줄이에요.', '140과 28을 더해요.'],
+          wrong: v => !(done.a && done.b) ? '두 부분을 모두 칠해 봐요!' : +v === 142 ? '아래 2줄에도 14칸씩 있어요!' : null,
+        };
+      },
+      explain: { q: '14 × 12를 왜 14 × 10과 14 × 2의 합으로 구할까?', c: [
+        { t: '12줄은 10줄과 2줄을 합한 것이라서', ok: true, fb: '맞아요! 나눠 세고 합치면 빠지는 칸이 없어요.' },
+        { t: '12에서 2는 작으니까 그냥 더해도 돼서', ok: false, fb: '아래 2줄에도 14칸씩 있었어요.' },
+        { t: '10을 곱하면 언제나 답이라서', ok: false, fb: '10줄만 세면 2줄이 남아요.' }] },
+      gen(lv, i) {
+        const t = i % 4, num = (prompt, visual, answer, hints, wrong) => ({ prompt, visual, kind: 'num', digits: 4, answer, hints, wrong });
+        if (t === 0) { const a = rand(112, 489), b = rand(2, 6), o = a % 10, tn = Math.floor(a / 10) % 10, hd = Math.floor(a / 100); return num(`${a} × ${b} = ?`, '<div class="mbig">✖️</div>', a * b, ['일의 자리부터 곱해요.', `${hd * 100} × ${b}, ${tn * 10} × ${b}, ${o} × ${b}`, '세 곱을 더해요.']); }
+        if (t === 1) { const a = rand(2, 9), b = rand(2, 9); return num(`${a * 10} × ${b * 10} = ?`, '<div class="mbig">🔟 ✖️ 🔟</div>', a * b * 100, [`${a} × ${b}를 먼저 구해요.`, '십 × 십은 백이에요.', `${a * b} 뒤에 0을 두 개 붙여요.`], v => +v === a * b * 10 ? '0이 하나 더 있어야 해요!' : null); }
+        const a = rand(12, 49), b = rand(12, 29), x = Math.floor(a / 10) * 10, y = a % 10, p = Math.floor(b / 10) * 10, q = b % 10 || 1, bb = p + q;
+        if (t === 2) return num(`${a} × ${bb} = ?`, '<div class="mbig">🔲</div>', a * bb, [`${bb}를 ${p}과 ${q}로 나눠요.`, `${a} × ${p} = ${a * p}, ${a} × ${q} = ?`, '두 곱을 더해요.'], v => y && +v === x * p + y * q ? '빠진 칸이 있어요! 십과 낱개를 모두 곱해요.' : null);
+        return num(`한 줄에 의자 <b>${a}개</b>씩 <b>${bb}줄</b>. 모두 몇 개?`, '<div class="mbig">🪑</div>', a * bb, [`${a}개씩 ${bb}묶음이에요.`, `${a} × ${bb}`, `${a} × ${p}과 ${a} × ${q}를 더해요.`], v => +v === a + bb ? '줄 수를 더하지 말고 곱해요!' : null);
+      },
+    },
+    title: '12줄이나 되는 의자는 어떻게 셀까?',
+    story: {
+      art: () => cream(`${tx(400, 60, '한 줄에 14개씩, 12줄', 46)}${chairs()}${tx(400, 470, '의자는 모두 몇 개?', 40, '#c22a30')}`, '14칸씩 12줄 모눈'),
+      text: '{name}, 다람이가 음악회 자리를 놓았어요. 한 줄에 <em>14개</em>씩 <em>12줄</em>이에요.',
+      sub: '하나씩 세지 않고 알 수 있을까요?',
+    },
+    think: { art: () => cream(chairs(), '14칸씩 12줄 모눈'), q: '<em>14개씩 12줄</em>은 <em>어떻게</em> 셀까?', sub: '맞고 틀린 것은 없어요.', picks: ['하나씩 다 세요', '14를 12번 더해요', '10줄과 2줄로 나눠요', '잘 모르겠어요'] },
+    know: { art: () => blue(tx(400, 280, '14 × 10 = ?', 120), '십사 곱하기 십'), q: '먼저 아는 것! <em>14 × 10</em>은?', choices: ['24', '140', '1400'], answer: '140', hint: '14개씩 10줄이에요.', fb: '맞아요! 14의 10배는 140이에요.' },
+    predict: {
+      art: () => cream(`${tx(400, 60, '14 × 12', 60)}${chairs()}`, '14칸씩 12줄 모눈'),
+      done: () => blue(`${grid(14, 12, 26, 218, 110, [[0, 0, 14, 10, C[0]], [0, 10, 14, 12, C[1]]])}${tx(400, 72, '140 + 28 = 168', 60, '#c2410c')}`, '10줄과 2줄로 나눈 모눈'),
+      q: '의자는 모두 <em>몇 개</em>일까?', picks: ['108개', '142개', '168개'], right: '168개',
+      whys: ['10줄에 2줄을 더 생각했어요', '10줄에 2개만 더 있어요', '10×10과 4×2를 더했어요'], go: '🪑 두 부분으로 보기',
+      say: '10줄은 140개, 남은 2줄은 14개씩이라 28개. 모두 <em>168개</em>예요.', next: '빠짐없이 곱하는 법 찾기 ▶', label: '14 × 12 예상',
+    },
+    plans: {
+      art: () => G([], tx(400, 460, '13 × 12 = ?', 60)),
+      head: '<em>13 × 12</em>를 <em>네 가지</em>로 해 봐요.', items: PLA, label: '13 × 12 해 보기',
+      ask: { q: '✅ 두 방법에서 <em>똑같이</em> 한 일은?', choices: ['빠지는 칸 없이 모두 셌어요', '낱개끼리만 곱했어요', '두 수를 더했어요'], answer: '빠지는 칸 없이 모두 셌어요', hint: '색칠 안 된 칸이 있었나요?', fb: '발견! 나눠서 곱할 때는 <em>모든 칸</em>이 한 번씩 들어가야 해요.' },
+    },
+    explainArt: () => blue(grid(14, 12, 26, 218, 90, [[0, 0, 14, 10, C[0]], [0, 10, 14, 12, C[1]]]), '10줄과 2줄로 나눈 모눈'),
+    concept: i => {
+      if (i === 0) return cream(`${tx(400, 90, '243 × 3', 90)}${tx(400, 210, '200 × 3 = 600', 56, '#1d4f91')}${tx(400, 290, '40 × 3 = 120', 56, '#15803d')}${tx(400, 370, '3 × 3 = 9', 56, '#7a6000')}${tx(400, 462, '600 + 120 + 9 = 729', 58, '#c2410c')}`, '세 자리 수 곱하기 한 자리 수');
+      if (i === 1) return cream(`${tx(400, 100, '몇십 × 몇십', 54)}${tx(400, 240, '20 × 30 = 600', 90)}${tx(400, 360, '2 × 3 = 6', 62, '#1d5b8f')}${tx(400, 450, '뒤에 0을 두 개!', 50, '#c2410c')}`, '몇십 곱하기 몇십');
+      if (i === 2) return blue(`${grid(14, 12, 26, 70, 110, [[0, 0, 14, 10, C[0]], [0, 10, 14, 12, C[1]]])}${tx(620, 240, '14 × 10', 52, '#1d4f91')}${tx(620, 320, '= 140', 52, '#1d4f91')}${tx(620, 400, '+ 28', 52, '#a5520a')}${tx(400, 72, '14 × 12', 60)}`, '열 줄과 두 줄');
+      return cream(`${tx(520, 120, '14', 84, '#1d3b57', 'end')}${tx(520, 205, '12', 84, '#1d3b57', 'end')}${tx(290, 205, '×', 72)}<path d="M260 232 H550" stroke="#1d3b57" stroke-width="6"/>${tx(520, 310, '28', 76, '#a5520a', 'end')}${tx(520, 390, '140', 76, '#1d4f91', 'end')}<path d="M260 414 H550" stroke="#1d3b57" stroke-width="6"/>${tx(520, 486, '168', 76, '#c2410c', 'end')}`, '세로로 곱하기');
+    },
+    cards: [
+      { t: '세 자리 수는 <em>몇백·몇십·낱개</em>로 나눠 곱해 더해요.' },
+      { t: '<em>몇십 × 몇십</em>은 몇 × 몇에 0을 두 개 붙여요.' },
+      { t: '14 × 12는 <em>14 × 10</em>과 <em>14 × 2</em>를 더해요.', say: '십사 곱하기 십이는 십사 곱하기 십과 십사 곱하기 이를 더해요.' },
+      { t: '세로로 쓸 때도 <em>두 줄</em>을 구해 더해요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => cream(chairs(), '14칸씩 12줄 모눈'), q: '다람이에게 <em>큰 곱셈</em> 하는 법을 알려 줄래?', sub: '“빠짐없이”라는 말도 써 봐요.', picks: ['낱개끼리만 곱하면 돼', '나눠서 모두 곱하고 더하면 돼', '두 수를 더하면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['세 자리 수끼리도 곱할 수 있을까?', '계산기는 어떻게 곱할까?', '넓은 운동장 의자도 이렇게 셀까?', '지금은 없어요'],
+    names: { count: '10배 하기', same: '빠짐없이 곱하기' },
+    tips: ['집에서: 모눈종이에 네모를 그리고 둘로 나눠 곱해 보기', '“어느 칸이 빠졌을까?” 하고 함께 찾기', '어려워하면 3학년 1학기 「곱셈」 방을 먼저 다시 해 보기'],
+    notes: ['교육과정: 3학년 2학기 「곱셈」([4수01-04]).'],
+  });
+}
+
 })();
