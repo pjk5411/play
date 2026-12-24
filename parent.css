@@ -68,3 +68,87 @@
 #pdash .pd-list li.no span{color:#8a97aa}
 #pdash .pd-btn{width:100%;margin-top:10px;background:#f4efff;color:#5b3cc4;border-radius:16px;padding:12px;font-size:19px}
 @media (max-width:380px){#pdash .pd-main{padding-left:8px;padding-right:8px}#pdash .pd-card{padding:12px 10px}#pdash .pd-day .w{font-size:17px}}
+
+/* 탭 */
+#pdash .pd-tabs{flex:none;display:flex;gap:4px;padding:8px max(8px,calc((100% - 1080px)/2));background:#fff;border-top:1.5px solid #eef2f8;box-shadow:0 3px 8px rgba(22,70,122,.08)}
+#pdash .pd-tabs button{flex:1;min-width:0;min-height:48px;border-radius:14px;background:#eef4ff;color:#16467a;font-size:clamp(16px,4.4vw,21px);line-height:1.15;padding:6px 2px;position:relative}
+#pdash .pd-tabs button.on{background:#2563c9;color:#fff}
+#pdash .pd-badge{position:absolute;top:-6px;right:-2px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:#e5383b;color:#fff;font-style:normal;font-size:14px;line-height:22px}
+#pdash .pd-badge[hidden]{display:none}
+#pdash .pd-wrap>.pd-card,#pdash .pd-wrap>.pd-two{margin-bottom:14px}
+#pdash .pd-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+#pdash .pd-sub{font-size:19px;color:#46607f;margin:14px 2px 6px}
+#pdash .pd-mini{display:inline-block;width:30px;height:30px;vertical-align:middle}
+#pdash .pd-mini svg{width:100%;height:100%;display:block}
+
+/* 한 것 목록 */
+#pdash .pd-done li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:2px dashed #e8eef6}
+#pdash .pd-done .tag{flex:none;background:var(--c);color:#fff;border-radius:999px;padding:4px 11px;font-size:16px;white-space:nowrap}
+#pdash .pd-done li div{min-width:0}
+#pdash .pd-done b{display:block;font-weight:normal;font-size:20px;line-height:1.3}
+#pdash .pd-done small{display:block;font-size:16px;color:#5d7391;margin-top:2px}
+#pdash .pd-done li.no b{color:#8a97aa}
+#pdash .pd-said{font-size:17px;line-height:1.5;background:#f4efff;border-radius:14px;padding:10px 12px;margin-top:10px}
+#pdash .pd-said b{font-weight:normal}
+
+/* 녹음 */
+#pdash .pd-rec{border:2.5px solid #e3ebf5;border-radius:18px;padding:10px 12px;margin-top:10px;min-width:0}
+#pdash .pd-rec.new{border-color:#f7b538;background:#fffaf0}
+#pdash .pd-new{display:none;font-style:normal;font-size:14px;background:#e5383b;color:#fff;border-radius:99px;padding:2px 9px;margin-right:6px;vertical-align:2px}
+#pdash .pd-rec.new .pd-new{display:inline-block}
+#pdash .pd-rec-h b{font-weight:normal;font-size:20px;line-height:1.35}
+#pdash .pd-rec-h small{display:block;font-size:15px;color:#6b7f99;margin-top:2px}
+#pdash .pd-rec-p{font-size:17px;line-height:1.45;color:#46607f;margin-top:4px}
+#pdash .pd-player{margin-top:8px}
+#pdash .pd-player audio{width:100%;display:block}
+#pdash .pd-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#pdash .pd-act{flex:1 1 130px;min-height:46px;border-radius:14px;font-size:18px;padding:8px 10px;background:#eef4ff;color:#16467a}
+#pdash .pd-act.play{width:100%;background:#2563c9;color:#fff}
+#pdash .pd-act.heard.on{background:#e7fbee;color:#15803d}
+#pdash .pd-act.praise{background:#fff1f1;color:#b4232a}
+#pdash .pd-act.praise.on{background:#e5383b;color:#fff}
+#pdash .pd-act:disabled{cursor:default;opacity:.85}
+#pdash .pd-talk{padding-left:20px;list-style:disc;font-size:16px;line-height:1.6}
+#pdash .pd-btn.quiet{background:#f1f6fc;color:#46607f}
+#pdash .pd-seg{display:flex;gap:8px;margin-bottom:12px}
+#pdash .pd-seg button{flex:1;min-height:48px;border-radius:999px;background:#fff;color:#16467a;font-size:18px;box-shadow:0 3px 0 rgba(22,70,122,.1)}
+#pdash .pd-seg button.on{background:#16467a;color:#fff}
+#pdash .pd-seg b{font-weight:normal}
+
+/* 주·월 달력 */
+#pdash button.pd-day{background:transparent;min-width:0;padding:6px 0;border:3px solid transparent;color:inherit;font-family:inherit}
+#pdash button.pd-day.now{background:#eaf3ff}
+#pdash button.pd-day.sel{border-color:#2563c9}
+#pdash button.pd-day:disabled{opacity:.35;cursor:default}
+#pdash .pd-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+#pdash .pd-cal>.w{text-align:center;font-size:17px;color:#46607f}
+#pdash .pd-cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:66px;padding:4px 0;border-radius:12px;border:3px solid transparent;background:#f6f9fd}
+#pdash .pd-cell.now{background:#eaf3ff}
+#pdash .pd-cell.sel{border-color:#2563c9}
+#pdash .pd-cell:disabled{opacity:.35;cursor:default}
+#pdash .pd-cell .dn{font-size:15px;color:#46607f}
+#pdash .pd-cell i{width:30px;height:30px;display:grid;place-items:center;font-style:normal;font-size:20px;color:#15803d}
+#pdash .pd-cell i svg{width:100%;height:100%;display:block}
+#pdash .pd-cell .c{font-size:12px;line-height:1;min-height:12px}
+
+/* 과목별 양 */
+#pdash .pd-amt{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:18px}
+#pdash .pd-amt span{flex:none;width:40px}
+#pdash .pd-amt .b{flex:1;height:14px;border-radius:99px;background:#e8f0f9;overflow:hidden}
+#pdash .pd-amt .b i{display:block;height:100%;background:var(--c);border-radius:99px}
+#pdash .pd-amt b{flex:none;font-weight:normal;min-width:44px;text-align:right}
+
+/* 수업 기록(접기) */
+#pdash .pd-lesson{border-bottom:2px dashed #e8eef6}
+#pdash .pd-lesson>summary em{font-style:normal;font-size:15px;color:#7d93ad;margin-left:8px;white-space:nowrap}
+#pdash .pd-lbody .pd-card{box-shadow:none;border:2px solid #e3ebf5;padding:10px 12px;margin-bottom:10px}
+#pdash .pd-lbody .pd-title{font-size:20px}
+#pdash .pd-lbody ul{list-style:disc;padding-left:20px}
+
+/* 저장·불러오기 창, 아이 화면의 칭찬 도장 */
+.pd-mtxt{font-size:16px;line-height:1.5;color:#5d7391;margin:8px 4px;word-break:keep-all;text-align:center}
+.pd-praisebig{width:130px;height:130px;margin:6px auto}
+.pd-praisebig svg{width:100%;height:100%;display:block}
+.pd-praiselist{list-style:none;margin:6px 0;padding:0;text-align:center;font-size:21px;line-height:1.5;word-break:keep-all}
+
+@media (max-width:420px){#pdash .pd-top{gap:6px;padding:8px}#pdash .pd-back{font-size:16px;padding:9px 11px}#pdash .pd-ttl{flex:1 0 100%;order:3;text-align:center}#pdash #pdSave{margin-left:auto}}

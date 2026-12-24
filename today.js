@@ -112,7 +112,7 @@
     for (let i = 0; i < days; i++) {
       const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i), k = keyOf(x), day = T.days[k];
       if (!day || !day.plan || !day.plan.length) continue;
-      out.push({ k, w: WEEK[x.getDay()], stamp: !!day.stamp, items: day.plan.map(p => { const s = subjOfSlot(p.slot), l = labelOf(p); return { subj: s.n, ic: s.ic, c: s.c, name: l[0], sub: l[1], done: !!day.done[p.slot], rev: !!p.rev }; }) });
+      out.push({ k, w: WEEK[x.getDay()], stamp: !!day.stamp, items: day.plan.map(p => { const s = subjOfSlot(p.slot), l = labelOf(p); return { subj: s.n, ic: s.ic, c: s.c, name: l[0], sub: l[1], gid: p.gid, done: !!day.done[p.slot], rev: !!p.rev }; }) });
     }
     return out;
   };
@@ -207,6 +207,7 @@
     });
     if (day.stamp && !day.stampShown) { day.stampShown = true; tdSave(); setTimeout(showStamp, 450); }
     else if (!opts.quiet) say(n === 0 ? `${S.name}, 오늘의 학습이에요! 하나씩 골라서 시작해요.` : n < tot ? `${tot}개 중 ${n}개 했어요! ${tot - n}개 남았어요.` : '오늘 할 일을 다 했어요! 이제 자유롭게 놀아요!');
+    if (window.pdOnToday) window.pdOnToday(); // 아빠가 보낸 칭찬 도장
   }
   function showStamp() {
     SFX.fanfare(); confetti(); vibrate([30, 40, 60]);
@@ -334,36 +335,9 @@
     return r;
   };
 
-  /* ---------- 아빠 모드: 학습 기록 ---------- */
-  const _dad = openDad;
-  openDad = function () {
-    _dad.apply(this, arguments);
-    const box = $('#dadBox'); if (!box) return;
-    const b = h(`<div class="row" style="margin:0 0 10px"><button class="bigbtn" id="tdDad" style="font-size:20px">📅 오늘의 학습 기록 · 💭 생각 녹음</button></div>`);
-    box.parentNode.insertBefore(b, box);
-    $('#tdDad').onclick = () => { SFX.pop(); openTdDad(); };
-  };
-  function openTdDad() {
-    const keys = Object.keys(T.days).sort().reverse().slice(0, 21);
-    const rows = keys.map(k => { const d = T.days[k], n = doneCount(d); const subj = SUBJ.map(s => { const a = d.plan.filter(p => p.slot.startsWith(s.k)); return a.length && a.every(p => d.done[p.slot]) ? s.ic : '·'; }).join(' '); return `<tr><td>${k.slice(5).replace('-', '/')}</td><td>${n}/${d.plan.length}</td><td style="letter-spacing:1px">${subj}</td><td>${d.stamp ? '🔴' : ''}</td></tr>`; }).join('');
-    const recs = T.think.slice().reverse().slice(0, 10);
-    modal(`<h3>📅 ${S.name}의 오늘의 학습</h3><div class="td-dad">
-      <p style="font-size:16px;color:#7d93ad;margin:0 0 6px">모은 도장 ${stampTotal()}개 · 과목 칸은 그날 다 한 과목(${SUBJ.map(s => s.ic + s.n).join(' ')})</p>
-      <table><tr><th>날짜</th><th>한 일</th><th>다 한 과목</th><th>도장</th></tr>${rows || '<tr><td colspan="4">아직 기록이 없어요</td></tr>'}</table>
-      <h4 style="font-weight:normal;font-size:21px;margin:18px 0 4px">💭 오늘의 생각 — 녹음 듣고 이야기 나누기</h4>
-      ${recs.length ? recs.map((r, i) => { const tp = THINK.find(x => x.id === r.topic) || THINK[0]; const o = id => (tp.opts.find(x => x.id === id) || {}).t || '-'; return `<div class="th-rec-card">
-        <b>${r.date}</b> · ${tp.title}<br>처음 생각: <b>${o(r.first)}</b>${r.changed ? ` → 바뀐 생각: <b>${o(r.second)}</b>` : ' (다른 생각을 듣고도 그대로)'}
-        ${r.recs && r.recs.length ? r.recs.map(id => `<audio controls data-rec="${id}"></audio>`).join('') : '<div style="color:#999">녹음 없음 (말로 했어요)</div>'}
-        <ul>${tp.talk.map(q => `<li>${q}</li>`).join('')}</ul></div>`; }).join('') : '<p style="color:#999">아직 기록이 없어요.</p>'}
-      <p style="font-size:14px;color:#999;margin-top:12px">기록과 녹음은 이 기기의 이 브라우저에만 저장돼요. 정답을 정해 주기보다 아이 생각의 이유를 물어봐 주세요.</p></div>`, p => {
-      $$('audio[data-rec]', p).forEach(a => recGet(a.dataset.rec).then(blob => { if (blob) a.src = URL.createObjectURL(blob); else a.replaceWith(Object.assign(document.createElement('div'), { textContent: '녹음 파일이 없어요', style: 'color:#999' })); }));
-    });
-  }
-
   /* ---------- 녹음 저장 (IndexedDB) ---------- */
   function recDB() { return new Promise((res, rej) => { try { const r = indexedDB.open('papa-play-think', 1); r.onupgradeneeded = () => r.result.createObjectStore('rec'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
   function recPut(id, blob) { return recDB().then(db => new Promise(res => { const tx = db.transaction('rec', 'readwrite'); tx.objectStore('rec').put(blob, id); tx.oncomplete = () => res(true); tx.onerror = () => res(false); })).catch(() => false); }
-  function recGet(id) { return recDB().then(db => new Promise(res => { const q = db.transaction('rec').objectStore('rec').get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); })).catch(() => null); }
 
   /* =========================================================
      오늘의 생각 (토론) — 정답 없음, AI 없음
@@ -454,6 +428,7 @@
       <g font-family="Jua,sans-serif" font-size="18" fill="#5b4a8a" text-anchor="middle">${(sc.labels || []).map(([t, x, y]) => `<text x="${x}" y="${y}">${t}</text>`).join('')}</g>
     </svg>`;
   }
+  window.tdTopic = id => THINK.find(x => x.id === id); // 아빠 진도판이 씀
   function topicFor(d) { return THINK[Math.floor((dayNo(d) + 3) / 7) % THINK.length]; }
   function todayTopic() { const { day } = today(), p = day.plan.find(x => x.slot === 'think1'); return (p && THINK.find(x => x.id === p.topic)) || topicFor(new Date()); }
   function swingScene() {
