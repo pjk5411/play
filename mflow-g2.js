@@ -139,4 +139,139 @@ const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
   });
 }
 
+/* =========================================================
+   2-1-2 여러 가지 도형: 세모도 네모도 아니면?
+   ========================================================= */
+{
+  const COL = ['#e5484d', '#f59e0b', '#34a853', '#3b82f6', '#8b5cf6', '#ec4899'];
+  const poly = (pts, fill = '#bfdbfe', extra = '') => `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${fill}" stroke="#1e3a8a" stroke-width="8" stroke-linejoin="round" ${extra}/>`;
+  /* 반지름 r인 고른 다각형의 점 */
+  const ring = (cx, cy, r, n, a0 = -90) => Array.from({ length: n }, (_, i) => { const a = (a0 + i * 360 / n) * Math.PI / 180; return [Math.round(cx + r * Math.cos(a)), Math.round(cy + r * Math.sin(a))]; });
+  const dot = (p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="25" fill="#2563eb"/>${tx(p[0], p[1] + 11, k + 1, 32, '#fff', 'middle', false)}`;
+  const stick = (x1, y1, x2, y2, c) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="18" stroke-linecap="round"/>`;
+  const WIN = [[470, 130], [640, 175], [620, 350], [430, 380], [360, 230]];
+
+  const storyArt = () => svg(`${bg('#fff8e8')}${squirrel(180, 420, 1, false, false)}${poly(WIN, '#fde68a')}${tx(500, 462, '이 모양 이름이 뭐지?', 40, '#c22a30')}`, '다람이가 처음 보는 모양의 창문을 봐요');
+  const winArt = () => svg(`${bg('#fff8e8')}<g transform="translate(-100 0)">${poly(WIN, '#fde68a')}</g>`, '처음 보는 모양');
+  const knowArt = () => svg(`${bg('#eaf6ff')}${poly([[150, 130], [255, 340], [45, 340]])}<rect x="300" y="135" width="200" height="200" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="8" stroke-linejoin="round"/><circle cx="650" cy="235" r="105" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="8"/>${tx(400, 440, '아는 모양 세 가지', 46)}`, '세모, 네모, 동그라미');
+  const sticksArt = () => svg(`${bg('#eaf6ff')}${[[90, 130, 230, 100], [320, 90, 420, 195], [520, 130, 660, 110], [110, 250, 190, 370], [330, 310, 475, 320], [590, 240, 690, 345]].map((s, i) => stick(...s, COL[i])).join('')}${tx(400, 450, '곧은 막대 6개', 46)}`, '흩어진 곧은 막대 여섯 개');
+  const HEX = ring(400, 250, 170, 6, -120);
+  const hexArt = () => svg(`${bg('#eaf6ff')}<polygon points="${HEX.map(p => p.join(',')).join(' ')}" fill="#fde68a"/>${HEX.map((p, i) => stick(...p, ...HEX[(i + 1) % 6], COL[i])).join('')}${HEX.map(dot).join('')}${tx(400, 476, '뾰족한 곳 6개', 40, '#1d4fa8')}`, '막대 여섯 개를 이어 만든 육각형, 뾰족한 곳 여섯 개');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const said = t => tx(400, 80, t, 44, '#1d3b57');
+  const PL = {
+    sharp: { btn: '📢 “뾰족한 모양”', name: '뾰족한 모양', ok: false, result: '하나로 정해지지 않아요', note: '세모도, 네모도 뾰족해요', art: () => sheet(`${said('“뾰족한 모양이야”')}${poly(ring(150, 290, 115, 3), '#fecaca')}${poly(ring(400, 270, 115, 4, -45), '#fecaca')}${poly(ring(650, 270, 115, 5), '#fecaca')}${tx(400, 450, '어느 것을 그려야 하지?', 40, '#c22a30')}`, '뾰족한 모양은 여러 가지') },
+    color: { btn: '🎨 “노란 모양”', name: '노란 모양', ok: false, result: '모양을 알 수 없어요', note: '색이 같아도 모양은 다를 수 있어요', art: () => sheet(`${said('“노란 모양이야”')}${poly(ring(150, 280, 115, 3), '#fde68a')}<circle cx="400" cy="265" r="105" fill="#fde68a" stroke="#1e3a8a" stroke-width="8"/>${poly(ring(650, 270, 115, 6), '#fde68a')}${tx(400, 450, '모두 노란데?', 40, '#c22a30')}`, '노란 모양은 여러 가지') },
+    house: { btn: '🏠 “집처럼 생긴 모양”', name: '집처럼 생긴 모양', ok: false, result: '사람마다 다르게 그려요', note: '집의 생김새는 저마다 달라요', art: () => sheet(`${said('“집처럼 생긴 모양이야”')}${poly([[70, 380], [70, 250], [160, 160], [250, 250], [250, 380]], '#ddd6fe')}${poly([[310, 380], [310, 220], [490, 220], [490, 380]], '#ddd6fe')}${poly([[550, 380], [640, 160], [730, 380]], '#ddd6fe')}${tx(400, 462, '어느 집?', 40, '#c22a30')}`, '집처럼 생긴 모양은 사람마다 다름') },
+    five: { btn: '📏 “곧은 선 5개”', name: '곧은 선 5개로 둘러싼 모양', ok: true, result: '알 수 있어요', note: '생김새가 달라도 모두 오각형이에요', art: () => sheet(`${said('“곧은 선 5개로 둘러싼 모양”')}${poly(ring(150, 280, 115, 5), '#bbf7d0')}${poly([[310, 370], [310, 240], [400, 165], [490, 240], [490, 370]], '#bbf7d0')}${poly([[540, 210], [690, 170], [740, 280], [650, 380], [560, 350]], '#bbf7d0')}${tx(400, 455, '셋 다 오각형!', 44, '#1c6b33')}`, '생김새가 다른 오각형 세 개') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) { const t = [[400, 120], [600, 380], [200, 380]]; s += tx(400, 60, '변과 꼭짓점', 46) + poly(t, '#eff6ff') + `<path d="M400 120 L600 380" stroke="#ef4444" stroke-width="14" stroke-linecap="round"/>` + t.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="#2563eb"/>`).join('') + tx(580, 220, '변', 48, '#c22a30') + tx(270, 135, '꼭짓점', 46, '#1d4fa8') + `<path d="M335 122 H372" stroke="#1d4fa8" stroke-width="6" stroke-linecap="round"/>` + tx(400, 455, '곧은 선은 변, 만나는 점은 꼭짓점', 36, '#51708f'); }
+    else if (i === 1) s += tx(400, 70, '변이 3개, 4개', 46) + poly([[60, 340], [150, 150], [180, 340]]) + poly([[230, 330], [270, 170], [360, 290]]) + poly([[430, 180], [580, 160], [560, 320], [440, 340]], '#fecaca') + poly([[630, 210], [750, 210], [720, 330], [600, 330]], '#fecaca') + tx(210, 420, '삼각형', 50, '#1d4fa8') + tx(590, 420, '사각형', 50, '#c22a30');
+    else if (i === 2) s += tx(400, 70, '변이 5개, 6개', 46) + poly(ring(230, 240, 120, 5), '#bbf7d0') + poly(ring(570, 240, 125, 6, 0), '#ddd6fe') + tx(230, 440, '오각형', 50, '#1c6b33') + tx(570, 440, '육각형', 50, '#5b21b6');
+    else s += tx(400, 70, '원', 56) + `<circle cx="400" cy="265" r="140" fill="#fde047" stroke="#1e3a8a" stroke-width="8"/>` + tx(400, 462, '곧은 선도 뾰족한 곳도 없어요', 40, '#51708f');
+    return svg(s, '도형의 이름을 보여 주는 그림');
+  }
+
+  /* 기존 도형 실험이 그림 칸에 다 들어오게 */
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mvis:has(.m212-t){container-type:inline-size}.mw-art .mvis .m212-v{margin:4px auto!important}.mw-art .mvis .m212-v svg{max-width:min(150px,22vh)!important}.mw-art .mvis .m212-t button{min-height:44px!important;padding:3px!important}.mw-art .mvis .m212-t svg{max-width:36px!important}.mw-art .mvis .m212-b{min-height:44px!important;font-size:17px!important}.mw-art .mvis .m212-o{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:14px!important;margin-top:4px!important}.mw-art .mvis .m212-o>div{margin:0!important;padding:3px 6px!important;column-gap:7px!important}` }));
+
+  MFLOW.add({
+    id: 'm212', icon: '🔷', title: '세모도 네모도 아니면?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이네 새 창문은 <em>세모도 네모도 동그라미도</em> 아니에요.',
+      sub: '친구에게 이 모양을 말로 알려 주고 싶대요.',
+    },
+    think: { art: winArt, q: '처음 보는 모양을 친구에게 <em>말로만</em> 어떻게 알려 줄까?', sub: '맞고 틀린 것은 없어요.', picks: ['비슷하게 생긴 물건을 말해요', '곧은 선이 몇 개인지 말해요', '색깔을 말해요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 아는 것! <em>뾰족한 곳이 없는</em> 모양은 어느 것일까?', ['세모', '네모', '동그라미'], '동그라미', ['손가락으로 둘레를 따라가 봐요.'], '맞아요! <em>동그라미</em>는 뾰족한 곳이 없어요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('<em>6개</em>! 막대와 막대가 만나는 곳마다 뾰족한 곳이 하나씩 생겨요.', P.pick === '6개' ? '예상이 맞았어요. 까닭도 견주어 봐요.' : '예상이랑 견주어 봐요.');
+      if (P.done) { env.art_(hexArt()); done_(); env.ready('말로 알려 주기 ▶'); return; }
+      env.art_(sticksArt());
+      env.say('<em>곧은 막대 6개</em>의 끝과 끝을 이어 모양을 만들면, <em>뾰족한 곳</em>은 몇 개일까?', '먼저 골라 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['5개', '6개', '12개', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 골랐어요?</div>'); why = env.opts();
+          ['두 막대가 만날 때마다 하나씩 생겨서', '막대마다 끝이 두 개라서', '막대 하나는 시작이라 빼야 해서', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🔗 막대를 이어 보기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(hexArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('말로 알려 주기 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(winArt());
+      const head = env.say('친구가 듣고 <em>창문 모양</em>을 그리게 하려면? <em>네 가지</em> 말을 모두 해 봐요.');
+      const list = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '왜 <em>곧은 선의 수</em>를 말하면 잘 통할까?', ['누가 세어도 수가 같아서', '숫자가 색보다 예뻐서', '짧게 말할 수 있어서'], '누가 세어도 수가 같아서',
+          ['내가 센 선의 수와 친구가 센 수는 같을까요?'],
+          '발견했어요! <em>선의 수</em>로 말하면 누구나 같은 종류의 모양을 떠올려요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(list, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 90, '네 도형을 떠올려 봐요', 46)}${poly(ring(105, 290, 90, 3))}${poly(ring(293, 270, 90, 4, -45))}${poly(ring(491, 270, 90, 5))}${poly(ring(695, 270, 90, 6, 0))}`, '삼각형 사각형 오각형 육각형'),
+    concept,
+    cards: [
+      { t: '도형의 곧은 선은 <em>변</em>, 두 변이 만나는 점은 <em>꼭짓점</em>이에요.', say: '도형의 곧은 선은 변, 두 변이 만나는 점은 꼭짓점이에요.' },
+      { t: '변이 3개면 <em>삼각형</em>, 4개면 <em>사각형</em>이에요.', say: '변이 세 개면 삼각형, 네 개면 사각형이에요.' },
+      { t: '변이 5개면 <em>오각형</em>, 6개면 <em>육각형</em>이에요.', say: '변이 다섯 개면 오각형, 여섯 개면 육각형이에요.' },
+      { t: '<em>원</em>은 곧은 선도 뾰족한 곳도 없이 똑같이 동그래요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 3), u => u.gen(2, 4)],
+    now: { art: winArt, q: '이제 다람이에게 <em>창문 모양을 말로 알려 주는 방법</em>을 말해 줄까?', sub: '그렇게 말하면 왜 통하는지도 말해 봐요.', picks: ['색깔을 말하면 돼', '곧은 선이 몇 개인지 말하면 돼', '뾰족하다고 말하면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['변이 100개면 어떤 모양일까?', '벌집은 왜 육각형일까?', '굽은 선이 섞이면 뭐라고 부를까?', '지금은 없어요'],
+    names: { count: '아는 모양', same: '선의 수로 말하는 까닭' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>막대 6개를 이으면 뾰족한 곳 예상: 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>창문 모양을 말해 본 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '집에서: 빨대나 면봉을 이어 삼각형·사각형·오각형 만들기',
+      '말로만 설명하고 상대가 그려 보는 놀이 (선이 몇 개인지 말하기)',
+      '길에서 본 표지판의 변 세어 보기',
+    ],
+    notes: [
+      '다람이의 창문은 이야기예요. 창문과 같은 모양을 그리려면 변의 수 말고도 길이와 벌어진 정도가 더 필요해요. 변의 수는 도형의 종류를 정해요.',
+      '교육과정: 2학년 1학기 「여러 가지 도형」(원, 삼각형, 사각형, 오각형, 육각형, 칠교, 쌓기나무).',
+    ],
+  });
+}
+
 })();
