@@ -569,4 +569,139 @@ function room(R) {
   });
 }
 
+/* =========================================================
+   3-1-5 길이와 시간: mm, km, 초
+   ========================================================= */
+{
+  const INK = '#1d3b57';
+  /* 시계: 초바늘(빨강)이 sec 초를 가리켜요 */
+  /* sec가 null이면 시침·분침만 있는 시계 */
+  const clock = (cx, cy, r, sec = 0, nums = true) => {
+    const at = (deg, len) => [cx + Math.sin(deg * Math.PI / 180) * len, cy - Math.cos(deg * Math.PI / 180) * len].map(v => v.toFixed(1));
+    let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="${r / 16}"/>`;
+    for (let k = 0; k < 60; k++) { const a = at(k * 6, r * .9), b = at(k * 6, r * (k % 5 ? .84 : .78)); s += `<path d="M${a}L${b}" stroke="${INK}" stroke-width="${k % 5 ? 1.5 : 4}"/>`; }
+    if (nums) for (let k = 1; k <= 12; k++) { const a = at(k * 30, r * .62); s += `<text x="${a[0]}" y="${+a[1] + r * .06}" font-size="${r * .17}" text-anchor="middle" fill="${INK}">${k}</text>`; }
+    if (sec === null) return s + `<path d="M${cx} ${cy}L${at(90, r * .42)}" stroke="${INK}" stroke-width="${r / 12}" stroke-linecap="round"/><path d="M${cx} ${cy}L${at(0, r * .68)}" stroke="${INK}" stroke-width="${r / 20}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${r / 14}" fill="${INK}"/>`;
+    const tip = at(sec * 6, r * .8), tail = at(sec * 6 + 180, r * .16);
+    return s + `<path d="M${tail}L${tip}" stroke="#dc2626" stroke-width="${r / 22}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${r / 14}" fill="#dc2626"/>`;
+  };
+  /* 자: 1mm = 20px, 0은 x=100. fine=false면 cm 눈금만 */
+  const ruler = (y, fine = true) => {
+    let s = `<rect x="70" y="${y}" width="660" height="110" rx="10" fill="#fde68a" stroke="#a16207" stroke-width="5"/>`;
+    for (let k = 0; k <= 30; k++) { if (!fine && k % 10) continue; const x = 100 + k * 20; s += `<path d="M${x} ${y}v${k % 10 ? (k % 5 ? 22 : 34) : 50}" stroke="#713f12" stroke-width="${k % 10 ? 3 : 5}"/>`; if (k % 10 === 0) s += tx(x, y + 92, k / 10, 38, '#713f12', 'middle', false); }
+    return s;
+  };
+  /* 애벌레: 꼬리 끝 x=100, 머리 끝 x=100+L */
+  const bug = (y, L = 520) => {
+    const x = 100, head = x + L - 96, n = 8, step = (head + 14 - (x + 26)) / n;
+    let top = `M${x} ${y}C${x} ${y - 24} ${x + 10} ${y - 36} ${x + 26} ${y - 34}`, bottom = '', folds = '', legs = '';
+    for (let k = 0; k < n; k++) {
+      const a = x + 26 + k * step;
+      top += `C${a + step * .1} ${y - 66} ${a + step * .9} ${y - 66} ${a + step} ${y - 36}`;
+      bottom = `C${a + step * .85} ${y + 52} ${a + step * .15} ${y + 52} ${a} ${y + 36}` + bottom;
+      if (k) folds += `M${a} ${y - 34}q-10 34 0 68`;
+      if (k % 2 === 0 || k > 4) legs += `M${a + step * .32} ${y + 42}q0 20 -11 25q13 9 24 -1q3 -13 0 -24`;
+    }
+    const e = x + L;
+    return `<path d="${legs}" fill="#65a30d" stroke="#365314" stroke-width="4" stroke-linejoin="round"/>
+      <path d="${top}L${head + 14} ${y + 36}${bottom}C${x + 10} ${y + 36} ${x} ${y + 22} ${x} ${y}Z" fill="#a3e635" stroke="#3f6212" stroke-width="5" stroke-linejoin="round"/>
+      <path d="${folds}" fill="none" stroke="#4d7c0f" stroke-width="4" stroke-linecap="round"/>
+      <path d="M${x + 30} ${y - 22}C${x + 150} ${y - 34} ${head - 130} ${y - 34} ${head - 20} ${y - 24}" fill="none" stroke="#ecfccb" stroke-width="8" stroke-linecap="round" stroke-dasharray="26 ${(step - 26).toFixed(1)}"/>
+      <path d="M${e - 58} ${y - 40}c-4 -26 8 -40 22 -44M${e - 36} ${y - 38}c6 -22 18 -30 30 -30" fill="none" stroke="#365314" stroke-width="6" stroke-linecap="round"/>
+      <path d="M${head} ${y}C${head - 2} ${y - 58} ${e} ${y - 56} ${e} ${y}C${e} ${y + 50} ${head + 2} ${y + 52} ${head} ${y}Z" fill="#84cc16" stroke="#3f6212" stroke-width="5"/>
+      <path d="M${e - 46} ${y - 14}c0 -11 16 -11 16 0c0 11 -16 11 -16 0zM${e - 20} ${y - 12}c0 -9 13 -9 13 0c0 9 -13 9 -13 0z" fill="#1f2937"/>
+      <path d="M${e - 41} ${y - 18}h5M${e - 16} ${y - 16}h4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M${e - 44} ${y + 14}q14 14 30 0" fill="none" stroke="#365314" stroke-width="5" stroke-linecap="round"/>`;
+  };
+  const guide = (x, y1, y2) => `<path d="M${x} ${y1}V${y2}" stroke="#2563eb" stroke-width="4" stroke-dasharray="10 8"/>`;
+  const bugArt = (fine, extra = '') => cream(`${bug(170)}${guide(620, 110, 300)}${ruler(290, fine)}${extra}`, '자 위의 애벌레');
+
+  const PLA = {
+    cm: { btn: '🔢 큰 눈금만 읽기', name: '큰 눈금만 읽기', ok: false, result: '2 cm', note: '2보다 더 긴데 남는 만큼은 말할 수 없어요', art: () => bugArt(false, tx(400, 470, '2 cm보다 긴데?', 48, '#c22a30')) },
+    guess: { btn: '👀 눈대중하기', name: '눈대중', ok: false, result: '3 cm쯤', note: '사람마다 다르게 말해요', art: () => cream(`${bug(230)}${tx(400, 90, '3 cm쯤? 2 cm쯤?', 54, '#c22a30')}`, '애벌레') },
+    tick: { btn: '🔍 작은 눈금까지 읽기', name: '작은 눈금까지 읽기', ok: true, result: '2 cm 6 mm', note: '1 cm를 10칸으로 나눈 한 칸이 1 mm예요', art: () => bugArt(true, tx(400, 470, '2 cm 하고 6칸', 50, '#15803d')) },
+    mm: { btn: '🐛 작은 칸만 모두 세기', name: '작은 칸 모두 세기', ok: true, result: '26 mm', note: '10칸, 20칸, 그리고 6칸 더', art: () => bugArt(true, tx(400, 470, '10 + 10 + 6 = 26칸', 50, '#15803d')) },
+  };
+
+  room({
+    unit: {
+      id: 'm315', s: 1, name: '길이와 시간', icon: '⏱️',
+      concept: '1 cm는 10 mm, 1 km는 1000 m, 1분은 60초예요.',
+      explore() {
+        let t = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 300 300" style="width:100%;max-width:200px;margin:auto;display:block"></svg>
+          <button class="bigbtn alt" style="margin:0;font-size:22px;padding:10px">⏩ 10초 가기</button>
+          <div class="m315-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:18px"></div></div>`);
+        const draw = () => $('svg', el).innerHTML = clock(150, 150, 144, t % 60);
+        draw();
+        const btn = $('button', el), name = s => s < 60 ? `${s}초` : `1분${s % 60 ? ' ' + s % 60 + '초' : ''}`;
+        btn.onclick = () => {
+          if (t >= 70) return;
+          t += 10; SFX.pop(); draw();
+          $('.m315-l', el).appendChild(h(`<span style="padding:2px 8px;border-radius:10px;background:${t >= 60 ? '#fde68a' : '#e0f2fe'}">${name(t)}</span>`));
+          if (t >= 70) { btn.disabled = true; btn.style.opacity = .45; }
+        };
+        return {
+          prompt: '<b>1분 10초</b>까지 눌러 봐요.<br>모두 <b>몇 초</b>?', visual: el, kind: 'num', check: v => t >= 70 && v === 70,
+          hints: ['1분 10초가 될 때까지 눌러요.', '초바늘이 한 바퀴 돌면 60초예요.', '60초에 10초를 더해요.'],
+          wrong: v => t < 70 ? '1분 10초까지 눌러 봐요!' : +v === 110 ? '1분은 100초가 아니라 60초예요!' : null,
+        };
+      },
+      explain: { q: '1분 10초는 왜 70초일까?', c: [
+        { t: '1분이 60초라서 60 + 10', ok: true, fb: '맞아요! 초바늘 한 바퀴가 60초예요.' },
+        { t: '1분이 100초라서 100 + 10', ok: false, fb: '시계의 작은 눈금은 한 바퀴에 60칸이에요.' },
+        { t: '1과 10을 붙여 쓰면 되니까', ok: false, fb: '단위가 다르니 1분을 먼저 초로 바꿔요.' }] },
+      gen(lv, i) {
+        const t = i % 4;
+        if (t === 0) { const c = rand(2, 9), m = rand(1, 9); return { prompt: `<b>${c} cm ${m} mm</b>는 몇 mm?`, visual: '<div class="mbig">📏</div>', kind: 'num', answer: c * 10 + m, hints: ['1 cm는 10 mm예요.', `${c} cm는 몇 mm?`, `${c * 10}에 ${m}을 더해요.`], wrong: v => +v === c * 100 + m ? '1 cm는 100 mm가 아니라 10 mm예요!' : null }; }
+        if (t === 1) { const k = rand(1, 5), m = rand(1, 9) * 100; return { prompt: `<b>${k} km ${m} m</b>는 몇 m?`, visual: '<div class="mbig">🛣️</div>', kind: 'num', digits: 4, answer: k * 1000 + m, hints: ['1 km는 1000 m예요.', `${k} km는 몇 m?`, `${k * 1000}에 ${m}을 더해요.`], wrong: v => +v === k * 100 + m ? '1 km는 1000 m예요!' : null }; }
+        if (t === 2) { const m = rand(1, 3), sec = rand(1, 11) * 5; return { prompt: `<b>${m}분 ${sec}초</b>는 몇 초?`, visual: '<div class="mbig">⏱️</div>', kind: 'num', answer: m * 60 + sec, hints: ['1분은 60초예요.', `${m}분은 몇 초?`, `${m * 60}에 ${sec}를 더해요.`], wrong: v => +v === m * 100 + sec ? '1분은 100초가 아니라 60초예요!' : null }; }
+        const a = rand(1, 3), x = rand(7, 11) * 5, b = rand(1, 3), y = rand(7, 11) * 5, m = a + b + 1, sec = x + y - 60;
+        const f = (p, q) => `${p}분 ${q}초`;
+        return { prompt: `${f(a, x)} + ${f(b, y)} = ?`, visual: '<div class="mbig">⏱️ ➕</div>', kind: 'choice', choices: shuffle([f(m, sec), f(m - 1, sec), f(m + 1, sec), f(m, sec + 10)]), answer: f(m, sec), hints: ['초끼리, 분끼리 더해요.', '초의 합이 60을 넘으면 1분이 돼요.', `${x} + ${y} = ${x + y}초는 1분 몇 초?`] };
+      },
+    },
+    title: '더 짧은 것은 어떻게 잴까?',
+    story: {
+      art: () => cream(`${tx(400, 70, '작은 눈금이 없는 자', 44)}${bug(170)}${guide(620, 110, 300)}${ruler(290, false)}${tx(400, 462, '몇 cm라고 해야 할까?', 42, '#c22a30')}`, '2cm와 3cm 사이의 애벌레'),
+      text: '{name}, 다람이가 애벌레의 길이를 재요. <em>2 cm</em>보다 길고 <em>3 cm</em>보다 짧아요.',
+      sub: '남는 부분은 뭐라고 말할까요?',
+    },
+    think: { art: () => bugArt(false), q: '<em>2 cm보다 조금 긴</em> 길이는 <em>어떻게</em> 말할까?', sub: '맞고 틀린 것은 없어요.', picks: ['그냥 2 cm라고 해요', '눈대중으로 말해요', '더 작은 눈금을 만들어요', '잘 모르겠어요'] },
+    know: { art: () => blue(clock(400, 250, 220, null), '시계'), q: '먼저 아는 것! <em>1시간</em>은 몇 분?', choices: ['10분', '60분', '100분'], answer: '60분', hint: '긴바늘이 한 바퀴 도는 시간이에요.', fb: '맞아요! 1시간은 60분이에요.' },
+    predict: {
+      art: () => blue(`${clock(400, 280, 190, 0)}${tx(400, 60, '빨간 바늘이 한 바퀴!', 44, '#c22a30')}`, '빨간 초바늘이 있는 시계'),
+      done: () => blue(`${clock(250, 250, 190, 0)}${tx(620, 180, '작은 눈금', 46)}${tx(620, 260, '60칸', 70, '#c2410c')}${tx(620, 350, '60초 = 1분', 50, '#15803d')}`, '초바늘 한 바퀴는 60초'),
+      q: '<em>빨간 바늘</em>이 한 바퀴 돌면 시간이 <em>얼마나</em> 지날까?', picks: ['1초', '1분', '1시간'], right: '1분',
+      whys: ['작은 눈금이 60칸이라서', '한 바퀴는 늘 1시간이라서', '빨라서 아주 짧을 것 같아서'], go: '⏱️ 바늘 돌려 보기',
+      say: '빨간 <em>초바늘</em>은 한 칸에 1초, 한 바퀴 60칸이에요. 그래서 <em>1분</em>!', next: '짧은 길이도 재 보기 ▶', label: '초바늘 한 바퀴의 시간 예상',
+    },
+    plans: {
+      art: () => bugArt(false),
+      head: '애벌레를 <em>네 가지</em>로 재 봐요.', items: PLA, label: '애벌레 길이 재기',
+      ask: { q: '✅ 두 방법에서 <em>똑같이</em> 한 일은?', choices: ['더 작은 눈금까지 읽었어요', '눈으로 짐작했어요', '큰 눈금만 읽었어요'], answer: '더 작은 눈금까지 읽었어요', hint: '작은 칸은 1 cm를 몇 칸으로 나눴나요?', fb: '발견! 1 cm를 10칸으로 나눈 한 칸이 <em>1 mm</em>예요.' },
+    },
+    explainArt: () => blue(`${clock(400, 250, 220, 10)}`, '초바늘이 열 칸 간 시계'),
+    concept: i => {
+      if (i === 0) return cream(`${tx(400, 80, '1 cm = 10 mm', 68)}${bug(170)}${guide(620, 110, 300)}${ruler(290)}${tx(400, 470, '2 cm 6 mm = 26 mm', 48, '#c2410c')}`, '밀리미터');
+      if (i === 1) return cream(`${tx(400, 90, '1 km = 1000 m', 68)}<path d="M80 320 H720" stroke="#64748b" stroke-width="70" stroke-linecap="round"/><path d="M90 320 H710" stroke="#fff" stroke-width="6" stroke-dasharray="30 24"/>${Array.from({ length: 11 }, (_, k) => `<path d="M${80 + k * 64} 250v24" stroke="#1d3b57" stroke-width="5"/>`).join('')}${tx(80, 230, '0', 36)}${tx(720, 230, '1 km', 36)}${tx(400, 440, '100 m씩 10번', 52, '#c2410c')}`, '킬로미터');
+      if (i === 2) return cream(`${clock(250, 250, 190, 15)}${tx(620, 200, '1분', 70)}${tx(620, 290, '= 60초', 70, '#c2410c')}`, '초');
+      return cream(`${tx(400, 90, '시간의 덧셈', 54)}${tx(580, 210, '2분 40초', 66, '#1d3b57', 'end')}${tx(580, 300, '1분 30초', 66, '#1d3b57', 'end')}${tx(210, 300, '+', 70)}<path d="M180 330 H600" stroke="#1d3b57" stroke-width="7"/>${tx(580, 410, '4분 10초', 70, '#c2410c', 'end')}${tx(400, 475, '60초가 되면 1분으로 올려요', 36, '#1d5b8f')}`, '시간의 덧셈');
+    },
+    cards: [
+      { t: '1 cm를 10칸으로 나눈 한 칸이 <em>1 mm</em>예요.', say: '일 센티미터를 열 칸으로 나눈 한 칸이 일 밀리미터예요.' },
+      { t: '1000 m를 <em>1 km</em>라고 해요.', say: '천 미터를 일 킬로미터라고 해요.' },
+      { t: '초바늘이 작은 눈금 한 칸 가면 <em>1초</em>, 60초는 <em>1분</em>이에요.' },
+      { t: '시간을 더할 때 60초가 되면 <em>1분</em>으로 올려요.' },
+    ],
+    practice: [0, 1, 2, 3],
+    now: { art: () => bugArt(true), q: '다람이에게 <em>짧은 길이와 시간</em>을 재는 법을 알려 줄래?', sub: 'mm와 초 이야기를 해 봐요.', picks: ['큰 눈금만 읽으면 돼', '더 작은 단위로 나눠서 재면 돼', '눈대중이면 충분해', '아직 잘 모르겠어요'] },
+    wonder: ['1 mm보다 작은 것은 어떻게 잴까?', '1초보다 짧은 시간도 있을까?', '우리 집에서 학교까지 몇 km일까?', '지금은 없어요'],
+    names: { count: '1시간은 60분', same: '작은 눈금 읽기' },
+    tips: ['집에서: 자로 작은 물건을 cm와 mm로 재 보기', '손 씻기 30초, 1분 동안 할 수 있는 일 어림해 보기', '지도 앱에서 집 근처 1 km 찾아보기'],
+    notes: ['애벌레 크기는 잘 보이게 크게 그렸고, 자의 눈금도 확대한 그림이에요.', '교육과정: 3학년 1학기 「길이와 시간」([4수03-13]~[4수03-16]).'],
+  });
+}
+
 })();

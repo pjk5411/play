@@ -3698,7 +3698,7 @@ function mAsk(p, done) {
     reset && reset();
     if (tries >= 4 && p.easier) { setTimeout(() => { if (my.alive && my.mtok === tk) { toast('🪜 조금 쉬운 문제로 먼저 연습해요'); mAsk(p.easier(), () => mAsk(p.retry ? p.retry() : p, done)); } }, 1400); }
   };
-  if (p.kind === 'num') ans.appendChild(mPad((v, reset) => judge(v, null, reset)));
+  if (p.kind === 'num') ans.appendChild(mPad((v, reset) => judge(v, null, reset), p.digits || 3));
   else if (p.kind === 'check') { const b = h(`<button class="bigbtn">${p.checkLabel || '확인 ✔'}</button>`); b.onclick = () => judge(null, b); ans.appendChild(b); }
   else {
     const ch = h(`<div class="choices mch"></div>`);
@@ -8974,10 +8974,10 @@ escapeGame(makeGenDef('random'));
 <script src="media-guard.js?v=20261223g1"></script>
 <script src="science12.js?v=20261223s3"></script>
 <script src="math2.js?v=20261223m3"></script>
-<script src="mflow.js?v=20261224w53"></script>
-<script src="mflow-g1.js?v=20261224w53"></script>
-<script src="mflow-g2.js?v=20261224w53"></script>
-<script src="mflow-g3.js?v=20261224w53"></script>
+<script src="mflow.js?v=20261224w54"></script>
+<script src="mflow-g1.js?v=20261224w54"></script>
+<script src="mflow-g2.js?v=20261224w54"></script>
+<script src="mflow-g3.js?v=20261224w54"></script>
 <script src="lesson-float.js?v=20261223h5"></script>
 <script src="lesson-shadow.js?v=20261223h6"></script>
 <script src="lesson-length.js?v=20261223l2"></script>
