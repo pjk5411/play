@@ -8,12 +8,13 @@ const bg = c => `<rect width="800" height="500" rx="24" fill="${c}"/>`;
 /* 10개 봉지: 왼쪽 위 x,y · 폭 58 · 높이 134 (도토리 2줄 × 5) */
 const bag = (x, y) => `<g transform="translate(${x} ${y})"><path d="M7 16 C-4 40-2 118 10 128 C20 136 38 136 48 128 C60 118 62 40 51 16Z" fill="#fff" stroke="#8a6a3f" stroke-width="3.5" stroke-linejoin="round"/>${Array.from({ length: 10 }, (_, i) => acorn(18 + (i % 2) * 22, 34 + Math.floor(i / 2) * 22, .27)).join('')}<path d="M7 16 C18 4 40 4 51 16" fill="#f3dfb8" stroke="#8a6a3f" stroke-width="3.5"/><path d="M12 14 C24 22 34 22 46 14" fill="none" stroke="#c2410c" stroke-width="5" stroke-linecap="round"/></g>`;
 
+/* 100개 상자: 왼쪽 위 x,y · 160×160 (도토리 10 × 10) */
+const crate = (x, y, n = 100) => `<g transform="translate(${x} ${y})"><rect width="160" height="160" rx="12" fill="#fdf0d5" stroke="#8a5a2b" stroke-width="7"/>${Array.from({ length: n }, (_, i) => { const cx = 17 + (i % 10) * 14, cy = 18 + Math.floor(i / 10) * 14; return `<path d="M${cx - 5} ${cy - 1} C${cx - 5} ${cy + 5} ${cx - 2} ${cy + 7} ${cx} ${cy + 7} C${cx + 2} ${cy + 7} ${cx + 5} ${cy + 5} ${cx + 5} ${cy - 1}Z" fill="#d9913d"/><path d="M${cx - 6} ${cy} C${cx - 6} ${cy - 8} ${cx + 6} ${cy - 8} ${cx + 6} ${cy}Z" fill="#7a4a16"/>`; }).join('')}</g>`;
+
 /* =========================================================
    2-1-1 세 자리 수: 왜 100개씩 담을까?
    ========================================================= */
 {
-  /* 100개 상자: 왼쪽 위 x,y · 160×160 (도토리 10 × 10) */
-  const crate = (x, y, n = 100) => `<g transform="translate(${x} ${y})"><rect width="160" height="160" rx="12" fill="#fdf0d5" stroke="#8a5a2b" stroke-width="7"/>${Array.from({ length: n }, (_, i) => { const cx = 17 + (i % 10) * 14, cy = 18 + Math.floor(i / 10) * 14; return `<path d="M${cx - 5} ${cy - 1} C${cx - 5} ${cy + 5} ${cx - 2} ${cy + 7} ${cx} ${cy + 7} C${cx + 2} ${cy + 7} ${cx + 5} ${cy + 5} ${cx + 5} ${cy - 1}Z" fill="#d9913d"/><path d="M${cx - 6} ${cy} C${cx - 6} ${cy - 8} ${cx + 6} ${cy - 8} ${cx + 6} ${cy}Z" fill="#7a4a16"/>`; }).join('')}</g>`;
   const single = (x, y, n) => Array.from({ length: n }, (_, i) => acorn(x + (i % 3) * 38, y + Math.floor(i / 3) * 46, .42)).join('');
   const bags = (n, x, y, cols = 5, dx = 66, dy = 146) => Array.from({ length: n }, (_, i) => bag(x + (i % cols) * dx, y + Math.floor(i / cols) * dy)).join('');
   /* 상자 3, 봉지 2, 낱개 5 */
@@ -812,6 +813,137 @@ const bag = (x, y) => `<g transform="translate(${x} ${y})"><path d="M7 16 C-4 40
     notes: [
       '다람이의 도토리와 접시는 이야기예요. 접시에는 모두 똑같은 수를 담았어요.',
       '교육과정: 2학년 1학기 「곱셈」(묶어 세기, 몇의 몇 배, 곱셈식).',
+    ],
+  });
+}
+
+/* =========================================================
+   2-2-1 네 자리 수: 100개 상자가 10개가 되면?
+   ========================================================= */
+{
+  /* 1000개 수레: 100개 상자 10개(5 × 2). 왼쪽 위 x,y · 186×104 */
+  const mini = (x, y) => `<rect x="${x}" y="${y}" width="32" height="32" rx="4" fill="#d9913d" stroke="#7a4a16" stroke-width="3"/><path d="M${x + 4} ${y + 11} H${x + 28} M${x + 4} ${y + 21} H${x + 28} M${x + 11} ${y + 4} V${y + 28} M${x + 21} ${y + 4} V${y + 28}" stroke="#fdf0d5" stroke-width="2.5"/>`;
+  const cart = (x, y) => `<g transform="translate(${x} ${y})"><rect width="186" height="86" rx="10" fill="#fdf0d5" stroke="#8a5a2b" stroke-width="6"/>${Array.from({ length: 10 }, (_, i) => mini(9 + (i % 5) * 35, 9 + Math.floor(i / 5) * 36)).join('')}<circle cx="34" cy="96" r="13" fill="#5b6b7d" stroke="#33404e" stroke-width="4"/><circle cx="152" cy="96" r="13" fill="#5b6b7d" stroke="#33404e" stroke-width="4"/></g>`;
+  const box100 = (x, y) => `<g transform="translate(${x} ${y}) scale(.62)">${crate(0, 0)}</g>`;
+  const boxes = (n, y, x0 = 400, gap = 112) => Array.from({ length: n }, (_, i) => box100(x0 + (i - n / 2) * gap + 6, y)).join('');
+  /* 수레 2 · 상자 3 · 낱개 5 */
+  const goods = () => `${cart(20, 160)}${cart(220, 160)}${[0, 1, 2].map(i => box100(426 + i * 108, 170)).join('')}${[0, 1, 2, 3, 4].map(i => acorn(752, 176 + i * 25, .3)).join('')}`;
+
+  const storyArt = () => svg(`${bg('#fff8e8')}${boxes(5, 150)}${boxes(5, 265)}${squirrel(115, 470, .6, false, false)}${tx(440, 440, '100개 상자가 또 이렇게나!', 42, '#c22a30')}`, '100개씩 든 상자 열 개');
+  const pileArt = () => svg(`${bg('#fff8e8')}${boxes(5, 140)}${boxes(5, 270)}`, '100개 상자 열 개');
+  const knowArt = () => svg(`${bg('#eaf6ff')}${tx(400, 110, '100개 상자 3개', 50)}${boxes(3, 210, 400, 150)}`, '100개 상자 세 개');
+  const predArt = () => svg(`${bg('#eaf6ff')}${tx(400, 80, '100개 상자 10개', 48)}${boxes(5, 130)}${boxes(5, 245)}${tx(400, 440, '모두 몇 개?', 46)}`, '100개 상자 열 개');
+  const doneArt = () => svg(`${bg('#eaf6ff')}${tx(400, 80, '상자 10개를 수레 하나에', 44)}<g transform="translate(214 130) scale(2)">${cart(0, 0)}</g>${tx(400, 440, '1000 (천)', 76, '#c2410c')}`, '100개 상자 열 개를 실은 수레 한 대');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const slots = (names, vals) => names.map((n, i) => { const x = 400 + (i - (names.length - 1) / 2) * 130; return `<rect x="${x - 56}" y="300" width="112" height="120" rx="14" fill="#fff" stroke="#1d5b8f" stroke-width="5"/>${tx(x, 340, n, 32, '#51708f')}${tx(x, 404, vals[i], 62, '#1d3b57')}`; }).join('');
+  const PL = {
+    add: { btn: '➕ 개수끼리 더하기', name: '2 + 3 + 5 더하기', ok: false, result: '안 맞아요', note: '수레, 상자, 낱개는 담긴 수가 달라요', art: () => sheet(`${tx(400, 90, '2 + 3 + 5 = 10?', 56, '#c22a30')}${goods()}${tx(400, 420, '수레 하나만 1000개인데?', 46, '#c22a30')}`, '개수끼리 더한 그림') },
+    skip0: { btn: '✂️ 있는 것만 쓰기', name: '있는 것만 235로 쓰기', ok: false, result: '다른 수가 돼요', note: '235는 상자 2개, 봉지 3개, 낱개 5개예요', art: () => sheet(`${tx(400, 90, '235?', 66, '#c22a30')}${goods()}${tx(400, 420, '235는 이백삼십오예요', 46, '#c22a30')}`, '0을 빼고 쓴 수') },
+    jump: { btn: '🦘 뛰어 세기', name: '1000, 100, 1씩 뛰어 세기', ok: true, result: '알 수 있어요', note: '1000, 2000, 2100, 2200, 2300, 2301 …', art: () => sheet(`${tx(400, 90, '1000, 2000, 2100, 2200, 2300…', 42, '#1d5b8f')}${goods()}${tx(400, 420, '2300, 2301, …, 2305', 50, '#c2410c')}`, '뛰어 세기') },
+    place: { btn: '🔢 자리에 쓰기', name: '천·백·십·일 자리에 쓰기', ok: true, result: '금방 알 수 있어요', note: '십의 자리에 0을 써서 2305', art: () => sheet(`${tx(400, 90, '2305 (이천삼백오)', 58, '#c2410c')}${goods()}${slots(['천', '백', '십', '일'], [2, 3, 0, 5])}`, '천의 자리 이, 백의 자리 삼, 십의 자리 영, 일의 자리 오') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) s += tx(400, 70, '100이 10개면 1000', 48) + `<g transform="translate(214 130) scale(2)">${cart(0, 0)}</g>` + tx(400, 440, '1000, 천', 66, '#c2410c');
+    else if (i === 1) s += tx(400, 70, '자리마다 뜻이 달라요', 48) + [['3', '천의 자리', '3000', 130], ['3', '백의 자리', '300', 310], ['3', '십의 자리', '30', 490], ['3', '일의 자리', '3', 670]].map(([d, n, v, x]) => tx(x, 210, d, 120, '#1d3b57') + tx(x, 290, n, 34, '#51708f') + tx(x, 370, v, 56, '#c2410c')).join('') + tx(400, 450, '3333 = 3000 + 300 + 30 + 3', 46, '#1d5b8f');
+    else if (i === 2) s += tx(400, 70, '0은 빈자리를 지켜요', 48) + tx(230, 230, '2305', 120, '#1d3b57') + tx(580, 230, '235', 120, '#1d3b57') + tx(230, 330, '이천삼백오', 44, '#51708f') + tx(580, 330, '이백삼십오', 44, '#51708f') + tx(400, 440, '0 하나로 아주 다른 수가 돼요', 46, '#c2410c');
+    else s += tx(400, 70, '천의 자리부터 견주어요', 48) + tx(190, 230, '4012', 120, '#1d3b57') + tx(400, 220, '>', 100, '#c2410c') + tx(615, 230, '3998', 120, '#1d3b57') + tx(400, 360, '천의 자리: 4와 3', 50, '#1d5b8f') + tx(400, 440, '뒤의 숫자가 커도 상관없어요', 40, '#51708f');
+    return svg(s, '네 자리 수를 보여 주는 그림');
+  }
+
+  MFLOW.add({
+    id: 'm221', icon: '💰', title: '100이 10개가 되면?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이의 <em>100개 상자</em>가 자꾸 늘어서 <em>10개</em>가 됐어요.',
+      sub: '백, 이백, 삼백 … 구백 다음은 뭐라고 셀까요?',
+    },
+    think: { art: pileArt, q: '상자가 <em>10개</em>가 되면 어떻게 하면 좋을까?', sub: '맞고 틀린 것은 없어요.', picks: ['하나씩 다 다시 세요', '상자를 그대로 늘어놓아요', '10개를 더 큰 것에 모아요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 할 줄 아는 것! <em>100개 상자 3개</em>는 모두 몇 개일까?', ['103', '300', '3000'], '300', ['백, 이백 하고 세어 봐요.'], '맞아요! <em>100이 3개</em>면 300이에요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('<em>1000</em>개! 100이 10개 모이면 <em>천</em>이에요.', P.pick === '1000개' ? '예상이 맞았어요. 까닭도 견주어 봐요.' : '예상이랑 견주어 봐요.');
+      if (P.done) { env.art_(doneArt()); done_(); env.ready('더 큰 수 알아보기 ▶'); return; }
+      env.art_(predArt());
+      env.say('<em>100개 상자 10개</em>에는 도토리가 모두 몇 개일까?', '먼저 골라 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['110개', '900개', '1000개', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 골랐어요?</div>'); why = env.opts();
+          ['100, 200, 300 … 하고 세어 봤어요', '100에 10을 더했어요', '아주 많아 보여서', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🛒 수레 하나에 모아 보기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(doneArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('더 큰 수 알아보기 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(sheet(`${tx(400, 100, '모두 몇 개?', 56)}${goods()}${tx(400, 400, '수레 2 · 상자 3 · 낱개 5', 46)}`, '수레 두 대, 상자 세 개, 낱개 다섯 개'));
+      const head = env.say('<em>1000개 수레</em> 2대, <em>100개 상자</em> 3개, 낱개 5개! <em>네 가지</em>를 모두 해 봐요.');
+      const list = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '2305에서 <em>십의 자리 0</em>은 왜 써야 할까?', ['빈자리를 지켜야 해서', '숫자가 많으면 멋져서', '0은 읽지 않으니까 빼도 돼서'], '빈자리를 지켜야 해서',
+          ['0을 빼고 쓰면 어떤 수가 됐나요?'],
+          '발견했어요! <em>0</em>이 있어야 다른 숫자들이 제자리에 있어요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(list, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 100, '네 자리를 떠올려 봐요', 48)}${tx(400, 280, '3 3 3 3', 130)}`, '숫자 삼 네 개'),
+    concept,
+    cards: [
+      { t: '100이 10개 모이면 <em>1000</em>, 천이라고 읽어요.', say: '백이 열 개 모이면 천이라고 읽어요.' },
+      { t: '3333의 3은 자리마다 <em>3000, 300, 30, 3</em>을 뜻해요.', say: '삼천삼백삼십삼의 삼은 자리마다 삼천, 삼백, 삼십, 삼을 뜻해요.' },
+      { t: '비어 있는 자리에는 <em>0</em>을 써서 자리를 지켜요.', say: '비어 있는 자리에는 영을 써서 자리를 지켜요.' },
+      { t: '수를 견줄 때는 <em>천의 자리</em>부터 차례로 봐요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 2), u => u.gen(2, 3)],
+    now: { art: pileArt, q: '이제 다람이에게 <em>아주 큰 수를 세고 쓰는 방법</em>을 알려 줄까?', sub: '0은 왜 쓰는지도 말해 봐요.', picks: ['하나씩 다 세면 돼', '10개씩 모으고 자리에 나누어 쓰면 돼', '개수끼리 더하면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['1000이 10개면 뭐라고 부를까?', '우리 동네에는 몇 명이 살까?', '별은 몇 개나 될까?', '지금은 없어요'],
+    names: { count: '100씩 세기', same: '0을 쓰는 까닭' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>100개 상자 10개의 수 예상: 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>수레 2·상자 3·낱개 5, 해 본 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '집에서: 영수증의 네 자리 금액을 함께 읽기',
+      '“2305와 235는 뭐가 달라?” 하고 묻기',
+      '어려워하면 「세 자리 수」 방을 먼저 다시 해 보기',
+    ],
+    notes: [
+      '다람이의 상자와 수레는 이야기예요.',
+      '교육과정: 2학년 2학기 「네 자리 수」(1000, 몇천, 자릿값, 뛰어 세기, 크기 비교).',
     ],
   });
 }
