@@ -15,7 +15,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>window.tailwind && (tailwind.config = { corePlugins: { preflight: false }, theme: { extend: { fontFamily: { jua: ["Jua", "sans-serif"] } } } });</script>
 <link rel="stylesheet" href="today.css?v=20261224e1">
-<link rel="stylesheet" href="parent.css?v=20261224d4">
+<link rel="stylesheet" href="parent.css?v=20261224f1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{
@@ -1566,7 +1566,7 @@ function openDad() {
       <div class="row"><button class="bigbtn" id="giveStar" style="font-size:18px">⭐ 별 5개 선물 (지금 🎁${S.bonus || 0})</button><button class="bigbtn" id="giveCoin" style="font-size:18px">🪙 코인 20개 선물</button></div>
       <h4 style="font-weight:normal;font-size:21px;margin:22px 0 6px">🧹 초기화 <small style="font-size:14px;color:#999">(두 번 눌러야 지워져요)</small></h4>
       <div class="set-row" style="display:block"><button class="bigbtn pink" id="resetGame" style="font-size:18px;width:100%">🎮 ${S.name}의 게임 기록 초기화</button>
-        <p style="font-size:14px;color:#999;margin:6px 2px 0">별·코인·게임 별점·배지·꾸미기 아이템·도감이 지워져요. 캐릭터, 쿠폰 목록, 받은 쿠폰은 그대로 남아요.</p></div>
+        <p style="font-size:14px;color:#999;margin:6px 2px 0">별·코인·게임 별점·배지·꾸미기 아이템·도감이 지워져요. 캐릭터, 쿠폰 목록, 받은 쿠폰은 그대로 남아요. 「오늘의 학습」 진도까지 되돌리려면 위의 「시작 위치 바꾸기」를 쓰세요.</p></div>
       <div class="set-row" style="display:block"><button class="bigbtn pink" id="resetMine" style="font-size:18px;width:100%">📬 받은 쿠폰 기록 지우기</button>
         <p style="font-size:14px;color:#999;margin:6px 2px 0">아이가 받은 쿠폰 목록만 비워요.</p></div>
       <div class="set-row" style="display:block"><button class="bigbtn pink" id="resetCp" style="font-size:18px;width:100%">🎟️ 쿠폰 목록 처음 상태로</button>
@@ -9034,6 +9034,7 @@ escapeGame(makeGenDef('random'));
 <script src="sci-s3226.js?v=20261224r1"></script>
 <script src="step-back.js?v=20261223b1"></script>
 <script src="hanja-day.js?v=20261223j1"></script>
-<script src="today.js?v=20261224e1"></script>
-<script src="parent.js?v=20261224e2"></script>
+<script src="today.js?v=20261224f1"></script>
+<script src="parent.js?v=20261224f1"></script>
+<script src="start.js?v=20261224f1"></script>
 </body></html>

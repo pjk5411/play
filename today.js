@@ -47,7 +47,18 @@
     return base.concat(tower).filter((id, k, arr) => game(id) && arr.indexOf(id) === k);
   };
   const KOR_SEQ = () => ['hblock', 'hread', 'hbatchim', 'hmimic', 'hspell', 'hchain'].filter(id => game(id));
-  const nextOf = (seq, n) => seq.find(id => !cleared(id)) || seq[n % seq.length];
+  /* 아빠가 고른 시작 위치: 그 앞은 배운 것으로 치고, 고른 곳부터는 고른 뒤에 끝낸 것만 「했음」 */
+  const SEQ = { math: () => MATH_SEQ(), eng: () => ENG_SEQ(), sci: () => SCI_SEQ(), kor: () => KOR_SEQ() };
+  if (!T.from) T.from = {};
+  if (!T.last) T.last = {};
+  const fromIdx = (k, seq) => (T.from[k] ? seq.indexOf(T.from[k].id) : -1);
+  function seqDone(k, seq, id) {
+    const i = fromIdx(k, seq);
+    if (i < 0) return cleared(id);
+    return seq.indexOf(id) < i || (T.last[id] || 0) >= T.from[k].at;
+  }
+  const beforeStart = id => Object.keys(T.from).some(k => { const seq = SEQ[k] ? SEQ[k]() : [], i = fromIdx(k, seq), j = seq.indexOf(id); return j >= 0 && j < i; });
+  const nextOf = (k, n) => { const seq = SEQ[k](); return seq.find(id => !seqDone(k, seq, id)) || seq[n % seq.length]; };
   // 복습: 이미 한 것 가운데 별이 가장 적은 것
   const reviewOf = (seq, n) => { const done = seq.filter(cleared); if (!done.length) return null; return done.slice().sort((x, y) => ((S.best[x] || 0) - (S.best[y] || 0)) || (seq.indexOf(y) - seq.indexOf(x)))[0]; };
   const lastDone = seq => { const d = seq.filter(cleared); return d.length ? d[d.length - 1] : null; };
@@ -56,7 +67,7 @@
   function makePlan(d) {
     const n = dayNo(d), w = d.getDay(), plan = [];
     const add = (slot, gid, extra) => { if (gid && game(gid)) plan.push(Object.assign({ slot, gid }, extra || {})); };
-    const ms = MATH_SEQ(), es = ENG_SEQ(), ss = SCI_SEQ(), ks = KOR_SEQ();
+    const ms = MATH_SEQ(), es = ENG_SEQ();
     const hanja = () => {
       if (game('hjday') && typeof HJ !== 'undefined' && HJ.length) {
         const from = T.hjNext % HJ.length;
@@ -64,18 +75,18 @@
       } else add('hanja1', 'hjcard');
     };
     if (w === 6) { // 토: 복습 + 토론
-      add('math1', reviewOf(ms, n) || nextOf(ms, n), { rev: !!reviewOf(ms, n) });
-      add('eng1', lastDone(es) || nextOf(es, n), { rev: !!lastDone(es) });
+      add('math1', reviewOf(ms, n) || nextOf('math', n), { rev: !!reviewOf(ms, n) });
+      add('eng1', lastDone(es) || nextOf('eng', n), { rev: !!lastDone(es) });
       add('think1', 'think', { topic: topicFor(d).id });
     } else if (w === 0) { // 일: 복습
-      add('math1', reviewOf(ms, n + 1) || nextOf(ms, n), { rev: !!reviewOf(ms, n + 1) });
-      add('eng1', reviewOf(es, n) || nextOf(es, n), { rev: !!reviewOf(es, n) });
+      add('math1', reviewOf(ms, n + 1) || nextOf('math', n), { rev: !!reviewOf(ms, n + 1) });
+      add('eng1', reviewOf(es, n) || nextOf('eng', n), { rev: !!reviewOf(es, n) });
       add('hanja1', 'hjmatch', { rev: true });
     } else {
-      add('math1', nextOf(ms, n));
-      add('eng1', nextOf(es, n));
-      if (w === 1 || w === 3 || w === 5) { add('sci1', nextOf(ss, n)); hanja(); }
-      else add('kor1', nextOf(ks, n));
+      add('math1', nextOf('math', n));
+      add('eng1', nextOf('eng', n));
+      if (w === 1 || w === 3 || w === 5) { add('sci1', nextOf('sci', n)); hanja(); }
+      else add('kor1', nextOf('kor', n));
     }
     return plan;
   }
@@ -118,10 +129,40 @@
   };
   window.tdProgress = () => {
     const nm = id => { const g = game(id), u = MATH_UNITS.find(x => x.id === id), oi = /^ort(\d+)$/.exec(id); return u ? u.name : oi ? ORT[+oi[1] - 1].t : g ? g.name : id; };
-    const row = (n, c, seq) => { const done = seq.filter(cleared).length, nx = seq.find(id => !cleared(id)); return { n, c, done, tot: seq.length, next: nx ? nm(nx) : '다 했어요 · 이제 복습' }; };
-    const rows = [row('수학', '#3a86ff', MATH_SEQ()), row('영어', '#f2559a', ENG_SEQ()), row('과학', '#14a88f', SCI_SEQ()), row('국어', '#f08419', KOR_SEQ())];
+    const row = (k, n, c) => { const seq = SEQ[k](), done = seq.filter(id => seqDone(k, seq, id)).length, nx = seq.find(id => !seqDone(k, seq, id)); return { n, c, done, tot: seq.length, next: nx ? nm(nx) : '다 했어요 · 이제 복습' }; };
+    const rows = [row('math', '수학', '#3a86ff'), row('eng', '영어', '#f2559a'), row('sci', '과학', '#14a88f'), row('kor', '국어', '#f08419')];
     if (typeof HJ !== 'undefined' && HJ.length) { const f = (T.hjNext || 0) % HJ.length; rows.push({ n: '한자', c: '#a8743c', done: Math.min(T.hjNext || 0, HJ.length), tot: HJ.length, next: `${HJ[f].c} ${HJ[(f + 1) % HJ.length].c} (두 글자)` }); }
     return rows;
+  };
+
+  /* ---------- 아빠 모드 「시작 위치 바꾸기」(start.js)가 씀 ---------- */
+  function fullName(id) {
+    const u = MATH_UNITS.find(x => x.id === id), s = typeof SCI_UNITS !== 'undefined' && SCI_UNITS.find(x => x.id === id), o = /^ort(\d+)$/.exec(id), g = game(id);
+    if (u) return `${u.g}학년 ${u.name}`;
+    if (s) return `${s.g}학년 ${s.unit} · ${s.name}`;
+    if (o && ORT[+o[1] - 1]) return `영어 책 ${o[1]} · ${ORT[+o[1] - 1].t}`;
+    return g ? g.name : id;
+  }
+  window.tdName = fullName;
+  // 오늘 할 일을 새 위치로 다시 정함(이미 한 칸은 그대로)
+  const replan = () => { const d = T.days[keyOf(new Date())]; if (d) d.pv = 0; };
+  window.tdStart = {
+    subjects: [['math', '수학'], ['eng', '영어'], ['sci', '과학'], ['kor', '국어'], ['hanja', '한자']],
+    items(k) {
+      if (k === 'hanja') return HJ.map((x, i) => i).filter(i => i % 2 === 0).map(i => ({ id: i, n: `${HJ[i].c} ${HJ[(i + 1) % HJ.length].c} (${i / 2 + 1}번째)`, done: i < T.hjNext }));
+      const seq = SEQ[k](); return seq.map(id => ({ id, n: fullName(id), done: seqDone(k, seq, id) }));
+    },
+    cur(k) {
+      if (k === 'hanja') return (T.hjNext || 0) % HJ.length;
+      const seq = SEQ[k](); return seq.find(id => !seqDone(k, seq, id)) || seq[0];
+    },
+    isSet: k => !!T.from[k],
+    set(k, v) {
+      if (k === 'hanja') T.hjNext = +v;
+      else T.from[k] = { id: v, at: Date.now() };
+      replan(); tdSave();
+    },
+    reset(k) { delete T.from[k]; replan(); tdSave(); }
   };
 
   const stampTotal = () => Object.values(T.days).filter(x => x.stamp).length;
@@ -272,6 +313,7 @@
     if (cc && sb) sb.insertAdjacentHTML('afterend', `<div class="td-concept"><b>🧠 오늘 배운 생각</b>${cc}</div>`);
     if (!g) return;
     T.clear[g.id] = T.clear[g.id] || Date.now();
+    T.last[g.id] = Date.now();
     // 섬에서 했든 「오늘의 학습」에서 했든, 오늘 할 일에 있으면 ✅
     const mark = (day, p) => {
       if (day.done[p.slot]) return;
@@ -316,7 +358,7 @@
   /* ---------- 새 수업은 「오늘의 학습」에서만, 섬에서는 배운 것 다시 하기 ---------- */
   const isLesson = id => /^ort\d+$/.test(id) || id === 'lenlab' || id === 'floatlab' || id === 'shadowlab'
     || MATH_UNITS.some(u => u.id === id) || (typeof SCI_UNITS !== 'undefined' && SCI_UNITS.some(u => u.id === id));
-  const lessonOpen = id => !!(S.set.unlockAll || cleared(id));
+  const lessonOpen = id => !!(S.set.unlockAll || cleared(id) || beforeStart(id));
   function lockedMsg() { SFX.locked(); toast('🔒 「오늘의 학습」에서 만나요', 2200); say('오늘의 학습에서 만나요!'); }
   window.lessonOpen = lessonOpen;
   window.tdIsLesson = isLesson;

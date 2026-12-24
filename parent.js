@@ -502,9 +502,7 @@
       <div class="row"><button class="bigbtn pink" id="clYes" style="font-size:20px">네, 지울게요</button><button class="bigbtn alt" data-close style="font-size:20px">아니요</button></div>`, p => {
       $('#clYes', p).onclick = async () => {
         const b = $('#clYes', p); b.disabled = true; b.textContent = '지우는 중…';
-        const gone = new Set();
-        for (const r of list) { try { await dbRun(r.db, 'readwrite', st => st.delete(r.id)); gone.add(r.key); } catch (e) { } }
-        const B = readB(); gone.forEach(k => { delete B.at[k]; delete B.heard[k]; }); writeB(B);
+        const gone = await deleteRecs(list);
         ctx.recs = ctx.recs.filter(r => !gone.has(r.key));
         closeModal(); render();
         toast(gone.size === list.length ? `녹음 ${gone.size}개를 지웠어요` : `${gone.size}개를 지웠고 ${list.length - gone.size}개는 남았어요`, 3000);
@@ -631,7 +629,7 @@
   /* =========================================================
      기록 파일 저장·불러오기
      ========================================================= */
-  const OURS = k => /^(papa-play-[a-z0-9-]+|dexSeen)$/.test(k);
+  const OURS = k => /^(papa-play-[a-z0-9-]+|dexSeen)$/.test(k) && !/^papa-play-(snap|undo)-/.test(k);
   const toB64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1] || ''); f.onerror = () => rej(f.error); f.readAsDataURL(blob); });
   const fromB64 = (b64, type) => { const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type }); };
 
@@ -647,6 +645,22 @@
     parts.push(']}');
     return { blob: new Blob(parts, { type: 'application/json' }), n, fail };
   }
+  async function saveBackup(withRecs) {
+    const { blob, n, fail } = await makeBackup(withRecs);
+    const a = document.createElement('a'), name = `놀이섬-기록-${todayKey()}${withRecs ? '' : '-녹음없음'}.json`;
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    return { name, n, fail };
+  }
+  window.pdSaveBackup = withRecs => saveBackup(withRecs).then(r => r.name);
+  window.pdRecs = () => loadRecs();
+  async function deleteRecs(list) {
+    const gone = new Set();
+    for (const r of list) { try { await dbRun(r.db, 'readwrite', st => st.delete(r.id)); gone.add(r.key); } catch (e) { } }
+    const B = readB(); gone.forEach(k => { delete B.at[k]; delete B.heard[k]; }); writeB(B);
+    return gone;
+  }
+  window.pdDeleteRecs = deleteRecs;
   function parseBackup(text) {
     const j = JSON.parse(text);
     if (!j || j.app !== 'papa-play' || !j.data || typeof j.data !== 'object') throw new Error('not ours');
@@ -681,10 +695,7 @@
       const save_ = async withRecs => {
         msg('파일을 만드는 중이에요…');
         try {
-          const { blob, n, fail } = await makeBackup(withRecs);
-          const a = document.createElement('a'), name = `놀이섬-기록-${todayKey()}${withRecs ? '' : '-녹음없음'}.json`;
-          a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+          const { name, n, fail } = await saveBackup(withRecs);
           msg(`「${name}」 내려받기를 시작했어요${withRecs ? ` (녹음 ${n}개${fail ? `, 읽지 못한 녹음 ${fail}개` : ''})` : ''}. 휴대폰의 「다운로드」 폴더를 확인해 주세요.`);
         } catch (e) { msg('파일을 만들지 못했어요. 「기록만 저장」을 눌러 보세요.'); }
       };
