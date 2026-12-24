@@ -540,4 +540,145 @@ const bag = (x, y) => `<g transform="translate(${x} ${y})"><path d="M7 16 C-4 40
   });
 }
 
+/* =========================================================
+   2-1-5 분류하기: 둘이 나눠도 똑같으려면?
+   ========================================================= */
+{
+  const C = { r: ['#ef4444', '#991b1b', '빨강'], b: ['#3b82f6', '#1e3a8a', '파랑'], y: ['#facc15', '#a16207', '노랑'] };
+  /* 단추: s 모양(o 동그라미, t 세모, q 네모) · c 색 · n 구멍 수 */
+  const btn = (x, y, s, c, n, k = 1) => {
+    const [f, e] = C[c];
+    const body = s === 'o' ? `<circle r="36" fill="${f}" stroke="${e}" stroke-width="5"/>` : s === 't' ? `<path d="M0-42 L42 32 H-42Z" fill="${f}" stroke="${e}" stroke-width="5" stroke-linejoin="round"/>` : `<rect x="-34" y="-34" width="68" height="68" rx="10" fill="${f}" stroke="${e}" stroke-width="5"/>`;
+    const hy = s === 't' ? 8 : 0, holes = n === 2 ? [[-9, 0], [9, 0]] : [[-9, -9], [9, -9], [-9, 9], [9, 9]];
+    return `<g transform="translate(${x} ${y}) scale(${k})">${body}${holes.map(([a, b]) => `<circle cx="${a}" cy="${b + hy}" r="5.5" fill="#fff" stroke="${e}" stroke-width="2.5"/>`).join('')}</g>`;
+  };
+  const SET = [['o', 'r', 2], ['t', 'b', 4], ['q', 'y', 2], ['q', 'r', 4], ['o', 'b', 2], ['t', 'r', 4], ['o', 'r', 4], ['q', 'b', 2], ['t', 'y', 2]];
+  const SPOTS = [[150, 180], [270, 150], [400, 195], [530, 150], [650, 190], [210, 290], [340, 320], [470, 290], [600, 315]];
+  const pile = () => SET.map((b, i) => btn(...SPOTS[i], ...b)).join('');
+  /* 묶음별로 쟁반에 담아 보여 주기: groups = [[단추…]], 이름, 위쪽 y */
+  const trays = (groups, names, y, label = true) => { const total = groups.reduce((a, g) => a + g.length, 0), W = 760 - (groups.length - 1) * 12; let x = 20; return groups.map((g, i) => { const w = W * g.length / total, out = `<rect x="${x}" y="${y}" width="${w}" height="104" rx="16" fill="#fff" stroke="#f59e0b" stroke-width="4"/>${g.map((b, j) => btn(x + w * (j + .5) / g.length, y + 52, ...b, Math.min(1, (w / g.length - 4) / 86))).join('')}${label ? tx(x + w / 2, y + 144, names[i] + ' ' + g.length + '개', 34, '#1d3b57') : ''}`; x += w + 12; return out; }).join(''); };
+  const byColor = ['r', 'b', 'y'].map(c => SET.filter(b => b[1] === c));
+  const byShape = ['o', 't', 'q'].map(s => SET.filter(b => b[0] === s));
+
+  const storyArt = () => svg(`${bg('#fff8e8')}<g transform="translate(70 -40)">${pile()}</g>${squirrel(110, 470, .7, false, false)}${tx(450, 390, '우리 둘 정리가 왜 달라?', 44, '#c22a30')}`, '흩어진 단추와 다람이');
+  const pileArt = () => svg(`${bg('#fff8e8')}${pile()}`, '여러 가지 단추');
+  const knowArt = () => svg(`${bg('#eaf6ff')}${pile()}${tx(400, 440, '빨간 단추는 몇 개?', 48)}`, '여러 색 단추 아홉 개');
+  const predArt = () => svg(`${bg('#eaf6ff')}${tx(400, 90, '색깔로 나눌 때 · 모양으로 나눌 때', 42)}${pile()}${tx(400, 440, '상자에 담기는 수가 같을까?', 44)}`, '단추 아홉 개');
+  const doneArt = () => svg(`${bg('#eaf6ff')}${tx(400, 48, '색깔로', 40, '#c2410c')}${trays(byColor, ['빨강', '파랑', '노랑'], 62)}${tx(400, 278, '모양으로', 40, '#1d5b8f')}${trays(byShape, ['동그라미', '세모', '네모'], 292)}`, '색깔로 나누면 네 개 세 개 두 개, 모양으로 나누면 세 개씩');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const PL = {
+    glance: { btn: '👀 눈으로 휙 보기', name: '눈으로 휙 보기', ok: false, result: '헷갈려요', note: '섞여 있으면 어느 색이 많은지 알기 어려워요', art: () => sheet(`${pile()}${tx(400, 440, '빨강? 파랑? 잘 모르겠는데…', 44, '#c22a30')}`, '섞인 단추를 눈으로 봐요') },
+    random: { btn: '🎲 아무거나 골라 세기', name: '아무 데서나 세기', ok: false, result: '틀리기 쉬워요', note: '센 것을 또 세거나 빠뜨릴 수 있어요', art: () => sheet(`${pile()}${[1, 3, 2].map((t, i) => tx(SPOTS[[0, 3, 5][i]][0], SPOTS[[0, 3, 5][i]][1] - 46, t, 40, '#c22a30')).join('')}${tx(400, 440, '이건 세었나? 안 세었나?', 44, '#c22a30')}`, '아무 데서나 세다가 헷갈려요') },
+    gather: { btn: '🧺 색깔끼리 모아 놓기', name: '색깔끼리 모아 놓기', ok: true, result: '알 수 있어요', note: '빨강 4, 파랑 3, 노랑 2', art: () => sheet(`${tx(400, 100, '색깔끼리 모았어요', 46, '#1d5b8f')}${trays(byColor, ['빨강', '파랑', '노랑'], 180)}${tx(400, 430, '빨강이 가장 많아요', 48, '#c2410c')}`, '색깔별로 모은 단추') },
+    mark: { btn: '✔️ 표시하며 세기', name: '하나씩 표시하며 세기', ok: true, result: '알 수 있어요', note: '센 것에 표시하면 두 번 세지 않아요', art: () => sheet(`${pile()}${SET.map((b, i) => b[1] === 'r' ? `<path d="M${SPOTS[i][0] + 8} ${SPOTS[i][1] - 34} l14 16 l28 -34" fill="none" stroke="#16a34a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>` : '').join('')}${tx(400, 440, '빨강 ✔ 4개', 52, '#1c6b33')}`, '빨간 단추에 표시하며 세기') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) s += tx(400, 70, '분명한 기준', 52) + tx(220, 180, '색깔 ✅', 56, '#1c6b33') + tx(580, 180, '예쁜 것 ❌', 56, '#c22a30') + tx(220, 260, '구멍의 수 ✅', 56, '#1c6b33') + tx(580, 260, '좋은 것 ❌', 56, '#c22a30') + tx(400, 400, '누가 나누어도 결과가 같아야 해요', 44, '#51708f');
+    else if (i === 1) s += tx(400, 48, '색깔로', 40, '#c2410c') + trays(byColor, ['빨강', '파랑', '노랑'], 62) + tx(400, 278, '모양으로', 40, '#1d5b8f') + trays(byShape, ['동그라미', '세모', '네모'], 292);
+    else if (i === 2) s += tx(400, 80, '센 수를 표로', 50) + [['색깔', '빨강', '파랑', '노랑'], ['단추 수', '4', '3', '2']].map((r, a) => r.map((v, b) => `<rect x="${90 + b * 155}" y="${150 + a * 100}" width="155" height="100" fill="${a === 0 || b === 0 ? '#fde68a' : '#fff'}" stroke="#b7791f" stroke-width="4"/>${tx(167 + b * 155, 215 + a * 100, v, b === 0 ? 34 : 44, '#1d3b57', 'middle', false)}`).join('')).join('') + tx(400, 430, '모두 9개', 48, '#c2410c');
+    else s += tx(400, 80, '분류하면 알 수 있어요', 50) + trays(byColor, ['빨강', '파랑', '노랑'], 170) + tx(400, 420, '가장 많은 색, 가장 적은 색', 46, '#1d5b8f');
+    return svg(s, '단추를 분류하는 그림');
+  }
+
+  /* 기존 실험(세 가지 기준)이 그림 칸에 다 들어오게 */
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mvis:has(.m215-log)>div{gap:6px!important;margin:auto}.mw-art .mvis:has(.m215-log) button[data-k]{min-height:40px!important;font-size:16px!important;padding:4px 10px!important}.mw-art .mvis .m215-log{gap:5px!important}.mw-art .mvis .m215-log>div{padding:4px 8px!important;gap:3px!important}.mw-art .mvis .m215-log b{font-size:16px!important}` }));
+
+  MFLOW.add({
+    id: 'm215', icon: '🧺', title: '둘이 나눠도 똑같으려면?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이와 동생이 단추를 <em>따로따로</em> 정리했는데 두 상자가 <em>달라졌어요</em>.',
+      sub: '둘 다 열심히 했는데 왜 다를까요?',
+    },
+    think: { art: pileArt, q: '둘이 나눠도 <em>똑같이</em> 되려면 어떻게 정해야 할까?', sub: '맞고 틀린 것은 없어요.', picks: ['예쁜 것끼리 모아요', '누가 봐도 같은 것으로 정해요', '좋아하는 것끼리 모아요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 세어 보기! <em>빨간 단추</em>는 몇 개일까?', ['3개', '4개', '5개'], '4개', ['모양은 달라도 색이 빨강이면 세요.'], '맞아요! 빨간 단추는 <em>4개</em>예요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('<em>달라져요!</em> 색깔로는 4, 3, 2개, 모양으로는 3, 3, 3개예요.', P.pick === '달라질 수 있어요' ? '예상이 맞았어요. 까닭도 견주어 봐요.' : '예상이랑 견주어 봐요.');
+      if (P.done) { env.art_(doneArt()); done_(); env.ready('세는 방법 견주기 ▶'); return; }
+      env.art_(predArt());
+      env.say('같은 단추를 <em>색깔</em>로 나눌 때와 <em>모양</em>으로 나눌 때, 상자에 담기는 수는 같을까?', '먼저 골라 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['똑같아요', '달라질 수 있어요', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 골랐어요?</div>'); why = env.opts();
+          ['단추가 같은 단추라서', '모으는 기준이 달라서', '빨간색이 많아 보여서', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🧺 두 가지로 나눠 보기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(doneArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('세는 방법 견주기 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(pileArt());
+      const head = env.say('<em>어느 색</em> 단추가 가장 많은지 알아내려면? <em>네 가지</em>를 모두 해 봐요.');
+      const list = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '<em>모으거나 표시하면</em> 왜 잘 셀 수 있을까?', ['빠뜨리거나 두 번 세지 않아서', '단추가 늘어나서', '단추가 예뻐져서'], '빠뜨리거나 두 번 세지 않아서',
+          ['아무 데서나 셀 때 무엇이 헷갈렸나요?'],
+          '발견했어요! <em>기준을 정해 나누면</em> 빠짐없이 셀 수 있어요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(list, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 90, '두 친구를 떠올려 봐요', 46)}${pile()}`, '단추 아홉 개'),
+    concept,
+    cards: [
+      { t: '분류할 때는 <em>누가 나누어도 같은</em> 분명한 기준을 정해요.' },
+      { t: '<em>기준이 다르면</em> 나눈 결과도 달라져요.' },
+      { t: '분류한 뒤 <em>세어서 표</em>로 적으면 한눈에 보여요.' },
+      { t: '분류하면 <em>가장 많은 것, 적은 것</em>을 말할 수 있어요.' },
+    ],
+    practice: [u => u.gen(2, 1), u => u.gen(2, 2), u => u.gen(2, 3), u => u.boss(0)],
+    now: { art: pileArt, q: '이제 다람이에게 <em>둘이 똑같이 나누는 방법</em>을 알려 줄까?', sub: '왜 그렇게 해야 하는지도 말해 봐요.', picks: ['예쁜 것끼리 모으면 돼', '누가 봐도 같은 기준을 정하면 돼', '아무렇게나 나누면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['기준을 두 가지 함께 쓸 수 있을까?', '우리 집 물건은 어떻게 나눌까?', '도서관 책은 어떻게 나눠 놓을까?', '지금은 없어요'],
+    names: { count: '빨간 단추 세기', same: '모아 세면 좋은 까닭' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>색깔·모양으로 나눈 수가 같을지 예상: 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>단추 세는 방법, 해 본 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '집에서: 빨래를 함께 나누며 “어떤 기준으로 나눴어?” 묻기',
+      '장난감을 두 번, 서로 다른 기준으로 나눠 보기',
+      '“예쁜 것”처럼 사람마다 다른 기준을 함께 찾아보기',
+    ],
+    notes: [
+      '다람이의 단추는 이야기예요.',
+      '교육과정: 2학년 1학기 「분류하기」(분명한 기준 정해 분류, 분류하여 세기, 결과 말하기).',
+    ],
+  });
+}
+
 })();
