@@ -948,4 +948,140 @@ const crate = (x, y, n = 100) => `<g transform="translate(${x} ${y})"><rect widt
   });
 }
 
+/* =========================================================
+   2-2-2 곱셈구구: 외우지 못한 곱은 어떻게 알까?
+   ========================================================= */
+{
+  /* 경단 3개 꼬치: 왼쪽 위 x,y · 40×150 */
+  const skew = (x, y) => `<path d="M${x + 20} ${y} V${y + 150}" stroke="#a9713c" stroke-width="7" stroke-linecap="round"/>${['#f7a8c4', '#fff6e6', '#a8d672'].map((c, i) => `<circle cx="${x + 20}" cy="${y + 26 + i * 40}" r="20" fill="${c}" stroke="#8a5a2b" stroke-width="3"/><path d="M${x + 9} ${y + 20 + i * 40} q5 -9 14 -9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`).join('')}`;
+  const skews = (n, y, gap = 90) => Array.from({ length: n }, (_, i) => skew(400 + (i - n / 2) * gap + gap / 2 - 20, y)).join('');
+  /* 점 배열: rows줄, 한 줄에 7개. color(r) 로 줄 색 */
+  const dots = (cx, y, rows, cols, color, gap = 42) => Array.from({ length: rows * cols }, (_, k) => { const r = Math.floor(k / cols), c = k % cols; return `<circle cx="${cx + (c - (cols - 1) / 2) * gap}" cy="${y + r * gap}" r="15" fill="${color(r, c)}" stroke="#5b3a16" stroke-width="2.5"/>`; }).join('');
+  const one = '#e39a3b', two = '#3b82c4';
+
+  const storyArt = () => svg(`${bg('#fff8e8')}${tx(400, 76, '다람이네 경단 가게', 46)}${skews(6, 130)}${squirrel(115, 470, .6, false, false)}${tx(440, 400, '“몇 개를 팔았더라?”', 44, '#c22a30')}`, '경단 가게의 꼬치 여섯 개');
+  const shopArt = () => svg(`${bg('#fff8e8')}${tx(400, 80, '꼬치 하나에 경단 3개', 46)}${skews(8, 150, 84)}`, '경단 꼬치 여러 개');
+  const knowArt = () => svg(`${bg('#eaf6ff')}${tx(400, 100, '경단 꼬치 2개', 52)}${skews(2, 190, 130)}`, '경단 꼬치 두 개');
+  const predArt = () => svg(`${bg('#eaf6ff')}${tx(400, 100, '경단 꼬치 4개', 52)}${skews(4, 180, 120)}${tx(400, 430, '모두 몇 개?', 46)}`, '경단 꼬치 네 개');
+  const doneArt = () => svg(`${bg('#eaf6ff')}${tx(400, 80, '3개씩 4꼬치', 52)}${skews(4, 140, 120)}${tx(400, 370, '3 + 3 + 3 + 3 = 12', 52, '#1d5b8f')}${tx(400, 450, '3 × 4 = 12', 68, '#c2410c')}`, '삼 곱하기 사는 십이');
+
+  const sheet = (inner, label) => svg(`${bg('#eaf6ff')}${inner}`, label);
+  const PL = {
+    add: { btn: '➕ 6과 7 더하기', name: '6 + 7 더하기', ok: false, result: '안 맞아요', note: '7개씩 2줄만 돼도 벌써 14개예요', art: () => sheet(`${tx(400, 76, '6 + 7 = 13?', 58, '#c22a30')}${dots(400, 140, 6, 7, () => one)}${tx(400, 440, '점이 13개보다 훨씬 많아요', 42, '#c22a30')}`, '여섯과 일곱을 더한 것') },
+    count: { btn: '👆 하나씩 세기', name: '하나씩 세기', ok: true, result: '알 수 있어요', note: '42개까지 세야 해서 오래 걸려요', art: () => sheet(`${tx(400, 76, '1, 2, 3, … 42', 56, '#1d5b8f')}${dots(400, 140, 6, 7, () => one)}${tx(400, 440, '맞지만 오래 걸려요', 42, '#1d5b8f')}`, '하나씩 세기') },
+    five: { btn: '✂️ 5줄과 1줄', name: '5줄 먼저, 1줄 더', ok: true, result: '알 수 있어요', note: '7 × 5 = 35, 35 + 7 = 42', art: () => sheet(`${tx(400, 76, '35 + 7 = 42', 58, '#c2410c')}${dots(400, 134, 5, 7, () => one)}${dots(400, 366, 1, 7, () => two)}${tx(400, 446, '7 × 5 와 7 × 1', 42, '#1d5b8f')}`, '다섯 줄과 한 줄') },
+    half: { btn: '✂️ 3줄과 3줄', name: '3줄씩 똑같이 나누기', ok: true, result: '알 수 있어요', note: '7 × 3 = 21, 21 + 21 = 42', art: () => sheet(`${tx(400, 76, '21 + 21 = 42', 58, '#c2410c')}${dots(400, 130, 3, 7, () => one)}${dots(400, 282, 3, 7, () => two)}${tx(400, 446, '7 × 3 이 두 번', 42, '#1d5b8f')}`, '세 줄과 세 줄') },
+  };
+
+  function concept(i) {
+    let s = bg('#fff8e8');
+    if (i === 0) s += tx(400, 70, '같은 수를 여러 번 더하기', 46) + skews(4, 120, 120) + tx(400, 350, '3 + 3 + 3 + 3', 56, '#1d5b8f') + tx(400, 440, '3 × 4 = 12', 68, '#c2410c');
+    else if (i === 1) s += tx(400, 70, '3단은 3씩 커져요', 48) + [1, 2, 3, 4, 5, 6].map(k => { const x = 80 + (k - 1) * 128; return `<rect x="${x - 54}" y="${330 - k * 36}" width="108" height="${k * 36}" rx="10" fill="#f7c36b" stroke="#8a5a2b" stroke-width="4"/>` + tx(x, 314 - k * 36, String(k * 3), 42, '#c2410c') + tx(x, 390, '3×' + k, 36, '#1d3b57'); }).join('') + tx(400, 460, '한 번 더하면 3이 늘어요', 44, '#1d5b8f');
+    else if (i === 2) s += tx(400, 70, '곱하는 순서를 바꿔도 같아요', 44) + dots(215, 160, 3, 4, () => one, 52) + dots(590, 134, 4, 3, () => two, 52) + tx(215, 370, '4 × 3 = 12', 48, '#1d3b57') + tx(590, 370, '3 × 4 = 12', 48, '#1d3b57') + tx(400, 450, '돌려 놓아도 점의 수는 같아요', 42, '#c2410c');
+    else {
+      const plate = (x, fill) => `<ellipse cx="${x}" cy="190" rx="62" ry="22" fill="#fff" stroke="#5b6b7d" stroke-width="5"/>${fill ? `<circle cx="${x}" cy="166" r="24" fill="#f7a8c4" stroke="#8a5a2b" stroke-width="3"/>` : ''}`;
+      s += tx(400, 70, '1과 0의 곱', 48) + [145, 315, 485, 655].map(x => plate(x, true)).join('') + tx(400, 262, '1 × 4 = 4', 48, '#1d3b57') + `<g transform="translate(0 150)">${[145, 315, 485, 655].map(x => plate(x, false)).join('')}</g>` + tx(400, 432, '0 × 4 = 0', 48, '#c2410c');
+    }
+    return svg(s, '곱셈구구를 보여 주는 그림');
+  }
+
+  const css = document.createElement('style');
+  css.textContent = '.mw-art .mvis:has(.m222-s){gap:10px}.mw-art .m222-s{font-size:40px!important}.mw-art .m222-l{font-size:24px}';
+  document.head.appendChild(css);
+
+  MFLOW.add({
+    id: 'm222', icon: '✖️', title: '못 외운 곱은 어떻게?',
+    story: {
+      art: storyArt,
+      text: '{name}, 다람이가 <em>경단 가게</em>를 열었어요. 꼬치 하나에 경단이 <em>3개</em>!',
+      sub: '손님이 꼬치를 잔뜩 사 갔어요. 하나씩 세다가는 밤이 되겠어요.',
+    },
+    think: { art: shopArt, q: '똑같이 <em>3개씩</em> 있는 것을 <em>빨리</em> 알려면?', sub: '맞고 틀린 것은 없어요.', picks: ['하나씩 다 세요', '3씩 뛰어 세요', '앞에서 센 수를 다시 써요', '잘 모르겠어요'] },
+    know(env) {
+      env.art_(knowArt());
+      env.ask('count', '먼저 할 줄 아는 것! <em>꼬치 2개</em>에는 경단이 모두 몇 개?', ['5개', '6개', '32개'], '6개', ['3개와 3개를 모아 봐요.'], '맞아요! 3 + 3 = <em>6</em>이에요.', () => env.ready());
+    },
+    predict(env) {
+      const st = env.st, P = st.pred;
+      const done_ = () => env.say('<em>12개</em>! 3씩 4번이라 <em>3 × 4 = 12</em>예요.', P.pick === '12개' ? '예상이 맞았어요. 까닭도 견주어 봐요.' : '예상이랑 견주어 봐요.');
+      if (P.done) { env.art_(doneArt()); done_(); env.ready('어려운 곱에 도전 ▶'); return; }
+      env.art_(predArt());
+      env.say('<em>꼬치 4개</em>에는 경단이 모두 몇 개일까?', '먼저 골라 봐요.');
+      const box = env.opts('c2'); let why = null, go_ = null;
+      ['7개', '12개', '34개', '모르겠어요'].forEach(o => {
+        const b = env.opt(box, o);
+        b.onclick = () => {
+          P.pick = o; env.keep(); SFX.pop(); $$('.mw-opt', box).forEach(x => x.classList.toggle('sel', x === b));
+          if (why) return;
+          const q = env.add('<div class="mw-say">왜 그렇게 골랐어요?</div>'); why = env.opts();
+          ['3씩 4번 더해 봤어요', '3과 4를 더했어요', '하나씩 세어 봤어요', '그냥 그럴 것 같아요'].forEach(w => {
+            const c = env.opt(why, w);
+            c.onclick = () => {
+              P.why = w; env.keep(); SFX.pop(); $$('.mw-opt', why).forEach(x => x.classList.toggle('sel', x === c));
+              if (go_) return;
+              go_ = env.go('🍡 3씩 더해 보기'); env.reveal(go_);
+              go_.onclick = () => { env.panel.innerHTML = ''; env.art_(doneArt()); P.done = 1; env.keep(); done_(); SFX.unlock(); env.ready('어려운 곱에 도전 ▶'); };
+            };
+          });
+          env.reveal(q); env.reveal(why);
+        };
+      });
+    },
+    plans(env) {
+      const st = env.st;
+      env.art_(sheet(`${tx(400, 76, '7개씩 6줄', 56)}${dots(400, 140, 6, 7, () => one)}${tx(400, 440, '7 × 6 = ?', 56, '#c2410c')}`, '일곱 개씩 여섯 줄'));
+      const head = env.say('이번엔 <em>7개씩 6줄</em>! 아직 못 외운 곱이에요. <em>네 가지</em>를 모두 해 봐요.');
+      const list = env.opts('c2'), stack = env.opts('cmp');
+      let asked = false;
+      const card = k => { const v = PL[k]; return `<div class="mw-res">${v.name} → <b class="${v.ok ? '' : 'x'}">${v.ok ? '✅' : '❌'} ${v.result}</b><small>${v.note}</small></div>`; };
+      const q = () => {
+        if (asked || st.plans.length < 4) return; asked = true;
+        head.innerHTML = '네 가지를 모두 해 봤어요. 견주어 봐요.';
+        env.ask('same', '<em>빠르게</em> 알아낸 두 방법의 <em>비슷한 점</em>은?', ['아는 곱으로 나누어 더했어요', '두 수를 그냥 더했어요', '점을 하나씩 다 셌어요'], '아는 곱으로 나누어 더했어요',
+          ['5줄과 1줄, 3줄과 3줄에서 무엇을 했나요?'],
+          '발견했어요! <em>아는 곱</em>을 모아서 새 곱을 만들 수 있어요.',
+          () => env.ready());
+      };
+      Object.keys(PL).forEach(k => {
+        const v = PL[k], b = env.opt(list, v.btn);
+        if (st.plans.includes(k)) b.classList.add('sel');
+        b.onclick = () => {
+          SFX.pop(); env.art_(v.art());
+          if (!st.plans.includes(k)) { st.plans.push(k); env.keep(); b.classList.add('sel'); env.reveal(stack.appendChild(h(card(k)))); env.speak(`${v.result}. ${v.note}`); q(); }
+        };
+      });
+      st.plans.forEach(k => stack.appendChild(h(card(k))));
+      q();
+    },
+    explainArt: () => svg(`${bg('#fff8e8')}${tx(400, 76, '하나를 알면 다음도?', 48)}${skews(7, 150, 92)}${tx(400, 390, '3 × 6 = 18', 58, '#1d5b8f')}${tx(400, 468, '3 × 7 = ?', 58, '#c2410c')}`, '경단 꼬치 일곱 개'),
+    concept,
+    cards: [
+      { t: '<em>3 × 4</em>는 3을 4번 더한 수예요.', say: '삼 곱하기 사는 삼을 네 번 더한 수예요.' },
+      { t: '3단은 곱하는 수가 하나 커지면 <em>3씩</em> 커져요.', say: '삼단은 곱하는 수가 하나 커지면 삼씩 커져요.' },
+      { t: '<em>4 × 3</em>과 <em>3 × 4</em>는 답이 같아요.', say: '사 곱하기 삼과 삼 곱하기 사는 답이 같아요.' },
+      { t: '1에 어떤 수를 곱하면 <em>그 수</em>, 0에 곱하면 <em>0</em>이에요.', say: '일에 어떤 수를 곱하면 그 수가 되고, 영에 곱하면 영이에요.' },
+    ],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 3), u => u.gen(2, 4), u => u.boss(1)],
+    now: { art: shopArt, q: '못 외운 곱이 나오면 다람이에게 <em>어떻게 하라고</em> 알려 줄까?', sub: '아는 곱을 어떻게 쓰는지 말해 봐요.', picks: ['두 수를 더하면 돼', '아는 곱에서 더해 만들면 돼', '하나씩 세는 수밖에 없어', '아직 잘 모르겠어요'] },
+    wonder: ['10단은 어떻게 커질까?', '우리 집에서 똑같이 묶인 것은?', '9단에는 어떤 비밀이 있을까?', '지금은 없어요'],
+    names: { count: '3씩 더하기', same: '아는 곱 이용하기' },
+    parentRows(rec, esc) {
+      const P = rec.pred || {};
+      const a = P.done ? `<li>꼬치 4개의 경단 수 예상: 「${esc(P.pick)}」(${esc(P.why)})</li>` : '';
+      const b = (rec.plans || []).length ? `<li>7 × 6을 알아본 순서: ${rec.plans.map(k => PL[k] ? PL[k].name : k).join(' → ')}</li>` : '';
+      return a || b ? `<ul>${a}${b}</ul>` : '';
+    },
+    tips: [
+      '처음 녹음과 지금 녹음을 같이 듣고 “뭐가 달라졌어?”',
+      '집에서: 달걀판·창문처럼 줄지어 있는 것을 “몇 개씩 몇 줄?” 하고 세기',
+      '못 외운 곱은 답을 알려 주기보다 “아는 곱 중에 가까운 게 뭐야?”',
+      '구구단은 한 번에 다 외우지 않고 2단, 5단부터 조금씩',
+    ],
+    notes: [
+      '다람이의 가게는 이야기예요.',
+      '교육과정: 2학년 2학기 「곱셈구구」(2~9단, 1단, 0의 곱, 곱셈표).',
+    ],
+  });
+}
+
 })();
