@@ -226,3 +226,8 @@
 #pdash .pdp-it{font-size:15px;border-radius:10px;padding:3px 8px;background:#f4f7fb;color:#33475b;word-break:keep-all}
 #pdash .pdp-it b{font-weight:normal;color:var(--c)}
 #pdash .pdp-it.no{opacity:.6}
+
+/* 아직 안 배운 수업(오늘의 학습에서 만남) */
+.lk-lvl,.lk-book,.sx-fl.lk-lab{filter:grayscale(.9);opacity:.6}
+.bigbtn.sx-today{background:#fff3c4;font-size:22px;line-height:1.35;word-break:keep-all}
+.bigbtn.sx-today small{display:block;font-size:.72em;opacity:.75}

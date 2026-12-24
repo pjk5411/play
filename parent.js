@@ -1,9 +1,10 @@
 /* =========================================================
    아빠 진도판 — 아빠 모드에서 여는 화면
    · 탭: 오늘 / 주 / 월 / 녹음함 / 전체 진도
-   · 녹음함: 새 녹음 표시, 「들었어요」, 칭찬 도장(아이의 「오늘의 학습」 첫 화면에 뜸)
+   · 녹음함: 수업 한 번의 녹음은 한 줄로 접음, 새 녹음 🆕, 들었어요 ✅, 간직 ⭐, 칭찬 👏
+   · 오래된 녹음은 아빠가 🧹 정리를 눌러 확인한 것만 지움(자동으로 지우지 않음)
    · 💾 기록 파일 저장·불러오기
-   · 기존 기록과 녹음은 읽기만 함(불러오기를 누를 때만 바꿈)
+   · 기존 기록과 녹음은 읽기만 함(불러오기·정리를 눌러 확인할 때만 바꿈)
    · 틀린 횟수·끝낸 날짜는 papa-play-parent-v1, 들은 표시·칭찬은 papa-play-recbox-v1
    ========================================================= */
 (function () {
@@ -87,6 +88,15 @@
   }
   const best = id => S.best[id] || 0;
   const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  const LEGEND = [['✅', '했음'], ['⬜', '아직'], ['▶', '하는 중'], ['🔁', '다시 함'], ['★', '별'], ['🤔', '다시 생각'], ['🔒', '잠김'], ['🎙', '녹음'], ['🆕', '새 것'], ['⭐', '간직'], ['👏', '칭찬'], ['🔴', '도장']];
+  const legend = () => `<div class="pd-legend" aria-label="기호 뜻">${LEGEND.map(([i, t]) => `<span><b>${i}</b> ${t}</span>`).join('')}</div>`;
+  const mark = (i, t) => `<span class="pd-mk" role="img" aria-label="${t}" title="${t}">${i}</span>`;
+  // 그날보다 앞서 이미 끝낸 적이 있으면 「다시 함」
+  const isReplay = (id, k) => { const t = window.tdClearedAt ? window.tdClearedAt(id) : 0; return !!t && keyOf(new Date(t)) < k; };
+  function ring(done, tot, cls) {
+    const C = 2 * Math.PI * 42, part = tot ? Math.min(1, done / tot) : 0;
+    return `<div class="pd-ring ${cls || ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42"/>${part ? `<circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - part)).toFixed(1)}" transform="rotate(-90 50 50)"/>` : ''}</svg><div><b>${done}</b><small>/${tot}</small></div></div>`;
+  }
 
   /* ---------- 날짜별 ---------- */
   function dayInfo(k, T, P) {
@@ -115,10 +125,9 @@
     subs.forEach(s => s.groups.forEach(gr => gr.items.forEach(it => {
       if (seen.has(it.id)) return; seen.add(it.id);
       const i = P.games[it.id] || {}, b = best(it.id), why = [];
-      if (i.wrong >= 3) why.push(`마지막으로 할 때 ${i.wrong}번 틀렸어요`);
-      if (i.done === false && i.wrong >= 2) why.push('틀리다가 중간에 나왔어요');
-      if (i.done && i.stars === 1) why.push('마지막 결과가 별 1개예요');
-      else if (b === 1 && !(i.done && i.stars > 1)) why.push('아직 별 1개예요');
+      if (i.wrong >= 3) why.push(`🤔 ${i.wrong}번 다시 생각`);
+      if (i.done === false && i.wrong >= 2) why.push('▶ 중간에 나옴');
+      if ((i.done && i.stars === 1) || (b === 1 && !(i.done && i.stars > 1))) why.push('★☆☆');
       const row = { id: it.id, name: it.name, s, why, last: i.last || '', score: (i.wrong || 0) + (b === 1 ? 5 : 0) };
       if (why.length) hard.push(row);
       else if (!b && S.plays[it.id]) quit.push(row);
@@ -132,7 +141,7 @@
      ========================================================= */
   const DBN = { think: 'papa-play-think', float: 'papa-play-float', shadow: 'papa-play-shadow', length: 'papa-play-length', mflow: 'papa-play-mflow', sroom: 'papa-play-sroom' };
   const SHORT = Object.fromEntries(Object.entries(DBN).map(([k, v]) => [v, k]));
-  const readB = () => readJSON(RK, { v: 1, at: {}, heard: {}, praise: [] });
+  const readB = () => readJSON(RK, { v: 1, at: {}, heard: {}, praise: [], keep: {} });
   const writeB = b => { try { localStorage.setItem(RK, JSON.stringify(b)); } catch (e) { } };
   let importing = false;
   // 녹음이 저장되는 때를 적어 둠(다시 녹음하면 다시 「새 녹음」)
@@ -205,12 +214,30 @@
     return out.sort((a, b) => b.at - a.at);
   }
   const isNew = (r, B) => !(B.heard[r.key] >= r.at);
-  const newRecs = () => { const B = readB(); return ctx.recs.filter(r => isNew(r, B)); };
+  // 수업(방) 한 번에 남긴 녹음은 한 묶음: 아이디 끝의 -first, -now 를 뺀 것
+  function groupKey(r) {
+    if (r.db === 'think') { const t = (ctx.T.think || []).find(x => (x.recs || []).includes(r.id)); return 'think|' + (t ? t.recs[0] : r.id); }
+    return r.db + '|' + String(r.id).replace(/-[^-]*$/, '');
+  }
+  function groupsOf(recs) {
+    const m = new Map();
+    recs.forEach(r => { const k = groupKey(r); if (!m.has(k)) m.set(k, { key: k, list: [] }); m.get(k).list.push(r); });
+    return [...m.values()].map(g => {
+      g.list.sort((a, b) => a.at - b.at);
+      const last = g.list[g.list.length - 1];
+      return Object.assign(g, { at: last.at, date: last.date, title: g.list[0].title, icon: g.list[0].icon });
+    }).sort((a, b) => b.at - a.at);
+  }
+  const groupNew = (g, B) => g.list.some(r => isNew(r, B));
+  const newGroups = () => { const B = readB(); return groupsOf(ctx.recs).filter(g => groupNew(g, B)); };
+  const groupByKey = k => groupsOf(ctx.recs).find(g => g.key === k);
 
   /* ---------- 칭찬 도장 ---------- */
   const ga = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return n + (c >= 0 && c % 28 ? '이' : '가'); };
   const findPraise = (B, pid) => B.praise.find(p => p.pid === pid);
   function praiseLabel(p) { return !p ? '👏 칭찬 도장' : p.seen ? `👏 ${ga(esc(S.name))} 봤어요` : '👏 보냈어요 · 누르면 취소'; }
+  // 먼저 녹음 하나에 보낸 칭찬이 있으면 그 묶음의 칭찬으로 침
+  const praisePid = (B, g) => { const p = B.praise.find(x => x.pid === 'grp:' + g.key || g.list.some(r => x.pid === 'rec:' + r.key)); return p ? p.pid : 'grp:' + g.key; };
   function praiseBtn(pid, date, title) {
     const p = findPraise(readB(), pid);
     return `<button class="pd-act praise ${p ? 'on' : ''}" data-praise="${esc(pid)}" data-date="${esc(date)}" data-title="${esc(title)}" ${p && p.seen ? 'disabled' : ''}>${praiseLabel(p)}</button>`;
@@ -254,7 +281,7 @@
     const planAll = new Set(plan.map(x => x.gid));
     const extra = Object.entries(pd).filter(([id, v]) => !planDone.has(id) && (v.d || (v.w && !planAll.has(id)))).map(([id, v]) => ({ id, n: v.d, w: v.w }));
     const recs = ctx.recs.filter(r => r.date === k);
-    const said = (ctx.T.think || []).filter(x => x.date === k && !(x.recs && x.recs.length));
+    const said = (ctx.T.think || []).filter(x => x.date === k && !(x.recs || []).some(id => ctx.recs.some(r => r.id === id)));
     const ids = new Set([...planDone, ...extra.filter(x => x.n).map(x => x.id)]);
     const by = {}; ids.forEach(id => { const s = subjectOf(id) || 'etc'; by[s] = (by[s] || 0) + 1; });
     return { k, plan, extra, recs, said, done: planDone.size, stamp: !!(t && t.stamp), studied: ids.size > 0, by };
@@ -263,11 +290,17 @@
   const tag = s => `<span class="tag" style="--c:${SUBN[s][1]}">${SUBN[s][0]}</span>`;
   function doneList(d) {
     const pd = ctx.P.days[d.k] || {};
-    const wrong = id => pd[id] && pd[id].w ? ` · ${pd[id].w}번 다시 생각` : '';
+    const wrong = id => pd[id] && pd[id].w ? `<span class="pd-wr">🤔${pd[id].w}</span>` : '';
+    const li = (s, name, marks, no) => `<li class="${no ? 'no' : ''}">${tag(s)}<b>${esc(name)}</b><span class="pd-mks">${marks}</span></li>`;
     const rows = d.plan.map(x => {
       const s = subjectOf(x.gid) || (x.gid === 'think' ? 'think' : 'etc');
-      return `<li class="${x.done ? '' : 'no'}">${tag(s)}<div><b>${esc(x.name)}</b><small>${x.done ? '✔ 끝까지 했어요' : d.k === todayKey() ? '아직 안 했어요' : '그날 하지 않았어요'}${x.rev ? ' · 복습' : ''}${wrong(x.gid)}</small></div></li>`;
-    }).concat(d.extra.map(x => `<li>${tag(subjectOf(x.id) || 'etc')}<div><b>${esc(gameName(x.id))}</b><small>${x.n ? `✔ 자유롭게 ${x.n}번 했어요` : '하다가 나왔어요'}${wrong(x.id)}</small></div></li>`));
+      const m = x.done ? mark('✅', '했음') + (x.rev || isReplay(x.gid, d.k) ? mark('🔁', '다시 함') : '') : pd[x.gid] ? mark('▶', '하는 중') : mark('⬜', '아직');
+      return li(s, x.name, m + wrong(x.gid), !x.done);
+    }).concat(d.extra.map(x => {
+      const re = x.n && isReplay(x.id, d.k);
+      const m = !x.n ? mark('▶', '하는 중') : re ? mark('🔁', '다시 함') + (x.n > 1 ? `<span class="pd-wr">${x.n}</span>` : '') : mark('✅', '했음') + (x.n > 1 ? `<span class="pd-wr">${x.n}번</span>` : '');
+      return li(subjectOf(x.id) || 'etc', gameName(x.id), m + wrong(x.id), !x.n);
+    }));
     const N = 6;
     return rows.length ? `<ul class="pd-done">${rows.slice(0, N).join('')}</ul>${rows.length > N ? `<details class="pd-more" data-key="done-${d.k}"><summary>${rows.length - N}개 더 보기</summary><ul class="pd-done">${rows.slice(N).join('')}</ul></details>` : ''}` : '<p class="pd-empty">이 날은 기록이 없어요.</p>';
   }
@@ -281,15 +314,17 @@
 
   /* ----- 녹음 한 칸 ----- */
   const timeOf = at => { if (!at) return ''; const d = new Date(at), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  function recItem(r) {
-    const fresh = isNew(r, readB());
-    return `<div class="pd-rec ${fresh ? 'new' : ''}" data-rkey="${esc(r.key)}">
-      <div class="pd-rec-h"><em class="pd-new">새 녹음</em><b>${esc(r.icon)} ${esc(r.title)}</b><small>${r.date ? `${md(r.date)} ${timeOf(r.at)} · ` : ''}${r.slot}</small></div>
-      ${r.pick ? `<div class="pd-rec-p">고른 생각: ${esc(r.pick)}</div>` : ''}
-      <div class="pd-player"><button class="pd-act play" data-play="${esc(r.key)}">▶ 듣기</button></div>
-      <div class="pd-acts"><button class="pd-act heard ${fresh ? '' : 'on'}" data-heard="${esc(r.key)}">${fresh ? '✔ 들었어요' : '✔ 들었음'}</button>${praiseBtn('rec:' + r.key, r.date, r.title)}</div>
-      ${r.talk ? `<details data-key="talk-${esc(r.key)}"><summary>이렇게 물어봐 주세요</summary><ul class="pd-talk">${r.talk.map(q => `<li>${q}</li>`).join('')}</ul></details>` : ''}
-    </div>`;
+  const groupMarks = (g, B) => [groupNew(g, B) ? mark('🆕', '새 것') : mark('✅', '들었음'), B.keep[g.key] ? mark('⭐', '간직') : '', findPraise(B, praisePid(B, g)) ? mark('👏', '칭찬') : ''].join('');
+  function recGroup(g) {
+    const B = readB(), fresh = groupNew(g, B), talk = (g.list.find(r => r.talk) || {}).talk;
+    return `<details class="pd-grp ${fresh ? 'new' : ''}" data-key="g-${esc(g.key)}" data-gkey="${esc(g.key)}">
+      <summary><span class="ic">${esc(g.icon)}</span><span class="tx"><b>${esc(g.title)}</b><small>${g.date ? `${md(g.date)} ${timeOf(g.at)} · ` : ''}🎙${g.list.length}</small></span><span class="pd-mks" data-gmarks>${groupMarks(g, B)}</span></summary>
+      <div class="pd-gbody">
+        ${g.list.map(r => `<div class="pd-take"><div class="t"><b>${r.slot}</b>${r.pick ? `<small>${esc(r.pick)}</small>` : ''}</div><div class="pd-player"><button class="pd-act play" data-play="${esc(r.key)}">▶ 듣기</button></div></div>`).join('')}
+        <div class="pd-acts"><button class="pd-act heard ${fresh ? '' : 'on'}" data-gheard="${esc(g.key)}">${fresh ? '✅ 들었어요' : '✅ 들었음'}</button><button class="pd-act keep ${B.keep[g.key] ? 'on' : ''}" data-keep="${esc(g.key)}">${B.keep[g.key] ? '⭐ 간직함' : '⭐ 간직'}</button>${praiseBtn(praisePid(B, g), g.date, g.title)}</div>
+        ${talk ? `<details data-key="talk-${esc(g.key)}"><summary>이렇게 물어봐 주세요</summary><ul class="pd-talk">${talk.map(q => `<li>${q}</li>`).join('')}</ul></details>` : ''}
+      </div>
+    </details>`;
   }
 
   /* ----- 수업 기록(처음 생각·지금 생각): 접어서 보여 줌 ----- */
@@ -312,12 +347,12 @@
 
   /* ----- 하루 자세히 ----- */
   function dayCard(k) {
-    const d = dayData(k), ls = lessons().filter(l => l.date === k);
+    const d = dayData(k), ls = lessons().filter(l => l.date === k), gs = groupsOf(d.recs);
     return `<div class="pd-card pd-daycard">
       <div class="pd-title">${md(k)} (${dow(k)}) 한 것 ${d.stamp ? `<span class="pd-mini">${STAMP}</span>` : ''}</div>
       ${doneList(d)}${saidList(d)}
       ${d.studied ? `<div class="pd-acts">${praiseBtn('day:' + k, k, '이 날 공부')}</div>` : ''}
-      ${d.recs.length ? `<div class="pd-sub">🎧 이 날 녹음 ${d.recs.length}개</div>${d.recs.slice(0, 3).map(recItem).join('')}${d.recs.length > 3 ? `<details class="pd-more" data-key="recs-${k}"><summary>녹음 ${d.recs.length - 3}개 더 보기</summary>${d.recs.slice(3).map(recItem).join('')}</details>` : ''}` : ''}
+      ${gs.length ? `<div class="pd-sub">🎙 이 날 녹음 ${gs.length}묶음</div>${gs.slice(0, 3).map(recGroup).join('')}${gs.length > 3 ? `<details class="pd-more" data-key="recs-${k}"><summary>녹음 ${gs.length - 3}묶음 더 보기</summary>${gs.slice(3).map(recGroup).join('')}</details>` : ''}` : ''}
       ${ls.length ? `<div class="pd-sub">📒 수업 기록 ${ls.length}개</div>${foldLessons(ls, 3, 'dls-' + k)}` : ''}
     </div>`;
   }
@@ -330,24 +365,25 @@
       ${hard.length ? `<ul>${hard.slice(0, 3).map(li).join('')}</ul>${hard.length > 3 ? `<details data-key="hard"><summary>${hard.length - 3}개 더 보기</summary><ul>${hard.slice(3).map(li).join('')}</ul></details>` : ''}`
         : '<p class="pd-empty">지금은 눈에 띄게 헷갈려 한 곳이 없어요.</p>'}
       ${quit.length ? `<details data-key="quit"><summary>열어 봤지만 끝까지 안 한 활동 ${quit.length}개</summary><div class="pd-chips">${quit.map(r => `<span class="pd-chip" style="--c:${r.s.c}">${esc(r.s.n)} · ${esc(r.name)}</span>`).join('')}</div></details>` : ''}
-      <p class="pd-help">3번 넘게 틀렸거나 별이 1개인 활동을 보여 줘요. 틀린 횟수는 ${md(P.since)}부터 세었어요.</p>
+      <p class="pd-help">🤔 3번 이상이거나 ★1개인 활동이에요. ${md(P.since)}부터 세었어요.</p>
     </div>`;
   }
 
   /* ----- 탭: 오늘 ----- */
   function viewToday() {
-    const k = todayKey(), d = dayData(k), fresh = newRecs(), tot = d.plan.length, ls = lessons().filter(l => l.date === k);
+    const k = todayKey(), d = dayData(k), fresh = newGroups(), tot = d.plan.length, ls = lessons().filter(l => l.date === k);
     return `<div class="pd-card pd-now">
         <div class="pd-title">${md(k)} (${dow(k)})</div>
-        <div class="pd-sum"><span>${d.stamp ? '도장 <b>받았어요</b> 🔴' : '도장 <b>아직</b>'}</span><span>오늘 할 일 <b>${d.done} / ${tot}</b></span><span>새 녹음 <b data-newn>${fresh.length}</b>개</span></div>
+        <div class="pd-nowrow">${ring(d.done, tot, 'mid')}<div class="pd-sum"><span>${d.stamp ? '🔴 도장 받음' : '⬜ 도장 아직'}</span><span>✅ 할 일 <b>${d.done} / ${tot}</b></span><span>🆕 새 녹음 <b data-newn>${fresh.length}</b></span></div></div>
+        ${S.set.unlockAll ? '<p class="pd-help">🔓 「모든 게임 바로 열기」가 켜져 있어 놀이섬에서도 새 수업이 열려요. 잠그려면 설정에서 꺼 주세요.</p>' : ''}
       </div>
       <div class="pd-two">
         <div class="pd-card"><div class="pd-title">✏️ 오늘 한 것</div>${doneList(d)}${saidList(d)}
           ${d.studied ? `<div class="pd-acts">${praiseBtn('day:' + k, k, '오늘 공부')}</div>` : ''}
           ${ls.length ? `<div class="pd-sub">📒 오늘 수업 기록 ${ls.length}개</div>${foldLessons(ls, 3, 'tls')}` : ''}</div>
         <div class="pd-col">
-          <div class="pd-card"><div class="pd-title">🎧 아직 안 들은 녹음</div>
-            ${fresh.length ? fresh.slice(0, 3).map(recItem).join('') : '<p class="pd-empty">아직 안 들은 녹음이 없어요.</p>'}
+          <div class="pd-card"><div class="pd-title">🆕 아직 안 들은 녹음</div>
+            ${fresh.length ? fresh.slice(0, 3).map(recGroup).join('') : '<p class="pd-empty">아직 안 들은 녹음이 없어요.</p>'}
             <button class="pd-btn" data-go="rec">녹음함에서 모두 보기</button></div>
           ${hardCard(subjects(), ctx.P)}
         </div>
@@ -374,20 +410,38 @@
   }
 
   /* ----- 탭: 주 ----- */
+  // 그날 그 과목을 기호 하나로
+  function cellMark(d, s) {
+    if (d.k > todayKey()) return '';
+    const subj = id => subjectOf(id) || (id === 'think' ? 'think' : 'etc');
+    const pd = ctx.P.days[d.k] || {};
+    const plan = d.plan.filter(x => subj(x.gid) === s), extra = d.extra.filter(x => subj(x.id) === s);
+    if (plan.length) {
+      if (plan.every(x => x.done)) return plan.every(x => x.rev || isReplay(x.gid, d.k)) ? mark('🔁', '다시 함') : mark('✅', '했음');
+      return plan.some(x => x.done || pd[x.gid]) || extra.length ? mark('▶', '하는 중') : mark('⬜', '아직');
+    }
+    if (!extra.length) return '<span class="none">·</span>';
+    if (!extra.some(x => x.n)) return mark('▶', '하는 중');
+    return extra.filter(x => x.n).every(x => isReplay(x.id, d.k)) ? mark('🔁', '다시 함') : mark('✅', '했음');
+  }
   function viewWeek() {
     const list = weekKeys(wOff), keys = list.map(x => x.k), days = keys.map(dayData), today = todayKey();
     wSel = pickDay(wSel, keys, days);
     const title = wOff === 0 ? '이번 주' : wOff === -1 ? '지난주' : `${-wOff}주 전`;
+    const rows = ['math', 'eng', 'sci', 'kor', 'hanja', 'think'].concat(days.some(d => d.by.etc) ? ['etc'] : []);
     return `<div class="pd-card pd-week">
         ${nav('week', title, `${md(keys[0])} ~ ${md(keys[6])}`, wOff, keys[0] > ctx.first)}
-        <div class="pd-days">${list.map((x, i) => { const d = days[i]; return `<button class="pd-day ${x.k === today ? 'now' : ''} ${x.k === wSel ? 'sel' : ''}" data-day="${x.k}" ${x.k > today ? 'disabled' : ''}>
-          <span class="w">${x.w}</span><span class="dn">${x.d}</span>
-          <i class="${d.stamp ? 'stamp' : d.studied ? 'some' : ''}">${d.stamp ? STAMP : d.studied ? '✓' : ''}</i>
-          <span class="c">${d.recs.length ? `🎙️${d.recs.length}` : ''}</span></button>`; }).join('')}</div>
-        <div class="pd-sum"><span>공부한 날 <b>${days.filter(d => d.studied).length}일</b></span><span>도장 <b>${days.filter(d => d.stamp).length}개</b></span><span>녹음 <b>${days.reduce((a, d) => a + d.recs.length, 0)}개</b></span></div>
-        <p class="pd-help">날짜를 누르면 그날 한 것이 나와요. 도장은 「오늘의 학습」을 다 한 날, ✓는 활동을 하나라도 끝낸 날이에요.</p>
+        <div class="pd-table">
+          <div class="pd-tr head"><span></span>${list.map((x, i) => { const d = days[i], n = groupsOf(d.recs).length; return `<button class="pd-day ${x.k === today ? 'now' : ''} ${x.k === wSel ? 'sel' : ''}" data-day="${x.k}" ${x.k > today ? 'disabled' : ''}>
+            <span class="w">${x.w}</span><span class="dn">${x.d}</span>
+            <i class="${d.stamp ? 'stamp' : ''}">${d.stamp ? STAMP : ''}</i>
+            <span class="c">${n ? `🎙${n}` : ''}</span></button>`; }).join('')}</div>
+          ${rows.map(s => `<div class="pd-tr" data-row="${s}"><span class="lb" style="--c:${SUBN[s][1]}">${SUBN[s][0]}</span>${days.map(d => `<span class="td ${d.k === wSel ? 'sel' : ''}">${cellMark(d, s)}</span>`).join('')}</div>`).join('')}
+        </div>
+        <div class="pd-sum"><span>공부한 날 <b>${days.filter(d => d.studied).length}일</b></span><span>🔴 도장 <b>${days.filter(d => d.stamp).length}</b></span><span>🎙 녹음 <b>${days.reduce((a, d) => a + groupsOf(d.recs).length, 0)}</b></span></div>
+        <p class="pd-help">날짜를 누르면 그날 한 것이 아래에 나와요.</p>
       </div>
-      <div class="pd-two">${dayCard(wSel)}${amountCard(days, '📊 이 주에 한 양')}</div>`;
+      ${dayCard(wSel)}`;
   }
 
   /* ----- 탭: 월 ----- */
@@ -397,8 +451,8 @@
     return `<div class="pd-card pd-month">
         ${nav('month', `${M.y}년 ${M.m}월`, mOff === 0 ? '이번 달' : '지난 달 기록', mOff, M.keys[0] > ctx.first)}
         <div class="pd-cal">${WEEK.map(w => `<span class="w">${w}</span>`).join('')}${'<span></span>'.repeat(M.pad)}${days.map(d => `<button class="pd-cell ${d.k === today ? 'now' : ''} ${d.k === mSel ? 'sel' : ''}" data-day="${d.k}" ${d.k > today ? 'disabled' : ''} aria-label="${md(d.k)}">
-          <span class="dn">${+d.k.slice(8)}</span><i class="${d.stamp ? 'stamp' : d.studied ? 'some' : ''}">${d.stamp ? STAMP : d.studied ? '✓' : ''}</i><span class="c">${d.recs.length ? '🎙️' : ''}</span></button>`).join('')}</div>
-        <div class="pd-sum"><span>공부한 날 <b>${days.filter(d => d.studied).length}일</b></span><span>도장 <b>${days.filter(d => d.stamp).length}개</b></span><span>녹음 <b>${days.reduce((a, d) => a + d.recs.length, 0)}개</b></span></div>
+          <span class="dn">${+d.k.slice(8)}</span><i class="${d.stamp ? 'stamp' : d.studied ? 'some' : ''}">${d.stamp ? STAMP : d.studied ? '✅' : ''}</i><span class="c">${d.recs.length ? '🎙' : ''}</span></button>`).join('')}</div>
+        <div class="pd-sum"><span>공부한 날 <b>${days.filter(d => d.studied).length}일</b></span><span>🔴 도장 <b>${days.filter(d => d.stamp).length}</b></span><span>🎙 녹음 <b>${days.reduce((a, d) => a + groupsOf(d.recs).length, 0)}</b></span></div>
         <p class="pd-help">날짜를 누르면 그날 한 것이 나와요.</p>
       </div>
       <div class="pd-two">${dayCard(mSel)}${amountCard(days, '📊 이 달에 한 양')}</div>`;
@@ -406,24 +460,56 @@
 
   /* ----- 탭: 녹음함 ----- */
   function viewRec() {
-    const fresh = newRecs(), M = monthKeys(recOff), ym = M.keys[0].slice(0, 7);
-    const list = recFilter === 'new' ? fresh : ctx.recs.filter(r => !r.date || r.date.startsWith(ym));
+    const B = readB(), all = groupsOf(ctx.recs), fresh = all.filter(g => groupNew(g, B)), kept = all.filter(g => B.keep[g.key]);
+    const M = monthKeys(recOff), ym = M.keys[0].slice(0, 7);
+    const list = recFilter === 'new' ? fresh : recFilter === 'keep' ? kept : all.filter(g => !g.date || g.date.startsWith(ym));
     const shown = list.slice(0, recMore);
     let last = null;
-    const items = shown.map(r => {
-      const head = r.date !== last ? `<div class="pd-sub">${r.date ? `${md(r.date)} (${dow(r.date)})` : '날짜를 모르는 녹음'}</div>` : '';
-      last = r.date; return head + recItem(r);
+    const items = shown.map(g => {
+      const head = g.date !== last ? `<div class="pd-sub">${g.date ? `${md(g.date)} (${dow(g.date)})` : '날짜를 모르는 녹음'}</div>` : '';
+      last = g.date; return head + recGroup(g);
     }).join('');
-    return `<div class="pd-seg">
-        <button class="${recFilter === 'new' ? 'on' : ''}" data-filter="new">안 들은 것 <b data-newn>${fresh.length}</b></button>
-        <button class="${recFilter === 'all' ? 'on' : ''}" data-filter="all">달별로 모두 보기</button></div>
+    const empty = { new: '아직 안 들은 녹음이 없어요.', keep: '⭐ 간직한 녹음이 없어요.', all: '이 달에는 녹음이 없어요.' }[recFilter];
+    const seg = (k, t) => `<button class="${recFilter === k ? 'on' : ''}" data-filter="${k}">${t}</button>`;
+    return `<div class="pd-seg">${seg('new', `🆕 새 것 <b data-newn>${fresh.length}</b>`)}${seg('all', '📅 달별')}${seg('keep', `⭐ 간직 <b data-keepn>${kept.length}</b>`)}</div>
       <div class="pd-card pd-recbox">
-        ${recFilter === 'all' ? nav('recm', `${M.y}년 ${M.m}월`, `녹음 ${list.length}개`, recOff, M.keys[0] > ctx.first) : ''}
-        ${items || `<p class="pd-empty">${recFilter === 'new' ? '아직 안 들은 녹음이 없어요.' : '이 달에는 녹음이 없어요.'}</p>`}
-        ${list.length > shown.length ? `<button class="pd-btn" data-more>${list.length - shown.length}개 더 보기</button>` : ''}
-        ${recFilter === 'new' && fresh.length > 1 ? '<button class="pd-btn quiet" data-allheard>모두 「들었어요」로 표시</button>' : ''}
-        <p class="pd-help">👏 칭찬 도장을 보내면 ${esc(S.name)}의 「오늘의 학습」 첫 화면에 뜹니다. 녹음은 이 기기의 이 브라우저에만 있어요.</p>
+        ${recFilter === 'all' ? nav('recm', `${M.y}년 ${M.m}월`, `녹음 ${list.length}묶음`, recOff, M.keys[0] > ctx.first) : ''}
+        ${items || `<p class="pd-empty">${empty}</p>`}
+        ${list.length > shown.length ? `<button class="pd-btn" data-more>${list.length - shown.length}묶음 더 보기</button>` : ''}
+        ${recFilter === 'new' && fresh.length > 1 ? '<button class="pd-btn quiet" data-allheard>모두 ✅ 들었어요로 표시</button>' : ''}
+        ${all.length ? '<button class="pd-btn quiet" data-clean>🧹 오래된 녹음 정리</button>' : ''}
+        <p class="pd-help">수업 한 번의 녹음이 한 줄이에요. 누르면 펼쳐져요. 👏 칭찬 도장은 ${esc(S.name)}의 「오늘의 학습」 첫 화면에 떠요. 녹음은 이 기기의 이 브라우저에만 있어요.</p>
       </div>`;
+  }
+
+  /* ----- 오래된 녹음 정리: 아빠가 확인한 것만 지움 ----- */
+  function openClean() {
+    const B = readB(), all = groupsOf(ctx.recs);
+    const pick = days => all.filter(g => !B.keep[g.key] && !groupNew(g, B) && g.at && g.at < Date.now() - days * 864e5);
+    const count = gs => gs.reduce((a, g) => a + g.list.length, 0);
+    modal(`<h3>🧹 오래된 녹음 정리</h3>
+      <p class="pd-mtxt">✅ 들었고 ⭐ 간직하지 않은 녹음만 지워요. 글로 된 기록은 남아요. 지우면 되돌릴 수 없으니, 남기고 싶으면 먼저 「💾 저장」을 해 두세요.</p>
+      ${[30, 90].map(n => { const c = count(pick(n)); return `<div class="row"><button class="bigbtn alt" data-old="${n}" style="font-size:18px" ${c ? '' : 'disabled'}>${n}일 지난 녹음 ${c}개</button></div>`; }).join('')}
+      <div class="row"><button class="bigbtn" data-close style="font-size:19px">그만두기</button></div>`, p => {
+      $$('[data-old]', p).forEach(b => b.onclick = () => confirmClean(pick(+b.dataset.old)));
+    });
+  }
+  function confirmClean(gs) {
+    const list = gs.flatMap(g => g.list);
+    modal(`<h3>녹음 ${list.length}개를 지울까요?</h3>
+      <p class="pd-mtxt">${gs.slice(0, 3).map(g => `${g.date ? md(g.date) + ' ' : ''}${esc(g.title)}`).join('<br>')}${gs.length > 3 ? `<br>그 밖에 ${gs.length - 3}묶음` : ''}</p>
+      <p class="pd-mtxt"><b>지우면 되돌릴 수 없어요.</b></p>
+      <div class="row"><button class="bigbtn pink" id="clYes" style="font-size:20px">네, 지울게요</button><button class="bigbtn alt" data-close style="font-size:20px">아니요</button></div>`, p => {
+      $('#clYes', p).onclick = async () => {
+        const b = $('#clYes', p); b.disabled = true; b.textContent = '지우는 중…';
+        const gone = new Set();
+        for (const r of list) { try { await dbRun(r.db, 'readwrite', st => st.delete(r.id)); gone.add(r.key); } catch (e) { } }
+        const B = readB(); gone.forEach(k => { delete B.at[k]; delete B.heard[k]; }); writeB(B);
+        ctx.recs = ctx.recs.filter(r => !gone.has(r.key));
+        closeModal(); render();
+        toast(gone.size === list.length ? `녹음 ${gone.size}개를 지웠어요` : `${gone.size}개를 지웠고 ${list.length - gone.size}개는 남았어요`, 3000);
+      };
+    });
   }
 
   /* ----- 탭: 전체 진도 ----- */
@@ -445,7 +531,8 @@
         .map(g => bar(g.label, g.items.filter(x => best(x.id)).length, g.items.length)).join('');
       detail = groups.map(g => `<div class="pd-gt">${g.t}</div><ul class="pd-list">${g.items.map(x => {
         const b = best(x.id);
-        return `<li class="${b ? '' : 'no'}"><span>${esc(x.name)}</span><em class="${b ? 'st' : ''}">${b ? starStr(b) : S.plays[x.id] ? '하는 중' : '아직'}</em></li>`;
+        const lock = !b && window.tdIsLesson && window.tdIsLesson(x.id) && !window.lessonOpen(x.id);
+        return `<li class="${b ? '' : 'no'}"><span>${esc(x.name)}</span><em class="${b ? 'st' : ''}">${b ? starStr(b) : S.plays[x.id] ? mark('▶', '하는 중') : lock ? mark('🔒', '잠김') : mark('⬜', '아직')}</em></li>`;
       }).join('')}</ul>`).join('');
     }
     return `<div class="pd-card pd-subj" style="--c:${s.c}">
@@ -458,7 +545,7 @@
   function progressCard() {
     if (!window.tdProgress) return '';
     return `<div class="pd-card pd-plan"><div class="pd-title">📅 「오늘의 학습」 진도</div>
-      <div class="pdp-prog">${window.tdProgress().map(r => `<div class="pdp-row" style="--c:${r.c}"><span class="tag">${r.n}</span><div class="pdp-bar"><i style="width:${r.tot ? Math.round(100 * r.done / r.tot) : 0}%"></i></div><span class="pdp-num">${r.done}/${r.tot}</span><small>다음: ${esc(r.next)}</small></div>`).join('')}</div></div>`;
+      <div class="pd-rings">${window.tdProgress().map(r => `<div class="pd-rw" style="--c:${r.c}">${ring(r.done, r.tot)}<b>${r.n}</b><small>▶ ${esc(r.next)}</small></div>`).join('')}</div></div>`;
   }
   function viewAll() {
     const subs = subjects(), ls = lessons(), stamps = Object.values(ctx.T.days).filter(x => x.stamp).length;
@@ -473,12 +560,12 @@
   const VIEWS = { today: viewToday, week: viewWeek, month: viewMonth, rec: viewRec, all: viewAll };
   function render(toTop) {
     const open = $$('details[data-key]', scr).filter(d => d.open).map(d => d.dataset.key);
-    const main = $('.pd-main', scr), y = main && !toTop ? main.scrollTop : 0, n = newRecs().length;
+    const main = $('.pd-main', scr), y = main && !toTop ? main.scrollTop : 0, n = newGroups().length;
     $$('audio', scr).forEach(a => a.pause());
     scr.innerHTML = `
       <div class="pd-top"><button class="pd-back" id="pdBack">← 아빠 모드</button><div class="pd-ttl">📊 ${esc(S.name)} 진도판</div><button class="pd-back" id="pdSave">💾 저장·불러오기</button></div>
       <nav class="pd-tabs">${TABS.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${t}${k === 'rec' ? `<i class="pd-badge" ${n ? '' : 'hidden'}>${n}</i>` : ''}</button>`).join('')}</nav>
-      <div class="pd-main"><div class="pd-wrap">${VIEWS[tab]()}
+      <div class="pd-main"><div class="pd-wrap">${legend()}${VIEWS[tab]()}
         <p class="pd-foot">이 기기의 이 브라우저에서 한 기록만 보여요. ${ga(esc(S.name))} 태블릿으로 공부하면 태블릿에서 열어 주세요.</p>
       </div></div>`;
     open.forEach(k => { const d = $(`details[data-key="${k}"]`, scr); if (d) { d.open = true; if (d.dataset.lesson != null) fillLesson(d); } });
@@ -487,17 +574,23 @@
 
   // 「들었어요」·칭찬을 누르면 재생 중인 녹음이 끊기지 않게 그 자리만 바꿈
   function refreshMarks() {
-    const B = readB(), n = newRecs().length;
-    $$('.pd-rec', scr).forEach(el => {
-      const r = ctx.recs.find(x => x.key === el.dataset.rkey); if (!r) return;
-      const fresh = isNew(r, B), b = $('[data-heard]', el);
-      el.classList.toggle('new', fresh); b.classList.toggle('on', !fresh); b.textContent = fresh ? '✔ 들었어요' : '✔ 들었음';
+    const B = readB(), all = groupsOf(ctx.recs), n = all.filter(g => groupNew(g, B)).length;
+    $$('.pd-grp', scr).forEach(el => {
+      const g = all.find(x => x.key === el.dataset.gkey); if (!g) return;
+      const fresh = groupNew(g, B), heard = $('[data-gheard]', el), keep = $('[data-keep]', el), pr = $('[data-praise]', el);
+      el.classList.toggle('new', fresh);
+      $('[data-gmarks]', el).innerHTML = groupMarks(g, B);
+      heard.classList.toggle('on', !fresh); heard.textContent = fresh ? '✅ 들었어요' : '✅ 들었음';
+      keep.classList.toggle('on', !!B.keep[g.key]); keep.textContent = B.keep[g.key] ? '⭐ 간직함' : '⭐ 간직';
+      pr.dataset.praise = praisePid(B, g);
     });
     $$('[data-praise]', scr).forEach(el => { const p = findPraise(B, el.dataset.praise); el.classList.toggle('on', !!p); el.disabled = !!(p && p.seen); el.innerHTML = praiseLabel(p); });
     $$('[data-newn]', scr).forEach(el => { el.textContent = n; });
+    $$('[data-keepn]', scr).forEach(el => { el.textContent = all.filter(g => B.keep[g.key]).length; });
     const bg = $('.pd-badge', scr); if (bg) { bg.textContent = n; bg.hidden = !n; }
   }
   function markHeard(keys, on) { const B = readB(); keys.forEach(k => { if (on) B.heard[k] = Date.now(); else delete B.heard[k]; }); writeB(B); }
+  const groupRecKeys = k => { const g = groupByKey(k); return g ? g.list.map(r => r.key) : []; };
 
   scr.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !scr.contains(b) || b.closest('.pd-lbody') || b.disabled) return;
@@ -511,10 +604,13 @@
     else if (d.day) { SFX.tap(); if (tab === 'week') wSel = d.day; else mSel = d.day; render(); const c = $('.pd-daycard', scr); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     else if (d.filter) { SFX.tap(); recFilter = d.filter; recOff = 0; recMore = 20; render(true); }
     else if (b.hasAttribute('data-more')) { SFX.tap(); recMore += 20; render(); }
-    else if (b.hasAttribute('data-allheard')) { SFX.ok(); markHeard(newRecs().map(r => r.key), true); render(); }
-    else if (d.heard) { SFX.pop(); const r = ctx.recs.find(x => x.key === d.heard); markHeard([d.heard], r ? isNew(r, readB()) : true); refreshMarks(); }
+    else if (b.hasAttribute('data-allheard')) { SFX.ok(); markHeard(newGroups().flatMap(g => g.list.map(r => r.key)), true); render(); }
+    else if (b.hasAttribute('data-clean')) { SFX.pop(); openClean(); }
+    else if (d.gheard) { SFX.pop(); const g = groupByKey(d.gheard); if (g) markHeard(groupRecKeys(d.gheard), groupNew(g, readB())); refreshMarks(); }
+    else if (d.keep) { SFX.pop(); const B = readB(); if (B.keep[d.keep]) delete B.keep[d.keep]; else B.keep[d.keep] = Date.now(); writeB(B); refreshMarks(); }
     else if (d.praise) {
-      const p = togglePraise(d.praise, d.date, d.title); if (p) { SFX.ok(); toast(`${S.name}에게 칭찬 도장을 보냈어요`, 2200); if (d.praise.startsWith('rec:')) markHeard([d.praise.slice(4)], true); } else SFX.tap();
+      const p = togglePraise(d.praise, d.date, d.title), grp = b.closest('.pd-grp');
+      if (p) { SFX.ok(); toast(`${S.name}에게 칭찬 도장을 보냈어요`, 2200); if (grp) markHeard(groupRecKeys(grp.dataset.gkey), true); } else SFX.tap();
       refreshMarks();
     }
     else if (d.play) play(b, d.play);
@@ -675,6 +771,6 @@
     if (title) title.insertAdjacentElement('afterend', b); else box.parentNode.insertBefore(b, box);
     $('#ovp').scrollTop = 0;
     $('#pdOpen').onclick = () => { SFX.pop(); openParentBoard(); };
-    loadRecs().then(r => { const B = readB(), n = r.filter(x => isNew(x, B)).length, el = $('#pdNew'); if (el && n) el.textContent = ` · 새 녹음 ${n}`; }).catch(() => { });
+    loadRecs().then(r => { ctx.T = readT(); const B = readB(), n = groupsOf(r).filter(g => groupNew(g, B)).length, el = $('#pdNew'); if (el && n) el.textContent = ` · 🆕 새 녹음 ${n}`; }).catch(() => { });
   };
 })();

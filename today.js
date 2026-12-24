@@ -266,15 +266,23 @@
   const _finish = finishGame;
   finishGame = function (right, total, opt) {
     const g = typeof G !== 'undefined' && G ? G.game : null, c = cur;
+    const now = today().day; // 끝냄 표시 전에 오늘 할 일을 먼저 정해 둠
     _finish.apply(this, arguments);
     const cc = g && conceptOf(g.id), pp = $('#ovp'), sb = pp && $('.starbig', pp);
     if (cc && sb) sb.insertAdjacentHTML('afterend', `<div class="td-concept"><b>🧠 오늘 배운 생각</b>${cc}</div>`);
-    if (g) { T.clear[g.id] = T.clear[g.id] || Date.now(); tdSave(); }
-    if (!c || !g || g.id !== c.gid) return;
-    const day = T.days[c.k]; if (!day) return;
-    day.done[c.slot] = day.done[c.slot] || Date.now();
-    const pi = day.plan.find(x => x.slot === c.slot);
-    if (pi && pi.gid === 'hjday' && typeof pi.from === 'number') T.hjNext = Math.max(T.hjNext || 0, pi.from + 2);
+    if (!g) return;
+    T.clear[g.id] = T.clear[g.id] || Date.now();
+    // 섬에서 했든 「오늘의 학습」에서 했든, 오늘 할 일에 있으면 ✅
+    const mark = (day, p) => {
+      if (day.done[p.slot]) return;
+      day.done[p.slot] = Date.now();
+      if (p.gid === 'hjday' && typeof p.from === 'number') T.hjNext = Math.max(T.hjNext || 0, p.from + 2);
+    };
+    let day = null;
+    if (c && g.id === c.gid && T.days[c.k]) { day = T.days[c.k]; day.plan.filter(x => x.slot === c.slot).forEach(p => mark(day, p)); }
+    else if (now.plan.some(p => p.gid === g.id)) { day = now; now.plan.filter(p => p.gid === g.id).forEach(p => mark(now, p)); }
+    hideLockedNext(g);
+    if (!day) { tdSave(); return; }
     const n = doneCount(day), tot = day.plan.length;
     if (n >= tot && !day.stamp) day.stamp = true;
     tdSave();
@@ -299,7 +307,43 @@
   openMap = function () { cur = null; const r = _openMap.apply(this, arguments); addMapBtn(); return r; };
   // 게임 안에서는 🏝️ 대신 📅 모양으로 보여 주기
   const _start = startGame;
-  startGame = function (g) { const r = _start.apply(this, arguments); backBtn.textContent = cur ? '📅' : '🏝️'; return r; };
+  startGame = function (g) {
+    // 새 수업은 「오늘의 학습」에서만 (주소 뒤 #방이름 점검 주소는 그대로 열림)
+    if (g && isLesson(g.id) && !lessonOpen(g.id) && !(cur && cur.gid === g.id) && !location.hash.includes(g.id)) { lockedMsg(); return; }
+    const r = _start.apply(this, arguments); backBtn.textContent = cur ? '📅' : '🏝️'; return r;
+  };
+
+  /* ---------- 새 수업은 「오늘의 학습」에서만, 섬에서는 배운 것 다시 하기 ---------- */
+  const isLesson = id => /^ort\d+$/.test(id) || id === 'lenlab' || id === 'floatlab' || id === 'shadowlab'
+    || MATH_UNITS.some(u => u.id === id) || (typeof SCI_UNITS !== 'undefined' && SCI_UNITS.some(u => u.id === id));
+  const lessonOpen = id => !!(S.set.unlockAll || cleared(id));
+  function lockedMsg() { SFX.locked(); toast('🔒 「오늘의 학습」에서 만나요', 2200); say('오늘의 학습에서 만나요!'); }
+  window.lessonOpen = lessonOpen;
+  window.tdIsLesson = isLesson;
+  window.lessonLocked = lockedMsg;
+  window.tdClearedAt = id => T.clear[id] || 0;
+  // 끝낸 창의 「다음 방」은 아직 안 배운 방이면 감춤
+  function hideLockedNext(g) {
+    const b = $('#ovp #nextLv'); if (!b || !b.textContent.includes('다음 방')) return;
+    const list = MATH_UNITS.some(u => u.id === g.id) ? MATH_UNITS : (typeof SCI_UNITS !== 'undefined' ? SCI_UNITS : []);
+    const i = list.findIndex(u => u.id === g.id), nx = list[i + 1];
+    if (i >= 0 && nx && !lessonOpen(nx.id)) { b.closest('.row').hidden = true; b.closest('.row').style.display = 'none'; const a = $('#ovp #again'); if (a) a.classList.remove('alt'); }
+  }
+  // 한자 섬: 「오늘의 학습」에서 다 배운 묶음만 열림(아는 한자 복습은 늘 열림)
+  const hjStageDone = st => { let last = -1; HJ.forEach((x, i) => { if (x.st === st) last = i; }); return last < (T.hjNext || 0); };
+  if (typeof levelPick === 'function') {
+    const _lp = levelPick;
+    levelPick = function (title, levels) {
+      const r = _lp.apply(this, arguments);
+      if (typeof G !== 'undefined' && G && G.game && G.game.isl === 'hanja' && !S.set.unlockAll && levels.length === HJ_STAGES.length) {
+        $$('.lvlrow .lvl', G.body).forEach((b, i) => {
+          if (i === 0 || hjStageDone(i)) return;
+          b.classList.add('lk-lvl'); b.insertAdjacentHTML('afterbegin', '🔒 '); b.onclick = lockedMsg;
+        });
+      }
+      return r;
+    };
+  }
 
   /* ---------- 지도 위 버튼 ---------- */
   function addMapBtn() {
