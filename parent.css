@@ -211,3 +211,15 @@
 .st-pick span{flex:none;width:64px;text-align:left}
 .st-pick select{flex:1;min-width:0;font:inherit;font-size:17px;padding:9px 6px;border-radius:12px;border:2.5px solid #cfdcec;background:#fff;color:#16467a}
 .st-reset{display:block;margin:4px 0 0 auto;background:#f1f6fc;color:#46607f;border-radius:999px;padding:5px 12px;font-size:15px}
+
+/* 설명 확인 · 다시 만날 방 */
+#pdash .pd-jq{margin:10px 2px 6px;font-size:16px;line-height:1.45;color:#46607f}
+#pdash .pd-act.judge{background:#eef4ff;color:#16467a;border:3px solid transparent}
+#pdash .pd-act.judge.ok.on{background:#e7fbee;border-color:#22c55e;color:#15803d}
+#pdash .pd-act.judge.again.on{background:#fff1ea;border-color:#e0653a;color:#a8431f}
+#pdash .pd-again{list-style:none;margin:6px 0;padding:0}
+#pdash .pd-again li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1.5px solid #eef2f8}
+#pdash .pd-again li>div{flex:1;min-width:0}
+#pdash .pd-again b{display:block;font-weight:normal;font-size:19px;line-height:1.35}
+#pdash .pd-again small{display:block;font-size:15px;line-height:1.45;color:#5d7391}
+#pdash .pd-drop{flex:none;background:#f1f6fc;color:#46607f;border-radius:999px;padding:8px 14px;font-size:16px}

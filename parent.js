@@ -88,7 +88,7 @@
   }
   const best = id => S.best[id] || 0;
   const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
-  const LEGEND = [['✅', '했음'], ['⬜', '아직'], ['▶', '하는 중'], ['🔁', '다시 함'], ['★', '별'], ['🤔', '다시 생각'], ['🔒', '잠김'], ['🎙', '녹음'], ['🆕', '새 것'], ['⭐', '간직'], ['👏', '칭찬'], ['🔴', '도장']];
+  const LEGEND = [['✅', '했음'], ['⬜', '아직'], ['▶', '하는 중'], ['🔁', '다시 함·다시 만남'], ['🗣', '설명함'], ['★', '별'], ['🤔', '다시 생각'], ['🔒', '잠김'], ['🎙', '녹음'], ['🆕', '새 것'], ['⭐', '간직'], ['👏', '칭찬'], ['🔴', '도장']];
   const legend = () => `<div class="pd-legend" aria-label="기호 뜻">${LEGEND.map(([i, t]) => `<span><b>${i}</b> ${t}</span>`).join('')}</div>`;
   const mark = (i, t) => `<span class="pd-mk" role="img" aria-label="${t}" title="${t}">${i}</span>`;
   // 그날보다 앞서 이미 끝낸 적이 있으면 「다시 함」
@@ -186,6 +186,7 @@
     ['float', 'shadow', 'length', 'mflow', 'sroom'].forEach(k => walk(readJSON(`papa-play-${k}-v1`, {})));
     return map;
   }
+  const LABID = { float: 'floatlab', shadow: 'shadowlab', length: 'lenlab' };
   function describe(r, picks, T) {
     const id = String(r.id), slot = id.split('-').pop();
     r.slot = slot === 'first' ? '처음 생각' : slot === 'now' ? '지금 생각' : '말하기';
@@ -199,8 +200,10 @@
     else if (r.db === 'length') Object.assign(r, { title: '왜 자가 필요할까?', subj: 'math', icon: '📏' });
     else {
       const gid = r.db === 'mflow' ? id.split('-')[0] : id.replace(/-r\d{13}-[^-]*$/, ''), g = GAMES.find(x => x.id === gid);
+      r.gid = gid;
       Object.assign(r, { title: gameName(gid), subj: r.db === 'mflow' ? 'math' : 'sci', icon: (g && g.icon) || (r.db === 'mflow' ? '🔢' : '🔬') });
     }
+    if (LABID[r.db]) r.gid = LABID[r.db];
     return r;
   }
   async function loadRecs() {
@@ -225,7 +228,7 @@
     return [...m.values()].map(g => {
       g.list.sort((a, b) => a.at - b.at);
       const last = g.list[g.list.length - 1];
-      return Object.assign(g, { at: last.at, date: last.date, title: g.list[0].title, icon: g.list[0].icon });
+      return Object.assign(g, { at: last.at, date: last.date, title: g.list[0].title, icon: g.list[0].icon, gid: g.list[0].gid || '' });
     }).sort((a, b) => b.at - a.at);
   }
   const groupNew = (g, B) => g.list.some(r => isNew(r, B));
@@ -314,13 +317,22 @@
 
   /* ----- 녹음 한 칸 ----- */
   const timeOf = at => { if (!at) return ''; const d = new Date(at), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  const groupMarks = (g, B) => [groupNew(g, B) ? mark('🆕', '새 것') : mark('✅', '들었음'), B.keep[g.key] ? mark('⭐', '간직') : '', findPraise(B, praisePid(B, g)) ? mark('👏', '칭찬') : ''].join('');
+  // 설명 확인: 설명했어요 / 한 번 더 (방 녹음에만)
+  const canJudge = g => !!(window.AGAIN && g.gid && AGAIN.isRoom(g.gid));
+  const verdictMark = g => { const v = canJudge(g) && AGAIN.verdict(g.key); return v === 'ok' ? mark('🗣', '설명함') : v === 'again' ? mark('🔁', '한 번 더') : ''; };
+  function judgeBtns(g) {
+    if (!canJudge(g)) return '';
+    const v = AGAIN.verdict(g.key), btn = (k, t) => `<button class="pd-act judge ${k} ${v === k ? 'on' : ''}" data-judge="${k}" data-g="${esc(g.key)}" data-gid="${esc(g.gid)}" aria-pressed="${v === k}">${t}</button>`;
+    return `<div class="pd-jq">들어 보니, 「왜냐하면」처럼 까닭을 자기 말로 했나요?</div><div class="pd-acts">${btn('ok', '🗣 설명했어요')}${btn('again', '🔁 한 번 더')}</div>`;
+  }
+  const groupMarks = (g, B) => [groupNew(g, B) ? mark('🆕', '새 것') : mark('✅', '들었음'), verdictMark(g), B.keep[g.key] ? mark('⭐', '간직') : '', findPraise(B, praisePid(B, g)) ? mark('👏', '칭찬') : ''].join('');
   function recGroup(g) {
     const B = readB(), fresh = groupNew(g, B), talk = (g.list.find(r => r.talk) || {}).talk;
     return `<details class="pd-grp ${fresh ? 'new' : ''}" data-key="g-${esc(g.key)}" data-gkey="${esc(g.key)}">
       <summary><span class="ic">${esc(g.icon)}</span><span class="tx"><b>${esc(g.title)}</b><small>${g.date ? `${md(g.date)} ${timeOf(g.at)} · ` : ''}🎙${g.list.length}</small></span><span class="pd-mks" data-gmarks>${groupMarks(g, B)}</span></summary>
       <div class="pd-gbody">
         ${g.list.map(r => `<div class="pd-take"><div class="t"><b>${r.slot}</b>${r.pick ? `<small>${esc(r.pick)}</small>` : ''}</div><div class="pd-player"><button class="pd-act play" data-play="${esc(r.key)}">▶ 듣기</button></div></div>`).join('')}
+        ${judgeBtns(g)}
         <div class="pd-acts"><button class="pd-act heard ${fresh ? '' : 'on'}" data-gheard="${esc(g.key)}">${fresh ? '✅ 들었어요' : '✅ 들었음'}</button><button class="pd-act keep ${B.keep[g.key] ? 'on' : ''}" data-keep="${esc(g.key)}">${B.keep[g.key] ? '⭐ 간직함' : '⭐ 간직'}</button>${praiseBtn(praisePid(B, g), g.date, g.title)}</div>
         ${talk ? `<details data-key="talk-${esc(g.key)}"><summary>이렇게 물어봐 주세요</summary><ul class="pd-talk">${talk.map(q => `<li>${q}</li>`).join('')}</ul></details>` : ''}
       </div>
@@ -369,6 +381,18 @@
     </div>`;
   }
 
+  /* ----- 다시 만날 방 (again.js) ----- */
+  function againInner() {
+    const list = window.AGAIN ? AGAIN.list() : [], k = todayKey();
+    const when = e => (e.due <= k ? '다음 평일에 나와요' : `${md(e.due)}부터`);
+    const why = e => (e.dad ? '아빠가 「한 번 더」' : e.good ? '한 번 잘했어요, 한 번 더 확인' : '3번 이상 다시 생각');
+    const li = e => `<li><div><b>${esc(gameName(e.id))}</b><small>${when(e)} · ${why(e)}</small></div><button class="pd-drop" data-drop="${esc(e.id)}">빼기</button></li>`;
+    return `<div class="pd-title">🔁 다시 만날 방</div>
+      ${list.length ? `<ul class="pd-again">${list.slice(0, 4).map(li).join('')}</ul>${list.length > 4 ? `<details data-key="again"><summary>${list.length - 4}개 더 보기</summary><ul class="pd-again">${list.slice(4).map(li).join('')}</ul></details>` : ''}` : '<p class="pd-empty">지금은 다시 만날 방이 없어요.</p>'}
+      <p class="pd-help">평일 「오늘의 학습」에 하루 1개씩 나와요. 두 번 연속 1번 이하로 틀리면 끝나요.</p>`;
+  }
+  const againCard = () => (window.AGAIN ? `<div class="pd-card pd-againcard">${againInner()}</div>` : '');
+
   /* ----- 탭: 오늘 ----- */
   function viewToday() {
     const k = todayKey(), d = dayData(k), fresh = newGroups(), tot = d.plan.length, ls = lessons().filter(l => l.date === k);
@@ -385,6 +409,7 @@
           <div class="pd-card"><div class="pd-title">🆕 아직 안 들은 녹음</div>
             ${fresh.length ? fresh.slice(0, 3).map(recGroup).join('') : '<p class="pd-empty">아직 안 들은 녹음이 없어요.</p>'}
             <button class="pd-btn" data-go="rec">녹음함에서 모두 보기</button></div>
+          ${againCard()}
           ${hardCard(subjects(), ctx.P)}
         </div>
       </div>`;
@@ -532,7 +557,10 @@
       detail = groups.map(g => `<div class="pd-gt">${g.t}</div><ul class="pd-list">${g.items.map(x => {
         const b = best(x.id);
         const lock = !b && window.tdIsLesson && window.tdIsLesson(x.id) && !window.lessonOpen(x.id);
-        return `<li class="${b ? '' : 'no'}"><span>${esc(x.name)}</span><em class="${b ? 'st' : ''}">${b ? starStr(b) : S.plays[x.id] ? mark('▶', '하는 중') : lock ? mark('🔒', '잠김') : mark('⬜', '아직')}</em></li>`;
+        const room = window.AGAIN && AGAIN.isRoom(x.id), said = room && AGAIN.status(x.id) === 'ok', e = room && AGAIN.entry(x.id);
+        const state = said ? mark('🗣', '설명함') : b && room ? mark('✅', '해 봄') : '';
+        const next = e ? `<span class="pd-wr">🔁 ${+e.due.slice(5, 7)}/${+e.due.slice(8, 10)}</span>` : '';
+        return `<li class="${b || said ? '' : 'no'}"><span>${esc(x.name)}</span><em class="${b ? 'st' : ''}">${state}${b ? starStr(b) : said ? '' : S.plays[x.id] ? mark('▶', '하는 중') : lock ? mark('🔒', '잠김') : mark('⬜', '아직')}${next}</em></li>`;
       }).join('')}</ul>`).join('');
     }
     return `<div class="pd-card pd-subj" style="--c:${s.c}">
@@ -583,11 +611,13 @@
       heard.classList.toggle('on', !fresh); heard.textContent = fresh ? '✅ 들었어요' : '✅ 들었음';
       keep.classList.toggle('on', !!B.keep[g.key]); keep.textContent = B.keep[g.key] ? '⭐ 간직함' : '⭐ 간직';
       pr.dataset.praise = praisePid(B, g);
+      $$('[data-judge]', el).forEach(x => { const on = window.AGAIN && AGAIN.verdict(g.key) === x.dataset.judge; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
     });
     $$('[data-praise]', scr).forEach(el => { const p = findPraise(B, el.dataset.praise); el.classList.toggle('on', !!p); el.disabled = !!(p && p.seen); el.innerHTML = praiseLabel(p); });
     $$('[data-newn]', scr).forEach(el => { el.textContent = n; });
     $$('[data-keepn]', scr).forEach(el => { el.textContent = all.filter(g => B.keep[g.key]).length; });
     const bg = $('.pd-badge', scr); if (bg) { bg.textContent = n; bg.hidden = !n; }
+    const ac = $('.pd-againcard', scr); if (ac) ac.innerHTML = againInner();
   }
   function markHeard(keys, on) { const B = readB(); keys.forEach(k => { if (on) B.heard[k] = Date.now(); else delete B.heard[k]; }); writeB(B); }
   const groupRecKeys = k => { const g = groupByKey(k); return g ? g.list.map(r => r.key) : []; };
@@ -607,6 +637,12 @@
     else if (b.hasAttribute('data-allheard')) { SFX.ok(); markHeard(newGroups().flatMap(g => g.list.map(r => r.key)), true); render(); }
     else if (b.hasAttribute('data-clean')) { SFX.pop(); openClean(); }
     else if (d.gheard) { SFX.pop(); const g = groupByKey(d.gheard); if (g) markHeard(groupRecKeys(d.gheard), groupNew(g, readB())); refreshMarks(); }
+    else if (d.judge) {
+      SFX.pop(); const v = AGAIN.judge(d.g, d.gid, d.judge);
+      if (v) { markHeard(groupRecKeys(d.g), true); toast(v === 'again' ? '🔁 2일 뒤부터 「오늘의 학습」에 다시 나와요' : '🗣 설명함으로 표시했어요', 2400); }
+      refreshMarks();
+    }
+    else if (d.drop) { SFX.tap(); AGAIN.drop(d.drop); refreshMarks(); }
     else if (d.keep) { SFX.pop(); const B = readB(); if (B.keep[d.keep]) delete B.keep[d.keep]; else B.keep[d.keep] = Date.now(); writeB(B); refreshMarks(); }
     else if (d.praise) {
       const p = togglePraise(d.praise, d.date, d.title), grp = b.closest('.pd-grp');

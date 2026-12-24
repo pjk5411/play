@@ -10,7 +10,8 @@
   const SNAP = 'papa-play-snap-v1', UNDO = 'papa-play-undo-v1', MSG = 'papa-play-start-msg';
   const K_S = 'papa-play-island-v1', K_T = 'papa-play-today-v1', K_P = 'papa-play-parent-v1', K_B = 'papa-play-recbox-v1';
   const ROOMS = ['papa-play-float-v1', 'papa-play-shadow-v1', 'papa-play-length-v1'], K_M = 'papa-play-mflow-v1', K_R = 'papa-play-sroom-v1';
-  const KEYS = [K_S, K_T, K_P, K_B, ...ROOMS, K_M, K_R, 'dexSeen', 'papa-play-stage-pos'];
+  const K_A = 'papa-play-again-v1';
+  const KEYS = [K_S, K_T, K_P, K_B, K_A, ...ROOMS, K_M, K_R, 'dexSeen', 'papa-play-stage-pos'];
   const keyOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const md = k => `${+k.slice(5, 7)}월 ${+k.slice(8, 10)}일`;
   const dayKey = (off = 0) => { const d = new Date(); return keyOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + off)); };
@@ -89,6 +90,13 @@
     ROOMS.forEach(k => { const d = parse(now[k], null); if (!d) return; d.cur = old(d.cur); d.done = (d.done || []).filter(old); out[k] = JSON.stringify(d); });
     { const d = parse(now[K_R], null); if (d) { Object.values(d).forEach(r => { r.cur = old(r.cur); r.done = (r.done || []).filter(old); }); out[K_R] = JSON.stringify(d); } }
     { const d = parse(now[K_M], null); if (d && d.rooms) { Object.values(d.rooms).forEach(r => { r.cur = old(r.cur); r.last = old(r.last); }); out[K_M] = JSON.stringify(d); } }
+    // 다시 만나기 일정: 그날부터 생긴 것은 빼고, 그날 바뀐 것은 바뀌기 전으로
+    { const A = parse(now[K_A], null); if (A) {
+      Object.entries(A.gone || {}).forEach(([id, x]) => { if (x.at >= from) { if (x.prev) (A.rooms = A.rooms || {})[id] = x.prev; delete A.gone[id]; } });
+      Object.entries(A.rooms || {}).forEach(([id, e]) => { if (e.since >= from) delete A.rooms[id]; else if (e.changed >= from) { const prev = e.prev || e.before; if (prev) A.rooms[id] = prev; } });
+      Object.entries(A.judged || {}).forEach(([g, x]) => { if (keyOf(new Date(x.at)) >= from) delete A.judged[g]; });
+      out[K_A] = JSON.stringify(A);
+    } }
     if (now[K_S] != null) out[K_S] = JSON.stringify(S0);
     if (now[K_T] != null) out[K_T] = JSON.stringify(T);
     if (now[K_P] != null) out[K_P] = JSON.stringify(P);
@@ -123,7 +131,7 @@
     const B = read(K_B, { v: 1, at: {}, heard: {}, praise: [], keep: {} });
     B.praise = []; if (dropRec) { B.at = {}; B.heard = {}; B.keep = {}; }
     data[K_B] = JSON.stringify(B);
-    ROOMS.concat(K_M, K_R, 'dexSeen', 'papa-play-stage-pos').forEach(k => { data[k] = null; });
+    ROOMS.concat(K_M, K_R, K_A, 'dexSeen', 'papa-play-stage-pos').forEach(k => { data[k] = null; });
     return data;
   }
 
@@ -233,7 +241,7 @@
       <ul class="st-list">
         ${li('📅 「오늘의 학습」 진도와 고른 시작 위치')}${li(`🔴 도장 ${stamps}개`)}
         ${li(`★ 모은 별 ${totalStars()}개 · 🪙 코인 ${S.coins || 0}개 (아빠가 선물한 별 포함)`)}
-        ${li('배지·꾸미기 아이템·도감')}${li('📒 수업 기록 · 📊 진도판 기록 · 👏 보낸 칭찬')}
+        ${li('배지·꾸미기 아이템·도감')}${li('📒 수업 기록 · 📊 진도판 기록 · 👏 보낸 칭찬')}${li('🔁 다시 만나기 일정 · 🗣 설명 표시')}
       </ul>
       <p class="pd-mtxt">캐릭터, 설정, 아빠가 만든 쿠폰 목록은 그대로예요.</p>
       ${recs.length ? check('stRec', `🎙 녹음 ${recs.length}개도 지우기`, '지운 녹음은 되살릴 수 없어요') : ''}

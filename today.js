@@ -15,6 +15,7 @@
     { k: 'kor', n: '국어', ic: '가', c: '#f08419', t: '#fff4e8', min: '5분' },
     { k: 'hanja', n: '한자', ic: '漢', c: '#a8743c', t: '#f9f1e4', min: '3분' },
     { k: 'think', n: '토론', ic: '💭', c: '#8b5cf6', t: '#f4efff', min: '5분' },
+    { k: 'again', n: '다시 만나기', ic: '🔁', c: '#e0653a', t: '#fff1ea', min: '10분' },
   ];
   const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -92,6 +93,8 @@
       if (w === 1 || w === 3 || w === 5) { add('sci1', nextOf('sci', n)); hanja(); }
       else add('kor1', nextOf('kor', n));
     }
+    // 평일에는 「다시 만나기」 한 칸(again.js): 만날 날이 된 방 가운데 가장 오래 기다린 것
+    if (w >= 1 && w <= 5 && window.AGAIN) add('again1', AGAIN.pick(keyOf(d), plan.map(p => p.gid)), { rev: true, again: true });
     return plan;
   }
   function today() {
@@ -108,6 +111,7 @@
   }
   function labelOf(p) {
     const g = game(p.gid) || {}, u = MATH_UNITS.find(x => x.id === p.gid), oi = /^ort(\d+)$/.exec(p.gid);
+    if (p.again) return [u ? u.name : g.name || '', '배웠던 방을 한 번 더 만나요'];
     if (p.gid === 'hjday') return [`한자 2글자: ${(p.chars || []).join(' ')}`, lvOf((p.chars || [])[0]) + '글자가 생긴 까닭부터 · 뜻 · 소리 · 쓰기'];
     if (u) return [u.name, p.rev ? '복습 · 지난 방 다시' : '수학 · 오늘 나갈 방'];
     if (oi) { const b = ORT[+oi[1] - 1]; return [b.t, p.rev ? `영어 책 다시 읽기 · ${b.k}` : `영어 책 읽기 · ${b.k}`]; }
