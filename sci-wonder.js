@@ -97,6 +97,8 @@
     .swd-opt{font-size:clamp(20px,3vmin,27px);padding:8px 10px;min-height:58px}
     .swd-say{font-size:clamp(20px,2.9vmin,26px);line-height:1.35}
     .swd-btn{padding:10px 20px;font-size:clamp(20px,2.8vmin,26px)}
+    .swd-recs{flex-wrap:nowrap;gap:8px}
+    .swd-recs .swd-btn{font-size:clamp(17px,2.4vmin,22px);padding:10px 14px;white-space:nowrap}
     .swd-mine{padding:8px 12px;flex-direction:row;justify-content:center;flex-wrap:wrap}
     .swd-art{min-height:min(52vh,430px)}
     .swd-emo{font-size:clamp(120px,28vmin,240px)}
@@ -178,7 +180,7 @@
     S.keep = () => { const r = room(d.id); r.cur = S.st; saveRoom(d.id, r); };
     ctx.swd = S;
     setProg(0, 3);
-    think(S, 'first', `<div class="swd-art">${artOf(d)}</div>`, '맞고 틀린 것은 없어요. 내 생각을 골라요.', '왜 그렇게 생각해요? <em>“왜냐하면…”</em> 하고 말해 봐요.', '해 보러 가기 ▶', () => {
+    think(S, 'first', `<div class="swd-art">${artOf(d)}</div>`, '맞고 틀린 것은 없어요. 내 생각을 골라요.', '<em>“왜냐하면…”</em> 하고 까닭을 말해 봐요.', '해 보러 가기 ▶', () => {
       if (!ctx.alive) return;
       S.stage = 'play'; S.st.step = 1; S.keep(); ctx.body.innerHTML = ''; ctx.body.scrollTop = 0;
       if (d.run) d.run(); else orig(ctx);
