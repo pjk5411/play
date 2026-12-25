@@ -65,15 +65,15 @@
     function gapTest(k, p) {
       const mx = 190, gapY = 250, peg = 640;
       let magX = mx, cx = 410, cy = gapY, sheet = '';
-      if (k === 'float') { const t = ease(seg(p, 0, .6)); magX = 40 + t * 150; cy = 396 - ease(seg(p, .35, .75)) * 146; }
+      if (k === 'float') { const t = ease(seg(p, 0, .6)); magX = 110 + t * 80; cy = 396 - ease(seg(p, .35, .75)) * 146; }
       if (k === 'sheet') { const t = ease(seg(p, .1, .7)); sheet = `<g transform="translate(360 ${f(-200 + t * 290)})"><rect x="-8" y="0" width="16" height="250" rx="4" fill="#5eead4" stroke="#0f766e" stroke-width="4"/>${chip(0, -14, '색종이·플라스틱판', 28)}</g>`; }
-      if (k === 'far') { const t = ease(seg(p, .1, .7)); magX = mx - t * 110; cy = gapY + ease(seg(p, .45, .8)) * 146; }
+      if (k === 'far') { const t = ease(seg(p, .1, .7)); magX = mx - t * 90; cy = gapY + ease(seg(p, .45, .8)) * 146; }
       const thread = `<path d="M${peg} 404 Q${f((peg + cx) / 2)} ${f((404 + cy) / 2 + (cy > 380 ? 6 : 0))} ${cx + 34} ${f(cy)}" fill="none" stroke="#dc2626" stroke-width="4"/><rect x="${peg - 26}" y="394" width="52" height="16" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="3"/>`;
       const up = cy < 300, done = p >= 1;
       const msg = { float: '닿지 않았는데 클립이 떠 있어요', sheet: '사이에 넣어도 클립이 떠 있어요', far: '멀어지니 클립이 떨어졌어요' }[k];
-      return svg(`${sky()}${table()}<rect x="${f(magX - 70)}" y="286" width="140" height="124" rx="10" fill="#d9a066" stroke="#8a5a2b" stroke-width="4"/>${bar(magX, gapY, 230, 66, { flip: true })}${thread}${clip(cx, cy, 1.4, 90)}${up && p > .05 ? arrow(cx + 16, cy - 56, cx - 66, cy - 56) : ''}${sheet}${done ? chip(400, 462, msg, 38, k === 'far' ? '#b45309' : '#047857') : ''}`, '실에 묶은 클립과 자석');
+      return svg(`${sky()}${table()}<rect x="${f(magX - 70)}" y="286" width="140" height="124" rx="10" fill="#d9a066" stroke="#8a5a2b" stroke-width="4"/>${bar(magX, gapY, 170, 66, { flip: true })}${thread}${clip(cx, cy, 1.4, 90)}${up && p > .05 ? arrow(cx + 16, cy - 56, cx - 66, cy - 56) : ''}${sheet}${done ? chip(400, 462, msg, 38, k === 'far' ? '#b45309' : '#047857') : ''}`, '실에 묶은 클립과 자석');
     }
-    const gapStart = () => svg(`${sky()}${table()}${bar(190, 377, 230, 66, { flip: true })}${clip(410, 400, 1.4, 90)}<path d="M640 404 L444 400" stroke="#dc2626" stroke-width="4"/><rect x="614" y="394" width="52" height="16" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="3"/>${chip(400, 90, '실에 묶은 클립', 40)}`, '실 끝에 묶은 클립과 막대자석');
+    const gapStart = () => svg(`${sky()}${table()}${bar(190, 377, 170, 66, { flip: true })}${clip(410, 400, 1.4, 90)}<path d="M640 404 L444 400" stroke="#dc2626" stroke-width="4"/><rect x="614" y="394" width="52" height="16" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="3"/>${chip(400, 90, '실에 묶은 클립', 40)}`, '실 끝에 묶은 클립과 막대자석');
     const hookArt = () => svg(`${sky()}${table()}${bar(400, 110)}${nail(130, 391)}${coin(330, 370)}${can(510, 354)}${wood(690, 394)}`, '막대자석과 쇠못, 동전, 캔, 나무 막대');
     const FIRST = ['금속은 모두 자석에 붙어요', '철로 만든 것이 붙어요', '가벼운 것이 붙어요', '아직 잘 모르겠어요'];
     const PICK = [['Y', '붙어요'], ['N', '안 붙어요']];
@@ -130,7 +130,7 @@
     const pile = () => Array.from({ length: 14 }, (_, i) => clip(170 + i * 34, 396 + (i % 3) * 6, .8, 70 + (i * 37) % 50)).join('');
     function dip(k, p) {
       const down = ease(seg(p, 0, .4)), up = ease(seg(p, .55, 1)), end = k === 'end';
-      const y = 80 + down * 260 - up * 230, got = p > .45;
+      const y = 110 + down * 230 - up * 230, got = p > .45;
       // 끝: 양 끝에 클립이 줄줄이, 가운데: 거의 안 붙음
       const hang = got ? (end ? [-118, -96, 96, 118].map((dx, i) => [0, 1, 2].map(j => clip(400 + dx + (i % 2 ? 4 : -4) * j, y + 60 + j * 38, .8, j % 2 ? 8 : -8)).join('')).join('') : clip(392, y + 60, .8, 6)) : '';
       return svg(`${sky()}${table()}${end && got ? Array.from({ length: 4 }, (_, i) => clip(250 + i * 100, 398, .8, 80)).join('') : pile()}${hang}${bar(400, y)}${end ? '' : `<path d="M400 ${f(y - 86)} v36 m-14 -16 l14 18 14 -18" fill="none" stroke="#475569" stroke-width="7" ${RJ}/>`}${p >= 1 ? chip(400, 462, end ? '양 끝에 많이 붙었어요' : '가운데에는 거의 안 붙어요', 38, end ? '#047857' : '#b45309') : ''}`, end ? '막대자석의 양 끝을 클립 더미에 대기' : '막대자석의 가운데를 클립 더미에 대기');
@@ -143,7 +143,7 @@
       const tips = h ? [[-72, 112], [-50, 112], [50, 112], [72, 112]] : [[-148, 8], [-126, 20], [126, 20], [148, 8]];
       const hang = got ? tips.map(([dx, dy], i) => [0, 1].map(j => clip(400 + dx + (i < 2 ? -6 : 6) * j, y + dy + 22 + j * 36, .8, j ? 10 : -6)).join('')).join('') : '';
       const mag = h ? horse(400, y) : `${bar(400, y, 300, 44)}<ellipse cx="550" cy="${f(y)}" rx="9" ry="22" fill="#93c5fd" stroke="#1d4ed8" stroke-width="4"/>`;
-      return svg(`${sky()}${table()}${got ? '' : pile()}${got ? [250, 390, 530].map(x => clip(x, 398, .8, 80)).join('') : ''}${hang}${mag}${p >= 1 ? chip(400, 462, '두 끝에 몰려 붙었어요', 38, '#047857') : chip(400, 56, h ? '말굽 모양 자석' : '둥근기둥 모양 자석', 36)}`, h ? '말굽 모양 자석을 클립에 대기' : '둥근기둥 모양 자석을 클립에 대기');
+      return svg(`${sky()}${table()}${got ? '' : pile()}${got ? [250, 390, 530].map(x => clip(x, 398, .8, 80)).join('') : ''}${hang}${mag}${p >= 1 ? chip(400, 462, '두 끝에 몰려 붙었어요', 38, '#047857') : chip(400, 462, h ? '말굽 모양 자석' : '둥근기둥 모양 자석', 36)}`, h ? '말굽 모양 자석을 클립에 대기' : '둥근기둥 모양 자석을 클립에 대기');
     }
     const cut = s => svg(`${sky()}${bar(400, 140, 360, 76)}${s ? `<path d="M400 190 v60 m-18 -22 l18 22 18 -22" fill="none" stroke="#475569" stroke-width="8" ${RJ}/>${bar(240, 340, 190, 76)}${bar(560, 340, 190, 76)}${chip(400, 456, '조각마다 N극과 S극이 있어요', 36, '#047857')}` : `<path d="M400 70 v150" stroke="#475569" stroke-width="7" stroke-dasharray="12 12"/>${chip(400, 320, '✂️ 반으로 자르면?', 40)}`}`, s ? '자른 조각마다 두 극' : '막대자석을 반으로 자르기');
     const hookArt = () => svg(`${sky()}${table()}${pile()}${bar(400, 150, 300, 76, { plain: true })}${chip(400, 62, '클립은 어디에 붙을까?', 40)}`, '막대자석과 클립 더미');
@@ -252,7 +252,7 @@
     }
     const forest = () => svg(`${sky('#e8f7e0')}${[[90, 150], [190, 90], [660, 120], [720, 220], [110, 330], [640, 360]].map(([x, y]) => `<g transform="translate(${x} ${y})" ${RJ}><path d="M0 -70 L48 10 H-48Z" fill="#22a05a" stroke="#14653a" stroke-width="4"/><path d="M0 -34 L58 56 H-58Z" fill="#2cb56a" stroke="#14653a" stroke-width="4"/><rect x="-9" y="56" width="18" height="30" fill="#8a5a2b"/></g>`).join('')}<g transform="translate(400 260)" ${RJ}><path d="M-130 -80 L-44 -104 L44 -80 L130 -104 V90 L44 114 L-44 90 L-130 114Z" fill="#fef3c7" stroke="#b45309" stroke-width="5"/><path d="M-44 -104 V90 M44 -80 V114" stroke="#d6a14e" stroke-width="3"/><path d="M-96 60 q40 -70 90 -40 t90 -54" fill="none" stroke="#dc2626" stroke-width="7" stroke-dasharray="14 14"/></g>${chip(400, 462, '어느 쪽이 북쪽일까?', 40)}`, '숲속에서 지도를 펼친 모습');
     const rest = () => svg(`${sky()}${compass(400, 250, 170, 0)}`, '바늘이 북쪽을 가리키는 나침반');
-    const two = s => svg(`${sky()}${s ? `${compass(400, 150, 110, 0)}${compass(400, 372, 110, 0)}${chip(620, 270, '위 바늘의 아래쪽(S)', 28)}${chip(620, 306, '아래 바늘의 위쪽(N)', 28)}` : `${compass(230, 260, 150, 0)}${compass(570, 260, 150, 0)}${chip(400, 60, '바늘 두 개를 가까이 하면?', 38)}`}`, '나침반 두 개');
+    const two = s => svg(`${sky()}${s ? `${compass(400, 150, 110, 0)}${compass(400, 372, 110, 0)}${chip(660, 270, '위 바늘 S쪽', 30)}${chip(660, 310, '아래 바늘 N쪽', 30)}` : `${compass(230, 260, 150, 0)}${compass(570, 260, 150, 0)}${chip(400, 60, '바늘 두 개를 가까이 하면?', 38)}`}`, '나침반 두 개');
     const FIRST = ['바늘은 꼼짝하지 않아요', '바늘이 자석 때문에 움직여요', '바늘이 빙글빙글 계속 돌아요', '아직 잘 모르겠어요'];
     const NP = [['T', '빨간 쪽이 자석 쪽으로'], ['O', '빨간 쪽이 반대쪽으로']];
     const POLE = [['n', 'N극 가까이', 'O', '빨간 쪽이 반대로 돌았어요', '흰(파란) 쪽이 N극에 끌려요'], ['s', 'S극 가까이', 'T', '빨간 쪽이 자석 쪽으로 돌았어요', '빨간 쪽이 S극에 끌려요']].map(([k, btn, a, what, note_]) => ({ k, btn, q: `나침반에 자석의 <em>${k === 'n' ? 'N극' : 'S극'}</em>을 가까이 하면 빨간 바늘은?`, picks: NP, whys: ['바늘도 자석이라서', '같은 극은 밀어서', '다른 극은 당겨서', '그냥 그럴 것 같아서'], go: '👉 가까이 하기', ans: [a], ms: 3200, play: p => near(k, p), result: { name: btn, what, note: note_ } }));
@@ -295,12 +295,11 @@
       const tool = mag ? `<rect x="${f(tip - 420)}" y="352" width="400" height="24" rx="8" fill="#d9a066" stroke="#8a5a2b" stroke-width="4"/>${bar(tip - 24, 364, 56, 30, { plain: true })}` : `<rect x="${f(tip - 420)}" y="356" width="420" height="16" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="4"/>`;
       return svg(`${sky()}<path d="M0 392 H800 V500 H0Z" fill="#e9c795"/><path d="M0 392H800" stroke="#a67c46" stroke-width="6"/>${tool}<g ${RJ}><rect x="220" y="90" width="540" height="232" rx="16" fill="#c08457" stroke="#7c4a1e" stroke-width="6"/><path d="M490 108 V304 M240 200 H740" stroke="#7c4a1e" stroke-width="4"/><rect x="232" y="322" width="24" height="70" fill="#7c4a1e"/><rect x="724" y="322" width="24" height="70" fill="#7c4a1e"/></g>${clip(clipX, 378, 1.1, 90)}${chip(150, 120, '좁은 틈', 34)}${p >= 1 ? chip(400, 462, mag ? '클립이 붙어 나왔어요' : '클립이 더 깊이 들어갔어요', 38, mag ? '#047857' : '#b45309') : ''}`, mag ? '끝에 자석을 붙인 막대로 틈 속 클립 꺼내기' : '플라스틱 자로 틈 속 클립 꺼내기');
     }
-    // 냉장고 문: 'plain' 고무만 / 'mag' 자석이 든 고무
+    // 위에서 본 냉장고 문: 'plain' 고무만 / 'mag' 자석이 든 고무. 왼쪽이 경첩
     function door(k, p) {
       const close = ease(seg(p, 0, .45)), back = ease(seg(p, .55, 1)), mag = k === 'mag';
-      const open = 34 * (1 - close) + (mag ? 0 : back * 16);
-      const strip = mag ? '#475569' : '#e2e8f0';
-      return svg(`${sky('#fdf6e9')}<rect x="200" y="40" width="300" height="430" rx="18" fill="#e2e8f0" stroke="#64748b" stroke-width="6"/><rect x="224" y="66" width="252" height="380" rx="10" fill="#dbeafe"/><path d="M224 200H476M224 326H476" stroke="#94a3b8" stroke-width="5"/><g transform="rotate(${f(-open)} 500 250)"><rect x="500" y="40" width="44" height="430" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="6"/><rect x="494" y="52" width="10" height="406" rx="4" fill="${strip}" stroke="#64748b" stroke-width="2"/><rect x="548" y="190" width="14" height="110" rx="7" fill="#94a3b8"/></g>${p >= 1 ? chip(660, 110, mag ? '꼭 닫혀 있어요' : '스르르 열려요', 36, mag ? '#047857' : '#b45309') : ''}`, mag ? '자석이 든 고무를 두른 냉장고 문 닫기' : '고무만 두른 냉장고 문 닫기');
+      const open = 26 * (1 - close) + (mag ? 0 : back * 15);
+      return svg(`${sky('#fdf6e9')}${chip(400, 44, '위에서 본 냉장고', 32)}<path d="M200 250 V70 H600 V250 H560 V110 H240 V250Z" fill="#e2e8f0" stroke="#64748b" stroke-width="6" ${RJ}/><rect x="240" y="110" width="320" height="136" fill="#dbeafe"/><g transform="rotate(${f(open)} 200 262)"><rect x="200" y="262" width="400" height="44" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="6"/><rect x="214" y="251" width="380" height="11" rx="4" fill="${mag ? '#475569' : '#fda4af'}" stroke="#64748b" stroke-width="2"/><rect x="520" y="308" width="56" height="16" rx="7" fill="#94a3b8"/></g><circle cx="200" cy="262" r="10" fill="#475569"/>${p >= 1 ? chip(400, 466, mag ? '꼭 닫혀 있어요' : '스르르 열려요', 38, mag ? '#047857' : '#b45309') : ''}`, mag ? '자석이 든 고무를 두른 냉장고 문 닫기' : '고무만 두른 냉장고 문 닫기');
     }
     const hookArt = () => svg(`${sky()}<path d="M0 392 H800 V500 H0Z" fill="#e9c795"/><g ${RJ}><rect x="220" y="90" width="540" height="232" rx="16" fill="#c08457" stroke="#7c4a1e" stroke-width="6"/><path d="M490 108 V304 M240 200 H740" stroke="#7c4a1e" stroke-width="4"/><rect x="232" y="322" width="24" height="70" fill="#7c4a1e"/><rect x="724" y="322" width="24" height="70" fill="#7c4a1e"/></g>${clip(626, 378, 1.1, 90)}${clip(560, 384, 1, 60)}${clip(670, 384, 1, 110)}${chip(400, 462, '틈 속에 클립이 쏙!', 40)}`, '서랍장 밑 좁은 틈에 떨어진 클립');
     const FIRST = ['자석의 성질을 쓰면 만들 수 있어요', '자석은 장난감에만 써요', '센 자석이면 무엇이든 돼요', '아직 잘 모르겠어요'];
@@ -318,7 +317,7 @@
     // 장난감 자동차 뒤의 자석(뒤쪽이 N극)
     function car(p) {
       const come = ease(seg(p, 0, .55)), go = ease(seg(p, .4, 1)), x = 390 + go * 210;
-      return svg(`${sky()}${table()}<g transform="translate(${f(x)} 0)" ${RJ}><path d="M-100 372 V330 H-10 L14 286 H86 L104 330 H130 V372Z" fill="#d9a066" stroke="#8a5a2b" stroke-width="6"/><circle cx="-58" cy="378" r="32" fill="#475569" stroke="#1f2937" stroke-width="6"/><circle cx="90" cy="378" r="32" fill="#475569" stroke="#1f2937" stroke-width="6"/></g>${bar(x - 45, 310, 120, 40)}${p > 0 ? bar(20 + come * 120 + go * 130, 310, 150, 40, { flip: true }) : ''}${p > .4 ? arrow(x - 40, 240, x + 90, 240) : ''}${p >= 1 ? chip(400, 462, 'N극끼리 밀어서 자동차가 가요', 38, '#047857') : chip(400, 120, '자동차 뒤쪽은 N극', 36)}`, '자석을 붙인 장난감 자동차');
+      return svg(`${sky()}${table()}<g transform="translate(${f(x)} 0)" ${RJ}><path d="M-100 372 V330 H-10 L14 286 H86 L104 330 H130 V372Z" fill="#d9a066" stroke="#8a5a2b" stroke-width="6"/><circle cx="-58" cy="378" r="32" fill="#475569" stroke="#1f2937" stroke-width="6"/><circle cx="90" cy="378" r="32" fill="#475569" stroke="#1f2937" stroke-width="6"/></g>${bar(x - 45, 310, 120, 40)}${p > 0 ? bar(90 + come * 100 + go * 150, 310, 150, 40, { flip: true }) : ''}${p > .4 ? arrow(x - 40, 240, x + 90, 240) : ''}${p >= 1 ? chip(400, 462, 'N극끼리 밀어서 자동차가 가요', 38, '#047857') : chip(400, 120, '자동차 뒤쪽은 N극', 36)}`, '자석을 붙인 장난감 자동차');
     }
     const Q_PRAC = [
       { q: '자동차 뒤에 붙인 자석의 뒤쪽이 <em>N극</em>이에요. 손을 안 대고 <em>앞으로 밀려면</em> 어느 극을 뒤에 가져갈까요?', opts: ['N극', 'S극', '어느 것도 안 돼요'], ans: 'N극', hints: ['밀어내는 것은 어떤 극끼리였나요?'], why: '맞아요! <em>같은 극</em>끼리 밀어내는 성질을 쓰면 돼요.', art: s => car(s ? 1 : 0) },
