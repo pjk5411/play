@@ -312,7 +312,7 @@
       const t = seg(p, .05, .9);
       const n = kind === 'none' ? 12 : 2, reach = kind === 'none' ? 440 : 120;
       const drops = Array.from({ length: n }, (_, i) => { const q = seg(t, i * .03, .6 + i * .03); return q > 0 ? `<circle cx="${f(262 + q * reach * (.5 + (i % 5) * .13))}" cy="${f(282 + (i % 4 - 1.5) * 44 * q + q * q * 46)}" r="${8 - i % 3}" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2.5"/>` : ''; }).join('');
-      const cover = kind === 'hand' ? `<g transform="rotate(-72 268 290)">${hand(268, 290, .72, p > .5 ? GL.slice(0, 10) : [])}</g>` : kind === 'sleeve' ? `<path d="M130 470 C150 390 190 330 234 270 C250 248 292 250 300 282 C302 302 280 316 268 334 C240 376 228 420 224 470Z" fill="#f59e0b" stroke="#b45309" stroke-width="5" ${RJ}/><path d="M160 420 q30 14 64 6 M180 380 q28 14 58 6" stroke="#b45309" stroke-width="4" fill="none" ${RJ}/>` : '';
+      const cover = kind === 'hand' ? `<g transform="rotate(-72 290 338)">${hand(290, 338, .66, p > .5 ? GL.slice(0, 10) : [])}</g>` : kind === 'sleeve' ? `<path d="M130 470 C150 390 190 330 234 270 C250 248 292 250 300 282 C302 302 280 316 268 334 C240 376 228 420 224 470Z" fill="#f59e0b" stroke="#b45309" stroke-width="5" ${RJ}/><path d="M160 420 q30 14 64 6 M180 380 q28 14 58 6" stroke="#b45309" stroke-width="4" fill="none" ${RJ}/>` : '';
       const end = kind === 'none' ? '멀리까지 튀었어요' : kind === 'hand' ? '덜 튀지만 손에 묻었어요' : '덜 튀고 손도 깨끗해요';
       return svg(`${sky()}${face(180, 250, 1.1)}${drops}${cover}${p >= 1 ? chip(520, 90, end, 38, kind === 'sleeve' ? '#047857' : '#b45309') : ''}`, kind === 'none' ? '가리지 않고 기침' : kind === 'hand' ? '손으로 가리고 기침' : '옷소매로 가리고 기침');
     }
