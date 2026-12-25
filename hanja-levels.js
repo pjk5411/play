@@ -1,15 +1,15 @@
 /* =========================================================
-   한자 급수 (8급 → 7급Ⅱ → 7급) — 과학·수학의 학년 층처럼
+   한자 급수 (8급 → 7급Ⅱ → 7급 → 6급Ⅱ → 6급) — 과학·수학의 학년 층처럼
    글자 순서 = 배우는 순서라서, 앞 급을 다 배워야 다음 급이 나와요.
-   급수별 글자: 한국어문회 배정한자 (8급 50 · 7급Ⅱ +50 · 7급 +50)
-   새 급의 글자·이야기는 hanja-72.js, hanja-7.js 가 HJADD 로 넣어요.
+   급수별 글자: 한국어문회 배정한자 (8급 50 · 7급Ⅱ +50 · 7급 +50 · 6급Ⅱ +75 · 6급 +75)
+   새 급의 글자·이야기는 hanja-72.js, hanja-7.js, hanja-62.js, hanja-6.js 가 HJADD 로 넣어요.
    ========================================================= */
 (function () {
   'use strict';
   if (typeof HJ === 'undefined' || window.HJADD) return;
   if (window.HJS_MORE) Object.entries(window.HJS_MORE).forEach(([c, d]) => { if (!HJS[c]) HJS[c] = d; });
 
-  const LEVELS = [{ n: '8급', f: 1 }, { n: '7급Ⅱ', f: 2 }, { n: '7급', f: 3 }];
+  const LEVELS = [{ n: '8급', f: 1 }, { n: '7급Ⅱ', f: 2 }, { n: '7급', f: 3 }, { n: '6급Ⅱ', f: 4 }, { n: '6급', f: 5 }];
   const STAGE_LV = HJ_STAGES.map(() => 0); // 단계 번호 → 급
   window.HJLEVEL = {
     list: LEVELS,
@@ -17,7 +17,7 @@
     ofStage: st => STAGE_LV[st] || 0,
     chars: i => HJ.filter(x => (STAGE_LV[x.st] || 0) === i),
   };
-  // 새 단계(묶음) 만들기: 급 번호(1=7급Ⅱ, 2=7급)
+  // 새 단계(묶음) 만들기: 급 번호(1=7급Ⅱ, 2=7급, 3=6급Ⅱ, 4=6급)
   window.HJSTAGE = (lv, name) => { HJ_STAGES.push(name); STAGE_LV.push(lv); return HJ_STAGES.length - 1; };
   // 새 글자 넣기
   window.HJADD = (st, c, hun, eum, story, easy = '', e = '') => {
