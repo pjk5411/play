@@ -90,6 +90,11 @@
   @media (orientation:landscape) and (min-width:820px){
     .swd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:18px}
     .swd-side{position:sticky;top:0}
+    .swd-opts{display:grid;grid-template-columns:1fr 1fr}
+    .swd-q{font-size:clamp(24px,4vmin,34px);line-height:1.32;padding:12px 16px}
+    .swd-main{gap:10px}
+    .swd-art{min-height:min(56vh,460px)}
+    .swd-emo{font-size:clamp(120px,28vmin,240px)}
   }`;
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
 
