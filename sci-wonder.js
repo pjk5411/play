@@ -88,12 +88,17 @@
   .swd-tried div{background:#fff;border-radius:18px;padding:6px;text-align:center;font-size:clamp(18px,2.5vmin,24px)}
   .swd-tried svg{width:100%;height:auto;display:block}
   @media (orientation:landscape) and (min-width:820px){
-    .swd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:18px}
+    .swd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start;gap:16px}
     .swd-side{position:sticky;top:0}
-    .swd-opts{display:grid;grid-template-columns:1fr 1fr}
-    .swd-q{font-size:clamp(24px,4vmin,34px);line-height:1.32;padding:12px 16px}
-    .swd-main{gap:10px}
-    .swd-art{min-height:min(56vh,460px)}
+    .swd{gap:8px;padding-bottom:14px}
+    .swd-main{gap:9px}
+    .swd-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .swd-q{font-size:clamp(23px,3.6vmin,31px);line-height:1.3;padding:10px 14px}
+    .swd-opt{font-size:clamp(20px,3vmin,27px);padding:8px 10px;min-height:58px}
+    .swd-say{font-size:clamp(20px,2.9vmin,26px);line-height:1.35}
+    .swd-btn{padding:10px 20px;font-size:clamp(20px,2.8vmin,26px)}
+    .swd-mine{padding:8px 12px;flex-direction:row;justify-content:center;flex-wrap:wrap}
+    .swd-art{min-height:min(52vh,430px)}
     .swd-emo{font-size:clamp(120px,28vmin,240px)}
   }`;
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
