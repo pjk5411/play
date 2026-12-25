@@ -84,9 +84,10 @@
   .swd-go{align-self:center;min-width:min(100%,360px);background:linear-gradient(#ffb02e,#f08c00);box-shadow:0 5px 0 #b86a00}
   .swd-btn:disabled{opacity:.4;cursor:default}
   .swd-mine{background:#f0f9ff;border-radius:20px;padding:12px 14px;font-size:clamp(20px,2.9vmin,28px);text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
-  .swd-tried{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
-  .swd-tried div{background:#fff;border-radius:18px;padding:6px;text-align:center;font-size:clamp(18px,2.5vmin,24px)}
-  .swd-art .swd-tried svg{width:100%;max-width:none;height:auto;max-height:none;display:block}
+  .swd-tried{width:100%;display:grid;grid-template-columns:1fr;gap:8px}
+  .swd-tried div{background:#f7fbff;border-radius:18px;padding:4px 8px;display:flex;align-items:center;gap:10px;text-align:center;font-size:clamp(20px,2.8vmin,27px)}
+  .swd-art .swd-tried svg{flex:0 0 62%;width:62%;max-width:none;height:auto;max-height:24vh;display:block}
+  .swd-tried div span{flex:1;min-width:0}
   @media (orientation:landscape) and (min-width:820px){
     .swd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start;gap:16px}
     .swd-side{position:sticky;top:0}
@@ -106,7 +107,7 @@
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
 
   const artOf = d => (window.SCI12_ART && SCI12_ART[d.id]) ? SCI12_ART[d.id](null) : d.id === 'ssound' && window.SSOUND_ART ? SSOUND_ART() : `<div class="swd-emo" aria-hidden="true">${d.emo}</div>`;
-  const triedOf = d => (window.SCI12_CASES && SCI12_CASES[d.id]) ? `<div class="swd-tried">${SCI12_CASES[d.id].map(c => `<div>${SCI12_ART[d.id](c.k)}${c.n}</div>`).join('')}</div>` : artOf(d);
+  const triedOf = d => (window.SCI12_CASES && SCI12_CASES[d.id]) ? `<div class="swd-tried">${SCI12_CASES[d.id].map(c => `<div>${SCI12_ART[d.id](c.k)}<span>${c.n}</span></div>`).join('')}</div>` : artOf(d);
 
   function recBox(S, slot, onSpoke) {
     const my = S.my, rec = S.st[slot];
