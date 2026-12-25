@@ -269,6 +269,9 @@
 
   window.SCI12_CONCEPT = {};
   window.SCI12_IDS = LIST.map(a => a.id);
+  // 궁금방(sci-wonder.js)이 처음·끝 화면에 같은 그림을 씀
+  window.SCI12_ART = Object.fromEntries(LIST.map(a => [a.id, k => a.svg(k)]));
+  window.SCI12_CASES = Object.fromEntries(LIST.map(a => [a.id, a.cases.map(c => ({ k: c.k, n: c.n }))]));
   LIST.forEach(a => {
     window.SCI12_CONCEPT[a.id] = a.concept;
     regGame({ id: a.id, isl: 'sci', name: a.name, icon: a.icon, color: a.color, desc: a.desc, need: 4, start() { run(a); } });

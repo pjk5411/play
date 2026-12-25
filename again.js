@@ -18,7 +18,7 @@
   const write = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { } };
   const isMath = id => typeof MATH_UNITS !== 'undefined' && MATH_UNITS.some(u => u.id === id);
   const isSci = id => typeof SCI_UNITS !== 'undefined' && SCI_UNITS.some(u => u.id === id);
-  const isRoom = id => !!LABS[id] || isMath(id) || isSci(id);
+  const isRoom = id => !!LABS[id] || isMath(id) || isSci(id) || (window.SWONDER_IDS || []).includes(id);
   const copy = o => (o ? JSON.parse(JSON.stringify(o)) : null);
 
   // 방금 끝낸 수업 기록에서 다시 생각한 횟수

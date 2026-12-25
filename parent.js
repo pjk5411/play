@@ -75,7 +75,7 @@
           { t: '단어·말하기 놀이', label: '단어·말하기', items: eng.filter(g => !/^ph\d/.test(g.id)) },
         ]
       },
-      { k: 'sci', n: '과학', ic: '🔬', c: '#14a88f', groups: [{ t: '탐구 놀이', label: '탐구 놀이', items: inIsl('sci') }, { t: '과학 탑 1·2층 궁금방', label: '1·2층 궁금방', items: GAMES.filter(g => g.id === 'floatlab' || g.id === 'shadowlab').map(unit) }, ...byGrade(SCI_UNITS, g => `과학 탑 ${g}학년`, g => `과학 탑 ${g}학년`, [])] },
+      { k: 'sci', n: '과학', ic: '🔬', c: '#14a88f', groups: [{ t: '탐구 놀이', label: '탐구 놀이', items: inIsl('sci').filter(g => !['floatlab', 'shadowlab'].concat(window.SWONDER_IDS || []).includes(g.id)) }, { t: '과학 탑 1·2층 궁금방', label: '1·2층 궁금방', items: GAMES.filter(g => ['floatlab', 'shadowlab'].concat(window.SWONDER_IDS || []).includes(g.id)).map(unit) }, ...byGrade(SCI_UNITS, g => `과학 탑 ${g}학년`, g => `과학 탑 ${g}학년`, [])] },
       { k: 'think', n: '토론', ic: '💭', c: '#8b5cf6', groups: [] },
       { k: 'hanja', n: '한자', ic: '漢', c: '#a8743c', groups: [{ t: '한자 활동', label: '활동', items: inIsl('hanja') }] },
     ].sort((a, b) => ['kor', 'math', 'eng', 'sci', 'think', 'hanja'].indexOf(a.k) - ['kor', 'math', 'eng', 'sci', 'think', 'hanja'].indexOf(b.k));
@@ -343,7 +343,7 @@
   function lessons() {
     if (ctx.lessons) return ctx.lessons;
     const wrap = document.createElement('div');
-    [window.SHLAB, window.FLAB, window.LLAB, window.MFLOW, window.SROOM].forEach(x => { try { if (x) x.parentCard(wrap); } catch (e) { } });
+    [window.SHLAB, window.FLAB, window.LLAB, window.MFLOW, window.SROOM, window.SWONDER].forEach(x => { try { if (x) x.parentCard(wrap); } catch (e) { } });
     ctx.lessons = $$('.pd-card', wrap).filter(c => !$('.pd-empty', c)).map((el, i) => ({
       el, i, date: (el.textContent.match(/\d{4}-\d{2}-\d{2}/) || [''])[0], title: ($('.pd-title', el) || el).textContent.trim(),
     })).sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));

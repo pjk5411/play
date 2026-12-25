@@ -364,7 +364,7 @@
   };
 
   /* ---------- 새 수업은 「오늘의 학습」에서만, 섬에서는 배운 것 다시 하기 ---------- */
-  const isLesson = id => /^ort\d+$/.test(id) || id === 'lenlab' || id === 'floatlab' || id === 'shadowlab'
+  const isLesson = id => /^ort\d+$/.test(id) || id === 'lenlab' || id === 'floatlab' || id === 'shadowlab' || (window.SWONDER_IDS || []).includes(id)
     || MATH_UNITS.some(u => u.id === id) || (typeof SCI_UNITS !== 'undefined' && SCI_UNITS.some(u => u.id === id));
   const lessonOpen = id => !!(S.set.unlockAll || cleared(id) || beforeStart(id));
   function lockedMsg() { SFX.locked(); toast('🔒 「오늘의 학습」에서 만나요', 2200); say('오늘의 학습에서 만나요!'); }
@@ -677,6 +677,7 @@
     id: 'ssound', isl: 'sci', name: '소리 탐정', icon: '🥁', color: '#ffe8e0', desc: '소리가 날 때 북은 어떻게 될까?', need: 4,
     start() { runSound(); },
   });
+  window.SSOUND_ART = () => drumSVG();
   function runSound() {
     const my = G, body = my.body; let right = 0, total = 0;
     const alive = () => my.alive && G === my;

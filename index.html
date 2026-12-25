@@ -4748,7 +4748,8 @@ const lifeBig = (c, i, px = 150) => h(`<div class="sci-hookrow">${lifePic(c, i, 
    ========================================================= */
 const SCI_UNITS = [];
 const addSci = u => { u.list = SCI_UNITS; u.sci = true; SCI_UNITS.push(u); };
-const SCI_FLOORS = [{ g: 6, n: '6층 · 6학년' }, { g: 5, n: '5층 · 5학년' }, { g: 4, n: '4층 · 4학년' }, { g: 3, n: '3층 · 3학년' }, { g: 0, n: '2층 · 궁금방', lab: 'shadowlab', ic: '🔦', t: '그림자는 왜 길어질까?' }, { g: -1, n: '1층 · 궁금방', lab: 'floatlab', ic: '🛟', t: '왜 뜨고 가라앉을까?' }];
+const SCI_FLOORS = [{ g: 6, n: '6층 · 6학년' }, { g: 5, n: '5층 · 5학년' }, { g: 4, n: '4층 · 4학년' }, { g: 3, n: '3층 · 3학년' }, { g: 0, n: '2층 · 궁금방', lab: 'shadowlab', ic: '🔦', t: '빛·소리·날씨는 왜 그럴까?' }, { g: -1, n: '1층 · 궁금방', lab: 'floatlab', ic: '🛟', t: '물과 힘은 왜 그럴까?' }];
+const labGames = f => [f.lab].concat(window.SWONDER ? window.SWONDER.floor(f.g).map(d => d.id) : []).map(id => GAMES.find(x => x.id === id)).filter(Boolean);
 const SCI_PLAN = { // 2022 개정 교과서 단원(출판사 공통): 지도서와 대조해 성취기준 확인
   '3-1': ['힘과 우리 생활', '동물의 생활', '식물의 생활', '생물의 한살이'], '3-2': ['물체와 물질', '지구와 바다', '소리의 성질', '감염병과 건강한 생활'],
   '4-1': ['자석의 이용', '물의 상태 변화', '땅의 변화', '다양한 생물과 우리 생활'], '4-2': ['밤하늘 관찰', '생물과 환경', '여러 가지 기체', '기후변화와 우리 생활'],
@@ -4779,11 +4780,11 @@ regGame({
       if (lockMode) $('.sx-today', my.body).onclick = () => { SFX.pop(); window.openToday && window.openToday(); };
       else if (nu) $('.sx-go', my.body).onclick = () => { const k = kindOf(nu); S.sciLast = { g: nu.g, tab: k, unit: nu.unit }; save(); V.back = true; SFX.pop(); startGame(GAMES.find(g => g.id === nu.id)); };
       SCI_FLOORS.forEach(f => {
-        if (f.lab) { // 1·2층: 해 보고 「왜?」를 품는 방. 3층은 이 방을 거치지 않아도 열려요
-          const g = GAMES.find(x => x.id === f.lab); if (!g) return;
-          const lk = window.lessonOpen && !window.lessonOpen(g.id);
-          const b = h(`<button class="sx-fl open lab ${lk ? 'lk-lab' : ''}"><span class="sx-fn">${f.n}</span><span class="sx-lab"><i>${f.ic}</i>${f.t}</span><span class="sx-fs">${lk ? '🔒' : starsHTML(S.best[g.id] || 0)}</span><span class="sx-go2">${lk ? '📅 오늘의 학습' : '들어가기 ▶'}</span></button>`);
-          b.onclick = () => { if (lk) { window.lessonLocked(); return; } SFX.pop(); window.__labBack = 'tower'; startGame(g); };
+        if (f.lab) { // 1·2층: 해 보고 「왜?」를 품는 방들. 3층은 이 방을 거치지 않아도 열려요
+          const gs = labGames(f); if (!gs.length) return;
+          const d = gs.filter(g => S.best[g.id]).length, st = gs.reduce((a, g) => a + (S.best[g.id] || 0), 0);
+          const b = h(`<button class="sx-fl open lab"><span class="sx-fn">${f.n}</span><span class="sx-lab"><i>${f.ic}</i>${f.t}</span><span class="sx-fs">🚪 ${d}/${gs.length}방 · ★${st}</span><span class="sx-go2">들어가기 ▶</span></button>`);
+          b.onclick = () => { SFX.pop(); Object.assign(V, { v: 'lab', g: f.g }); render(); my.body.scrollTop = 0; window.scrollTo(0, 0); };
           tw.appendChild(b); return;
         }
         const us = SCI_UNITS.filter(u => u.g === f.g), s = stat(us);
@@ -4818,7 +4819,20 @@ regGame({
       });
       const msg = '어느 방에 도전해 볼까요?'; say(msg); setRepeat(() => say(msg));
     };
-    const render = () => V.v === 'grade' ? renderGrade() : renderTower();
+    const renderLab = () => {
+      const fl = SCI_FLOORS.find(f => f.g === V.g);
+      my.body.innerHTML = `<div class="sx-top"><button class="sx-back">← 탑</button><div class="sx-t">${fl.n}</div></div><div class="mf-rooms" style="width:100%;max-width:900px;margin:0 auto 80px;grid-template-columns:repeat(auto-fill,minmax(min(42vw,190px),1fr))"></div>`;
+      $('.sx-back', my.body).onclick = () => { SFX.pop(); V.v = 'tower'; render(); };
+      const rooms = $('.mf-rooms', my.body), f_ = fl.lab; // 뜨고 가라앉기·그림자 방만 끝나면 탑으로
+      labGames(fl).forEach(g => {
+        const open = !window.lessonOpen || window.lessonOpen(g.id), best = S.best[g.id] || 0;
+        const b = h(`<button class="mroom ${open ? '' : 'lock'} ${best ? 'done' : ''}"><span class="mr-s">궁금방</span><span class="mr-i">${open ? g.icon : '🔒'}</span><span class="mr-n">${g.name}</span><span class="mr-st">${open ? (best ? '✅ ' : '') + starsHTML(best) : '🔒 오늘의 학습'}</span></button>`);
+        b.onclick = () => { if (!open) { window.lessonLocked && window.lessonLocked(); return; } V.back = true; if (g.id === f_) window.__labBack = 'tower'; SFX.pop(); startGame(g); };
+        rooms.appendChild(b);
+      });
+      const msg = '어느 방이 궁금해요?'; say(msg); setRepeat(() => say(msg));
+    };
+    const render = () => V.v === 'grade' ? renderGrade() : V.v === 'lab' ? renderLab() : renderTower();
     render();
     if (V.v === 'grade') setTimeout(() => { const f = $('.mroom:not(.lock):not(.done)', my.body); f && f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300);
   }
@@ -8977,7 +8991,7 @@ escapeGame(makeGenDef('random'));
 })();
 </script>
 <script src="media-guard.js?v=20261223g1"></script>
-<script src="science12.js?v=20261223s3"></script>
+<script src="science12.js?v=20261225w1"></script>
 <script src="math2.js?v=20261223m3"></script>
 <script src="mflow.js?v=20261224w62"></script>
 <script src="mflow-g1.js?v=20261224w62"></script>
@@ -9042,8 +9056,9 @@ escapeGame(makeGenDef('random'));
 <script src="hanja-7.js?v=20261224h1"></script>
 <script src="hanja-story.js?v=20261224h4"></script>
 <script src="hanja-day.js?v=20261224h1"></script>
-<script src="again.js?v=20261224i1"></script>
-<script src="today.js?v=20261224i1"></script>
-<script src="parent.js?v=20261224i1"></script>
+<script src="again.js?v=20261225w1"></script>
+<script src="today.js?v=20261225w1"></script>
+<script src="parent.js?v=20261225w1"></script>
 <script src="start.js?v=20261224i1"></script>
+<script src="sci-wonder.js?v=20261225w1"></script>
 </body></html>
