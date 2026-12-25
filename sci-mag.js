@@ -66,7 +66,7 @@
       const mx = 190, gapY = 250, peg = 640;
       let magX = mx, cx = 410, cy = gapY, sheet = '';
       if (k === 'float') { const t = ease(seg(p, 0, .6)); magX = 110 + t * 80; cy = 396 - ease(seg(p, .35, .75)) * 146; }
-      if (k === 'sheet') { const t = ease(seg(p, .1, .7)); sheet = `<g transform="translate(360 ${f(-200 + t * 290)})"><rect x="-8" y="0" width="16" height="250" rx="4" fill="#5eead4" stroke="#0f766e" stroke-width="4"/>${chip(0, -14, '색종이·플라스틱판', 28)}</g>`; }
+      if (k === 'sheet') { const t = ease(seg(p, .1, .7)); sheet = `<rect x="352" y="${f(90 + t * 90)}" width="16" height="150" rx="4" fill="#5eead4" stroke="#0f766e" stroke-width="4"/>${chip(360, 66, '색종이·플라스틱판', 32)}`; }
       if (k === 'far') { const t = ease(seg(p, .1, .7)); magX = mx - t * 90; cy = gapY + ease(seg(p, .45, .8)) * 146; }
       const thread = `<path d="M${peg} 404 Q${f((peg + cx) / 2)} ${f((404 + cy) / 2 + (cy > 380 ? 6 : 0))} ${cx + 34} ${f(cy)}" fill="none" stroke="#dc2626" stroke-width="4"/><rect x="${peg - 26}" y="394" width="52" height="16" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="3"/>`;
       const up = cy < 300, done = p >= 1;
@@ -241,14 +241,14 @@
      s4104 나침반과 자석 [4과09-02]
      ========================================================= */
   if (has('s4104')) {
-    const compass = (x, y, r, ang) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#fff" stroke="#475569" stroke-width="7"/><text y="${-r + 30}" font-size="26" text-anchor="middle" fill="#475569">북</text><g transform="rotate(${f(ang)})"><path d="M0 ${-r * .72} L12 0 H-12Z" fill="#ef4444" stroke="#b91c1c" stroke-width="3" ${RJ}/><path d="M0 ${r * .72} L12 0 H-12Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3" ${RJ}/></g><circle r="7" fill="#1f2937"/></g>`;
+    const compass = (x, y, r, ang) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#fff" stroke="#475569" stroke-width="7"/><text y="${-r + (r > 130 ? 38 : 28)}" font-size="${r > 130 ? 34 : 26}" text-anchor="middle" fill="#475569">북</text><g transform="rotate(${f(ang)})"><path d="M0 ${-r * .72} L12 0 H-12Z" fill="#ef4444" stroke="#b91c1c" stroke-width="3" ${RJ}/><path d="M0 ${r * .72} L12 0 H-12Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3" ${RJ}/></g><circle r="7" fill="#1f2937"/></g>`;
     // 'n' N극 가까이, 's' S극 가까이, 'away' 가까웠던 자석 치우기
     function near(k, p) {
       const away = k === 'away', t = ease(seg(p, 0, .7)), turn = ease(seg(p, .35, 1));
-      const mx = away ? 570 + t * 330 : 900 - t * 330;
+      const mx = away ? 540 + t * 150 : 690 - t * 150;
       const ang = k === 'n' ? -90 * turn : away ? 90 * (1 - turn) : 90 * turn;
       const msg = { n: '빨간 쪽이 자석 반대쪽으로 돌았어요', s: '빨간 쪽이 자석 쪽으로 돌았어요', away: '바늘이 다시 북쪽으로 돌아왔어요' }[k];
-      return svg(`${sky()}${compass(280, 250, 150, ang)}${bar(mx, 250, 230, 62, { flip: k !== 'n' })}${p >= 1 ? chip(400, 462, msg, 36, '#047857') : ''}`, k === 'n' ? '나침반에 자석의 N극 가까이 하기' : k === 's' ? '나침반에 자석의 S극 가까이 하기' : '나침반에서 자석 치우기');
+      return svg(`${sky()}${compass(280, 250, 150, ang)}${bar(mx, 250, 180, 62, { flip: k !== 'n' })}${p >= 1 ? chip(400, 462, msg, 36, '#047857') : ''}`, k === 'n' ? '나침반에 자석의 N극 가까이 하기' : k === 's' ? '나침반에 자석의 S극 가까이 하기' : '나침반에서 자석 치우기');
     }
     const forest = () => svg(`${sky('#e8f7e0')}${[[90, 150], [190, 90], [660, 120], [720, 220], [110, 330], [640, 360]].map(([x, y]) => `<g transform="translate(${x} ${y})" ${RJ}><path d="M0 -70 L48 10 H-48Z" fill="#22a05a" stroke="#14653a" stroke-width="4"/><path d="M0 -34 L58 56 H-58Z" fill="#2cb56a" stroke="#14653a" stroke-width="4"/><rect x="-9" y="56" width="18" height="30" fill="#8a5a2b"/></g>`).join('')}<g transform="translate(400 260)" ${RJ}><path d="M-130 -80 L-44 -104 L44 -80 L130 -104 V90 L44 114 L-44 90 L-130 114Z" fill="#fef3c7" stroke="#b45309" stroke-width="5"/><path d="M-44 -104 V90 M44 -80 V114" stroke="#d6a14e" stroke-width="3"/><path d="M-96 60 q40 -70 90 -40 t90 -54" fill="none" stroke="#dc2626" stroke-width="7" stroke-dasharray="14 14"/></g>${chip(400, 462, '어느 쪽이 북쪽일까?', 40)}`, '숲속에서 지도를 펼친 모습');
     const rest = () => svg(`${sky()}${compass(400, 250, 170, 0)}`, '바늘이 북쪽을 가리키는 나침반');
@@ -291,9 +291,9 @@
     // 가구 밑 좁은 틈의 클립 꺼내기
     function gap(k, p) {
       const inT = ease(seg(p, 0, .45)), out = ease(seg(p, .55, 1)), mag = k === 'mag';
-      const tip = 90 + inT * 520 - out * 430, clipX = mag ? (p > .45 ? tip + 16 : 626) : 626 + ease(seg(p, .38, .55)) * 70;
-      const tool = mag ? `<rect x="${f(tip - 420)}" y="352" width="400" height="24" rx="8" fill="#d9a066" stroke="#8a5a2b" stroke-width="4"/>${bar(tip - 24, 364, 56, 30, { plain: true })}` : `<rect x="${f(tip - 420)}" y="356" width="420" height="16" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="4"/>`;
-      return svg(`${sky()}<path d="M0 392 H800 V500 H0Z" fill="#e9c795"/><path d="M0 392H800" stroke="#a67c46" stroke-width="6"/>${tool}<g ${RJ}><rect x="220" y="90" width="540" height="232" rx="16" fill="#c08457" stroke="#7c4a1e" stroke-width="6"/><path d="M490 108 V304 M240 200 H740" stroke="#7c4a1e" stroke-width="4"/><rect x="232" y="322" width="24" height="70" fill="#7c4a1e"/><rect x="724" y="322" width="24" height="70" fill="#7c4a1e"/></g>${clip(clipX, 378, 1.1, 90)}${chip(150, 120, '좁은 틈', 34)}${p >= 1 ? chip(400, 462, mag ? '클립이 붙어 나왔어요' : '클립이 더 깊이 들어갔어요', 38, mag ? '#047857' : '#b45309') : ''}`, mag ? '끝에 자석을 붙인 막대로 틈 속 클립 꺼내기' : '플라스틱 자로 틈 속 클립 꺼내기');
+      const tip = 290 + inT * 350 - out * 350, clipX = mag ? (p > .45 ? tip + 16 : 626) : 626 + ease(seg(p, .38, .55)) * 70;
+      const tool = mag ? `<rect x="${f(tip - 260)}" y="352" width="240" height="24" rx="8" fill="#d9a066" stroke="#8a5a2b" stroke-width="4"/>${bar(tip - 24, 364, 56, 30, { plain: true })}` : `<rect x="${f(tip - 260)}" y="356" width="260" height="16" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="4"/>`;
+      return svg(`${sky()}<path d="M0 392 H800 V500 H0Z" fill="#e9c795"/><path d="M0 392H800" stroke="#a67c46" stroke-width="6"/>${tool}<g ${RJ}><rect x="330" y="90" width="440" height="232" rx="16" fill="#c08457" stroke="#7c4a1e" stroke-width="6"/><path d="M550 108 V304 M350 200 H750" stroke="#7c4a1e" stroke-width="4"/><rect x="342" y="322" width="24" height="70" fill="#7c4a1e"/><rect x="734" y="322" width="24" height="70" fill="#7c4a1e"/></g>${clip(clipX, 378, 1.1, 90)}${chip(150, 120, '좁은 틈', 34)}${p >= 1 ? chip(400, 462, mag ? '클립이 붙어 나왔어요' : '클립이 더 깊이 들어갔어요', 38, mag ? '#047857' : '#b45309') : ''}`, mag ? '끝에 자석을 붙인 막대로 틈 속 클립 꺼내기' : '플라스틱 자로 틈 속 클립 꺼내기');
     }
     // 위에서 본 냉장고 문: 'plain' 고무만 / 'mag' 자석이 든 고무. 왼쪽이 경첩
     function door(k, p) {
