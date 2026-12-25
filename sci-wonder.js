@@ -84,9 +84,9 @@
   .swd-go{align-self:center;min-width:min(100%,360px);background:linear-gradient(#ffb02e,#f08c00);box-shadow:0 5px 0 #b86a00}
   .swd-btn:disabled{opacity:.4;cursor:default}
   .swd-mine{background:#f0f9ff;border-radius:20px;padding:12px 14px;font-size:clamp(20px,2.9vmin,28px);text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
-  .swd-tried{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+  .swd-tried{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
   .swd-tried div{background:#fff;border-radius:18px;padding:6px;text-align:center;font-size:clamp(18px,2.5vmin,24px)}
-  .swd-tried svg{width:100%;height:auto;display:block}
+  .swd-art .swd-tried svg{width:100%;max-width:none;height:auto;max-height:none;display:block}
   @media (orientation:landscape) and (min-width:820px){
     .swd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start;gap:16px}
     .swd-side{position:sticky;top:0}
