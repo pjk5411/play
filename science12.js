@@ -12,6 +12,7 @@
   #game:has(.s12-w) #gchar,#game:has(.s12-w) #bubble{display:none}
   .s12-stage{display:grid;place-items:center;background:#fff;border-radius:22px;padding:8px;box-shadow:0 4px 0 rgba(0,0,0,.06)}
   .s12-svg{width:min(92%,460px);height:auto;display:block}
+  @media (orientation:landscape){.s12-stage .s12-svg{max-height:40vh}}
   .s12-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
   .s12-cards .snd-card{align-items:center;text-align:center;font-size:clamp(19px,2.8vw,23px)}
   .s12-cards .s12-svg{width:100%;max-width:250px}

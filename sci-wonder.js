@@ -223,7 +223,12 @@
     const orig = g.start.bind(g);
     d.icon = g.icon; d.name = g.name;
     g.start = ctx => begin(d, ctx || G, orig);
-    if (location.hash === `#${d.id}-new`) setTimeout(() => { SFX.gameIn(); startGame(g); }, 1600);
+    // 점검용: #방이름-new 는 처음부터, #방이름-end 는 마지막 설명 화면
+    const at = location.hash;
+    if (at === `#${d.id}-new` || at === `#${d.id}-end`) setTimeout(() => {
+      SFX.gameIn(); startGame(g);
+      if (at.endsWith('-end') && G.swd) { G.swd.st.first = { pick: d.opts[0], said: true }; explain(G.swd, () => { }); }
+    }, 1600);
   });
 
   /* ---------- 아빠 진도판 카드 (해 본 방만) ---------- */
