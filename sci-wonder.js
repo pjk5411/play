@@ -97,7 +97,7 @@
     .swd-opt{font-size:clamp(20px,3vmin,27px);padding:8px 10px;min-height:58px}
     .swd-say{font-size:clamp(20px,2.9vmin,26px);line-height:1.35}
     .swd-btn{padding:10px 20px;font-size:clamp(20px,2.8vmin,26px)}
-    .swd-recs{flex-wrap:nowrap;gap:8px}
+    .swd-recs{gap:8px}
     .swd-recs .swd-btn{font-size:clamp(17px,2.4vmin,22px);padding:10px 14px;white-space:nowrap}
     .swd-mine{padding:8px 12px;flex-direction:row;justify-content:center;flex-wrap:wrap}
     .swd-art{min-height:min(52vh,430px)}
@@ -111,7 +111,7 @@
   function recBox(S, slot, onSpoke) {
     const my = S.my, rec = S.st[slot];
     const can = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-    const box = h(`<div class="swd-recs">${can ? `<button class="swd-btn" data-r>🎙️ 눌러서 말하기</button><button class="swd-btn alt" data-pl disabled>▶ 내 목소리 듣기</button>` : ''}<button class="swd-btn alt" data-s>🗣 말로 했어요</button></div>`);
+    const box = h(`<div class="swd-recs">${can ? `<button class="swd-btn" data-r>🎙️ 말하기</button><button class="swd-btn alt" data-pl disabled>▶ 듣기</button>` : ''}<button class="swd-btn alt" data-s>🗣 말로 했어요</button></div>`);
     if (can) {
       const rb = $('[data-r]', box), pb = $('[data-pl]', box);
       rb.onclick = async () => {
