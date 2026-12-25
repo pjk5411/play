@@ -7249,6 +7249,10 @@ addSci({
     return esQ('갯벌 보호 포스터에 들어갈 말로 알맞은 것은?', esNote('설득하는 문구를 골라요.'), ['갯벌은 생물의 집이에요', '갯벌에는 아무것도 없어요'], '갯벌은 생물의 집이에요', ['갯벌의 가치를 알리는 말이에요.']);
   },
 });
+// 성취기준 대조에서 빠졌던 방 (내용은 sci-extra.js)
+[['s3126', 1, '동물의 생활', 6, '동물에게 배운 물건', '🐙'], ['s3134', 1, '식물의 생활', 3, '식물에게 배운 물건', '🪷'],
+  ['s3241', 2, '감염병과 건강한 생활', 1, '옮는 병, 안 옮는 병', '🤧'], ['s3242', 2, '감염병과 건강한 생활', 2, '손에 묻은 것은 어디로', '🧼'], ['s3243', 2, '감염병과 건강한 생활', 3, '감염병을 막는 약속', '🛡️']]
+  .forEach(([id, s, unit, no, name, icon]) => addSci({ id, g: 3, s, unit, no, name, icon }));
 SCI_UNITS.forEach(u => { const k = `${u.g}-${u.s}`, pi = (SCI_PLAN[k] || []).indexOf(u.unit); u._o = pi < 0 ? 50 : pi; });
 SCI_UNITS.sort((a, b) => a.g - b.g || a.s - b.s || a._o - b._o || a.no - b.no);
 
@@ -9046,6 +9050,7 @@ escapeGame(makeGenDef('random'));
 <script src="sci-s3113.js?v=20261224r1"></script>
 <script src="sci-s3114.js?v=20261224r1"></script>
 <script src="sci-s3226.js?v=20261224r1"></script>
+<script src="sci-extra.js?v=20261225x1"></script>
 <script src="step-back.js?v=20261223b1"></script>
 <script src="hanja-art.js?v=20261224h1"></script>
 <script src="hanja-art2.js?v=20261224h1"></script>
