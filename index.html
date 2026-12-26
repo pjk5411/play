@@ -7262,6 +7262,9 @@ addSci({
 // 4학년 1학기 「물의 상태 변화」 (내용은 sci-water.js)
 [['s4121', 1, '물의 세 가지 상태', '🧊'], ['s4122', 2, '얼면 커지는 물', '❄️'], ['s4123', 3, '증발과 끓음', '♨️'], ['s4124', 4, '차가운 컵의 물방울', '💧'], ['s4125', 5, '소중한 물 모으기', '🚰']]
   .forEach(([id, no, name, icon]) => addSci({ id, g: 4, s: 1, unit: '물의 상태 변화', no, name, icon }));
+// 4학년 1학기 「땅의 변화」 (내용은 sci-land.js)
+[['s4131', 1, '흐르는 물이 바꾸는 땅', '⛰️'], ['s4132', 2, '강 상류와 강 하류', '🏞️'], ['s4133', 3, '화산은 어떤 산', '🌋'], ['s4134', 4, '화산에서 나오는 것', '🔥'], ['s4135', 5, '현무암과 화강암', '🪨'], ['s4136', 6, '화산과 우리 생활', '♨️'], ['s4137', 7, '지진이 나면', '🏠']]
+  .forEach(([id, no, name, icon]) => addSci({ id, g: 4, s: 1, unit: '땅의 변화', no, name, icon }));
 SCI_UNITS.forEach(u => { const k = `${u.g}-${u.s}`, pi = (SCI_PLAN[k] || []).indexOf(u.unit); u._o = pi < 0 ? 50 : pi; });
 SCI_UNITS.sort((a, b) => a.g - b.g || a.s - b.s || a._o - b._o || a.no - b.no);
 
@@ -9063,6 +9066,7 @@ escapeGame(makeGenDef('random'));
 <script src="sci-extra.js?v=20261226h"></script>
 <script src="sci-mag.js?v=20261226h"></script>
 <script src="sci-water.js?v=20261226w1"></script>
+<script src="sci-land.js?v=20261226l1"></script>
 <script src="step-back.js?v=20261223b1"></script>
 <script src="hanja-art.js?v=20261224h1"></script>
 <script src="hanja-art2.js?v=20261224h1"></script>
