@@ -7268,6 +7268,9 @@ addSci({
     // 4학년 1학기 「다양한 생물과 우리 생활」 (내용은 sci-life.js)
     [['s4141', 1, '버섯과 곰팡이', '🍄'], ['s4142', 2, '해캄과 짚신벌레', '🔬'], ['s4143', 3, '눈에 안 보이는 세균', '🦠'], ['s4144', 4, '이로울까 해로울까', '🧀'], ['s4145', 5, '생명과학이 하는 일', '🧫']]
       .forEach(([id, no, name, icon]) => addSci({ id, g: 4, s: 1, unit: '다양한 생물과 우리 생활', no, name, icon }));
+    // 4학년 2학기 「밤하늘 관찰」 (내용은 sci-sky.js)
+    [['s4201', 1, '달의 생김새', '🌕'], ['s4202', 2, '날마다 달 모양', '🌙'], ['s4203', 3, '태양계 식구', '🪐'], ['s4204', 4, '별과 별자리', '✨'], ['s4205', 5, '북극성 주변 별자리', '🧭']]
+      .forEach(([id, no, name, icon]) => addSci({ id, g: 4, s: 2, unit: '밤하늘 관찰', no, name, icon }));
 SCI_UNITS.forEach(u => { const k = `${u.g}-${u.s}`, pi = (SCI_PLAN[k] || []).indexOf(u.unit); u._o = pi < 0 ? 50 : pi; });
 SCI_UNITS.sort((a, b) => a.g - b.g || a.s - b.s || a._o - b._o || a.no - b.no);
 
@@ -9071,6 +9074,7 @@ escapeGame(makeGenDef('random'));
 <script src="sci-water.js?v=20261226w1"></script>
 <script src="sci-land.js?v=20261226l1"></script>
 <script src="sci-life.js?v=20261226b1"></script>
+<script src="sci-sky.js?v=20261226b1"></script>
 <script src="step-back.js?v=20261223b1"></script>
 <script src="hanja-art.js?v=20261224h1"></script>
 <script src="hanja-art2.js?v=20261224h1"></script>
