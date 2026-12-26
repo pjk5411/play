@@ -8,6 +8,8 @@ const blue = (inner, label) => svg(bg('#eaf6ff') + inner, label);
 const cream = (inner, label) => svg(bg('#fff8e8') + inner, label);
 const style = css => document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
 
+style('h3{word-break:keep-all}');
+
 /* 방 등록: 탑(4층)에 올리고, 새 흐름을 붙여요 */
 function room(R) {
   const ui = MATH_UNITS.length;
