@@ -1591,7 +1591,7 @@ window.MFART = { tx, svg, acorn, pebble, squirrel };
       SFX.pop(); draw();
     });
     return {
-      prompt: '<b>나만의 규칙</b>을 정해 구슬 8개를 꿰어 봐요!', visual: el, kind: 'check',
+      prompt: '<b>나만의 규칙</b>으로 구슬 꿰기!', visual: el, kind: 'check',
       check: () => seq.length === 8 && new Set(seq).size > 1 && [2, 3, 4].some(p => seq.every((v, n) => v === seq[n % p])),
       hints: ['되풀이할 묶음을 먼저 정해요.', '구슬 2개나 3개를 한 묶음으로 정하고 똑같이 되풀이해요.', '처음부터 색 이름을 소리 내어 읽으며 같은 묶음이 이어지는지 봐요.'],
     };
