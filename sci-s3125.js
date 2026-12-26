@@ -68,6 +68,27 @@
 
   /* ---------- 배경 ---------- */
   const desert = () => `<rect width="800" height="500" fill="#fdebc4"/><circle cx="668" cy="80" r="44" fill="#fbbf24"/><path d="M0 300 q150 -80 300 -16 q150 60 300 -24 q110 -36 200 0 v240 H0z" fill="#f2cd86"/><path d="M0 396 q200 -50 400 0 t400 0 v110 H0z" fill="#e8b96a"/><g fill="#4c9f50" stroke="#2f7a38" stroke-width="3"><rect x="722" y="220" width="30" height="130" rx="15"/><path d="M722 272 h-26 q-14 0 -14 -16 v-24 h18 v20 h22z"/></g>`;
+  // 바위산의 산양: 뒤로 휜 뿔, 회갈색 털, 흰 목무늬, 짧고 튼튼한 다리와 발굽
+  function mountain() {
+    const hoof = (x, y) => `<path d="M${x - 11} ${y - 10} h20 l5 12 h-30z" fill="#2f2a26" stroke="#1c1917" stroke-width="3"/>`;
+    const legP = (d, x, y, c) => `<path d="${d}" fill="${c}" stroke="#57493c" stroke-width="4"/>${hoof(x, y)}`;
+    return svg(`<rect width="800" height="500" fill="#dceefc"/><path d="M0 330 L130 150 L230 260 L380 70 L520 250 L640 140 L800 300 V500 H0Z" fill="#b6c2cf" stroke="#8d9bab" stroke-width="4"/><path d="M340 120 L380 70 L424 126 L398 118 L382 138 L364 116Z" fill="#fff"/><path d="M110 500 L170 420 L250 392 L330 360 L520 356 L590 402 L690 420 L760 500Z" fill="#9a8f84" stroke="#6b6158" stroke-width="5"/><path d="M250 392 L300 470 M520 356 L500 430 L560 500 M690 420 L640 480" fill="none" stroke="#6b6158" stroke-width="4"/>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      ${legP('M332 280 C326 310 322 330 318 360 L338 362 C344 336 352 316 362 296Z', 328, 362, '#7d6c5c')}
+      ${legP('M474 282 C484 308 488 330 486 356 L506 356 C510 328 508 300 500 270Z', 496, 356, '#7d6c5c')}
+      <path d="M322 214 C346 186 398 196 434 196 C482 194 524 204 528 240 C532 278 500 298 462 300 C424 304 388 306 354 298 C324 290 308 252 322 214Z" fill="#9c8772" stroke="#57493c" stroke-width="5"/>
+      <path d="M524 226 C546 228 552 246 544 262 C538 250 530 244 522 244Z" fill="#5f5045" stroke="#57493c" stroke-width="4"/>
+      ${legP('M352 276 C350 306 350 332 352 366 L374 366 C374 338 380 312 392 292Z', 363, 366, '#8f7b68')}
+      ${legP('M450 280 C448 308 452 330 456 358 L478 358 C478 332 484 308 496 286Z', 467, 358, '#8f7b68')}
+      <path d="M344 208 C330 180 316 160 296 150 C280 138 262 140 250 154 C238 168 224 186 222 196 C222 210 240 214 256 208 C270 204 278 208 286 224 C296 248 314 264 336 268 C356 252 360 228 344 208Z" fill="#9c8772" stroke="#57493c" stroke-width="5"/>
+      <path d="M286 224 C292 244 306 258 322 264 C312 244 310 232 312 220 C304 226 294 228 286 224Z" fill="#f5f0e6"/>
+      <path d="M274 146 C270 114 284 94 312 88 C296 104 290 122 290 146Z" fill="#3f3631" stroke="#1c1917" stroke-width="3.5"/>
+      <path d="M262 146 C254 118 262 98 284 84 C274 104 274 122 278 144Z" fill="#4a403a" stroke="#1c1917" stroke-width="3.5"/>
+      <path d="M294 156 C312 140 332 142 338 152 C326 166 310 170 298 166Z" fill="#8f7b68" stroke="#57493c" stroke-width="4"/>
+      <ellipse cx="262" cy="172" rx="7" ry="9" fill="#1c1917"/><circle cx="264" cy="169" r="2.4" fill="#fff"/>
+      <path d="M224 192 q8 -6 16 -2 M226 204 q10 4 20 0" fill="none" stroke="#3f3631" stroke-width="3.5"/>
+      <path d="M356 218 q34 -12 70 -6 M392 278 q30 8 60 0" fill="none" stroke="#7d6c5c" stroke-width="4"/></g>`, '바위산에 서 있는 산양');
+  }
   const polar = () => `<rect width="800" height="500" fill="#dbeeff"/><path d="M0 290 l120 -110 l90 70 l110 -96 l140 120 l110 -70 l230 100 v220 H0z" fill="#f4f8fc" stroke="#c7dbee" stroke-width="3"/><rect y="330" width="800" height="170" fill="#fff"/><path d="M0 420 q200 -34 400 0 t400 0 v80 H0z" fill="#e6eef6"/>`;
   const both = (o = {}) => svg(`<svg x="4" y="70" width="394" height="360" viewBox="140 40 520 475" preserveAspectRatio="xMidYMid slice">${desert()}${camel(380, 450, 1.25)}${lizard(560, 470, .9)}</svg><svg x="402" y="70" width="394" height="360" viewBox="140 40 520 475" preserveAspectRatio="xMidYMid slice">${polar()}${bear(300, 440, 1.15)}${penguin(578, 448, .95)}</svg>${chip(201, 476, '사막', 40)}${chip(599, 476, '극지방', 40)}`, '사막의 낙타와 도마뱀, 극지방의 북극곰과 펭귄', o.cls || '');
   const desertOne = (o = {}) => svg(`${desert()}${camel(330, 452, 1.3)}${lizard(620, 460, 1.1)}`, '사막의 낙타와 도마뱀', o.cls || '');
@@ -180,8 +201,9 @@
           '<em>사막 도마뱀</em>은 한낮의 더위를 피해 땅속이나 그늘에 숨기도 해요.',
           '<em>북극곰</em>(북극)과 <em>펭귄</em>(남극 쪽)은 털·깃털과 두꺼운 지방층으로 추위를 견뎌요.',
           '동물은 저마다 <em>사는 곳에 알맞은</em> 몸과 생활 방법이 있어요.',
+          '높고 바위가 많은 <em>산악 지형</em>에는 <em>산양</em>이 살아요. 발굽 바닥이 말랑해서 바위에서 잘 미끄러지지 않고, 털색이 바위와 비슷해요.',
         ],
-        art: i => [desertOne(), svg(`${desert()}${lizard(400, 430, 2.6)}`, '사막 도마뱀'), polarOne(), both()][i],
+        art: i => [desertOne(), svg(`${desert()}${lizard(400, 430, 2.6)}`, '사막 도마뱀'), polarOne(), both(), mountain()][i],
       }),
       S_.quiz({ key: 'm', items: Q_MYTH, title: '🤔 친구 말 따져 보기' }),
       S_.quiz({ key: 'p', items: Q_PRAC, title: '✏️ 연습' }),

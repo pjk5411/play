@@ -39,6 +39,15 @@
   const BOTH = { water: true, light: true }, NOWATER = { water: false, light: true }, DARK = { water: true, light: false }, NONE = { water: false, light: false };
   const grow = (a, b) => (p, o = {}) => { const k = clamp((p - .12) / .8); return two(a, b, k, p >= 1 ? '14일' : p > .1 ? `${Math.max(1, Math.round(k * 14))}일` : '심은 날', Object.assign({ label: p >= 1 ? `14일 뒤: 물 ${a.water ? '있음' : '없음'} 빛 ${a.light ? '있음' : '없음'} 화분과 물 ${b.water ? '있음' : '없음'} 빛 ${b.light ? '있음' : '없음'} 화분` : '콩을 심은 두 화분' }, o)); };
   const waterExp = grow(BOTH, NOWATER), lightExp = grow(BOTH, DARK), mixed = grow(BOTH, NONE);
+  // 싹 트기와 온도: 지퍼 백 두 개(둘 다 어둠상자 속), 하나는 냉장고 밖, 하나는 안
+  function fridge(p, o = {}) {
+    const k = clamp((p - .15) / .75);
+    const bean = (x, y, a, grow) => `<g transform="translate(${x} ${y}) rotate(${a})">${grow > 0 ? `<path d="M14 8 C 30 ${f(14 + 20 * grow)} ${f(16 + 10 * grow)} ${f(20 + 44 * grow)} ${f(30 + 6 * grow)} ${f(22 + 66 * grow)}" fill="none" stroke="#8a6d3b" stroke-width="15" stroke-linecap="round"/><path d="M14 8 C 30 ${f(14 + 20 * grow)} ${f(16 + 10 * grow)} ${f(20 + 44 * grow)} ${f(30 + 6 * grow)} ${f(22 + 66 * grow)}" fill="none" stroke="#fffbea" stroke-width="8" stroke-linecap="round"/>` : ''}<path d="M-30 0 C-30 -22 -8 -24 2 -17 C12 -24 32 -20 32 0 C32 20 12 24 0 21 C-14 24 -30 20 -30 0Z" fill="${grow > 0 ? '#e7b47c' : '#c98a4b'}" stroke="#7c4a1e" stroke-width="4"/><path d="M-12 -4 q12 -6 24 0" fill="none" stroke="#fff3e0" stroke-width="5" stroke-linecap="round"/></g>`;
+    const bag = (x, grow) => `<g transform="translate(${x} 0)" stroke-linejoin="round"><rect x="-130" y="130" width="260" height="280" rx="24" fill="#fff" fill-opacity=".55" stroke="#5b8db8" stroke-width="5"/><path d="M-130 170H130" stroke="#3b82f6" stroke-width="8"/><path d="M-108 280 q20 -30 52 -14 q24 -28 58 -8 q34 -22 60 4 q34 -4 46 26 q10 40 -30 44 h-164 q-40 -6 -22 -52Z" fill="#f1f8ff" stroke="#93c5fd" stroke-width="4"/>${bean(-62, 262, -12, grow)}${bean(12, 250, 8, grow * .85)}${bean(74, 266, -4, grow * .92)}</g>`;
+    const snow = (x, y, r) => `<path transform="translate(${x} ${y})" d="M0 ${-r}V${r}M${f(-r * .87)} ${-r / 2}L${f(r * .87)} ${r / 2}M${f(-r * .87)} ${r / 2}L${f(r * .87)} ${-r / 2}" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>`;
+    const day = p >= 1 ? '7일' : p > .15 ? `${Math.max(1, Math.round(k * 7))}일` : '올려놓은 날';
+    return svg(`${sky()}<rect x="14" y="70" width="372" height="416" rx="22" fill="#fff4dc"/><rect x="414" y="70" width="372" height="416" rx="22" fill="#d6ecff" stroke="#7aa7cc" stroke-width="6"/><path d="M420 424H780" stroke="#7aa7cc" stroke-width="8"/>${snow(454, 112, 22)}${snow(746, 112, 22)}${bag(200, k)}${bag(600, 0)}${chip(400, 48, day, 34, '#51708f')}${chip(200, 464, '냉장고 밖', 36)}${chip(600, 464, '냉장고 안', 36)}`, p >= 1 ? '7일 뒤: 냉장고 밖 콩만 싹이 텄어요' : '냉장고 밖과 안에 둔 콩', o.cls || '');
+  }
   const one = (c, k = 1) => svg(`${sky(c.light ? '#fff7df' : '#3b4257')}${c.light ? sun(170, 120) : ''}${pot(400, c.water ? (c.light ? 'good' : 'dark') : 'dry', c.water ? k : 0)}${chip(400, 484, `물 ${c.water ? '○' : '×'} · 빛 ${c.light ? '○' : '×'}`, 34)}`, `물 ${c.water ? '있음' : '없음'}, 빛 ${c.light ? '있음' : '없음'} 화분`);
   const talk = (a, b) => svg(`${sky()}<g transform="translate(400 230)"><path d="M-340 -130 h680 q30 0 30 30 v180 q0 30 -30 30 h-370 l-60 70 l6 -70 h-256 q-30 0 -30 -30 v-180 q0 -30 30 -30z" fill="#fff" stroke="#2a8fd8" stroke-width="7" stroke-linejoin="round"/><text y="-36" font-size="48" text-anchor="middle" fill="#1d3b57">${a}</text><text y="40" font-size="48" text-anchor="middle" fill="#1d3b57">${b}</text></g>`, '친구의 말풍선');
   const Q_MYTH = [
@@ -56,6 +65,7 @@
   const FIRST = ['흙만 있으면 튼튼히 자라요', '물만 있으면 튼튼히 자라요', '물과 빛 같은 알맞은 조건이 필요해요', '아직 잘 모르겠어요'];
   const PRIOR = [
     { k: 'water', btn: '💧 물을 다르게', q: '두 화분을 밝은 곳에 두고 한쪽만 <em>물</em>을 줘요. 14일 뒤에는?', picks: [['D', '물 준 쪽만 자라요'], ['S', '둘 다 자라요']], whys: ['콩은 물이 있어야 싹 터서', '흙에 물이 조금은 있어서', '햇빛이 있으면 되니까', '그냥 그럴 것 같아서'], go: '⏳ 14일 키우기', ans: ['D'], ms: 3800, play: p => waterExp(p), result: { name: '물을 다르게', what: '물 없는 화분은 싹이 안 텄어요', note: '빛과 씨앗은 같았어요' } },
+    { k: 'temp', btn: '🧊 온도를 다르게', q: '젖은 솜에 올린 콩을 하나는 <em>냉장고 밖</em>, 하나는 <em>냉장고 안</em>에 둬요. (둘 다 어둠상자를 씌워요) 7일 뒤에는?', picks: [['O', '냉장고 밖 콩만 싹 터요'], ['B', '둘 다 싹 터요']], whys: ['너무 추우면 싹이 못 틀 것 같아서', '물만 있으면 되니까', '냉장고는 신선하게 해 줘서', '그냥 그럴 것 같아서'], go: '⏳ 7일 기다리기', ans: ['O'], ms: 3400, play: p => fridge(p), result: { name: '온도를 다르게', what: '냉장고 안 콩은 싹이 안 텄어요', note: '물은 똑같이 주었어요' } },
   ];
   const HARD = [
     { k: 'light', btn: '🌑 어두운 곳에서', q: '이번에는 둘 다 물을 주고, 한쪽은 <em>상자로 덮어</em> 빛을 가려요. 상자 속 콩은?', picks: [['N', '싹도 안 나요'], ['G', '똑같이 튼튼해요'], ['Y', '싹은 나지만 모습이 달라요']], whys: ['콩은 빛이 있어야 싹 터서', '물만 주면 똑같이 자라서', '싹은 콩 속 양분으로 날 것 같아서', '그냥 그럴 것 같아서'], go: '⏳ 14일 키우기', ans: ['Y'], ms: 3800, play: p => lightExp(p), result: { name: '빛을 다르게', what: '어두운 쪽은 노랗고 가늘게 자랐어요', note: '싹은 텄지만 약해요' } },
@@ -63,7 +73,7 @@
   const FAIR = [
     { k: 'mix', btn: '🧪 둘 다 바꾼 실험', q: '한쪽은 <em>물도 주고 밝게</em>, 다른 쪽은 <em>물 없이 어둡게</em> 했어요. 안 자란 까닭이 <em>빛</em>인지 알 수 있을까요?', picks: [['Y', '알 수 있어요'], ['N', '알 수 없어요']], whys: ['어두운 쪽이 안 자랐으니까', '물도 함께 달라서', '실험을 했으니까', '그냥 그럴 것 같아서'], go: '⏳ 14일 키우기', ans: ['N'], ms: 3800, play: p => mixed(p), result: { name: '둘 다 바꾼 실험', what: '까닭을 하나로 고를 수 없어요', note: '물 때문일 수도, 빛 때문일 수도 있어요' } },
   ];
-  const THUMB = { water: () => waterExp(1, { cls: 'thumb' }), light: () => lightExp(1, { cls: 'thumb' }), mix: () => mixed(1, { cls: 'thumb' }) };
+  const THUMB = { temp: () => fridge(1, { cls: 'thumb' }), water: () => waterExp(1, { cls: 'thumb' }), light: () => lightExp(1, { cls: 'thumb' }), mix: () => mixed(1, { cls: 'thumb' }) };
   const why = t => { api.reveal(api.add(`<div class="srm-why">${t}</div>`)); api.speak(t); };
   const ALL = [['prior', PRIOR], ['conflict', HARD], ['fair', FAIR]];
 
@@ -75,9 +85,9 @@
       S_.hook({ art: () => svg(`${sky('#fff7df')}${pot(230, 'good', 1)}${pot(570, 'dark', 1)}`, '초록색으로 튼튼한 싹과 노랗고 가는 싹'), text: () => `${S.name}, 같은 콩을 심었는데 한 화분은 <em>튼튼한 초록색</em>, 다른 화분은 <em>노랗고 가늘게</em> 자랐어요. 무엇이 달랐을까?`, sub: (S.best && S.best.s3143) ? '마른 콩에 물을 줬던 것, 기억나지? 더 알아봐요!' : '실험으로 까닭을 찾아봐요!' }),
       S_.first({ art: () => one(BOTH), q: '콩이 <em>튼튼하게</em> 자라려면 무엇이 필요할까요?', opts: FIRST }),
       S_.trials({
-        key: 'prior', cols: ' ', head: '먼저 <em>물</em>부터 알아봐요. 콩을 심은 두 화분이에요.',
+        key: 'prior', cols: ' ', head: '먼저 <em>싹 트기</em>부터 알아봐요. <em>물</em>과 <em>온도</em>, 두 가지를 모두 해 봐요.',
         art: () => waterExp(0), thumb: k => THUMB[k](), cases: PRIOR,
-        after: done => { why('물을 준 화분은 자랐고, 물이 없는 화분은 싹도 안 텄어요.'); done(); },
+        after: done => { why('물이 없으면 싹이 안 텄고, 냉장고처럼 추운 곳에서도 싹이 안 텄어요. 싹이 트려면 물과 알맞은 온도가 필요해요.'); done(); },
       }),
       S_.trials({
         key: 'conflict', cols: ' ', head: '물만 있으면 될까요? 이번에는 <em>빛</em>을 가려 봐요.',

@@ -110,7 +110,7 @@
         S_.trials({ key: 'know', head: '먼저 <em>쇠못</em>과 <em>나무 막대</em>에 대 봐요.', art: k => k ? test(k, 0) : hookArt(), thumb: k => thumbOf(test(k, 1)), cases: KNOW, after: conclude('쇠못은 붙고 나무는 붙지 않았어요.') }),
         S_.trials({ key: 'hard', head: '그럼 <em>금속</em>이면 다 붙을까요?', art: k => k ? test(k, 0) : hookArt(), thumb: k => thumbOf(test(k, 1)), cases: HARD, after: conclude('알루미늄 캔과 100원 동전은 금속인데도 붙지 않았어요.') }),
         S_.trials({ key: 'dist', cols: 'c3', head: '이번에는 자석과 클립을 <em>떨어뜨려</em> 봐요.', art: k => k ? gapTest(k, 0) : gapStart(), thumb: k => thumbOf(gapTest(k, 1)), cases: DIST, after: conclude('힘은 떨어져 있어도 작용하지만, 멀어지면 약해져요.') }),
-        S_.concept({ head: '정리해 볼까요? 카드를 하나씩 눌러요.', cards: ['<em>철</em>로 만든 물체는 자석에 붙어요.', '유리, 나무, 플라스틱은 붙지 않아요. 알루미늄 캔처럼 <em>안 붙는 금속</em>도 있어요.', '자석과 철 사이에는 <em>서로 당기는 힘</em>이 있어요. 조금 떨어져도, 종이를 사이에 두어도요.', '자석에서 <em>멀어질수록</em> 힘은 약해져요.'], art: i => [test('nail', 1), test('can', 1), gapTest('sheet', 1), gapTest('far', 1)][i] }),
+        S_.concept({ head: '정리해 볼까요? 카드를 하나씩 눌러요.', cards: ['<em>철</em>로 만든 물체는 자석에 붙어요.', '유리, 나무, 플라스틱은 붙지 않아요. 알루미늄 캔처럼 <em>안 붙는 금속</em>도 있어요.', '자석과 철 사이에는 <em>서로 당기는 힘</em>이 있어요. 조금 떨어져도, 종이·유리·플라스틱을 사이에 두어도요.', '자석에서 <em>멀어질수록</em> 힘은 약해져요.'], art: i => [test('nail', 1), test('can', 1), gapTest('sheet', 1), gapTest('far', 1)][i] }),
         S_.quiz({ key: 'm', items: Q_MYTH, title: '🤔 친구 말 따져 보기' }),
         S_.quiz({ key: 'p', items: Q_PRAC, title: '✏️ 연습' }),
         S_.explain({ art: hookArt, opts: FIRST, q: '동생에게 <em>자석에 붙는 것과 자석의 힘</em>을, 해 본 것을 넣어 말해 봐요.', wonders: ['왜 철만 잘 붙을까?', '아주 센 자석은 어디에 쓸까?', '자석 힘은 얼마나 멀리 갈까?', '지금은 다 알 것 같아'] }),

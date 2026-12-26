@@ -90,6 +90,8 @@
   const why = t => { api.reveal(api.add(`<div class="srm-why">${t}</div>`)); api.speak(t); };
   const ALL = [['prior', PRIOR], ['conflict', HARD], ['lab', LAB]];
 
+  // 금속의 광택과 나무의 무늬
+  const looks = () => svg(`${sky()}<g stroke-linejoin="round"><rect x="90" y="110" width="620" height="90" rx="20" fill="#aab4c2" stroke="#5b6778" stroke-width="6"/><path d="M112 134H688" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M112 178H688" stroke="#7d8899" stroke-width="10" stroke-linecap="round"/><path d="M590 82 l10 26 26 10 -26 10 -10 26 -10 -26 -26 -10 26 -10z" fill="#fff" stroke="#f59e0b" stroke-width="4"/><rect x="90" y="300" width="620" height="90" rx="20" fill="#d99a5b" stroke="#8a5a2b" stroke-width="6"/><path d="M110 322 q90 -18 180 0 t180 -4 t220 6 M110 346 q80 14 150 0 q30 -26 66 0 q-34 26 -66 0 M340 350 q100 -16 200 2 t150 -4 M110 370 q120 -12 240 0 t340 -6" fill="none" stroke="#9a6231" stroke-width="5" stroke-linecap="round"/></g><text x="400" y="250" font-size="40" text-anchor="middle" fill="#1d3b57">금속: 광택</text><text x="400" y="448" font-size="40" text-anchor="middle" fill="#1d3b57">나무: 무늬</text>`, '광택이 있는 금속 막대와 무늬가 있는 나무 막대');
   window.SROOM.add({
     id: 's3202',
     labStep: 4,
@@ -125,8 +127,9 @@
           '<em>휘어지는 정도</em>도 달라요. 단단한 플라스틱도 휘어질 수 있어요.',
           '<em>빛이 통과</em>하는 물질이 있어요. 유리와 투명한 플라스틱은 빛이 지나가요.',
           '<em>물이 스며드는</em> 물질도 있어요. 천과 종이는 젖고, 유리와 금속은 젖어 들지 않아요.',
+          '겉모습도 달라요. 금속은 <em>광택</em>이 있고, 나무는 <em>무늬</em>가 있고, 유리는 <em>투명</em>해요.',
         ],
-        art: i => [press('rubber', 1), bend(1), light('glass', 1), pour('cloth', 1)][i],
+        art: i => [press('rubber', 1), bend(1), light('glass', 1), pour('cloth', 1), looks()][i],
       }),
       S_.quiz({ key: 'm', items: Q_MYTH, title: '🤔 친구 말 따져 보기' }),
       S_.quiz({ key: 'p', items: Q_PRAC, title: '✏️ 연습' }),

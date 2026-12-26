@@ -35,6 +35,8 @@
   }
   const three = o => { const mk = (k, x) => `<svg x="${x}" y="30" width="116" height="140" viewBox="80 40 230 160" preserveAspectRatio="xMidYMid slice">${strip(esCoastG(k, 1))}</svg>`; return svg(`<rect width="360" height="200" fill="#eaf6ff"/>${mk('flat', 4)}${mk('sand', 122)}${mk('rock', 240)}`, '바닷가 세 곳', (o && o.cls) || ''); };
 
+  // 파도에 깎인 절벽의 동굴과 동물 모양 바위
+  const carved = () => svg(`<rect width="360" height="200" fill="#d9efff"/><path d="M0 34 C40 24 74 40 104 34 C130 40 142 62 140 92 L150 150 H0Z" fill="#a89684" stroke="#6f5d4a" stroke-width="3"/><path d="M0 34 C40 24 74 40 104 34 L112 46 C76 52 40 40 0 48Z" fill="#6da95a"/><path d="M48 150 C46 112 60 92 80 92 C102 92 112 116 110 150Z" fill="#4a3b30" stroke="#3a2e25" stroke-width="3"/><path d="M14 70 l30 8 M108 74 l24 10 M16 110 l20 4 M120 120 l18 6" stroke="#8a7765" stroke-width="3" stroke-linecap="round"/><path d="M228 152 C222 126 232 104 250 98 C250 84 252 70 264 62 L268 46 L278 62 C286 60 292 62 296 66 L306 52 L306 74 C314 86 310 100 298 104 C312 114 318 132 312 152Z" fill="#a89684" stroke="#6f5d4a" stroke-width="3" stroke-linejoin="round"/><path d="M246 112 l14 10 -4 14 M300 118 l-10 14 8 12 M262 92 q12 6 26 2 M236 136 l18 4" fill="none" stroke="#8a7765" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 146 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V200 H0Z" fill="#52b6ea"/><path d="M20 166 q14 -8 28 0 M190 174 q14 -8 28 0 M300 164 q14 -8 28 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`, '파도에 깎여 생긴 동굴과 동물 모양 바위');
   room({
     id: 's3304',
     review: '🔍 흙 알갱이 다시 보기',
@@ -63,8 +65,8 @@
       ],
       why: '바닷가의 모습은 <em>파도</em>와 쌓이는 흙의 <em>크기</em>에 따라 달라져요.',
     },
-    cards: ['<em>모래사장</em>: 모래가 쌓인 바닷가예요.', '<em>갯벌</em>: 고운 흙이 넓고 평평하게 쌓인 곳이에요. 물이 빠지면 드러나요.', '<em>바위 해안</em>: 바위와 절벽이 있어요. 파도가 세게 치는 곳이 많아요.', '바닷가의 모습은 <em>곳마다 달라요</em>. 그래서 사는 생물과 사람들이 하는 일도 달라요.'],
-    cardArt: i => [coast('sand', 1), ebb(1), coast('rock', 1), three()][i],
+    cards: ['<em>모래사장</em>: 모래가 쌓인 바닷가예요.', '<em>갯벌</em>: 고운 흙이 넓고 평평하게 쌓인 곳이에요. 물이 빠지면 드러나요.', '<em>바위 해안</em>: 바위와 절벽이 있어요. 파도가 세게 치는 곳이 많아요.', '바닷가의 모습은 <em>곳마다 달라요</em>. 그래서 사는 생물과 사람들이 하는 일도 달라요.', '파도는 오랫동안 바위를 깎아 <em>절벽</em>, <em>동굴</em>, <em>동물 모양 바위</em>를 만들기도 해요.'],
+    cardArt: i => [coast('sand', 1), ebb(1), coast('rock', 1), three(), carved()][i],
     myths: [
       myth('“바닷가는 어디나', '똑같이 생겼어.”', '친구가 말해요. “바닷가는 <em>어디나 똑같이</em> 생겼어.” 맞을까요?', ['갯벌, 모래사장, 바위 해안을 떠올려요.', '흙의 알갱이 크기가 같았나요?'], '맞아요! 바닷가는 <em>곳마다 모습이 달라요</em>.', () => three()),
       myth('“파도가 센 곳에', '고운 진흙이 잘 쌓여.”', '친구가 말해요. “<em>파도가 센 곳</em>에 고운 진흙이 잘 쌓여.” 맞을까요?', ['파도가 세면 고운 알갱이는 어떻게 될까요?', '바위 해안을 떠올려요.'], '맞아요! 센 파도는 고운 알갱이를 쓸어 가요. 고운 흙은 <em>파도가 잔잔한 곳</em>에 잘 쌓여요.', () => coast('rock', 1)),

@@ -6769,7 +6769,7 @@ function hookChick() { return sceneEl('0 0 100 80', t => { const T = 2.8, n = 3,
 /* ---- 3-1 힘과 우리 생활: 방 4개 ---- */
 const SEE_PAIRS = [['apple', 'egg'], ['stone', 'apple'], ['egg', 'pencil'], ['stone', 'nail'], ['wood', 'pencil'], ['apple', 'nail']];
 addSci({
-  id: 's3105', g: 3, s: 1, unit: '힘과 우리 생활', no: 2, name: '수평잡기로 무게 비교하기', icon: '⚖️',
+  id: 's3105', g: 3, s: 1, unit: '힘과 우리 생활', no: 3, name: '수평잡기로 무게 비교하기', icon: '⚖️',
   mis: ['크기가 큰 물체가 항상 더 무겁다', '시소에서 올라간 쪽이 더 무겁다', '무게가 같으면 모양도 같다'],
   hook: { e: hookSeesaw, t: '시소가 한쪽으로 기울어요! 어느 쪽이 더 무거울까요? 어떻게 알 수 있을까요?', who: '🦉' },
   predict: { q: '양팔저울에 두 물체를 올리면 더 무거운 쪽은 어떻게 될까?', c: ['올라가요', '내려가요'], ans: '내려가요' },
@@ -6792,7 +6792,7 @@ addSci({
 });
 
 addSci({
-  id: 's3106', g: 3, s: 1, unit: '힘과 우리 생활', no: 3, name: '저울로 무게 재기', icon: '🧮',
+  id: 's3106', g: 3, s: 1, unit: '힘과 우리 생활', no: 4, name: '저울로 무게 재기', icon: '🧮',
   mis: ['추를 많이 올릴수록 무게가 가볍다', '무게는 느낌으로 정확히 알 수 있다', '저울이 수평이 되기 전에도 무게를 알 수 있다'],
   hook: { e: hookScale, t: '사과의 무게는 얼마일까요? 저울 한쪽에 추를 올려 가며 수평을 맞춰 봐요!', who: '🦉' },
   predict: { q: '사과의 무게를 정확히 알려면 어떻게 해야 할까?', c: ['손으로 들어 보고 느낌으로 말해요', '저울과 추로 재서 숫자(g)로 나타내요'], ans: '저울과 추로 재서 숫자(g)로 나타내요' },
@@ -6815,7 +6815,7 @@ addSci({
 });
 
 addSci({
-  id: 's3107', g: 3, s: 1, unit: '힘과 우리 생활', no: 4, name: '지레', icon: '🪵',
+  id: 's3107', g: 3, s: 1, unit: '힘과 우리 생활', no: 6, name: '지레', icon: '🪵',
   mis: ['지레를 쓰면 일이 없어진다(힘만 작아지고 움직이는 거리는 늘어난다)', '받침점은 어디에 두어도 힘이 같다', '지레는 무거운 것을 가볍게 만든다'],
   hook: { e: hookLever, t: '긴 막대로 무거운 돌을 쉽게 들어 올리는 방법이 있어요! 받침점을 어디에 두면 좋을까요?', who: '🦉' },
   predict: { q: '받침점을 짐 가까이에 두면 드는 힘은?', c: ['작아져요', '커져요'], ans: '작아져요' },
@@ -6837,7 +6837,7 @@ addSci({
 });
 
 addSci({
-  id: 's3108', g: 3, s: 1, unit: '힘과 우리 생활', no: 5, name: '빗면', icon: '📐',
+  id: 's3108', g: 3, s: 1, unit: '힘과 우리 생활', no: 7, name: '빗면', icon: '📐',
   mis: ['빗면을 쓰면 짐이 가벼워진다', '빗면이 가파를수록 힘이 적게 든다', '빗면을 쓰면 일이 없어진다(힘은 작아지지만 더 멀리 움직여야 한다)'],
   hook: { e: hookRamp, t: '무거운 짐을 곧장 들어 올리기는 힘들어요. 비스듬한 판 위로 밀어 올리면 어떨까요?', who: '🦉' },
   predict: { q: '같은 높이로 짐을 올릴 때, 빗면을 쓰면 드는 힘은?', c: ['곧장 들 때보다 작아져요', '곧장 들 때보다 커져요'], ans: '곧장 들 때보다 작아져요' },
@@ -7253,6 +7253,9 @@ addSci({
 [['s3126', 1, '동물의 생활', 6, '동물에게 배운 물건', '🐙'], ['s3134', 1, '식물의 생활', 3, '식물에게 배운 물건', '🪷'],
   ['s3241', 2, '감염병과 건강한 생활', 1, '옮는 병, 안 옮는 병', '🤧'], ['s3242', 2, '감염병과 건강한 생활', 2, '손에 묻은 것은 어디로', '🧼'], ['s3243', 2, '감염병과 건강한 생활', 3, '감염병을 막는 약속', '🛡️']]
   .forEach(([id, s, unit, no, name, icon]) => addSci({ id, g: 3, s, unit, no, name, icon }));
+// 지도서 대조에서 더한 방 (내용은 sci-push.js)
+[['s3115', 2, '밀기와 당기기, 무거운 것', '📦'], ['s3116', 5, '용수철저울로 재기', '🪝']]
+  .forEach(([id, no, name, icon]) => addSci({ id, g: 3, s: 1, unit: '힘과 우리 생활', no, name, icon }));
 // 4학년 1학기 「자석의 이용」 (내용은 sci-mag.js)
 [['s4101', 1, '자석에 붙는 물체', '🧲'], ['s4102', 2, '자석의 극', '🔴'], ['s4103', 3, '자석과 자석', '🔁'], ['s4104', 4, '나침반과 자석', '🧭'], ['s4105', 5, '자석을 이용한 장치', '🛠️']]
   .forEach(([id, no, name, icon]) => addSci({ id, g: 4, s: 1, unit: '자석의 이용', no, name, icon }));
@@ -9008,29 +9011,30 @@ escapeGame(makeGenDef('random'));
 <script src="lesson-shadow.js?v=20261223h6"></script>
 <script src="lesson-length.js?v=20261223l2"></script>
 <script src="sci-room.js?v=20261223r11"></script>
-<script src="sci-s3111.js?v=20261223r8"></script>
-<script src="sci-s3105.js?v=20261223r6"></script>
+<script src="sci-s3111.js?v=20261226h"></script>
+<script src="sci-s3105.js?v=20261226h"></script>
 <script src="sci-s3106.js?v=20261223r2"></script>
 <script src="sci-s3107.js?v=20261223r2"></script>
 <script src="sci-s3108.js?v=20261223r2"></script>
+<script src="sci-push.js?v=20261226p1"></script>
 <script src="sci-animals.js?v=20261223r1"></script>
 <script src="sci-s3121.js?v=20261223r3"></script>
 <script src="sci-s3122.js?v=20261223r2"></script>
 <script src="sci-s3123.js?v=20261223r3"></script>
-<script src="sci-s3124.js?v=20261223r2"></script>
-<script src="sci-s3125.js?v=20261223r2"></script>
+<script src="sci-s3124.js?v=20261226h"></script>
+<script src="sci-s3125.js?v=20261226h"></script>
 <script src="sci-plants.js?v=20261224r2"></script>
 <script src="sci-s3131.js?v=20261224r2"></script>
 <script src="sci-s3132.js?v=20261224r2"></script>
-<script src="sci-s3133.js?v=20261224r2"></script>
+<script src="sci-s3133.js?v=20261226h"></script>
 <script src="sci-s3141.js?v=20261224r2"></script>
-<script src="sci-s3142.js?v=20261224r1"></script>
+<script src="sci-s3142.js?v=20261226h"></script>
 <script src="sci-s3143.js?v=20261224r1"></script>
-<script src="sci-s3109.js?v=20261224r1"></script>
-<script src="sci-s3110.js?v=20261224r1"></script>
+<script src="sci-s3109.js?v=20261226h"></script>
+<script src="sci-s3110.js?v=20261226h"></script>
 <script src="sci-matter.js?v=20261224r1"></script>
 <script src="sci-s3201.js?v=20261224r1"></script>
-<script src="sci-s3202.js?v=20261224r1"></script>
+<script src="sci-s3202.js?v=20261226h"></script>
 <script src="sci-s3203.js?v=20261224r1"></script>
 <script src="sci-s3204.js?v=20261224r1"></script>
 <script src="sci-s3205.js?v=20261224r1"></script>
@@ -9044,7 +9048,7 @@ escapeGame(makeGenDef('random'));
 <script src="sci-s3301.js?v=20261224r1"></script>
 <script src="sci-s3302.js?v=20261224r1"></script>
 <script src="sci-s3303.js?v=20261224r1"></script>
-<script src="sci-s3304.js?v=20261224r1"></script>
+<script src="sci-s3304.js?v=20261226h"></script>
 <script src="sci-s3305.js?v=20261224r1"></script>
 <script src="sci-s3306.js?v=20261224r1"></script>
 <script src="sci-s3225.js?v=20261224r1"></script>
@@ -9053,8 +9057,8 @@ escapeGame(makeGenDef('random'));
 <script src="sci-s3113.js?v=20261224r1"></script>
 <script src="sci-s3114.js?v=20261224r1"></script>
 <script src="sci-s3226.js?v=20261224r1"></script>
-<script src="sci-extra.js?v=20261225x2"></script>
-<script src="sci-mag.js?v=20261225m4"></script>
+<script src="sci-extra.js?v=20261226h"></script>
+<script src="sci-mag.js?v=20261226h"></script>
 <script src="step-back.js?v=20261223b1"></script>
 <script src="hanja-art.js?v=20261224h1"></script>
 <script src="hanja-art2.js?v=20261224h1"></script>

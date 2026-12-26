@@ -4,7 +4,7 @@
    s3241 [4과08-01] 옮는 병, 안 옮는 병  s3242 [4과08-02] 손에 묻은 것은 어디로
    s3243 [4과08-03] 감염병을 막는 약속
    흐름은 다른 새 방과 같음: 질문 → 처음 생각 → 해 보기(결과 쌓기) → 개념 → 오개념 → 연습 → 처음/지금 생각
-   그림은 알기 쉽게 단순화(실제 크기·걸리는 시간과 다름). 병원체는 눈에 보이게 그렸지만 실제로는 안 보임.
+   그림은 알기 쉽게 단순화(실제 크기·걸리는 시간과 다름). 세균·바이러스는 눈에 보이게 그렸지만 실제로는 안 보임.
    ========================================================= */
 (function () {
   'use strict';
@@ -23,7 +23,7 @@
   const note = (lines, label) => svg(`${sky()}${panel(60, 60, 680, 380)}${lines.map((t, i) => chip(400, 250 - (lines.length - 1) * 38 + i * 76, t, 46)).join('')}`, label || lines.join(' '));
 
   /* ---------- 공통 그림 ---------- */
-  // 병원체(눈에 보이게 크게 그림)
+  // 세균·바이러스(눈에 보이게 크게 그림)
   const germ = (x, y, s = 1, c = '#8b5cf6') => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<g transform="rotate(${a})"><path d="M0 -15 v-9" stroke="${c}" stroke-width="4" ${RJ}/><circle cy="-26" r="4" fill="${c}"/></g>`).join('')}<circle r="17" fill="${c}"/><circle cx="-6" cy="-4" r="3.5" fill="#fff"/><circle cx="6" cy="-4" r="3.5" fill="#fff"/><path d="M-6 6 q6 5 12 0" fill="none" stroke="#fff" stroke-width="2.5" ${RJ}/></g>`;
   // 손바닥(손가락 마디·손톱)
   const HAND = 'M-40 108 C-44 78 -60 62 -76 40 L-108 0 C-120 -18 -99 -36 -84 -20 L-61 8 L-60 -80 C-60 -104 -34 -104 -34 -80 L-32 -18 L-28 -100 C-28 -125 -1 -125 -1 -100 L-2 -18 L5 -92 C6 -116 32 -115 31 -90 L28 -14 L37 -64 C40 -88 64 -84 61 -60 L53 24 C52 60 42 78 38 108Z';
@@ -183,23 +183,23 @@
       const t = seg(p, .1, .95);
       if (kind === 'cough') return svg(`${sky()}${face(170, 250)}${face(640, 250).replace(/scale\(1\)/, 'scale(-1 1)')}${[[0, -40], [.12, 10], [.25, -10], [.38, 30], [.5, -60]].map(([d, dy], i) => { const q = seg(t, d, d + .5); return q > 0 ? germ(250 + q * 300, 270 + dy * q, .8) : ''; }).join('')}${p >= 1 ? chip(400, 450, '기침할 때 튀어 옮겨 갔어요', 36, '#6d28d9') : ''}`, '기침하는 친구와 옆 친구');
       if (kind === 'eye') { const stage = p < .4 ? 0 : p < .7 ? 1 : 2; return svg(`${sky()}${hand(160, 270, 1, [])}<rect x="350" y="170" width="120" height="160" rx="24" fill="#cbd5e1" stroke="#64748b" stroke-width="5"/><circle cx="410" cy="250" r="30" fill="#fbbf24" stroke="#b45309" stroke-width="5"/>${hand(650, 270, 1, [])}${germ(150, 280, .9)}${stage >= 1 ? germ(410, 190, .9) : ''}${stage >= 2 ? germ(640, 280, .9) : ''}${chip(160, 440, '아픈 친구 손', 30)}${chip(410, 440, '문손잡이', 30)}${chip(650, 440, '내 손', 30)}`, '눈을 비빈 손, 문손잡이, 내 손'); }
-      return svg(`${sky()}${cast(230, 260)}${face(600, 250).replace(/scale\(1\)/, 'scale(-1 1)')}${t > 0 ? `<path d="M340 270 H 470" stroke="#94a3b8" stroke-width="10" stroke-dasharray="6 18" ${RJ}/>` : ''}${p >= 1 ? `${chip(400, 250, '✕', 90, '#dc2626')}${chip(400, 450, '옮겨 갈 병원체가 없어요', 36, '#047857')}` : ''}`, '다리에 깁스한 친구와 옆 친구');
+      return svg(`${sky()}${cast(230, 260)}${face(600, 250).replace(/scale\(1\)/, 'scale(-1 1)')}${t > 0 ? `<path d="M340 270 H 470" stroke="#94a3b8" stroke-width="10" stroke-dasharray="6 18" ${RJ}/>` : ''}${p >= 1 ? `${chip(400, 250, '✕', 90, '#dc2626')}${chip(400, 450, '옮겨 갈 세균·바이러스가 없어요', 36, '#047857')}` : ''}`, '다리에 깁스한 친구와 옆 친구');
     }
     const hookArt = () => svg(`${sky()}${panel(16, 16, 376, 468)}${face(195, 220, 1.2)}${chip(204, 440, '콜록콜록 감기')}${panel(408, 16, 376, 468)}${cast(590, 240)}${chip(596, 440, '다리 깁스')}`, '기침하는 친구와 다리에 깁스한 친구');
     const FIRST = ['모든 병은 옮아요', '옮는 병도 있고 안 옮는 병도 있어요', '병은 옮지 않아요', '아직 잘 모르겠어요'];
     const PICK = [['Y', '옮을 수 있어요'], ['N', '옮지 않아요']];
     const WAY = [
-      { k: 'cough', btn: '😷 감기 기침', q: '감기에 걸린 친구가 <em>가리지 않고 기침</em>하면?', picks: PICK, whys: ['침방울이 튀어서', '같이 있으면 다 옮아서', '기침은 소리뿐이라서', '그냥 그럴 것 같아서'], go: '👀 지켜보기', ans: ['Y'], ms: 3200, play: p => spread('cough', p), result: { name: '감기', what: '침방울을 타고 옮겨 갈 수 있어요', note: '눈에 안 보이는 병원체가 들어 있어요' } },
+      { k: 'cough', btn: '😷 감기 기침', q: '감기에 걸린 친구가 <em>가리지 않고 기침</em>하면?', picks: PICK, whys: ['침방울이 튀어서', '같이 있으면 다 옮아서', '기침은 소리뿐이라서', '그냥 그럴 것 같아서'], go: '👀 지켜보기', ans: ['Y'], ms: 3200, play: p => spread('cough', p), result: { name: '감기', what: '침방울을 타고 옮겨 갈 수 있어요', note: '눈에 안 보이는 세균·바이러스가 들어 있어요' } },
       { k: 'eye', btn: '👁 눈병', q: '눈병 난 친구가 <em>눈 비빈 손</em>으로 문손잡이를 잡았어요. 나는?', picks: PICK, whys: ['손에 묻어 옮겨 가서', '쳐다보면 옮아서', '친구를 안 만졌으니까', '그냥 그럴 것 같아서'], go: '👀 따라가 보기', ans: ['Y'], ms: 3400, play: p => spread('eye', p), result: { name: '눈병', what: '손과 물건을 거쳐 옮겨 갈 수 있어요', note: '쳐다보기만 해서는 옮지 않아요' } },
-      { k: 'leg', btn: '🦵 다리 골절', q: '넘어져서 <em>다리뼈를 다친</em> 친구 옆에 앉으면?', picks: PICK, whys: ['다친 것은 병원체 때문이 아니라서', '가까이 앉으면 옮아서', '깁스를 만지면 옮아서', '그냥 그럴 것 같아서'], go: '👀 지켜보기', ans: ['N'], ms: 2600, play: p => spread('leg', p), result: { name: '다리 골절', what: '옮지 않아요', note: '부딪혀 다친 것이에요' } },
+      { k: 'leg', btn: '🦵 다리 골절', q: '넘어져서 <em>다리뼈를 다친</em> 친구 옆에 앉으면?', picks: PICK, whys: ['다친 것은 세균·바이러스 때문이 아니라서', '가까이 앉으면 옮아서', '깁스를 만지면 옮아서', '그냥 그럴 것 같아서'], go: '👀 지켜보기', ans: ['N'], ms: 2600, play: p => spread('leg', p), result: { name: '다리 골절', what: '옮지 않아요', note: '부딪혀 다친 것이에요' } },
     ];
     const Q_MYTH = [
-      { q: '친구가 말해요. “눈병 난 친구를 <em>쳐다보기만 해도</em> 옮아.” 맞을까요?', opts: ['⭕ 맞아요', '❌ 아니에요'], ans: '❌ 아니에요', keepOrder: true, cls: 'c2', hints: ['눈병은 무엇을 거쳐 옮겨 갔나요?'], why: '맞아요! 병원체는 눈길이 아니라 <em>손, 물건, 침방울</em> 같은 것을 거쳐 옮겨 가요.', art: s => s ? spread('eye', 1) : talk('“쳐다보기만 해도', '눈병이 옮아.”') },
-      { q: '친구가 말해요. “<em>병원체</em>는 크니까 눈으로 보고 피하면 돼.” 맞을까요?', opts: ['⭕ 맞아요', '❌ 아니에요'], ans: '❌ 아니에요', keepOrder: true, cls: 'c2', hints: ['실제로 감기를 옮기는 것을 본 적이 있나요?'], why: '맞아요! 병원체는 <em>아주 작아서 눈에 보이지 않아요</em>. 그림에서는 알아보라고 크게 그렸어요.', art: s => s ? note(['실제로는', '눈에 보이지 않아요']) : talk('“눈으로 보고', '피하면 돼.”') },
+      { q: '친구가 말해요. “눈병 난 친구를 <em>쳐다보기만 해도</em> 옮아.” 맞을까요?', opts: ['⭕ 맞아요', '❌ 아니에요'], ans: '❌ 아니에요', keepOrder: true, cls: 'c2', hints: ['눈병은 무엇을 거쳐 옮겨 갔나요?'], why: '맞아요! 세균·바이러스는 눈길이 아니라 <em>손, 물건, 침방울</em> 같은 것을 거쳐 옮겨 가요.', art: s => s ? spread('eye', 1) : talk('“쳐다보기만 해도', '눈병이 옮아.”') },
+      { q: '친구가 말해요. “<em>세균·바이러스</em>는 크니까 눈으로 보고 피하면 돼.” 맞을까요?', opts: ['⭕ 맞아요', '❌ 아니에요'], ans: '❌ 아니에요', keepOrder: true, cls: 'c2', hints: ['실제로 감기를 옮기는 것을 본 적이 있나요?'], why: '맞아요! 세균·바이러스는 <em>아주 작아서 눈에 보이지 않아요</em>. 그림에서는 알아보라고 크게 그렸어요.', art: s => s ? note(['실제로는', '눈에 보이지 않아요']) : talk('“눈으로 보고', '피하면 돼.”') },
     ];
     const Q_PRAC = [
-      { q: '다음 중 <em>감염병</em>은?', opts: ['독감', '넘어져 까진 무릎', '부러진 팔'], ans: '독감', hints: ['다른 사람에게 옮길 수 있는 것을 골라요.'], why: '맞아요! <em>독감</em>은 병원체 때문에 생기고 옮길 수 있어요.', art: s => s ? spread('cough', 1) : hookArt() },
-      { q: '감염병이 <em>위험한</em> 까닭은?', opts: ['여러 사람에게 빠르게 퍼질 수 있어서', '언제나 다리가 부러져서', '눈에 잘 보여서'], ans: '여러 사람에게 빠르게 퍼질 수 있어서', hints: ['한 명에게서 다음 사람, 또 다음 사람…'], why: '맞아요! 한 사람에게서 <em>여러 사람에게</em> 퍼질 수 있어요.', art: () => svg(`${sky()}${germ(400, 90, 2)}${[[240, 240], [560, 240]].map(([x, y]) => `<path d="M400 130 L${x} ${y - 40}" stroke="#8b5cf6" stroke-width="6" stroke-dasharray="10 12" ${RJ}/>${germ(x, y, 1.5)}`).join('')}${[[140, 400], [320, 400], [480, 400], [660, 400]].map(([x, y], i) => `<path d="M${i < 2 ? 240 : 560} 280 L${x} ${y - 34}" stroke="#8b5cf6" stroke-width="5" stroke-dasharray="8 10" ${RJ}/>${germ(x, y, 1.2)}`).join('')}`, '병원체가 한 곳에서 여러 곳으로 퍼지는 그림') },
+      { q: '다음 중 <em>감염병</em>은?', opts: ['독감', '넘어져 까진 무릎', '부러진 팔'], ans: '독감', hints: ['다른 사람에게 옮길 수 있는 것을 골라요.'], why: '맞아요! <em>독감</em>은 세균·바이러스 때문에 생기고 옮길 수 있어요.', art: s => s ? spread('cough', 1) : hookArt() },
+      { q: '감염병이 <em>위험한</em> 까닭은?', opts: ['여러 사람에게 빠르게 퍼질 수 있어서', '언제나 다리가 부러져서', '눈에 잘 보여서'], ans: '여러 사람에게 빠르게 퍼질 수 있어서', hints: ['한 명에게서 다음 사람, 또 다음 사람…'], why: '맞아요! 한 사람에게서 <em>여러 사람에게</em> 퍼질 수 있어요.', art: () => svg(`${sky()}${germ(400, 90, 2)}${[[240, 240], [560, 240]].map(([x, y]) => `<path d="M400 130 L${x} ${y - 40}" stroke="#8b5cf6" stroke-width="6" stroke-dasharray="10 12" ${RJ}/>${germ(x, y, 1.5)}`).join('')}${[[140, 400], [320, 400], [480, 400], [660, 400]].map(([x, y], i) => `<path d="M${i < 2 ? 240 : 560} 280 L${x} ${y - 34}" stroke="#8b5cf6" stroke-width="5" stroke-dasharray="8 10" ${RJ}/>${germ(x, y, 1.2)}`).join('')}`, '세균·바이러스가 한 곳에서 여러 곳으로 퍼지는 그림') },
       { q: '몸이 아프고 <em>열이 나면</em> 어떻게 할까요?', opts: ['어른에게 말하고 병원에 가요', '참고 친구들과 놀아요', '아무에게도 말하지 않아요'], ans: '어른에게 말하고 병원에 가요', hints: ['내 몸을 돌보고 친구도 지키는 방법이에요.'], why: '맞아요! <em>어른에게 말하고</em> 진료를 받아요.', art: () => note(['아프면', '어른에게 말해요']) },
     ];
     window.SROOM.add({
@@ -207,17 +207,17 @@
       steps: [
         S_.hook({ art: hookArt, text: () => `${S.name}, <em>감기</em>에 걸린 친구와 <em>다리를 다친</em> 친구가 있어요. 둘 다 나에게 옮을까?`, sub: '옮겨 가는 길을 따라가 봐요!' }),
         S_.first({ art: hookArt, q: '<em>병</em>은 모두 다른 사람에게 옮을까요?', opts: FIRST }),
-        S_.trials({ key: 'way', cols: 'c3', head: '세 친구를 하나씩 눌러, <em>옮겨 가는지</em> 지켜봐요.', art: k => k ? spread(k, 0) : hookArt(), thumb: k => spread(k, 1).replace('srm-svg ', 'srm-svg thumb '), cases: WAY, after: conclude('병원체가 있는 병은 옮겨 갈 수 있고, 다친 것은 옮지 않았어요.') }),
-        S_.concept({ head: '정리해 볼까요? 카드를 하나씩 눌러요.', cards: ['눈에 안 보이는 작은 <em>병원체</em>가 몸에 들어와 생기고, 옮길 수 있는 병을 <em>감염병</em>이라고 해요.', '감기, 독감, 눈병, 수두 같은 병은 감염병이에요.', '침방울, 손, 물건, 음식이나 물을 거쳐 옮겨 가기도 해요.', '다친 것이나 옮길 병원체가 없는 병은 옮지 않아요.'], art: i => [note(['병원체 → 내 몸 → 병', '그리고 옮길 수 있어요']), hookArt(), spread('eye', 1), spread('leg', 1)][i] }),
+        S_.trials({ key: 'way', cols: 'c3', head: '세 친구를 하나씩 눌러, <em>옮겨 가는지</em> 지켜봐요.', art: k => k ? spread(k, 0) : hookArt(), thumb: k => spread(k, 1).replace('srm-svg ', 'srm-svg thumb '), cases: WAY, after: conclude('세균·바이러스가 있는 병은 옮겨 갈 수 있고, 다친 것은 옮지 않았어요.') }),
+        S_.concept({ head: '정리해 볼까요? 카드를 하나씩 눌러요.', cards: ['눈에 안 보이는 작은 <em>세균·바이러스</em>가 몸에 들어와 생기고, 옮길 수 있는 병을 <em>감염병</em>이라고 해요.', '감기, 독감, 눈병, 수두 같은 병은 감염병이에요.', '침방울, 손, 물건, 음식이나 물을 거쳐 옮겨 가기도 해요.', '다친 것이나 옮길 세균·바이러스가 없는 병은 옮지 않아요.'], art: i => [note(['세균·바이러스 → 내 몸 → 병', '그리고 옮길 수 있어요']), hookArt(), spread('eye', 1), spread('leg', 1)][i] }),
         S_.quiz({ key: 'm', items: Q_MYTH, title: '🤔 친구 말 따져 보기' }),
         S_.quiz({ key: 'p', items: Q_PRAC, title: '✏️ 연습' }),
-        S_.explain({ art: hookArt, opts: FIRST, q: '친구에게 <em>옮는 병과 안 옮는 병</em>이 어떻게 다른지 <em>내 말로</em> 말해 봐요.', wonders: ['병원체는 어떻게 생겼을까?', '예방 주사는 무슨 일을 할까?', '열은 왜 날까?', '지금은 다 알 것 같아'] }),
+        S_.explain({ art: hookArt, opts: FIRST, q: '친구에게 <em>옮는 병과 안 옮는 병</em>이 어떻게 다른지 <em>내 말로</em> 말해 봐요.', wonders: ['세균·바이러스는 어떻게 생겼을까?', '예방 주사는 무슨 일을 할까?', '열은 왜 날까?', '지금은 다 알 것 같아'] }),
       ],
       doneMsg: () => `${S.name}, 옮는 병과 안 옮는 병을 가려냈어요!`,
       qNames: { m0: '쳐다보면 옮나', m1: '눈에 보이나', p0: '감염병 고르기', p1: '위험한 까닭', p2: '열이 나면' },
       preds: predsOf([['way', WAY]]),
       talk: ['감기에 걸렸을 때 어땠는지 같이 이야기해 볼까?', '아픈 친구를 놀리거나 멀리하지 않고 지키는 방법은 뭘까?'],
-      limits: ['병원체는 실제로는 눈에 보이지 않고, 생김새도 종류마다 달라요.', '가까이 있다고 반드시 옮는 것은 아니고, 옮길 수 있다는 뜻이에요.'],
+      limits: ['세균·바이러스는 실제로는 눈에 보이지 않고, 생김새도 종류마다 달라요.', '가까이 있다고 반드시 옮는 것은 아니고, 옮길 수 있다는 뜻이에요.'],
     });
   })();
 
@@ -267,7 +267,7 @@
         const b = api.el(`<button class="srm-go sub">${label}</button>`); btns.appendChild(b);
         b.onclick = () => {
           if (!sel) { toast('먼저 습관을 눌러요'); return; }
-          if (sel[2] !== v) { SFX.pop(); st.wrong.sort = (st.wrong.sort || 0) + 1; api.keepState(); toast('병원체가 옮겨 갈 길이 생기는지 다시 생각해 봐요'); api.speak('다시 생각해 봐요.'); return; }
+          if (sel[2] !== v) { SFX.pop(); st.wrong.sort = (st.wrong.sort || 0) + 1; api.keepState(); toast('세균·바이러스가 옮겨 갈 길이 생기는지 다시 생각해 봐요'); api.speak('다시 생각해 봐요.'); return; }
           SFX.ok(); T.push(sel[0]); api.keepState();
           const k = $$('.srm-opt', keys).find(e => e.dataset.k === sel[0]); if (k) k.remove(); sel = null; api.setArt(board());
           if (HAB.every(x => T.includes(x[0]))) done();
@@ -276,30 +276,30 @@
       api.speak(head.textContent);
     }
     const Q_MYTH = [
-      { q: '친구가 말해요. “손이 <em>깨끗해 보이면</em> 안 씻어도 돼.” 맞을까요?', opts: ['⭕ 맞아요', '❌ 아니에요'], ans: '❌ 아니에요', keepOrder: true, cls: 'c2', hints: ['병원체는 눈에 보였나요?'], why: '맞아요! <em>눈에 안 보이는 병원체</em>가 묻어 있을 수 있어요.', art: s => s ? soapArt('soap', 1) : talk('“깨끗해 보이면', '안 씻어도 돼.”') },
+      { q: '친구가 말해요. “손이 <em>깨끗해 보이면</em> 안 씻어도 돼.” 맞을까요?', opts: ['⭕ 맞아요', '❌ 아니에요'], ans: '❌ 아니에요', keepOrder: true, cls: 'c2', hints: ['세균·바이러스는 눈에 보였나요?'], why: '맞아요! <em>눈에 안 보이는 세균·바이러스</em>가 묻어 있을 수 있어요.', art: s => s ? soapArt('soap', 1) : talk('“깨끗해 보이면', '안 씻어도 돼.”') },
     ];
     const Q_PRAC = [
       { q: '손을 꼭 씻어야 할 때가 <em>아닌</em> 것은?', opts: ['손을 방금 비누로 씻고 아무것도 안 만졌을 때', '화장실에 다녀온 뒤', '밥 먹기 전'], ans: '손을 방금 비누로 씻고 아무것도 안 만졌을 때', hints: ['다른 곳을 만졌는지 생각해요.'], why: '맞아요! 화장실 다녀온 뒤, 먹기 전, 밖에서 들어온 뒤에는 씻어요.', art: () => soapArt('soap', 1) },
-      { q: '교실에 눈병이 <em>퍼지는 것</em>을 줄이는 습관은?', opts: ['수건을 각자 써요', '수건을 같이 써요', '눈을 자주 비벼요'], ans: '수건을 각자 써요', hints: ['병원체가 옮겨 갈 길을 끊어요.'], why: '맞아요! <em>수건을 각자</em> 쓰면 옮겨 갈 길이 줄어요.', art: s => s ? note(['수건은 각자!']) : touch('knob', 1) },
+      { q: '교실에 눈병이 <em>퍼지는 것</em>을 줄이는 습관은?', opts: ['수건을 각자 써요', '수건을 같이 써요', '눈을 자주 비벼요'], ans: '수건을 각자 써요', hints: ['세균·바이러스가 옮겨 갈 길을 끊어요.'], why: '맞아요! <em>수건을 각자</em> 쓰면 옮겨 갈 길이 줄어요.', art: s => s ? note(['수건은 각자!']) : touch('knob', 1) },
     ];
     window.SROOM.add({
       id, labStep: 2, reviewLabel: '🔍 가루 따라가기 다시 보기',
       steps: [
-        S_.hook({ art: hookArt, text: () => `${S.name}, 손에 <em>반짝이 가루</em>가 묻었어요. 이 손으로 놀면 가루는 어디까지 갈까?`, sub: '가루를 병원체라고 생각하고 따라가 봐요!' }),
+        S_.hook({ art: hookArt, text: () => `${S.name}, 손에 <em>반짝이 가루</em>가 묻었어요. 이 손으로 놀면 가루는 어디까지 갈까?`, sub: '가루를 세균·바이러스라고 생각하고 따라가 봐요!' }),
         S_.first({ art: hookArt, q: '손에 묻은 가루는 <em>어떻게 될까요?</em>', opts: FIRST }),
-        S_.trials({ key: 'go', head: '가루가 <em>어디로 가는지</em> 따라가 봐요.', art: k => k ? touch(k, 0) : hookArt(), thumb: k => touch(k, 1).replace('srm-svg ', 'srm-svg thumb '), cases: GO, after: conclude('가루는 물건과 손을 거쳐 옮겨 갔어요. 병원체도 이렇게 옮겨 갈 수 있어요.') }),
+        S_.trials({ key: 'go', head: '가루가 <em>어디로 가는지</em> 따라가 봐요.', art: k => k ? touch(k, 0) : hookArt(), thumb: k => touch(k, 1).replace('srm-svg ', 'srm-svg thumb '), cases: GO, after: conclude('가루는 물건과 손을 거쳐 옮겨 갔어요. 세균·바이러스도 이렇게 옮겨 갈 수 있어요.') }),
         S_.trials({ key: 'wash', head: '그럼 <em>어떻게 씻어야</em> 할까요? 두 가지를 견줘 봐요.', art: k => k ? soapArt(k, 0) : hookArt(), thumb: k => soapArt(k, 1).replace('srm-svg ', 'srm-svg thumb '), cases: WASH, after: conclude('비누로 꼼꼼히 문질러 씻으면 물로만 헹굴 때보다 훨씬 잘 씻겨요.') }),
         sortLab,
-        S_.concept({ head: '정리해 볼까요? 카드를 하나씩 눌러요.', cards: ['병원체는 <em>손과 물건</em>을 거쳐 옮겨 갈 수 있어요.', '씻지 않은 손으로 눈, 코, 입을 만지면 몸에 들어올 수 있어요.', '<em>비누</em>로 손가락 사이와 손끝까지 30초 넘게 씻고 흐르는 물로 헹궈요.', '여러 사람의 <em>생활 습관</em>에 따라 감염병이 유행하기도, 줄기도 해요.'], art: i => [touch('knob', 1), hookArt(), soapArt('soap', 1), note(['내 습관이', '친구도 지켜요'])][i] }),
+        S_.concept({ head: '정리해 볼까요? 카드를 하나씩 눌러요.', cards: ['세균·바이러스는 <em>손과 물건</em>을 거쳐 옮겨 갈 수 있어요.', '씻지 않은 손으로 눈, 코, 입을 만지면 몸에 들어올 수 있어요.', '<em>비누</em>로 손가락 사이와 손끝까지 30초 넘게 씻고 흐르는 물로 헹궈요.', '여러 사람의 <em>생활 습관</em>에 따라 감염병이 유행하기도, 줄기도 해요.'], art: i => [touch('knob', 1), hookArt(), soapArt('soap', 1), note(['내 습관이', '친구도 지켜요'])][i] }),
         S_.quiz({ key: 'm', items: Q_MYTH, title: '🤔 친구 말 따져 보기' }),
         S_.quiz({ key: 'p', items: Q_PRAC, title: '✏️ 연습' }),
         S_.explain({ art: hookArt, opts: FIRST, q: '동생에게 <em>왜 손을 씻어야 하는지</em>, 가루 놀이를 넣어 <em>내 말로</em> 말해 봐요.', wonders: ['비누는 어떻게 떼어 낼까?', '손 말고 또 어디로 들어올까?', '마스크는 무슨 일을 할까?', '지금은 다 알 것 같아'] }),
       ],
-      doneMsg: () => `${S.name}, 병원체가 옮겨 가는 길을 찾았어요!`,
+      doneMsg: () => `${S.name}, 세균·바이러스가 옮겨 가는 길을 찾았어요!`,
       qNames: { sort: '습관 나누기', m0: '깨끗해 보이면?', p0: '씻는 때', p1: '눈병 습관' },
       preds: predsOf([['go', GO], ['wash', WASH]]),
       talk: ['저녁 먹기 전에 30초 노래를 부르며 같이 씻어 볼까?', '손에 로션을 바르고 반짝이를 묻혀 직접 해 볼까? (눈·입에 닿지 않게)'],
-      limits: ['가루는 병원체를 눈에 보이게 흉내 낸 것이에요. 실제 병원체는 보이지 않아요.', '씻어도 100% 없어지는 것은 아니지만 크게 줄어요.'],
+      limits: ['가루는 세균·바이러스를 눈에 보이게 흉내 낸 것이에요. 실제 세균·바이러스는 보이지 않아요.', '씻어도 100% 없어지는 것은 아니지만 크게 줄어요.'],
     });
   })();
 
@@ -321,7 +321,7 @@
       const gs = pts.map(([x, y], i) => { const q = seg(t, i * .07, i * .07 + .34); if (open && q >= 1 && i < 8) return ''; const bob = Math.sin(p * 12 + i) * 8; return germ(x + q * (640 - x), y + bob + q * (230 - y), .75); }).join('');
       return svg(`${sky('#fdf6e9')}<path d="M0 430H800V500H0Z" fill="#e9c795"/>${open ? `<rect x="590" y="90" width="170" height="260" fill="#bfe8ff" stroke="#8a6a4a" stroke-width="12"/><path d="M590 90 L540 62 V322 L590 350Z" fill="#d6efff" stroke="#8a6a4a" stroke-width="10" ${RJ}/>` : `<rect x="590" y="90" width="170" height="260" fill="#d6efff" stroke="#8a6a4a" stroke-width="12"/><path d="M675 90V350M590 220H760" stroke="#8a6a4a" stroke-width="10"/>`}${gs}${p >= 1 ? chip(300, 80, open ? '밖으로 나가 줄었어요' : '방 안에 머물러요', 40, open ? '#047857' : '#b45309') : ''}`, open ? '창문을 연 방' : '창문을 닫은 방');
     }
-    const hookArt = () => svg(`${sky()}${face(200, 260, 1.2)}${[[360, 230], [440, 290], [520, 210], [600, 300], [680, 240]].map(([x, y], i) => germ(x, y, .9 - i * .06)).join('')}${chip(400, 62, '교실에 감기가 돌아요', 42)}`, '기침하는 친구에게서 퍼지는 병원체');
+    const hookArt = () => svg(`${sky()}${face(200, 260, 1.2)}${[[360, 230], [440, 290], [520, 210], [600, 300], [680, 240]].map(([x, y], i) => germ(x, y, .9 - i * .06)).join('')}${chip(400, 62, '교실에 감기가 돌아요', 42)}`, '기침하는 친구에게서 퍼지는 세균·바이러스');
     const FIRST = ['내가 할 수 있는 일이 있어요', '어른만 막을 수 있어요', '막을 방법은 없어요', '아직 잘 모르겠어요'];
     const COUGH = [
       { k: 'none', btn: '😮 안 가리기', q: '<em>가리지 않고</em> 기침하면?', picks: [['F', '멀리 튀어요'], ['N', '거의 안 튀어요']], whys: ['막는 것이 없어서', '기침은 약해서', '침은 바로 떨어져서', '그냥 그럴 것 같아서'], go: '💨 콜록!', ans: ['F'], ms: 2800, play: p => cough('none', p), result: { name: '안 가리기', what: '침방울이 멀리 튀었어요', note: '둘레 사람에게 닿아요' } },
@@ -329,8 +329,8 @@
       { k: 'sleeve', btn: '💪 옷소매로', q: '<em>옷소매</em>(팔 안쪽)로 가리고 기침하면?', picks: [['H', '손에 많이 묻어요'], ['C', '덜 튀고 손은 깨끗해요']], whys: ['손을 안 써서', '옷이 막아 줘서', '팔이 길어서', '그냥 그럴 것 같아서'], go: '💨 콜록!', ans: ['C'], ms: 2800, play: p => cough('sleeve', p), result: { name: '옷소매로 가리기', what: '덜 튀고 손도 깨끗해요', note: '휴지로 가리고 버려도 좋아요' } },
     ];
     const AIR = [
-      { k: 'shut', btn: '🚪 창문 닫기', q: '창문을 <em>닫아</em> 두면 공기 속 병원체는?', picks: [['S', '방에 머물러요'], ['O', '저절로 다 나가요']], whys: ['나갈 곳이 없어서', '시간이 지나면 나가서', '방이 넓어서', '그냥 그럴 것 같아서'], go: '⏳ 지켜보기', ans: ['S'], ms: 2600, play: p => room('shut', p), result: { name: '창문 닫기', what: '방 안에 머물렀어요', note: '공기가 잘 안 바뀌어요' } },
-      { k: 'open', btn: '🪟 창문 열기', q: '창문을 <em>열면</em>?', picks: [['O', '밖으로 나가 줄어요'], ['S', '그대로예요']], whys: ['새 공기가 들어와서', '창문은 빛만 통해서', '병원체는 무거워서', '그냥 그럴 것 같아서'], go: '🪟 열기', ans: ['O'], ms: 3600, play: p => room('open', p), result: { name: '창문 열기', what: '밖으로 나가 줄었어요', note: '자주 환기해요' } },
+      { k: 'shut', btn: '🚪 창문 닫기', q: '창문을 <em>닫아</em> 두면 공기 속 세균·바이러스는?', picks: [['S', '방에 머물러요'], ['O', '저절로 다 나가요']], whys: ['나갈 곳이 없어서', '시간이 지나면 나가서', '방이 넓어서', '그냥 그럴 것 같아서'], go: '⏳ 지켜보기', ans: ['S'], ms: 2600, play: p => room('shut', p), result: { name: '창문 닫기', what: '방 안에 머물렀어요', note: '공기가 잘 안 바뀌어요' } },
+      { k: 'open', btn: '🪟 창문 열기', q: '창문을 <em>열면</em>?', picks: [['O', '밖으로 나가 줄어요'], ['S', '그대로예요']], whys: ['새 공기가 들어와서', '창문은 빛만 통해서', '세균·바이러스는 무거워서', '그냥 그럴 것 같아서'], go: '🪟 열기', ans: ['O'], ms: 3600, play: p => room('open', p), result: { name: '창문 열기', what: '밖으로 나가 줄었어요', note: '자주 환기해요' } },
     ];
     const PROM = ['🧼 비누로 30초 손 씻기', '💪 기침은 옷소매에', '🪟 자주 환기하기', '🥤 컵과 수건은 따로', '🗣 아프면 어른에게 말하기', '💉 예방 접종 하기'];
     function promise() {
@@ -351,16 +351,18 @@
     ];
     const Q_PRAC = [
       { q: '<em>기침이 나는데</em> 사람이 많은 곳에 가요. 챙길 것은?', opts: ['마스크', '선글라스', '장갑'], ans: '마스크', hints: ['침방울이 나가는 곳을 막아요.'], why: '맞아요! <em>마스크</em>는 침방울이 퍼지는 것을 줄여요.', art: s => s ? cough('sleeve', 1) : cough('none', 1) },
-      { q: '<em>예방 접종</em>은 무엇을 도와줄까요?', opts: ['몸이 그 병을 막을 힘을 기르게 해요', '손을 대신 씻어 줘요', '창문을 열어 줘요'], ans: '몸이 그 병을 막을 힘을 기르게 해요', hints: ['몸속에서 하는 일이에요.'], why: '맞아요! 예방 접종은 몸이 <em>병원체를 미리 알아보고</em> 막도록 도와요.', art: () => note(['예방 접종', '몸이 미리 연습해요']) },
+      { q: '<em>예방 접종</em>은 무엇을 도와줄까요?', opts: ['몸이 그 병을 막을 힘을 기르게 해요', '손을 대신 씻어 줘요', '창문을 열어 줘요'], ans: '몸이 그 병을 막을 힘을 기르게 해요', hints: ['몸속에서 하는 일이에요.'], why: '맞아요! 예방 접종은 몸이 <em>세균·바이러스를 미리 알아보고</em> 막도록 도와요.', art: () => note(['예방 접종', '몸이 미리 연습해요']) },
     ];
+    // 끓인 물과 익힌 음식
+  const cooked = () => svg(`${sky('#fdf6e9')}<path d="M0 420H800V500H0Z" fill="#e9c795"/><g stroke-linejoin="round" stroke-linecap="round"><rect x="90" y="380" width="260" height="42" rx="12" fill="#64748b" stroke="#334155" stroke-width="5"/><path d="M130 378 q14 -26 28 0 q14 -30 28 0 q14 -26 28 0 q14 -30 28 0 q14 -26 28 0 q14 -30 28 0" fill="#fb923c" stroke="#c2410c" stroke-width="4"/><path d="M110 224 H330 V330 Q330 356 302 356 H138 Q110 356 110 330Z" fill="#cbd5e1" stroke="#475569" stroke-width="6"/><path d="M110 250 H74 M330 250 H366" stroke="#475569" stroke-width="16"/><rect x="100" y="210" width="240" height="20" rx="10" fill="#94a3b8" stroke="#475569" stroke-width="5"/><circle cx="220" cy="200" r="14" fill="#475569"/><path d="M160 186 q-26 -28 0 -54 t0 -54 M220 172 q-26 -28 0 -54 t0 -50 M280 186 q-26 -28 0 -54 t0 -54" fill="none" stroke="#94a3b8" stroke-width="9"/><ellipse cx="590" cy="378" rx="150" ry="44" fill="#fff" stroke="#64748b" stroke-width="6"/><path d="M500 366 C520 318 640 312 682 358 C652 390 540 396 500 366Z" fill="#d99a5b" stroke="#8a5a2b" stroke-width="5"/><path d="M682 358 L722 334 L716 384Z" fill="#c98548" stroke="#8a5a2b" stroke-width="5"/><path d="M548 338 l16 40 M590 332 l16 46 M632 338 l12 38" stroke="#8a5a2b" stroke-width="5"/><circle cx="526" cy="360" r="6" fill="#5b3a1e"/><path d="M560 300 q-20 -22 0 -44 M620 300 q-20 -22 0 -44" fill="none" stroke="#94a3b8" stroke-width="8"/></g>${chip(220, 462, '끓인 물', 38)}${chip(590, 462, '익힌 음식', 38)}`, '끓는 주전자 물과 익힌 생선');
     window.SROOM.add({
       id, labStep: 2, reviewLabel: '🔍 기침 실험 다시 보기',
       steps: [
         S_.hook({ art: hookArt, text: () => `${S.name}, 교실에 <em>감기</em>가 돌아요. 내가 막을 수 있는 방법이 있을까?`, sub: '하나씩 해 보고 약속을 정해요!' }),
         S_.first({ art: hookArt, q: '감염병을 막는 데 <em>내가 할 수 있는 일</em>이 있을까요?', opts: FIRST }),
         S_.trials({ key: 'cough', cols: 'c3', head: '기침할 때 <em>세 가지 방법</em>을 견줘 봐요.', art: k => k ? cough(k, 0) : hookArt(), thumb: k => cough(k, 1).replace('srm-svg ', 'srm-svg thumb '), cases: COUGH, after: conclude('옷소매로 가리면 침방울이 덜 튀고 손도 깨끗했어요.') }),
-        S_.trials({ key: 'air', head: '이번엔 <em>창문</em>이에요. 닫기와 열기를 견줘 봐요.', art: k => k ? room(k, 0) : room('shut', 0), thumb: k => room(k, 1).replace('srm-svg ', 'srm-svg thumb '), cases: AIR, after: conclude('창문을 열면 공기가 바뀌어 방 안의 병원체가 줄어요.') }),
-        S_.concept({ head: '정리해 볼까요? 카드를 하나씩 눌러요.', cards: ['<em>손 씻기</em>: 비누로 30초 넘게, 손가락 사이와 손끝까지.', '<em>기침 예절</em>: 옷소매나 휴지로 입과 코를 가려요.', '<em>환기</em>: 창문을 자주 열어 공기를 바꿔요.', '아프면 어른에게 말하고 쉬어요. <em>예방 접종</em>도 도움이 돼요.'], art: i => [note(['🧼 30초 손 씻기']), cough('sleeve', 1), room('open', 1), note(['아프면 말하고 쉬기', '예방 접종'])][i] }),
+        S_.trials({ key: 'air', head: '이번엔 <em>창문</em>이에요. 닫기와 열기를 견줘 봐요.', art: k => k ? room(k, 0) : room('shut', 0), thumb: k => room(k, 1).replace('srm-svg ', 'srm-svg thumb '), cases: AIR, after: conclude('창문을 열면 공기가 바뀌어 방 안의 세균·바이러스가 줄어요.') }),
+        S_.concept({ head: '정리해 볼까요? 카드를 하나씩 눌러요.', cards: ['<em>손 씻기</em>: 비누로 30초 넘게, 손가락 사이와 손끝까지.', '<em>기침 예절</em>: 옷소매나 휴지로 입과 코를 가려요.', '<em>환기</em>: 창문을 자주 열어 공기를 바꿔요.', '아프면 어른에게 말하고 쉬어요. <em>예방 접종</em>도 도움이 돼요.', '물은 <em>끓여서</em> 마시고, 음식은 <em>익혀서</em> 먹어요.'], art: i => [note(['🧼 30초 손 씻기']), cough('sleeve', 1), room('open', 1), note(['아프면 말하고 쉬기', '예방 접종']), cooked()][i] }),
         S_.quiz({ key: 'm', items: Q_MYTH, title: '🤔 친구 말 따져 보기' }),
         S_.quiz({ key: 'p', items: Q_PRAC, title: '✏️ 연습' }),
         promise,
@@ -370,7 +372,7 @@
       qNames: { m0: '손으로 가리기', p0: '기침과 마스크', p1: '예방 접종' },
       preds: rec => predsOf([['cough', COUGH], ['air', AIR]])(rec).concat((rec.tr.prom || []).map(i => `고른 약속: ${PROM[i]}`)),
       talk: ['아이가 고른 약속 세 가지를 냉장고에 함께 붙여 볼까?', '“왜 그 약속을 골랐어?”'],
-      limits: ['침방울의 수와 거리는 견주어 보이려고 정한 그림이에요. 실제로는 아주 작은 방울이 더 멀리, 오래 떠 있기도 해요.', '환기는 병원체를 줄이지만 다 없애지는 않아요.'],
+      limits: ['침방울의 수와 거리는 견주어 보이려고 정한 그림이에요. 실제로는 아주 작은 방울이 더 멀리, 오래 떠 있기도 해요.', '환기는 세균·바이러스를 줄이지만 다 없애지는 않아요.'],
     });
   })();
 })();
