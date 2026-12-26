@@ -294,7 +294,18 @@ function room(R) {
         { t: '똑바로 선 ㄴ 모양만 직각', ok: false, fb: '비스듬히 돌려 놓은 직각도 있었어요.' },
         { t: '뾰족하게 생기면 직각', ok: false, fb: '지붕 옆 모서리에는 틈이 있었어요.' }] },
       gen(lv, i) {
-        const t = i % 4, deg = () => pick([0, -18, 24, 160, 90]);
+        const t = i % 6, deg = () => pick([0, -18, 24, 160, 90]);
+        if (t === 4) {
+          const L = ['가', '나', '다'], all = shuffle(['line', 'curve', 'bend']);
+          const draw = { line: 'M15 70 L105 20', curve: 'M15 75 Q60 -10 105 75', bend: 'M15 75 L60 20 L105 75' };
+          return { prompt: '<b>곧은 선</b>은 어느 것?', visual: pic(all.map((k, j) => `<g transform="translate(${j * 133 + 7} 90)"><path d="${draw[k]}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>${tx(60, 140, L[j], 34)}</g>`).join('')), kind: 'choice', choices: L, answer: L[all.indexOf('line')], hints: ['자를 대고 그을 수 있는 선이에요.', '휘어지거나 꺾이지 않았는지 봐요.', '한 방향으로 반듯하게 간 선을 골라요.'] };
+        }
+        if (t === 5) {
+          const [a, b, c] = pick([['ㄱ', 'ㄴ', 'ㄷ'], ['ㄹ', 'ㅁ', 'ㅂ'], ['ㅅ', 'ㅇ', 'ㅈ']]);
+          const fig = pic(`<path d="M330 70 L90 230 L340 230" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="230" r="9" fill="${INK}"/><circle cx="270" cy="110" r="9" fill="${INK}"/><circle cx="270" cy="230" r="9" fill="${INK}"/>${tx(270, 75, a, 40)}${tx(60, 265, b, 40)}${tx(270, 280, c, 40)}`);
+          if (rand(0, 1)) return { prompt: '이 각의 <b>꼭짓점</b>은?', visual: fig, kind: 'choice', choices: [`점 ${a}`, `점 ${b}`, `점 ${c}`], answer: `점 ${b}`, hints: ['각은 한 점에서 그은 두 반직선이에요.', '두 반직선이 시작하는 점을 찾아요.', '두 선이 만나는 점이에요.'] };
+          return { prompt: '이 각을 바르게 읽은 것은?', visual: fig, kind: 'choice', choices: shuffle([`각 ${a}${b}${c}`, `각 ${b}${a}${c}`, `각 ${a}${c}${b}`]), answer: `각 ${a}${b}${c}`, hints: ['꼭짓점이 어느 점인지 먼저 찾아요.', '각을 읽을 때는 꼭짓점을 가운데에 읽어요.', `꼭짓점 ${b}이 가운데에 와요.`] };
+        }
         if (t === 0) {
           const k = pick(['선분', '반직선', '직선']);
           return { prompt: '이 곧은 선의 이름은?', visual: pic(line(k, 150, 120, 280)), kind: 'choice', choices: ['선분', '반직선', '직선'], answer: k, hints: ['화살표가 있는 쪽은 끝없이 뻗어요.', '끝없이 뻗는 쪽이 몇 군데인가요?', '없으면 선분, 한쪽이면 반직선, 양쪽이면 직선이에요.'] };
@@ -351,7 +362,7 @@ function room(R) {
       { t: '<em>직각삼각형</em>은 한 각이 직각인 삼각형이에요.' },
       { t: '네 각이 모두 직각이면 <em>직사각형</em>, 네 변의 길이까지 같으면 <em>정사각형</em>!' },
     ],
-    practice: [0, 1, 2, 3],
+    practice: [0, 1, 2, 3, 4, 5],
     now: { art: () => cream(frames(), '창틀 두 개'), q: '다람이에게 <em>반듯한 창틀</em> 고르는 법을 알려 줄래?', sub: '‘직각’이라는 말도 써 봐요.', picks: ['네모면 다 돼', '네 각이 직각인지 대 보면 돼', '큰 것을 고르면 돼', '아직 잘 모르겠어요'] },
     wonder: ['직각보다 넓은 각도 있을까?', '동그라미에도 각이 있을까?', '우리 집에는 직각이 몇 개나 있을까?', '지금은 없어요'],
     names: { count: '삼각형의 변', same: '모서리에 대 보기' },
@@ -491,7 +502,7 @@ function room(R) {
   room({
     unit: {
       id: 'm314', s: 1, name: '곱셈', icon: '✖️',
-      concept: '몇십몇 × 몇은 낱개와 몇십을 따로 곱해 더해요. 낱개의 곱이 10을 넘으면 십의 자리로 올려요.',
+      concept: '몇십몇 × 몇은 낱개와 몇십을 따로 곱해 더해요. 낱개의 곱이 10을 넘으면 십의 자리로, 몇십의 곱이 100을 넘으면 백의 자리로 올려요.',
       explore() {
         const done = {};
         const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
@@ -519,7 +530,17 @@ function room(R) {
         { t: '낱개가 아니니까 버려요', ok: false, fb: '버리면 도토리가 10개 줄어들어요.' },
         { t: '낱개 자리에 12를 다 써요', ok: false, fb: '그러면 612가 돼서 너무 커져요.' }] },
       gen(lv, i) {
-        const t = i % 4;
+        const t = i % 6;
+        if (t === 4) {
+          const b = rand(2, 4), o = rand(1, Math.floor(9 / b)), tn = rand(Math.floor(9 / b) + 1, 9), a = tn * 10 + o;
+          return { prompt: `${a} × ${b} = ?`, visual: '<div class="mbig">✖️ 💯</div>', kind: 'num', answer: a * b, hints: ['낱개부터 곱해요.', `${o} × ${b}, 그리고 ${tn * 10} × ${b}`, '몇십의 곱이 100을 넘으면 백의 자리로 올려요.'] };
+        }
+        if (t === 5) {
+          let a = 47, b = 3;
+          for (let k = 0; k < 60; k++) { const bb = rand(3, 9), o = rand(2, 9), tn = rand(2, 9); if (o * bb >= 10 && tn * bb + Math.floor(o * bb / 10) >= 10 && (tn * bb) % 10 + Math.floor(o * bb / 10) < 10) { a = tn * 10 + o; b = bb; break; } }
+          const o = a % 10, x = a - o;
+          return { prompt: `${a} × ${b} = ?`, visual: '<div class="mbig">✖️ ⬆️ ⬆️</div>', kind: 'num', answer: a * b, hints: ['낱개의 곱부터 구해요.', `${o} × ${b} = ${o * b}, ${x} × ${b} = ?`, '두 곱을 더해요.'], wrong: v => +v === x * b ? '낱개의 곱도 더해야 해요!' : null };
+        }
         if (t === 0) { const a = rand(2, 9), b = rand(2, 9); return { prompt: `${a * 10} × ${b} = ?`, visual: '<div class="mbig">🟦 ✖️</div>', kind: 'num', answer: a * 10 * b, hints: [`${a * 10}은 십이 ${a}개예요.`, `십이 ${a} × ${b}개가 돼요.`, `${a} × ${b}를 구하고 0을 붙여요.`], wrong: v => +v === a * b ? '십의 개수예요. 몇십으로 바꿔요!' : null }; }
         if (t === 1) { const b = rand(2, 4), o = rand(1, Math.floor(9 / b)), tn = rand(1, Math.floor(9 / b)), a = tn * 10 + o; return { prompt: `${a} × ${b} = ?`, visual: '<div class="mbig">✖️</div>', kind: 'num', answer: a * b, hints: ['낱개부터 곱해요.', `${o} × ${b}를 일의 자리에 써요.`, `${tn * 10} × ${b}와 더해요.`] }; }
         const b = rand(2, 4), o = rand(Math.floor(9 / b) + 1, 9), tn = rand(1, Math.floor(9 / b)), a = tn * 10 + o, p = a * b, drop = p - Math.floor(o * b / 10) * 10;
@@ -560,7 +581,7 @@ function room(R) {
       { t: '낱개에서 생긴 십은 <em>올림</em>해서 더해요. 24 × 3 = 72', say: '낱개에서 생긴 십은 올림해서 더해요. 이십사 곱하기 삼은 칠십이예요.' },
       { t: '<em>어림</em>해 보면 답이 알맞은지 알 수 있어요.' },
     ],
-    practice: [0, 1, 2, 3],
+    practice: [0, 1, 2, 3, 4, 5],
     now: { art: () => cream(boxes(), '상자 세 개'), q: '다람이에게 <em>큰 수를 곱하는 법</em>을 알려 줄래?', sub: '십과 낱개 이야기를 해 봐요.', picks: ['두 수를 더하면 돼', '십과 낱개를 따로 곱해 더하면 돼', '숫자를 나란히 쓰면 돼', '아직 잘 모르겠어요'] },
     wonder: ['백이 넘는 수도 곱할 수 있을까?', '두 자리 수끼리도 곱할 수 있을까?', '곱셈은 누가 처음 썼을까?', '지금은 없어요'],
     names: { count: '몇십 곱하기', same: '묶음 모두 세기' },
@@ -626,7 +647,7 @@ function room(R) {
   room({
     unit: {
       id: 'm315', s: 1, name: '길이와 시간', icon: '⏱️',
-      concept: '1 cm는 10 mm, 1 km는 1000 m, 1분은 60초예요.',
+      concept: '1 cm는 10 mm, 1 km는 1000 m, 1분은 60초예요. 길이는 이미 아는 길이(손가락 너비 약 1 cm)에 견주어 어림해요.',
       explore() {
         let t = 0;
         const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
@@ -653,7 +674,15 @@ function room(R) {
         { t: '1분이 100초라서 100 + 10', ok: false, fb: '시계의 작은 눈금은 한 바퀴에 60칸이에요.' },
         { t: '1과 10을 붙여 쓰면 되니까', ok: false, fb: '단위가 다르니 1분을 먼저 초로 바꿔요.' }] },
       gen(lv, i) {
-        const t = i % 4;
+        const t = i % 6;
+        if (t === 4) {
+          const a = rand(4, 6), b = rand(1, 2), x = rand(1, 5) * 5, y = rand(7, 11) * 5, m = a - b - 1, sec = x + 60 - y, f = (p, q) => `${p}분 ${q}초`;
+          return { prompt: `${f(a, x)} − ${f(b, y)} = ?`, visual: '<div class="mbig">⏱️ ➖</div>', kind: 'choice', choices: shuffle([f(m, sec), f(m + 1, sec), f(m + 2, sec), f(m, sec + 10)]), answer: f(m, sec), hints: ['초끼리 뺄 수 있는지 먼저 봐요.', '모자라면 1분을 60초로 바꿔 와요.', '바꿔 온 만큼 분은 1 작아져요.'] };
+        }
+        if (t === 5) {
+          const [what, ic, ans] = pick([['개미 한 마리의 길이', '🐜', 'mm'], ['새 연필의 길이', '✏️', 'cm'], ['교실 긴 쪽의 길이', '🏫', 'm'], ['서울에서 부산까지의 거리', '🚄', 'km']]);
+          return { prompt: `<b>${what}</b>를 어림할 때 알맞은 단위는?`, visual: `<div class="mbig">${ic}</div>`, kind: 'choice', choices: ['mm', 'cm', 'm', 'km'], answer: ans, hints: ['손가락 너비가 약 1 cm예요.', '1 cm보다 훨씬 짧을까, 길까?', '100 cm가 1 m, 1000 m가 1 km예요.'] };
+        }
         if (t === 0) { const c = rand(2, 9), m = rand(1, 9); return { prompt: `<b>${c} cm ${m} mm</b>는 몇 mm?`, visual: '<div class="mbig">📏</div>', kind: 'num', answer: c * 10 + m, hints: ['1 cm는 10 mm예요.', `${c} cm는 몇 mm?`, `${c * 10}에 ${m}을 더해요.`], wrong: v => +v === c * 100 + m ? '1 cm는 100 mm가 아니라 10 mm예요!' : null }; }
         if (t === 1) { const k = rand(1, 5), m = rand(1, 9) * 100; return { prompt: `<b>${k} km ${m} m</b>는 몇 m?`, visual: '<div class="mbig">🛣️</div>', kind: 'num', digits: 4, answer: k * 1000 + m, hints: ['1 km는 1000 m예요.', `${k} km는 몇 m?`, `${k * 1000}에 ${m}을 더해요.`], wrong: v => +v === k * 100 + m ? '1 km는 1000 m예요!' : null }; }
         if (t === 2) { const m = rand(1, 3), sec = rand(1, 11) * 5; return { prompt: `<b>${m}분 ${sec}초</b>는 몇 초?`, visual: '<div class="mbig">⏱️</div>', kind: 'num', answer: m * 60 + sec, hints: ['1분은 60초예요.', `${m}분은 몇 초?`, `${m * 60}에 ${sec}를 더해요.`], wrong: v => +v === m * 100 + sec ? '1분은 100초가 아니라 60초예요!' : null }; }
@@ -693,9 +722,9 @@ function room(R) {
       { t: '1 cm를 10칸으로 나눈 한 칸이 <em>1 mm</em>예요.', say: '일 센티미터를 열 칸으로 나눈 한 칸이 일 밀리미터예요.' },
       { t: '1000 m를 <em>1 km</em>라고 해요.', say: '천 미터를 일 킬로미터라고 해요.' },
       { t: '초바늘이 작은 눈금 한 칸 가면 <em>1초</em>, 60초는 <em>1분</em>이에요.' },
-      { t: '시간을 더할 때 60초가 되면 <em>1분</em>으로 올려요.' },
+      { t: '시간을 더할 때 60초가 되면 <em>1분</em>으로 올리고, 뺄 때 모자라면 1분을 60초로 바꿔요.' },
     ],
-    practice: [0, 1, 2, 3],
+    practice: [0, 1, 2, 3, 4, 5],
     now: { art: () => bugArt(true), q: '다람이에게 <em>짧은 길이와 시간</em>을 재는 법을 알려 줄래?', sub: 'mm와 초 이야기를 해 봐요.', picks: ['큰 눈금만 읽으면 돼', '더 작은 단위로 나눠서 재면 돼', '눈대중이면 충분해', '아직 잘 모르겠어요'] },
     wonder: ['1 mm보다 작은 것은 어떻게 잴까?', '1초보다 짧은 시간도 있을까?', '우리 집에서 학교까지 몇 km일까?', '지금은 없어요'],
     names: { count: '1시간은 60분', same: '작은 눈금 읽기' },
@@ -767,7 +796,13 @@ function room(R) {
         { t: '4는 3보다 크니까 4분의 1이 더 커요', ok: false, fb: '막대 두 개를 다시 떠올려 봐요. 어느 조각이 길었나요?' },
         { t: '조각 모양이 달라서', ok: false, fb: '모양이 아니라 몇으로 나눴는지가 중요해요.' }] },
       gen(lv, i) {
-        const t = i % 4;
+        const t = i % 5;
+        if (t === 4) {
+          let x, y;
+          if (rand(0, 1)) { x = rand(1, 9); do { y = rand(1, 9); } while (y === x); } else { const one = () => rand(1, 5) * 10 + rand(1, 9); x = one(); do { y = one(); } while (y === x); }
+          const f = n => (n / 10).toFixed(1), big = f(Math.max(x, y));
+          return { prompt: '더 <b>큰</b> 소수는?', visual: '<div class="mbig">📏 ⚖️</div>', kind: 'choice', choices: shuffle([f(x), f(y)]), answer: big, hints: ['점 앞의 수부터 견줘요.', '점 앞이 같으면 점 뒤의 수를 견줘요.', '0.1이 몇 개인지 세어 봐요.'] };
+        }
         if (t === 0) {
           const d = rand(3, 8), n = rand(1, d - 1), a = word(n, d);
           return { prompt: '색칠한 부분은 전체의 몇?', visual: pic(bar(10, 25, 380, 80, eq(d), n)), kind: 'choice', choices: shuffle([...new Set([a, word(d - n, d), word(n, d + 1), word(d, n)])]), answer: a, hints: ['전체를 똑같이 몇으로 나눴나요?', '그중 몇 칸이 색칠됐나요?', '“○분의 △”에서 ○는 전체 칸 수예요.'] };
@@ -818,7 +853,7 @@ function room(R) {
       { t: '분모가 같으면 <em>분자가 클수록</em> 커요.' },
       { t: '10분의 1은 <em>0.1</em>이라고도 써요. 이런 수를 <em>소수</em>라고 해요.', say: '십분의 일은 영 점 일이라고도 써요. 이런 수를 소수라고 해요.' },
     ],
-    practice: [0, 1, 2, 3],
+    practice: [0, 1, 2, 3, 4],
     now: { art: () => cream(two('가와 나'), '세 조각 떡과 네 조각 떡'), q: '다람이에게 <em>조각의 크기</em>를 말하는 법을 알려 줄래?', sub: '“몇분의 몇”으로 말해 봐요.', picks: ['조각 수만 말하면 돼', '똑같이 나눈 것 중 몇인지 말하면 돼', '수가 큰 쪽이 늘 커', '아직 잘 모르겠어요'] },
     wonder: ['1보다 큰 분수도 있을까?', '0.1보다 작은 수도 있을까?', '분수끼리 더할 수도 있을까?', '지금은 없어요'],
     names: { count: '똑같이 나누기', same: '크기가 같은 조각' },
@@ -877,7 +912,8 @@ function room(R) {
         { t: '12에서 2는 작으니까 그냥 더해도 돼서', ok: false, fb: '아래 2줄에도 14칸씩 있었어요.' },
         { t: '10을 곱하면 언제나 답이라서', ok: false, fb: '10줄만 세면 2줄이 남아요.' }] },
       gen(lv, i) {
-        const t = i % 4, num = (prompt, visual, answer, hints, wrong) => ({ prompt, visual, kind: 'num', digits: 4, answer, hints, wrong });
+        const t = i % 5, num = (prompt, visual, answer, hints, wrong) => ({ prompt, visual, kind: 'num', digits: 4, answer, hints, wrong });
+        if (t === 4) { const a = rand(3, 9), o = rand(2, 9), tn = rand(1, 6), b = tn * 10 + o; return num(`${a} × ${b} = ?`, '<div class="mbig">✖️ 🔁</div>', a * b, [`${b}를 ${tn * 10}과 ${o}로 나눠요.`, `${a} × ${tn * 10} = ${a * tn * 10}, ${a} × ${o} = ?`, `${b} × ${a}와 답이 같아요.`], v => +v === a * o + a * tn ? `${tn}은 ${tn * 10}이에요!` : null); }
         if (t === 0) { const a = rand(112, 489), b = rand(2, 6), o = a % 10, tn = Math.floor(a / 10) % 10, hd = Math.floor(a / 100); return num(`${a} × ${b} = ?`, '<div class="mbig">✖️</div>', a * b, ['일의 자리부터 곱해요.', `${hd * 100} × ${b}, ${tn * 10} × ${b}, ${o} × ${b}`, '세 곱을 더해요.']); }
         if (t === 1) { const a = rand(2, 9), b = rand(2, 9); return num(`${a * 10} × ${b * 10} = ?`, '<div class="mbig">🔟 ✖️ 🔟</div>', a * b * 100, [`${a} × ${b}를 먼저 구해요.`, '십 × 십은 백이에요.', `${a * b} 뒤에 0을 두 개 붙여요.`], v => +v === a * b * 10 ? '0이 하나 더 있어야 해요!' : null); }
         const a = rand(12, 49), b = rand(12, 29), x = Math.floor(a / 10) * 10, y = a % 10, p = Math.floor(b / 10) * 10, q = b % 10 || 1, bb = p + q;
@@ -918,7 +954,7 @@ function room(R) {
       { t: '14 × 12는 <em>14 × 10</em>과 <em>14 × 2</em>를 더해요.', say: '십사 곱하기 십이는 십사 곱하기 십과 십사 곱하기 이를 더해요.' },
       { t: '세로로 쓸 때도 <em>두 줄</em>을 구해 더해요.' },
     ],
-    practice: [0, 1, 2, 3],
+    practice: [0, 1, 2, 3, 4],
     now: { art: () => cream(chairs(), '14칸씩 12줄 모눈'), q: '다람이에게 <em>큰 곱셈</em> 하는 법을 알려 줄래?', sub: '“빠짐없이”라는 말도 써 봐요.', picks: ['낱개끼리만 곱하면 돼', '나눠서 모두 곱하고 더하면 돼', '두 수를 더하면 돼', '아직 잘 모르겠어요'] },
     wonder: ['세 자리 수끼리도 곱할 수 있을까?', '계산기는 어떻게 곱할까?', '넓은 운동장 의자도 이렇게 셀까?', '지금은 없어요'],
     names: { count: '10배 하기', same: '빠짐없이 곱하기' },
@@ -928,124 +964,7 @@ function room(R) {
 }
 
 /* =========================================================
-   3-2-2 나눗셈: 두 자리 ÷ 한 자리, 몫과 나머지
-   ========================================================= */
-{
-  const candy = (x, y, r = 16) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fb7185" stroke="#9f1239" stroke-width="3"/><path d="M${x - r * .5} ${y - r * .2}a${r * .6} ${r * .6} 0 0 1 ${r * .6} ${-r * .4}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
-  const candies = (n, cx, y, per, gap = 42, r = 16) => Array.from({ length: n }, (_, k) => {
-    const row = Math.floor(k / per), inRow = Math.min(per, n - row * per);
-    return candy(cx + (k % per - (inRow - 1) / 2) * gap, y + row * gap, r);
-  }).join('');
-  const plate = (x, y, w) => `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${w / 4.6}" fill="#e2e8f0" stroke="#64748b" stroke-width="5"/>`;
-  const plates = (counts, y = 300) => counts.map((q, k) => {
-    const x = (800 / counts.length) * (k + .5);
-    return `${plate(x, y + 30, 720 / counts.length)}${candies(q, x, y, 3, 34, 14)}`;
-  }).join('');
-  const rest = (n, y = 440) => `${tx(230, y + 12, '남은 사탕', 34)}${candies(n, 440, y, 8, 40, 15)}`;
-
-  const PLA = {
-    unfair: { btn: '🙋 남은 것은 한 명에게 몰아주기', name: '한 명에게 몰아주기', ok: false, result: '똑같지 않아요', note: '한 명만 8개, 나머지는 5개', art: () => blue(`${tx(400, 80, '23개를 4명에게', 48)}${plates([8, 5, 5, 5], 200)}${tx(400, 430, '8개, 5개, 5개, 5개?', 46, '#c22a30')}`, '한 명이 더 많이 가짐') },
-    six: { btn: '6️⃣ 6개씩 주기', name: '6개씩 주기', ok: false, result: '1개가 모자라요', note: '4명이 6개씩이면 24개가 필요해요', art: () => blue(`${tx(400, 80, '6개씩이면 24개', 48)}${plates([6, 6, 6, 5], 200)}${tx(400, 430, '마지막 접시가 하나 모자라요', 44, '#c22a30')}`, '한 개가 모자람') },
-    five: { btn: '5️⃣ 5개씩 주고 남기기', name: '5개씩 주고 남기기', ok: true, result: '3개 남음', note: '4명 모두 5개씩, 남은 3개는 따로', art: () => blue(`${tx(400, 80, '5개씩 주면', 48)}${plates([5, 5, 5, 5], 200)}${rest(3, 430)}`, '다섯 개씩 주고 세 개 남음') },
-    times: { btn: '✖️ 곱셈으로 찾기', name: '곱셈으로 찾기', ok: true, result: '몫 5, 나머지 3', note: '4 × 5 = 20, 4 × 6 = 24는 넘어요', art: () => blue(`${tx(400, 140, '4 × 5 = 20', 80, '#15803d')}${tx(400, 260, '4 × 6 = 24  넘어요', 56, '#c22a30')}${tx(400, 390, '23 − 20 = 3 남아요', 62, '#c2410c')}`, '곱셈구구로 찾기') },
-  };
-
-  room({
-    unit: {
-      id: 'm322', s: 2, name: '나눗셈', icon: '🍬',
-      concept: '똑같이 나누고 남는 것을 나머지라고 해요. 나머지는 나누는 수보다 작아야 해요.',
-      explore() {
-        let step = 0;
-        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
-          <svg viewBox="0 0 420 210" style="width:100%;display:block"></svg>
-          <button class="bigbtn alt" style="margin:0;font-size:21px;padding:10px 4px"></button>
-          <div class="m322-l" style="display:flex;flex-direction:column;gap:3px;font-size:19px"></div></div>`);
-        const ten = (x, y) => `<rect x="${x}" y="${y}" width="12" height="70" rx="2" fill="#60a5fa" stroke="#1d4f91" stroke-width="2"/><path d="${Array.from({ length: 9 }, (_, i) => `M${x} ${y + (i + 1) * 7}h12`).join('')}" stroke="#1d4f91" stroke-width="1"/>`;
-        const one = (x, y) => `<rect x="${x}" y="${y}" width="13" height="13" rx="2" fill="#facc15" stroke="#8a6d00" stroke-width="2"/>`;
-        const ones = (n, x, y, per) => Array.from({ length: n }, (_, i) => one(x + (i % per) * 16, y + Math.floor(i / per) * 16)).join('');
-        const draw = () => {
-          const loose = step === 0 ? [4, 8] : step === 1 ? [1, 8] : step === 2 ? [0, 18] : [0, 0];
-          let s = `<text x="4" y="16" font-size="15" fill="#475569">나눌 것</text>${Array.from({ length: loose[0] }, (_, i) => ten(80 + i * 18, 2)).join('')}${ones(loose[1], 170, 14, 14)}`;
-          [0, 1, 2].forEach(k => {
-            const x = 70 + k * 140;
-            s += `<ellipse cx="${x}" cy="160" rx="66" ry="44" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>`;
-            if (step >= 1) s += ten(x - 45, 124);
-            if (step >= 3) s += ones(6, x - 20, 142, 3);
-          });
-          $('svg', el).innerHTML = s;
-        };
-        const btn = $('button', el), L = ['① 십 막대부터 나누기', '② 남은 십을 낱개로 바꾸기', '③ 낱개 나누기'];
-        const logs = ['십 막대 1개씩 → 십 1개 남음', '남은 십 → 낱개 10개, 모두 18개', '낱개를 6개씩 → 남는 것 없음'];
-        btn.textContent = L[0]; draw();
-        btn.onclick = () => {
-          if (step >= 3) return;
-          $('.m322-l', el).appendChild(h(`<div>${logs[step]}</div>`));
-          step++; SFX.pop(); draw();
-          btn.textContent = L[Math.min(step, 2)]; if (step >= 3) { btn.disabled = true; btn.style.opacity = .45; }
-        };
-        return {
-          prompt: '세 접시에 똑같이 나눠요.<br><b>48 ÷ 3</b>은?', visual: el, kind: 'num', check: v => step >= 3 && v === 16,
-          hints: ['버튼을 ③까지 눌러 봐요.', '접시 하나에 십 막대 몇 개, 낱개 몇 개?', '십 1개와 낱개 6개예요.'],
-          wrong: v => step < 3 ? '끝까지 나눠 봐요!' : +v === 7 ? '막대 1개는 낱개 10개예요!' : null,
-        };
-      },
-      explain: { q: '23 ÷ 4에서 나머지가 4가 될 수 있을까?', c: [
-        { t: '안 돼요. 4개가 남으면 한 개씩 더 줄 수 있어요', ok: true, fb: '맞아요! 그래서 나머지는 나누는 수보다 작아요.' },
-        { t: '돼요. 남는 것은 몇 개든 괜찮아요', ok: false, fb: '4명인데 4개가 남으면 어떻게 할까요?' },
-        { t: '안 돼요. 4는 나쁜 수라서요', ok: false, fb: '수의 생김새가 아니라 나눠 줄 수 있는지가 중요해요.' }] },
-      gen(lv, i) {
-        const t = i % 4;
-        if (t === 0) { const d = rand(2, 7), q = rand(11, Math.floor(98 / d)), a = d * q; return { prompt: `${a} ÷ ${d} = ?`, visual: '<div class="mbig">➗</div>', kind: 'num', answer: q, hints: ['십의 자리부터 나눠요.', '남은 십은 낱개로 바꿔요.', `${d} × □ = ${a}`], wrong: null }; }
-        const d = rand(3, 8), q = rand(3, 9), r = rand(1, d - 1), a = d * q + r;
-        if (t === 1) { const f = (x, y) => `몫 ${x}, 나머지 ${y}`, ans = f(q, r); return { prompt: `${a} ÷ ${d} = ?`, visual: '<div class="mbig">🍬 ➗</div>', kind: 'choice', choices: shuffle([...new Set([ans, f(q - 1, r + d), f(q + 1, r), f(q, r === 1 ? r + 1 : r - 1)])]), answer: ans, hints: [`${d}단에서 ${a}를 넘지 않는 가장 큰 곱을 찾아요.`, `${d} × ${q} = ${d * q}`, '나머지는 나누는 수보다 작아야 해요.'] }; }
-        if (t === 2) return { prompt: `어떤 수를 <b>${d}</b>로 나누었더니 몫이 <b>${q}</b>, 나머지가 <b>${r}</b>예요. 어떤 수는?`, visual: '<div class="mbig">❓ ➗</div>', kind: 'num', answer: a, hints: [`${d}개씩 ${q}묶음과 ${r}개가 남았어요.`, `${d} × ${q}를 먼저 구해요.`, `${d * q}에 ${r}을 더해요.`], wrong: v => +v === d * q ? '남은 것도 더해요!' : null };
-        return { prompt: `연필 <b>${a}자루</b>를 <b>${d}명</b>이 똑같이 나눠요. <b>남는</b> 연필은?`, visual: '<div class="mbig">✏️</div>', kind: 'num', answer: r, hints: [`${d}명이 몇 자루씩 가질 수 있을까?`, `${d} × ${q} = ${d * q}`, '전체에서 나눠 준 것을 빼요.'], wrong: v => +v === q ? '그건 한 명이 가지는 수예요. 남는 것은?' : null };
-      },
-    },
-    title: '딱 나누어지지 않으면?',
-    story: {
-      art: () => cream(`${tx(400, 80, '사탕 23개, 친구 4명', 48)}${candies(23, 400, 170, 12, 52, 20)}${tx(400, 440, '똑같이 나눌 수 있을까?', 44, '#c22a30')}`, '사탕 스물세 개'),
-      text: '{name}, 다람이에게 사탕 <em>23개</em>가 있어요. 친구 <em>4명</em>이 똑같이 나눠 가질 거예요.',
-      sub: '곱셈구구 4단에는 23이 없는데 어떻게 할까요?',
-    },
-    think: { art: () => cream(`${candies(23, 400, 180, 12, 52, 20)}${plates([0, 0, 0, 0], 330)}`, '사탕과 접시 네 개'), q: '<em>딱 떨어지지 않으면</em> <em>어떻게</em> 할까?', sub: '맞고 틀린 것은 없어요.', picks: ['남는 것은 따로 둬요', '한 친구에게 다 줘요', '나눌 수 없다고 해요', '잘 모르겠어요'] },
-    know: { art: () => blue(tx(400, 280, '4 × 5 = ?', 120), '사 곱하기 오'), q: '먼저 아는 것! <em>4 × 5</em>는?', choices: ['9', '20', '45'], answer: '20', hint: '4개씩 5묶음이에요.', fb: '맞아요! 4개씩 5묶음은 20개예요.' },
-    predict: {
-      art: () => cream(`${tx(400, 80, '23개를 4명이 똑같이', 46)}${candies(23, 400, 180, 12, 52, 20)}${plates([0, 0, 0, 0], 330)}`, '사탕과 접시 네 개'),
-      done: () => blue(`${tx(400, 80, '5개씩 주고 3개 남아요', 48, '#15803d')}${plates([5, 5, 5, 5], 190)}${rest(3, 420)}`, '다섯 개씩 주고 세 개 남음'),
-      q: '4명에게 <em>똑같이</em> 주면 어떻게 될까?', picks: ['남는 것 없이 다 나눠요', '몇 개가 남아요', '하나도 못 나눠요'], right: '몇 개가 남아요',
-      whys: ['4단에 23이 없어서', '짝수가 아니라서 못 나눠요', '하나씩 주면 다 없어져서'], go: '🍬 나눠 주기',
-      say: '5개씩 주면 20개를 써요. <em>3개</em>가 남는데 4명에게는 하나씩 줄 수 없어요.', next: '남는 것 다루기 ▶', label: '23개를 4명이 나누면 남는지 예상',
-    },
-    plans: {
-      art: () => blue(`${tx(400, 80, '23개를 4명에게', 48)}${candies(23, 400, 160, 12, 52, 20)}${plates([0, 0, 0, 0], 330)}`, '사탕과 접시 네 개'),
-      head: '<em>23개를 4명</em>에게 <em>네 가지</em>로 해 봐요.', items: PLA, label: '23개를 4명에게 나누기',
-      ask: { q: '✅ 두 방법에서 <em>똑같은 점</em>은?', choices: ['똑같이 5개씩 주고 3개가 남았어요', '한 명이 더 가졌어요', '6개씩 주었어요'], answer: '똑같이 5개씩 주고 3개가 남았어요', hint: '접시마다 몇 개였나요?', fb: '발견! 23 ÷ 4의 <em>몫</em>은 5, <em>나머지</em>는 3이에요.' },
-    },
-    explainArt: () => blue(`${tx(400, 80, '23 ÷ 4 = 5 ··· 3', 70)}${plates([5, 5, 5, 5], 190)}${rest(3, 420)}`, '몫 오 나머지 삼'),
-    concept: i => {
-      if (i === 0) return blue(`${tx(400, 80, '23 ÷ 4 = 5 ··· 3', 76)}${plates([5, 5, 5, 5], 190)}${rest(3, 420)}`, '몫과 나머지');
-      if (i === 1) return cream(`${tx(400, 110, '나머지 < 나누는 수', 66)}${tx(400, 250, '4로 나누면', 48)}${tx(400, 350, '나머지는 0, 1, 2, 3', 64, '#c2410c')}${tx(400, 450, '4가 남으면 한 개씩 더!', 46, '#1d5b8f')}`, '나머지는 나누는 수보다 작음');
-      if (i === 2) return cream(`${tx(400, 110, '맞게 했는지 확인', 52)}${tx(400, 250, '4 × 5 = 20', 80, '#1d5b8f')}${tx(400, 370, '20 + 3 = 23', 80, '#c2410c')}${tx(400, 460, '처음 수가 되면 맞아요', 42)}`, '검산');
-      return cream(`${tx(400, 90, '48 ÷ 3', 80)}${tx(400, 210, '40 ÷ 3 → 10씩, 10 남음', 50, '#1d4f91')}${tx(400, 310, '18 ÷ 3 = 6', 64, '#7a6000')}${tx(400, 430, '10 + 6 = 16', 80, '#c2410c')}`, '사십팔 나누기 삼');
-    },
-    cards: [
-      { t: '23 ÷ 4 = 5 ··· 3에서 5는 <em>몫</em>, 3은 <em>나머지</em>예요.', say: '이십삼 나누기 사는 몫이 오, 나머지가 삼이에요.' },
-      { t: '나머지는 <em>나누는 수보다 작아요</em>.' },
-      { t: '<em>나누는 수 × 몫 + 나머지</em>가 처음 수면 맞아요.', say: '나누는 수 곱하기 몫 더하기 나머지가 처음 수면 맞아요.' },
-      { t: '큰 수는 <em>십의 자리부터</em> 나누고, 남은 십은 낱개로 바꿔요.' },
-    ],
-    practice: [0, 1, 2, 3],
-    now: { art: () => blue(`${plates([5, 5, 5, 5], 190)}${rest(3, 420)}${tx(400, 80, '23 ÷ 4', 60)}`, '몫과 나머지'), q: '다람이에게 <em>남는 것이 있는 나눗셈</em>을 알려 줄래?', sub: '“몫”과 “나머지”를 써 봐요.', picks: ['남으면 틀린 거야', '똑같이 나누고 남는 것이 나머지야', '남는 것은 아무나 가지면 돼', '아직 잘 모르겠어요'] },
-    wonder: ['남은 사탕도 쪼개서 나눌 수 있을까?', '백이 넘는 수도 나눌 수 있을까?', '나머지가 늘 0인 수도 있을까?', '지금은 없어요'],
-    names: { count: '곱셈구구', same: '똑같이 주고 남기기' },
-    tips: ['집에서: 간식을 나누고 “몇 개씩, 몇 개 남았어?” 묻기', '곱셈으로 다시 확인해 보기', '어려워하면 3학년 1학기 「나눗셈」 방을 먼저 다시 해 보기'],
-    notes: ['교육과정: 3학년 2학기 「나눗셈」([4수01-06]).'],
-  });
-}
-
-/* =========================================================
-   3-2-3 원: 중심, 반지름, 지름, 컴퍼스
+   3-2-2 원: 중심, 반지름, 지름, 컴퍼스
    ========================================================= */
 {
   const INK = '#1d3b57', RED = '#dc2626', BLUE = '#2563eb', GREEN = '#15803d';
@@ -1158,12 +1077,255 @@ function room(R) {
 }
 
 /* =========================================================
-   3-2-4 분수: 수의 분수만큼, 진분수·가분수·대분수
+   3-2-3 나눗셈: 두 자리·세 자리 ÷ 한 자리, 몫과 나머지
+   ========================================================= */
+{
+  const candy = (x, y, r = 16) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fb7185" stroke="#9f1239" stroke-width="3"/><path d="M${x - r * .5} ${y - r * .2}a${r * .6} ${r * .6} 0 0 1 ${r * .6} ${-r * .4}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+  const candies = (n, cx, y, per, gap = 42, r = 16) => Array.from({ length: n }, (_, k) => {
+    const row = Math.floor(k / per), inRow = Math.min(per, n - row * per);
+    return candy(cx + (k % per - (inRow - 1) / 2) * gap, y + row * gap, r);
+  }).join('');
+  const plate = (x, y, w) => `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${w / 4.6}" fill="#e2e8f0" stroke="#64748b" stroke-width="5"/>`;
+  const plates = (counts, y = 300) => counts.map((q, k) => {
+    const x = (800 / counts.length) * (k + .5);
+    return `${plate(x, y + 30, 720 / counts.length)}${candies(q, x, y, 3, 34, 14)}`;
+  }).join('');
+  const rest = (n, y = 440) => `${tx(230, y + 12, '남은 사탕', 34)}${candies(n, 440, y, 8, 40, 15)}`;
+
+  const PLA = {
+    unfair: { btn: '🙋 남은 것은 한 명에게 몰아주기', name: '한 명에게 몰아주기', ok: false, result: '똑같지 않아요', note: '한 명만 8개, 나머지는 5개', art: () => blue(`${tx(400, 80, '23개를 4명에게', 48)}${plates([8, 5, 5, 5], 200)}${tx(400, 430, '8개, 5개, 5개, 5개?', 46, '#c22a30')}`, '한 명이 더 많이 가짐') },
+    six: { btn: '6️⃣ 6개씩 주기', name: '6개씩 주기', ok: false, result: '1개가 모자라요', note: '4명이 6개씩이면 24개가 필요해요', art: () => blue(`${tx(400, 80, '6개씩이면 24개', 48)}${plates([6, 6, 6, 5], 200)}${tx(400, 430, '마지막 접시가 하나 모자라요', 44, '#c22a30')}`, '한 개가 모자람') },
+    five: { btn: '5️⃣ 5개씩 주고 남기기', name: '5개씩 주고 남기기', ok: true, result: '3개 남음', note: '4명 모두 5개씩, 남은 3개는 따로', art: () => blue(`${tx(400, 80, '5개씩 주면', 48)}${plates([5, 5, 5, 5], 200)}${rest(3, 430)}`, '다섯 개씩 주고 세 개 남음') },
+    times: { btn: '✖️ 곱셈으로 찾기', name: '곱셈으로 찾기', ok: true, result: '몫 5, 나머지 3', note: '4 × 5 = 20, 4 × 6 = 24는 넘어요', art: () => blue(`${tx(400, 140, '4 × 5 = 20', 80, '#15803d')}${tx(400, 260, '4 × 6 = 24  넘어요', 56, '#c22a30')}${tx(400, 390, '23 − 20 = 3 남아요', 62, '#c2410c')}`, '곱셈구구로 찾기') },
+  };
+
+  room({
+    unit: {
+      id: 'm322', s: 2, name: '나눗셈', icon: '🍬',
+      concept: '똑같이 나누고 남는 것을 나머지라고 해요. 나머지는 나누는 수보다 작아야 해요. 세 자리 수는 백의 자리부터 차례로 나눠요.',
+      explore() {
+        let step = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 420 210" style="width:100%;display:block"></svg>
+          <button class="bigbtn alt" style="margin:0;font-size:21px;padding:10px 4px"></button>
+          <div class="m322-l" style="display:flex;flex-direction:column;gap:3px;font-size:19px"></div></div>`);
+        const ten = (x, y) => `<rect x="${x}" y="${y}" width="12" height="70" rx="2" fill="#60a5fa" stroke="#1d4f91" stroke-width="2"/><path d="${Array.from({ length: 9 }, (_, i) => `M${x} ${y + (i + 1) * 7}h12`).join('')}" stroke="#1d4f91" stroke-width="1"/>`;
+        const one = (x, y) => `<rect x="${x}" y="${y}" width="13" height="13" rx="2" fill="#facc15" stroke="#8a6d00" stroke-width="2"/>`;
+        const ones = (n, x, y, per) => Array.from({ length: n }, (_, i) => one(x + (i % per) * 16, y + Math.floor(i / per) * 16)).join('');
+        const draw = () => {
+          const loose = step === 0 ? [4, 8] : step === 1 ? [1, 8] : step === 2 ? [0, 18] : [0, 0];
+          let s = `<text x="4" y="16" font-size="15" fill="#475569">나눌 것</text>${Array.from({ length: loose[0] }, (_, i) => ten(80 + i * 18, 2)).join('')}${ones(loose[1], 170, 14, 14)}`;
+          [0, 1, 2].forEach(k => {
+            const x = 70 + k * 140;
+            s += `<ellipse cx="${x}" cy="160" rx="66" ry="44" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>`;
+            if (step >= 1) s += ten(x - 45, 124);
+            if (step >= 3) s += ones(6, x - 20, 142, 3);
+          });
+          $('svg', el).innerHTML = s;
+        };
+        const btn = $('button', el), L = ['① 십 막대부터 나누기', '② 남은 십을 낱개로 바꾸기', '③ 낱개 나누기'];
+        const logs = ['십 막대 1개씩 → 십 1개 남음', '남은 십 → 낱개 10개, 모두 18개', '낱개를 6개씩 → 남는 것 없음'];
+        btn.textContent = L[0]; draw();
+        btn.onclick = () => {
+          if (step >= 3) return;
+          $('.m322-l', el).appendChild(h(`<div>${logs[step]}</div>`));
+          step++; SFX.pop(); draw();
+          btn.textContent = L[Math.min(step, 2)]; if (step >= 3) { btn.disabled = true; btn.style.opacity = .45; }
+        };
+        return {
+          prompt: '세 접시에 똑같이 나눠요.<br><b>48 ÷ 3</b>은?', visual: el, kind: 'num', check: v => step >= 3 && v === 16,
+          hints: ['버튼을 ③까지 눌러 봐요.', '접시 하나에 십 막대 몇 개, 낱개 몇 개?', '십 1개와 낱개 6개예요.'],
+          wrong: v => step < 3 ? '끝까지 나눠 봐요!' : +v === 7 ? '막대 1개는 낱개 10개예요!' : null,
+        };
+      },
+      explain: { q: '23 ÷ 4에서 나머지가 4가 될 수 있을까?', c: [
+        { t: '안 돼요. 4개가 남으면 한 개씩 더 줄 수 있어요', ok: true, fb: '맞아요! 그래서 나머지는 나누는 수보다 작아요.' },
+        { t: '돼요. 남는 것은 몇 개든 괜찮아요', ok: false, fb: '4명인데 4개가 남으면 어떻게 할까요?' },
+        { t: '안 돼요. 4는 나쁜 수라서요', ok: false, fb: '수의 생김새가 아니라 나눠 줄 수 있는지가 중요해요.' }] },
+      gen(lv, i) {
+        const t = i % 6;
+        if (t === 4) { const d = rand(2, 7), q = rand(Math.ceil(100 / d) + 10, Math.floor(999 / d)), a = d * q; return { prompt: `${a} ÷ ${d} = ?`, visual: '<div class="mbig">💯 ➗</div>', kind: 'num', answer: q, hints: ['백의 자리부터 나눠요.', '남은 백은 십으로, 남은 십은 낱개로 바꿔 나눠요.', `${d} × 몫 = ${a}인지 확인해요.`] }; }
+        if (t === 5) { const d = rand(3, 8), q = rand(Math.ceil(100 / d) + 10, Math.floor(980 / d)), r = rand(1, d - 1), a = d * q + r, f = (x, y) => `몫 ${x}, 나머지 ${y}`, ans = f(q, r); return { prompt: `${a} ÷ ${d} = ?`, visual: '<div class="mbig">💯 ➗ ❓</div>', kind: 'choice', choices: shuffle([...new Set([ans, f(q - 1, r + d), f(q + 10, r), f(q, r === 1 ? r + 1 : r - 1)])]), answer: ans, hints: ['높은 자리부터 차례로 나눠요.', '나머지는 나누는 수보다 작아야 해요.', `나누는 수 × 몫 + 나머지 = ${a}인지 확인해요.`] }; }
+        if (t === 0) { const d = rand(2, 7), q = rand(11, Math.floor(98 / d)), a = d * q; return { prompt: `${a} ÷ ${d} = ?`, visual: '<div class="mbig">➗</div>', kind: 'num', answer: q, hints: ['십의 자리부터 나눠요.', '남은 십은 낱개로 바꿔요.', `${d} × □ = ${a}`], wrong: null }; }
+        const d = rand(3, 8), q = rand(3, 9), r = rand(1, d - 1), a = d * q + r;
+        if (t === 1) { const f = (x, y) => `몫 ${x}, 나머지 ${y}`, ans = f(q, r); return { prompt: `${a} ÷ ${d} = ?`, visual: '<div class="mbig">🍬 ➗</div>', kind: 'choice', choices: shuffle([...new Set([ans, f(q - 1, r + d), f(q + 1, r), f(q, r === 1 ? r + 1 : r - 1)])]), answer: ans, hints: [`${d}단에서 ${a}를 넘지 않는 가장 큰 곱을 찾아요.`, `${d} × ${q} = ${d * q}`, '나머지는 나누는 수보다 작아야 해요.'] }; }
+        if (t === 2) return { prompt: `어떤 수를 <b>${d}</b>로 나누었더니 몫이 <b>${q}</b>, 나머지가 <b>${r}</b>예요. 어떤 수는?`, visual: '<div class="mbig">❓ ➗</div>', kind: 'num', answer: a, hints: [`${d}개씩 ${q}묶음과 ${r}개가 남았어요.`, `${d} × ${q}를 먼저 구해요.`, `${d * q}에 ${r}을 더해요.`], wrong: v => +v === d * q ? '남은 것도 더해요!' : null };
+        return { prompt: `연필 <b>${a}자루</b>를 <b>${d}명</b>이 똑같이 나눠요. <b>남는</b> 연필은?`, visual: '<div class="mbig">✏️</div>', kind: 'num', answer: r, hints: [`${d}명이 몇 자루씩 가질 수 있을까?`, `${d} × ${q} = ${d * q}`, '전체에서 나눠 준 것을 빼요.'], wrong: v => +v === q ? '그건 한 명이 가지는 수예요. 남는 것은?' : null };
+      },
+    },
+    title: '딱 나누어지지 않으면?',
+    story: {
+      art: () => cream(`${tx(400, 80, '사탕 23개, 친구 4명', 48)}${candies(23, 400, 170, 12, 52, 20)}${tx(400, 440, '똑같이 나눌 수 있을까?', 44, '#c22a30')}`, '사탕 스물세 개'),
+      text: '{name}, 다람이에게 사탕 <em>23개</em>가 있어요. 친구 <em>4명</em>이 똑같이 나눠 가질 거예요.',
+      sub: '곱셈구구 4단에는 23이 없는데 어떻게 할까요?',
+    },
+    think: { art: () => cream(`${candies(23, 400, 180, 12, 52, 20)}${plates([0, 0, 0, 0], 330)}`, '사탕과 접시 네 개'), q: '<em>딱 떨어지지 않으면</em> <em>어떻게</em> 할까?', sub: '맞고 틀린 것은 없어요.', picks: ['남는 것은 따로 둬요', '한 친구에게 다 줘요', '나눌 수 없다고 해요', '잘 모르겠어요'] },
+    know: { art: () => blue(tx(400, 280, '4 × 5 = ?', 120), '사 곱하기 오'), q: '먼저 아는 것! <em>4 × 5</em>는?', choices: ['9', '20', '45'], answer: '20', hint: '4개씩 5묶음이에요.', fb: '맞아요! 4개씩 5묶음은 20개예요.' },
+    predict: {
+      art: () => cream(`${tx(400, 80, '23개를 4명이 똑같이', 46)}${candies(23, 400, 180, 12, 52, 20)}${plates([0, 0, 0, 0], 330)}`, '사탕과 접시 네 개'),
+      done: () => blue(`${tx(400, 80, '5개씩 주고 3개 남아요', 48, '#15803d')}${plates([5, 5, 5, 5], 190)}${rest(3, 420)}`, '다섯 개씩 주고 세 개 남음'),
+      q: '4명에게 <em>똑같이</em> 주면 어떻게 될까?', picks: ['남는 것 없이 다 나눠요', '몇 개가 남아요', '하나도 못 나눠요'], right: '몇 개가 남아요',
+      whys: ['4단에 23이 없어서', '짝수가 아니라서 못 나눠요', '하나씩 주면 다 없어져서'], go: '🍬 나눠 주기',
+      say: '5개씩 주면 20개를 써요. <em>3개</em>가 남는데 4명에게는 하나씩 줄 수 없어요.', next: '남는 것 다루기 ▶', label: '23개를 4명이 나누면 남는지 예상',
+    },
+    plans: {
+      art: () => blue(`${tx(400, 80, '23개를 4명에게', 48)}${candies(23, 400, 160, 12, 52, 20)}${plates([0, 0, 0, 0], 330)}`, '사탕과 접시 네 개'),
+      head: '<em>23개를 4명</em>에게 <em>네 가지</em>로 해 봐요.', items: PLA, label: '23개를 4명에게 나누기',
+      ask: { q: '✅ 두 방법에서 <em>똑같은 점</em>은?', choices: ['똑같이 5개씩 주고 3개가 남았어요', '한 명이 더 가졌어요', '6개씩 주었어요'], answer: '똑같이 5개씩 주고 3개가 남았어요', hint: '접시마다 몇 개였나요?', fb: '발견! 23 ÷ 4의 <em>몫</em>은 5, <em>나머지</em>는 3이에요.' },
+    },
+    explainArt: () => blue(`${tx(400, 80, '23 ÷ 4 = 5 ··· 3', 70)}${plates([5, 5, 5, 5], 190)}${rest(3, 420)}`, '몫 오 나머지 삼'),
+    concept: i => {
+      if (i === 0) return blue(`${tx(400, 80, '23 ÷ 4 = 5 ··· 3', 76)}${plates([5, 5, 5, 5], 190)}${rest(3, 420)}`, '몫과 나머지');
+      if (i === 1) return cream(`${tx(400, 110, '나머지 < 나누는 수', 66)}${tx(400, 250, '4로 나누면', 48)}${tx(400, 350, '나머지는 0, 1, 2, 3', 64, '#c2410c')}${tx(400, 450, '4가 남으면 한 개씩 더!', 46, '#1d5b8f')}`, '나머지는 나누는 수보다 작음');
+      if (i === 2) return cream(`${tx(400, 110, '맞게 했는지 확인', 52)}${tx(400, 250, '4 × 5 = 20', 80, '#1d5b8f')}${tx(400, 370, '20 + 3 = 23', 80, '#c2410c')}${tx(400, 460, '처음 수가 되면 맞아요', 42)}`, '검산');
+      return cream(`${tx(400, 90, '48 ÷ 3', 80)}${tx(400, 210, '40 ÷ 3 → 10씩, 10 남음', 50, '#1d4f91')}${tx(400, 310, '18 ÷ 3 = 6', 64, '#7a6000')}${tx(400, 430, '10 + 6 = 16', 80, '#c2410c')}`, '사십팔 나누기 삼');
+    },
+    cards: [
+      { t: '23 ÷ 4 = 5 ··· 3에서 5는 <em>몫</em>, 3은 <em>나머지</em>예요.', say: '이십삼 나누기 사는 몫이 오, 나머지가 삼이에요.' },
+      { t: '나머지는 <em>나누는 수보다 작아요</em>.' },
+      { t: '<em>나누는 수 × 몫 + 나머지</em>가 처음 수면 맞아요.', say: '나누는 수 곱하기 몫 더하기 나머지가 처음 수면 맞아요.' },
+      { t: '큰 수는 <em>높은 자리부터</em> 나누고, 남은 것은 아랫자리로 바꿔요.' },
+    ],
+    practice: [0, 1, 2, 3, 4, 5],
+    now: { art: () => blue(`${plates([5, 5, 5, 5], 190)}${rest(3, 420)}${tx(400, 80, '23 ÷ 4', 60)}`, '몫과 나머지'), q: '다람이에게 <em>남는 것이 있는 나눗셈</em>을 알려 줄래?', sub: '“몫”과 “나머지”를 써 봐요.', picks: ['남으면 틀린 거야', '똑같이 나누고 남는 것이 나머지야', '남는 것은 아무나 가지면 돼', '아직 잘 모르겠어요'] },
+    wonder: ['남은 사탕도 쪼개서 나눌 수 있을까?', '백이 넘는 수도 나눌 수 있을까?', '나머지가 늘 0인 수도 있을까?', '지금은 없어요'],
+    names: { count: '곱셈구구', same: '똑같이 주고 남기기' },
+    tips: ['집에서: 간식을 나누고 “몇 개씩, 몇 개 남았어?” 묻기', '곱셈으로 다시 확인해 보기', '어려워하면 3학년 1학기 「나눗셈」 방을 먼저 다시 해 보기'],
+    notes: ['교육과정: 3학년 2학기 「나눗셈」([4수01-06]).'],
+  });
+}
+
+/* =========================================================
+   3-2-4 무게와 들이: L·mL, g·kg·t
+   ========================================================= */
+{
+  const INK = '#1d3b57', WATER = '#7dd3fc';
+  /* 원통 그릇: 가운데 cx, 바닥 y, 너비 w, 높이 ht, 물 높이 비율 lv */
+  const jar = (cx, y, w, ht, lv = 1) => {
+    const x = cx - w / 2, ry = w * .14, wy = y - ht * lv;
+    const water = lv ? `<path d="M${x} ${wy}V${y}a${w / 2} ${ry} 0 0 0 ${w} 0V${wy}Z" fill="${WATER}"/><ellipse cx="${cx}" cy="${wy}" rx="${w / 2}" ry="${ry}" fill="#bae6fd" stroke="#0369a1" stroke-width="3"/>` : '';
+    return `${water}
+      <path d="M${x} ${y - ht}V${y}a${w / 2} ${ry} 0 0 0 ${w} 0V${y - ht}" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><ellipse cx="${cx}" cy="${y - ht}" rx="${w / 2}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="6"/>`;
+  };
+  const cup = (cx, y, s = 1) => `<path d="M${cx - 26 * s} ${y - 52 * s}L${cx - 19 * s} ${y}H${cx + 19 * s}L${cx + 26 * s} ${y - 52 * s}Z" fill="${WATER}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  const pair = (lv = 1) => `${jar(250, 380, 120, 260, lv)}${jar(540, 380, 180, 180, lv)}${tx(250, 460, '가', 48)}${tx(540, 460, '나', 48)}`;
+  const apple = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -20C14 -36 40 -28 38 0C36 24 20 38 8 32C3 30 -3 30 -8 32C-20 38 -36 24 -38 0C-40 -28 -14 -36 0 -20Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><path d="M0 -20q1 -12 9 -18" fill="none" stroke="#713f12" stroke-width="5" stroke-linecap="round"/><path d="M9 -30q14 -12 24 -4q-12 12 -24 4Z" fill="#65a30d"/><path d="M-24 -10q4 -12 14 -12" fill="none" stroke="#fecaca" stroke-width="5" stroke-linecap="round"/></g>`;
+  /* 저울: 눈금판 0~2 kg */
+  const dial = (cx, cy, r, g) => {
+    const at = (v, len) => { const a = v / 2000 * 2 * Math.PI; return [cx + Math.sin(a) * len, cy - Math.cos(a) * len].map(n => n.toFixed(1)); };
+    let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="5"/>`;
+    for (let v = 0; v < 2000; v += 100) s += `<path d="M${at(v, r * .92)}L${at(v, r * (v % 500 ? .82 : .74))}" stroke="${INK}" stroke-width="${v % 500 ? 2 : 4}"/>`;
+    s += `<path d="M${cx} ${cy}L${at(g, r * .7)}" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="#dc2626"/>`;
+    return s + [[0, '0'], [500, '500'], [1000, '1 kg'], [1500, '1500']].map(([v, t]) => { const p = at(v, r * .52); return `<text x="${p[0]}" y="${+p[1] + 6}" font-size="${r * .17}" text-anchor="middle" fill="${INK}" stroke="#fff" stroke-width="6" paint-order="stroke">${t}</text>`; }).join('');
+  };
+  const q4 = (prompt, visual, answer, hints, wrong) => ({ prompt, visual, kind: 'num', digits: 4, answer, hints, wrong });
+
+  const PLA = {
+    height: { btn: '📏 물 높이만 보기', name: '높이만 보기', ok: false, result: '알 수 없어요', note: '가는 높지만 좁아요', art: () => blue(`${pair()}<path d="M150 120H700" stroke="#c22a30" stroke-width="4" stroke-dasharray="12 10"/>${tx(400, 60, '가가 더 높으니 더 많을까?', 42, '#c22a30')}`, '높이 견주기') },
+    mixed: { btn: '🥤 서로 다른 컵으로 세기', name: '다른 컵으로 세기', ok: false, result: '견줄 수 없어요', note: '컵 크기가 다르면 컵 수도 달라져요', art: () => blue(`${tx(400, 80, '가: 큰 컵 3개   나: 작은 컵 7개', 40, '#c22a30')}${[0, 1, 2].map(k => cup(130 + k * 110, 330, 1.7)).join('')}${[0, 1, 2, 3, 4, 5, 6].map(k => cup(480 + (k % 4) * 70, 260 + Math.floor(k / 4) * 90, 1)).join('')}`, '크기가 다른 컵') },
+    same: { btn: '🥛 똑같은 컵으로 세기', name: '똑같은 컵으로 세기', ok: true, result: '가 5컵, 나 7컵', note: '나에 더 많이 들어가요', art: () => blue(`${tx(200, 110, '가: 5컵', 50)}${tx(590, 110, '나: 7컵', 50)}${[0, 1, 2, 3, 4].map(k => cup(70 + (k % 3) * 100, 250 + Math.floor(k / 3) * 100, 1.3)).join('')}${[0, 1, 2, 3, 4, 5, 6].map(k => cup(450 + (k % 4) * 95, 250 + Math.floor(k / 4) * 100, 1.3)).join('')}`, '똑같은 컵 다섯 개와 일곱 개') },
+    ml: { btn: '🧪 눈금 있는 컵으로 재기', name: '눈금 있는 컵', ok: true, result: '500 mL, 700 mL', note: '누가 재도 같은 수로 말해요', art: () => blue(`${jar(250, 420, 130, 320, 500 / 800)}${jar(540, 420, 130, 320, 700 / 800)}${[1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M186 ${420 - k * 40}h30M476 ${420 - k * 40}h30" stroke="${INK}" stroke-width="3"/>`).join('')}${tx(250, 70, '500 mL', 50)}${tx(540, 70, '700 mL', 50)}${tx(250, 490, '가', 40)}${tx(540, 490, '나', 40)}`, '눈금 있는 컵') },
+  };
+
+  room({
+    unit: {
+      id: 'm325', s: 2, name: '무게와 들이', icon: '⚖️',
+      concept: '들이는 L와 mL, 무게는 kg과 g으로 재요. 1 L는 1000 mL, 1 kg은 1000 g, 1 t은 1000 kg이에요.',
+      explore() {
+        let n = 0;
+        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
+          <svg viewBox="0 0 420 230" style="width:100%;max-width:340px;margin:auto;display:block"></svg>
+          <button class="bigbtn alt" style="margin:0;font-size:21px;padding:9px">🍎 200 g 사과 올리기</button>
+          <div class="m325-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:18px"></div></div>`);
+        const draw = () => $('svg', el).innerHTML = `<path d="M110 82H310L336 226H84Z" fill="#cbd5e1" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><rect x="86" y="68" width="248" height="16" rx="8" fill="#94a3b8" stroke="${INK}" stroke-width="4"/>${Array.from({ length: n }, (_, k) => apple(108 + k * 41, 51, .52)).join('')}${dial(210, 154, 66, n * 200)}`;
+        draw();
+        const btn = $('button', el), name = g => g < 1000 ? `${g} g` : `1 kg${g % 1000 ? ' ' + g % 1000 + ' g' : ''}`;
+        btn.onclick = () => {
+          if (n >= 6) return;
+          n++; SFX.pop(); draw();
+          $('.m325-l', el).appendChild(h(`<span style="padding:2px 8px;border-radius:10px;background:${n >= 5 ? '#fde68a' : '#fee2e2'}">${name(n * 200)}</span>`));
+          if (n >= 6) { btn.disabled = true; btn.style.opacity = .45; }
+        };
+        return {
+          prompt: '<b>1 kg 200 g</b>까지 올려요.<br>모두 <b>몇 g</b>일까?', visual: el, kind: 'num', digits: 4, check: v => n >= 6 && v === 1200,
+          hints: ['1 kg 200 g이 될 때까지 올려요.', '바늘이 1 kg을 가리킬 때는 몇 g이었나요?', '1000 g에 200 g을 더해요.'],
+          wrong: v => n < 6 ? '1 kg 200 g까지 올려 봐요!' : +v === 300 ? '1 kg은 100 g이 아니라 1000 g이에요!' : null,
+        };
+      },
+      explain: { q: 'L나 kg 같은 단위는 왜 필요할까?', c: [
+        { t: '누가 재도 똑같이 말하려고', ok: true, fb: '맞아요! 컵이나 손이 달라도 같은 수가 나와요.' },
+        { t: '숫자를 크게 만들려고', ok: false, fb: '컵 크기가 서로 달랐을 때를 떠올려 봐요.' },
+        { t: '물은 셀 수 없어서 그냥 정한 이름', ok: false, fb: '단위로 재면 물도 수로 말할 수 있어요.' }] },
+      gen(lv, i) {
+        const t = i % 6;
+        if (t === 4) {
+          const [U, u, ic] = pick([['L', 'mL', '🧃'], ['kg', 'g', '⚖️']]), a = rand(3, 5), b = rand(1, 2), x = rand(1, 4) * 100, y = rand(5, 9) * 100, L = a - b - 1, m = x + 1000 - y, f = (p, q) => p ? (q ? `${p} ${U} ${q} ${u}` : `${p} ${U}`) : `${q} ${u}`;
+          return { prompt: `${f(a, x)} − ${f(b, y)} = ?`, visual: `<div class="mbig">${ic} ➖</div>`, kind: 'choice', choices: shuffle([f(L, m), f(L + 1, m), f(L + 2, m), f(L, m - 100)]), answer: f(L, m), hints: [`${u}끼리 뺄 수 있는지 먼저 봐요.`, `모자라면 1 ${U}를 1000 ${u}로 바꿔 와요.`, `바꿔 온 만큼 ${U}는 1 작아져요.`] };
+        }
+        if (t === 5) {
+          const k = rand(1, 3), g = rand(1, 9) * 10, other = k * 1000 + pick([g * 10, g / 10]), mine = k * 1000 + g, A = `${k} kg ${g} g`, B = `${other} g`;
+          return { prompt: '더 <b>무거운</b> 것은?', visual: '<div class="mbig">🍉 ⚖️ 🎃</div>', kind: 'choice', choices: shuffle([A, B]), answer: other > mine ? B : A, hints: ['같은 단위로 바꾸어 견줘요.', `${k} kg ${g} g은 몇 g일까?`, `1 kg은 1000 g이에요.`] };
+        }
+        if (t === 0) { const l = rand(1, 5), m = rand(1, 9) * 100; return q4(`<b>${l} L ${m} mL</b>는 몇 mL?`, '<div class="mbig">🧃</div>', l * 1000 + m, ['1 L는 1000 mL예요.', `${l} L는 몇 mL?`, `${l * 1000}에 ${m}을 더해요.`], v => +v === l * 100 + m ? '1 L는 1000 mL예요!' : null); }
+        if (t === 1) { const k = rand(1, 5), g = rand(1, 19) * 50; return q4(`<b>${k} kg ${g} g</b>은 몇 g?`, '<div class="mbig">⚖️</div>', k * 1000 + g, ['1 kg은 1000 g이에요.', `${k} kg은 몇 g?`, `${k * 1000}에 ${g}을 더해요.`], v => g < 100 && +v === k * 100 + g ? '1 kg은 1000 g이에요!' : null); }
+        if (t === 2) {
+          const [what, ic, ans, others] = pick([['우유 한 컵의 들이', '🥛', 'mL', ['L', 'kg', 't']], ['욕조에 담는 물의 들이', '🛁', 'L', ['mL', 'g', 't']], ['지우개 한 개의 무게', '🧽', 'g', ['kg', 't', 'L']], ['수박 한 통의 무게', '🍉', 'kg', ['g', 't', 'mL']], ['큰 트럭의 무게', '🚚', 't', ['g', 'mL', 'L']]]);
+          return { prompt: `<b>${what}</b>를 말할 때 알맞은 단위는?`, visual: `<div class="mbig">${ic}</div>`, kind: 'choice', choices: shuffle([ans, ...others]), answer: ans, hints: ['들이인지 무게인지 먼저 봐요.', '아주 작은가요, 아주 큰가요?', '들이는 mL·L, 무게는 g·kg·t예요.'] };
+        }
+        const [U, u, ic] = pick([['L', 'mL', '🧃'], ['kg', 'g', '⚖️']]), a = rand(1, 3), x = rand(6, 9) * 100, b = rand(1, 3), y = rand(5, 9) * 100, L = a + b + 1, m = x + y - 1000, f = (p, q) => q ? `${p} ${U} ${q} ${u}` : `${p} ${U}`;
+        return { prompt: `${f(a, x)} + ${f(b, y)} = ?`, visual: `<div class="mbig">${ic} ➕</div>`, kind: 'choice', choices: shuffle([f(L, m), f(L - 1, m), f(L + 1, m), f(L, m + 100)]), answer: f(L, m), hints: ['같은 단위끼리 더해요.', `${u}의 합이 1000이 넘으면 1 ${U}로 올려요.`, `${x} + ${y} = ${x + y}이니까 1 ${U}로 올리고 남는 ${u}는?`] };
+      },
+    },
+    title: '어느 그릇에 물이 더 많이 들어갈까?',
+    story: {
+      art: () => cream(`${tx(400, 60, '키 큰 그릇과 넓은 그릇', 46)}${pair(0)}`, '빈 그릇 두 개'),
+      text: '{name}, 다람이는 <em>키가 큰</em> 그릇에, 토끼는 <em>넓은</em> 그릇에 주스를 담으려고 해요.',
+      sub: '어느 쪽에 더 많이 들어갈까요?',
+    },
+    think: { art: () => cream(pair(0), '빈 그릇 두 개'), q: '어느 그릇에 <em>더 많이</em> 들어가는지 <em>어떻게</em> 알까?', sub: '맞고 틀린 것은 없어요.', picks: ['키가 큰 쪽이 많아요', '똑같은 컵으로 부어 세요', '눈으로 보면 알아요', '잘 모르겠어요'] },
+    know: { art: () => blue(`${jar(250, 380, 160, 220, .85)}${jar(540, 380, 160, 220, .4)}${tx(250, 460, '가', 48)}${tx(540, 460, '나', 48)}`, '똑같은 그릇 두 개'), q: '똑같은 그릇이에요. 물이 <em>더 많은</em> 쪽은?', choices: ['가', '나', '똑같아요'], answer: '가', hint: '그릇이 같으니 물 높이를 봐요.', fb: '맞아요! 그릇이 똑같으면 높은 쪽이 많아요.' },
+    predict: {
+      art: () => cream(`${tx(400, 60, '어느 쪽이 더 많이?', 48)}${pair(0)}`, '빈 그릇 두 개'),
+      done: () => blue(`${tx(200, 90, '가: 5컵', 50)}${tx(590, 90, '나: 7컵', 50, '#15803d')}${pair()}`, '가 다섯 컵 나 일곱 컵'),
+      q: '주스가 <em>더 많이</em> 들어가는 그릇은?', picks: ['가', '나', '똑같아요'], right: '나',
+      whys: ['넓어서 많이 들어갈 것 같아요', '키가 크니까요', '둘 다 커 보여서'], go: '🥛 같은 컵으로 붓기',
+      say: '똑같은 컵으로 부으니 가는 5컵, <em>나는 7컵</em>. 키가 크다고 더 많은 건 아니에요.', next: '재는 법 찾기 ▶', label: '어느 그릇에 더 들어갈지 예상',
+    },
+    plans: {
+      art: () => blue(pair(), '물이 가득한 두 그릇'),
+      head: '두 그릇을 <em>네 가지</em>로 견줘 봐요.', items: PLA, label: '두 그릇의 들이 견주기',
+      ask: { q: '✅ 두 방법에서 <em>똑같은 점</em>은?', choices: ['똑같은 단위로 쟀어요', '물 높이만 봤어요', '서로 다른 컵을 썼어요'], answer: '똑같은 단위로 쟀어요', hint: '컵의 크기가 같았나요?', fb: '발견! 누구나 같게 정한 들이의 단위가 <em>L</em>와 <em>mL</em>예요.' },
+    },
+    explainArt: () => blue(`${jar(250, 400, 130, 320, 700 / 800)}${[1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M186 ${400 - k * 40}h30" stroke="${INK}" stroke-width="3"/>`).join('')}${dial(560, 260, 160, 700)}`, '눈금 컵과 저울'),
+    concept: i => {
+      if (i === 0) return blue(`${jar(220, 420, 200, 280, 1)}${tx(560, 200, '1 L', 90)}${tx(560, 320, '= 1000 mL', 66, '#c2410c')}${tx(560, 420, '들이의 단위', 40, '#1d5b8f')}`, '일 리터는 천 밀리리터');
+      if (i === 1) return cream(`${dial(220, 270, 170, 1000)}${tx(590, 200, '1 kg', 90)}${tx(590, 320, '= 1000 g', 66, '#c2410c')}${tx(590, 420, '무게의 단위', 40, '#1d5b8f')}`, '일 킬로그램은 천 그램');
+      if (i === 2) return cream(`${tx(400, 140, '1 t = 1000 kg', 84)}<g transform="translate(150 230)"><path d="M0 0H300V150H0Z" fill="#93c5fd" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M300 40H390L440 100V150H300Z" fill="#fca5a5" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M330 58H380L410 98H330Z" fill="#e0f2fe" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="80" cy="160" r="42" fill="#334155" stroke="#fff" stroke-width="12"/><circle cx="360" cy="160" r="42" fill="#334155" stroke="#fff" stroke-width="12"/></g>`, '일 톤은 천 킬로그램');
+      return cream(`${tx(400, 80, '들이의 덧셈', 52)}${tx(590, 200, '1 L 600 mL', 64, '#1d3b57', 'end')}${tx(590, 290, '2 L 700 mL', 64, '#1d3b57', 'end')}${tx(170, 290, '+', 70)}<path d="M140 320 H610" stroke="#1d3b57" stroke-width="7"/>${tx(590, 400, '4 L 300 mL', 68, '#c2410c', 'end')}${tx(400, 475, '1000 mL가 되면 1 L로 올려요', 36, '#1d5b8f')}`, '들이의 덧셈');
+    },
+    cards: [
+      { t: '들이의 단위: <em>1 L = 1000 mL</em>', say: '일 리터는 천 밀리리터예요.' },
+      { t: '무게의 단위: <em>1 kg = 1000 g</em>', say: '일 킬로그램은 천 그램이에요.' },
+      { t: '아주 무거운 것은 <em>t(톤)</em>으로 재요. 1 t = 1000 kg', say: '아주 무거운 것은 톤으로 재요. 일 톤은 천 킬로그램이에요.' },
+      { t: '더하거나 뺄 때는 <em>같은 단위끼리</em>, 1000이 되면 올려요.' },
+    ],
+    practice: [0, 1, 2, 3, 4, 5],
+    now: { art: () => cream(pair(), '그릇 두 개'), q: '다람이에게 <em>어느 쪽이 많은지</em> 알아보는 법을 알려 줄래?', sub: '“똑같은 컵”이나 “mL”를 말해 봐요.', picks: ['키가 큰 쪽을 고르면 돼', '똑같은 단위로 재서 견주면 돼', '눈으로 보면 알아', '아직 잘 모르겠어요'] },
+    wonder: ['1 mL는 얼마나 될까?', '코끼리는 몇 t일까?', '달에 가면 무게가 달라질까?', '지금은 없어요'],
+    names: { count: '물 높이 견주기', same: '똑같은 단위' },
+    tips: ['집에서: 우유갑과 음료수 병의 mL 표시 찾아 읽기', '과일을 들어 보고 무게를 어림한 뒤 저울로 재기', '키 큰 컵과 넓은 컵에 같은 물을 옮겨 담아 보기'],
+    notes: ['과학에서는 g·kg을 「질량」의 단위라고 해요. 초등 수학 교과서는 「무게」라고 불러서 그대로 썼어요.', '그릇은 둥근 통이라 넓은 쪽은 앞에서 보이는 것보다 더 많이 들어가요.', '교육과정: 3학년 2학기 「무게와 들이」([4수03-17]~[4수03-23]).'],
+  });
+}
+
+/* =========================================================
+   3-2-5 분수: 수의 분수만큼, 진분수·가분수·대분수
    ========================================================= */
 {
   const INK = '#1d3b57';
   const F = (n, d) => `<span style="display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.05;font-size:.85em;margin:0 2px"><span style="border-bottom:2px solid currentColor;padding:0 4px">${n}</span><span>${d}</span></span>`;
   const word = (n, d) => `${d}분의 ${n}`, mixed = (w, n, d) => `${w}과 ${d}분의 ${n}`;
+  const pic4 = (total, m) => `<svg viewBox="0 0 420 ${Math.ceil(total / m / 2) * 70 + 10}" style="width:100%;max-width:420px;max-height:30vh;height:auto;display:block;margin:auto">${Array.from({ length: total / m }, (_, g) => `<g transform="translate(${(g % 2) * 210 + 8} ${Math.floor(g / 2) * 70 + 8})"><rect width="194" height="56" rx="28" fill="#fef3c7" stroke="#b45309" stroke-width="3" stroke-dasharray="9 6"/>${Array.from({ length: m }, (_, k) => `<circle cx="${34 + k * 42}" cy="28" r="17" fill="#f59e0b" stroke="#8a4b08" stroke-width="3"/>`).join('')}</g>`).join('')}</svg>`;
   const fr = (x, y, n, d, size = 56, c = INK) => `${tx(x, y - size * .18, n, size, c)}<path d="M${x - size * .5} ${y}h${size}" stroke="${c}" stroke-width="${size / 11}" stroke-linecap="round"/>${tx(x, y + size * .95, d, size, c)}`;
   /* 도토리 n개를 g묶음으로. pick 묶음은 색 바탕 */
   const groups = (n, g, pick_ = 0, y = 250) => {
@@ -1218,7 +1380,15 @@ function room(R) {
         { t: '5에서 4를 빼면 분수가 없어져서', ok: false, fb: '남은 1조각도 있어요. 없어지지 않아요.' },
         { t: '5와 4를 붙여 쓰면 되니까', ok: false, fb: '판이 몇 개이고 조각이 몇 개인지 봐요.' }] },
       gen(lv, i) {
-        const t = i % 4, d = rand(3, 7);
+        const t = i % 6, d = rand(3, 7);
+        if (t === 4) {
+          const bd = rand(3, 5), m = rand(2, 4), k = rand(1, bd - 1), total = bd * m;
+          return { prompt: `${total}개를 <b>${m}개씩</b> 묶으면, ${k * m}개는 ${total}개의 얼마일까?`, visual: pic4(total, m), kind: 'choice', choices: shuffle([...new Set([word(k, bd), word(bd - k, bd), word(k * m, bd), word(k, m + bd)])]), answer: word(k, bd), hints: [`${m}개씩 묶으면 몇 묶음일까?`, `${k * m}개는 그중 몇 묶음일까?`, '전체 묶음 수가 분모, 고른 묶음 수가 분자예요.'] };
+        }
+        if (t === 5) {
+          const w = rand(1, 3), n = rand(1, d - 1), imp = w * d + n;
+          return { prompt: `${mixed(w, n, d)}을 <b>가분수</b>로 바꾸면?`, visual: '<div class="mbig">🔁 🍕</div>', kind: 'choice', choices: shuffle([...new Set([word(imp, d), word(w + n, d), word(imp + d, d), word(imp + 1, d)])]), answer: word(imp, d), hints: [`1은 ${d}분의 ${d}예요.`, `${w}은 ${d}분의 1이 몇 개일까?`, '거기에 남은 조각을 더해요.'] };
+        }
         if (t === 0) { const m = rand(2, 6), n = rand(1, d - 1), total = d * m; return { prompt: `${total}의 ${F(n, d)}은 얼마일까?`, visual: '<div class="mbig">🌰</div>', kind: 'num', answer: m * n, hints: [`${total}을 똑같이 ${d}묶음으로 나눠요.`, `한 묶음은 ${m}개예요.`, `${m}개가 ${n}묶음`], wrong: v => +v === m && n > 1 ? `그건 1묶음이에요. ${n}묶음은?` : null }; }
         if (t === 1) {
           const kind = pick(['진분수', '가분수', '대분수']), a = rand(1, d - 1);
@@ -1259,132 +1429,17 @@ function room(R) {
       return cream(`${tx(400, 100, '어느 것이 더 클까?', 50)}${tx(400, 220, '1과 4분의 3  ○  4분의 6', 52)}${tx(400, 330, '4분의 7  >  4분의 6', 60, '#c2410c')}${tx(400, 440, '같은 꼴로 바꾸어 견주어요', 40, '#1d5b8f')}`, '분수의 크기');
     },
     cards: [
-      { t: '<em>분모</em>만큼 똑같이 나누고 <em>분자</em>만큼 골라요.' },
+      { t: '<em>분모</em>만큼 똑같이 나누고 <em>분자</em>만큼 골라요. 묶어 세면 부분이 전체의 얼마인지도 알 수 있어요.' },
       { t: '분자가 분모보다 작으면 <em>진분수</em>, 같거나 크면 <em>가분수</em>예요.' },
       { t: '자연수와 진분수를 합친 수가 <em>대분수</em>예요.' },
       { t: '가분수와 대분수는 <em>같은 꼴</em>로 바꾸어 크기를 견주어요.' },
     ],
-    practice: [0, 1, 2, 3],
+    practice: [0, 1, 2, 3, 4, 5],
     now: { art: () => cream(`${groups(12, 3, 2, 190)}`, '세 묶음 중 두 묶음'), q: '다람이에게 <em>도토리의 3분의 2</em>를 구하는 법을 알려 줄래?', sub: '“묶음”이라는 말도 써 봐요.', picks: ['2개만 고르면 돼', '똑같이 3묶음으로 나누고 2묶음을 골라', '3개씩 묶으면 돼', '아직 잘 모르겠어요'] },
     wonder: ['분수끼리 더할 수도 있을까?', '분모가 다른 분수는 어떻게 견줄까?', '나누어떨어지지 않으면 어떻게 할까?', '지금은 없어요'],
     names: { count: '분수 알아보기', same: '똑같이 묶기' },
     tips: ['집에서: 귤이나 과자 12개로 “3분의 1 주세요” 놀이', '피자·케이크를 보며 “한 판하고 몇 조각?” 말하기', '어려워하면 3학년 1학기 「분수와 소수」 방을 먼저 다시 해 보기'],
     notes: ['교육과정: 3학년 2학기 「분수」([4수01-09]~[4수01-11]).'],
-  });
-}
-
-/* =========================================================
-   3-2-5 들이와 무게: L·mL, g·kg·t
-   ========================================================= */
-{
-  const INK = '#1d3b57', WATER = '#7dd3fc';
-  /* 원통 그릇: 가운데 cx, 바닥 y, 너비 w, 높이 ht, 물 높이 비율 lv */
-  const jar = (cx, y, w, ht, lv = 1) => {
-    const x = cx - w / 2, ry = w * .14, wy = y - ht * lv;
-    const water = lv ? `<path d="M${x} ${wy}V${y}a${w / 2} ${ry} 0 0 0 ${w} 0V${wy}Z" fill="${WATER}"/><ellipse cx="${cx}" cy="${wy}" rx="${w / 2}" ry="${ry}" fill="#bae6fd" stroke="#0369a1" stroke-width="3"/>` : '';
-    return `${water}
-      <path d="M${x} ${y - ht}V${y}a${w / 2} ${ry} 0 0 0 ${w} 0V${y - ht}" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><ellipse cx="${cx}" cy="${y - ht}" rx="${w / 2}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="6"/>`;
-  };
-  const cup = (cx, y, s = 1) => `<path d="M${cx - 26 * s} ${y - 52 * s}L${cx - 19 * s} ${y}H${cx + 19 * s}L${cx + 26 * s} ${y - 52 * s}Z" fill="${WATER}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
-  const pair = (lv = 1) => `${jar(250, 380, 120, 260, lv)}${jar(540, 380, 180, 180, lv)}${tx(250, 460, '가', 48)}${tx(540, 460, '나', 48)}`;
-  const apple = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -20C14 -36 40 -28 38 0C36 24 20 38 8 32C3 30 -3 30 -8 32C-20 38 -36 24 -38 0C-40 -28 -14 -36 0 -20Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><path d="M0 -20q1 -12 9 -18" fill="none" stroke="#713f12" stroke-width="5" stroke-linecap="round"/><path d="M9 -30q14 -12 24 -4q-12 12 -24 4Z" fill="#65a30d"/><path d="M-24 -10q4 -12 14 -12" fill="none" stroke="#fecaca" stroke-width="5" stroke-linecap="round"/></g>`;
-  /* 저울: 눈금판 0~2 kg */
-  const dial = (cx, cy, r, g) => {
-    const at = (v, len) => { const a = v / 2000 * 2 * Math.PI; return [cx + Math.sin(a) * len, cy - Math.cos(a) * len].map(n => n.toFixed(1)); };
-    let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="5"/>`;
-    for (let v = 0; v < 2000; v += 100) s += `<path d="M${at(v, r * .92)}L${at(v, r * (v % 500 ? .82 : .74))}" stroke="${INK}" stroke-width="${v % 500 ? 2 : 4}"/>`;
-    s += `<path d="M${cx} ${cy}L${at(g, r * .7)}" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="#dc2626"/>`;
-    return s + [[0, '0'], [500, '500'], [1000, '1 kg'], [1500, '1500']].map(([v, t]) => { const p = at(v, r * .52); return `<text x="${p[0]}" y="${+p[1] + 6}" font-size="${r * .17}" text-anchor="middle" fill="${INK}" stroke="#fff" stroke-width="6" paint-order="stroke">${t}</text>`; }).join('');
-  };
-  const q4 = (prompt, visual, answer, hints, wrong) => ({ prompt, visual, kind: 'num', digits: 4, answer, hints, wrong });
-
-  const PLA = {
-    height: { btn: '📏 물 높이만 보기', name: '높이만 보기', ok: false, result: '알 수 없어요', note: '가는 높지만 좁아요', art: () => blue(`${pair()}<path d="M150 120H700" stroke="#c22a30" stroke-width="4" stroke-dasharray="12 10"/>${tx(400, 60, '가가 더 높으니 더 많을까?', 42, '#c22a30')}`, '높이 견주기') },
-    mixed: { btn: '🥤 서로 다른 컵으로 세기', name: '다른 컵으로 세기', ok: false, result: '견줄 수 없어요', note: '컵 크기가 다르면 컵 수도 달라져요', art: () => blue(`${tx(400, 80, '가: 큰 컵 3개   나: 작은 컵 7개', 40, '#c22a30')}${[0, 1, 2].map(k => cup(130 + k * 110, 330, 1.7)).join('')}${[0, 1, 2, 3, 4, 5, 6].map(k => cup(480 + (k % 4) * 70, 260 + Math.floor(k / 4) * 90, 1)).join('')}`, '크기가 다른 컵') },
-    same: { btn: '🥛 똑같은 컵으로 세기', name: '똑같은 컵으로 세기', ok: true, result: '가 5컵, 나 7컵', note: '나에 더 많이 들어가요', art: () => blue(`${tx(200, 110, '가: 5컵', 50)}${tx(590, 110, '나: 7컵', 50)}${[0, 1, 2, 3, 4].map(k => cup(70 + (k % 3) * 100, 250 + Math.floor(k / 3) * 100, 1.3)).join('')}${[0, 1, 2, 3, 4, 5, 6].map(k => cup(450 + (k % 4) * 95, 250 + Math.floor(k / 4) * 100, 1.3)).join('')}`, '똑같은 컵 다섯 개와 일곱 개') },
-    ml: { btn: '🧪 눈금 있는 컵으로 재기', name: '눈금 있는 컵', ok: true, result: '500 mL, 700 mL', note: '누가 재도 같은 수로 말해요', art: () => blue(`${jar(250, 420, 130, 320, 500 / 800)}${jar(540, 420, 130, 320, 700 / 800)}${[1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M186 ${420 - k * 40}h30M476 ${420 - k * 40}h30" stroke="${INK}" stroke-width="3"/>`).join('')}${tx(250, 70, '500 mL', 50)}${tx(540, 70, '700 mL', 50)}${tx(250, 490, '가', 40)}${tx(540, 490, '나', 40)}`, '눈금 있는 컵') },
-  };
-
-  room({
-    unit: {
-      id: 'm325', s: 2, name: '들이와 무게', icon: '⚖️',
-      concept: '들이는 L와 mL, 무게는 kg과 g으로 재요. 1 L는 1000 mL, 1 kg은 1000 g, 1 t은 1000 kg이에요.',
-      explore() {
-        let n = 0;
-        const el = h(`<div style="width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:6px;text-align:center">
-          <svg viewBox="0 0 420 230" style="width:100%;max-width:340px;margin:auto;display:block"></svg>
-          <button class="bigbtn alt" style="margin:0;font-size:21px;padding:9px">🍎 200 g 사과 올리기</button>
-          <div class="m325-l" style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:18px"></div></div>`);
-        const draw = () => $('svg', el).innerHTML = `<path d="M110 82H310L336 226H84Z" fill="#cbd5e1" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><rect x="86" y="68" width="248" height="16" rx="8" fill="#94a3b8" stroke="${INK}" stroke-width="4"/>${Array.from({ length: n }, (_, k) => apple(108 + k * 41, 51, .52)).join('')}${dial(210, 154, 66, n * 200)}`;
-        draw();
-        const btn = $('button', el), name = g => g < 1000 ? `${g} g` : `1 kg${g % 1000 ? ' ' + g % 1000 + ' g' : ''}`;
-        btn.onclick = () => {
-          if (n >= 6) return;
-          n++; SFX.pop(); draw();
-          $('.m325-l', el).appendChild(h(`<span style="padding:2px 8px;border-radius:10px;background:${n >= 5 ? '#fde68a' : '#fee2e2'}">${name(n * 200)}</span>`));
-          if (n >= 6) { btn.disabled = true; btn.style.opacity = .45; }
-        };
-        return {
-          prompt: '<b>1 kg 200 g</b>까지 올려요.<br>모두 <b>몇 g</b>일까?', visual: el, kind: 'num', digits: 4, check: v => n >= 6 && v === 1200,
-          hints: ['1 kg 200 g이 될 때까지 올려요.', '바늘이 1 kg을 가리킬 때는 몇 g이었나요?', '1000 g에 200 g을 더해요.'],
-          wrong: v => n < 6 ? '1 kg 200 g까지 올려 봐요!' : +v === 300 ? '1 kg은 100 g이 아니라 1000 g이에요!' : null,
-        };
-      },
-      explain: { q: 'L나 kg 같은 단위는 왜 필요할까?', c: [
-        { t: '누가 재도 똑같이 말하려고', ok: true, fb: '맞아요! 컵이나 손이 달라도 같은 수가 나와요.' },
-        { t: '숫자를 크게 만들려고', ok: false, fb: '컵 크기가 서로 달랐을 때를 떠올려 봐요.' },
-        { t: '물은 셀 수 없어서 그냥 정한 이름', ok: false, fb: '단위로 재면 물도 수로 말할 수 있어요.' }] },
-      gen(lv, i) {
-        const t = i % 4;
-        if (t === 0) { const l = rand(1, 5), m = rand(1, 9) * 100; return q4(`<b>${l} L ${m} mL</b>는 몇 mL?`, '<div class="mbig">🧃</div>', l * 1000 + m, ['1 L는 1000 mL예요.', `${l} L는 몇 mL?`, `${l * 1000}에 ${m}을 더해요.`], v => +v === l * 100 + m ? '1 L는 1000 mL예요!' : null); }
-        if (t === 1) { const k = rand(1, 5), g = rand(1, 19) * 50; return q4(`<b>${k} kg ${g} g</b>은 몇 g?`, '<div class="mbig">⚖️</div>', k * 1000 + g, ['1 kg은 1000 g이에요.', `${k} kg은 몇 g?`, `${k * 1000}에 ${g}을 더해요.`], v => g < 100 && +v === k * 100 + g ? '1 kg은 1000 g이에요!' : null); }
-        if (t === 2) {
-          const [what, ic, ans, others] = pick([['우유 한 컵의 들이', '🥛', 'mL', ['L', 'kg', 't']], ['욕조에 담는 물의 들이', '🛁', 'L', ['mL', 'g', 't']], ['지우개 한 개의 무게', '🧽', 'g', ['kg', 't', 'L']], ['수박 한 통의 무게', '🍉', 'kg', ['g', 't', 'mL']], ['큰 트럭의 무게', '🚚', 't', ['g', 'mL', 'L']]]);
-          return { prompt: `<b>${what}</b>를 말할 때 알맞은 단위는?`, visual: `<div class="mbig">${ic}</div>`, kind: 'choice', choices: shuffle([ans, ...others]), answer: ans, hints: ['들이인지 무게인지 먼저 봐요.', '아주 작은가요, 아주 큰가요?', '들이는 mL·L, 무게는 g·kg·t예요.'] };
-        }
-        const a = rand(1, 3), x = rand(6, 9) * 100, b = rand(1, 3), y = rand(5, 9) * 100, L = a + b + 1, m = x + y - 1000, f = (p, q) => q ? `${p} L ${q} mL` : `${p} L`;
-        return { prompt: `${f(a, x)} + ${f(b, y)} = ?`, visual: '<div class="mbig">🧃 ➕</div>', kind: 'choice', choices: shuffle([f(L, m), f(L - 1, m), f(L + 1, m), f(L, m + 100)]), answer: f(L, m), hints: ['mL끼리, L끼리 더해요.', 'mL의 합이 1000을 넘으면 1 L가 돼요.', `${x} + ${y} = ${x + y} mL는 1 L 몇 mL?`] };
-      },
-    },
-    title: '어느 그릇에 물이 더 많이 들어갈까?',
-    story: {
-      art: () => cream(`${tx(400, 60, '키 큰 그릇과 넓은 그릇', 46)}${pair(0)}`, '빈 그릇 두 개'),
-      text: '{name}, 다람이는 <em>키가 큰</em> 그릇에, 토끼는 <em>넓은</em> 그릇에 주스를 담으려고 해요.',
-      sub: '어느 쪽에 더 많이 들어갈까요?',
-    },
-    think: { art: () => cream(pair(0), '빈 그릇 두 개'), q: '어느 그릇에 <em>더 많이</em> 들어가는지 <em>어떻게</em> 알까?', sub: '맞고 틀린 것은 없어요.', picks: ['키가 큰 쪽이 많아요', '똑같은 컵으로 부어 세요', '눈으로 보면 알아요', '잘 모르겠어요'] },
-    know: { art: () => blue(`${jar(250, 380, 160, 220, .85)}${jar(540, 380, 160, 220, .4)}${tx(250, 460, '가', 48)}${tx(540, 460, '나', 48)}`, '똑같은 그릇 두 개'), q: '똑같은 그릇이에요. 물이 <em>더 많은</em> 쪽은?', choices: ['가', '나', '똑같아요'], answer: '가', hint: '그릇이 같으니 물 높이를 봐요.', fb: '맞아요! 그릇이 똑같으면 높은 쪽이 많아요.' },
-    predict: {
-      art: () => cream(`${tx(400, 60, '어느 쪽이 더 많이?', 48)}${pair(0)}`, '빈 그릇 두 개'),
-      done: () => blue(`${tx(200, 90, '가: 5컵', 50)}${tx(590, 90, '나: 7컵', 50, '#15803d')}${pair()}`, '가 다섯 컵 나 일곱 컵'),
-      q: '주스가 <em>더 많이</em> 들어가는 그릇은?', picks: ['가', '나', '똑같아요'], right: '나',
-      whys: ['넓어서 많이 들어갈 것 같아요', '키가 크니까요', '둘 다 커 보여서'], go: '🥛 같은 컵으로 붓기',
-      say: '똑같은 컵으로 부으니 가는 5컵, <em>나는 7컵</em>. 키가 크다고 더 많은 건 아니에요.', next: '재는 법 찾기 ▶', label: '어느 그릇에 더 들어갈지 예상',
-    },
-    plans: {
-      art: () => blue(pair(), '물이 가득한 두 그릇'),
-      head: '두 그릇을 <em>네 가지</em>로 견줘 봐요.', items: PLA, label: '두 그릇의 들이 견주기',
-      ask: { q: '✅ 두 방법에서 <em>똑같은 점</em>은?', choices: ['똑같은 단위로 쟀어요', '물 높이만 봤어요', '서로 다른 컵을 썼어요'], answer: '똑같은 단위로 쟀어요', hint: '컵의 크기가 같았나요?', fb: '발견! 누구나 같게 정한 들이의 단위가 <em>L</em>와 <em>mL</em>예요.' },
-    },
-    explainArt: () => blue(`${jar(250, 400, 130, 320, 700 / 800)}${[1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M186 ${400 - k * 40}h30" stroke="${INK}" stroke-width="3"/>`).join('')}${dial(560, 260, 160, 700)}`, '눈금 컵과 저울'),
-    concept: i => {
-      if (i === 0) return blue(`${jar(220, 420, 200, 280, 1)}${tx(560, 200, '1 L', 90)}${tx(560, 320, '= 1000 mL', 66, '#c2410c')}${tx(560, 420, '들이의 단위', 40, '#1d5b8f')}`, '일 리터는 천 밀리리터');
-      if (i === 1) return cream(`${dial(220, 270, 170, 1000)}${tx(590, 200, '1 kg', 90)}${tx(590, 320, '= 1000 g', 66, '#c2410c')}${tx(590, 420, '무게의 단위', 40, '#1d5b8f')}`, '일 킬로그램은 천 그램');
-      if (i === 2) return cream(`${tx(400, 140, '1 t = 1000 kg', 84)}<g transform="translate(150 230)"><path d="M0 0H300V150H0Z" fill="#93c5fd" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M300 40H390L440 100V150H300Z" fill="#fca5a5" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M330 58H380L410 98H330Z" fill="#e0f2fe" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="80" cy="160" r="42" fill="#334155" stroke="#fff" stroke-width="12"/><circle cx="360" cy="160" r="42" fill="#334155" stroke="#fff" stroke-width="12"/></g>`, '일 톤은 천 킬로그램');
-      return cream(`${tx(400, 80, '들이의 덧셈', 52)}${tx(590, 200, '1 L 600 mL', 64, '#1d3b57', 'end')}${tx(590, 290, '2 L 700 mL', 64, '#1d3b57', 'end')}${tx(170, 290, '+', 70)}<path d="M140 320 H610" stroke="#1d3b57" stroke-width="7"/>${tx(590, 400, '4 L 300 mL', 68, '#c2410c', 'end')}${tx(400, 475, '1000 mL가 되면 1 L로 올려요', 36, '#1d5b8f')}`, '들이의 덧셈');
-    },
-    cards: [
-      { t: '들이의 단위: <em>1 L = 1000 mL</em>', say: '일 리터는 천 밀리리터예요.' },
-      { t: '무게의 단위: <em>1 kg = 1000 g</em>', say: '일 킬로그램은 천 그램이에요.' },
-      { t: '아주 무거운 것은 <em>t(톤)</em>으로 재요. 1 t = 1000 kg', say: '아주 무거운 것은 톤으로 재요. 일 톤은 천 킬로그램이에요.' },
-      { t: '더하거나 뺄 때는 <em>같은 단위끼리</em>, 1000이 되면 올려요.' },
-    ],
-    practice: [0, 1, 2, 3],
-    now: { art: () => cream(pair(), '그릇 두 개'), q: '다람이에게 <em>어느 쪽이 많은지</em> 알아보는 법을 알려 줄래?', sub: '“똑같은 컵”이나 “mL”를 말해 봐요.', picks: ['키가 큰 쪽을 고르면 돼', '똑같은 단위로 재서 견주면 돼', '눈으로 보면 알아', '아직 잘 모르겠어요'] },
-    wonder: ['1 mL는 얼마나 될까?', '코끼리는 몇 t일까?', '달에 가면 무게가 달라질까?', '지금은 없어요'],
-    names: { count: '물 높이 견주기', same: '똑같은 단위' },
-    tips: ['집에서: 우유갑과 음료수 병의 mL 표시 찾아 읽기', '과일을 들어 보고 무게를 어림한 뒤 저울로 재기', '키 큰 컵과 넓은 컵에 같은 물을 옮겨 담아 보기'],
-    notes: ['과학에서는 g·kg을 「질량」의 단위라고 해요. 초등 수학 교과서는 「무게」라고 불러서 그대로 썼어요.', '그릇은 둥근 통이라 넓은 쪽은 앞에서 보이는 것보다 더 많이 들어가요.', '교육과정: 3학년 2학기 「들이와 무게」([4수03-17]~[4수03-23]).'],
   });
 }
 
