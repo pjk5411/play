@@ -124,6 +124,7 @@
     // 달을 돌아가며 보기 (공 모양)
     const SPHERE = [...MARIA.slice(0, 9).map(([x, y, rx, ry, s]) => ({ x, y, rx, ry, s, m: 1 })), ...Array.from({ length: 60 }, (_, i) => { const a = i * 2.39996, q = Math.sqrt((i + .5) / 60) * 92; return { x: Math.cos(a) * q, y: Math.sin(a) * q, rx: 3 + rnd(i, 6), s: i, m: 0, back: i % 2 }; })];
     function turn(p) {
+      if (p <= .12) return svg(`${night(40)}${moon(400, 250, 190)}${chip(400, 484, '지구에서 본 모습', 32)}`, '지구에서 본 달');
       const ang = ease(seg(p, .15, .92)) * 150 * Math.PI / 180;
       const feats = SPHERE.map(o => {
         const lat = Math.asin(clamp(o.y / 100, -1, 1)), lon0 = Math.asin(clamp(o.x / 100 / Math.max(.05, Math.cos(lat)), -1, 1)) + (o.back ? Math.PI : 0);
@@ -133,7 +134,7 @@
         return `<g transform="translate(${f(X)} ${f(Y)}) rotate(${f(dir)}) scale(${f(Math.max(.15, Z))} 1) rotate(${f(-dir)})">${o.m ? `<path d="${blob(0, 0, o.rx, o.ry, o.s)}" fill="#858c97" opacity=".9"/>` : crater(0, 0, o.rx)}</g>`;
       }).join('');
       const c = nid(), e = nid();
-      return svg(`${night(40)}<radialGradient id="${e}" cx=".42" cy=".4" r=".62"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><g transform="translate(400 250) scale(1.9)"><clipPath id="${c}"><circle r="100"/></clipPath><g clip-path="url(#${c})"><circle r="100" fill="#cfd3da"/>${p > .12 ? feats : ''}<circle r="100" fill="url(#${e})"/></g></g>${p > .12 ? '' : '<text x="400" y="286" font-size="110" text-anchor="middle" fill="#46546f">?</text>'}${chip(400, 484, p >= 1 ? '어느 쪽에서 보아도 둥글어요' : '달 둘레를 돌면서 보기', 32)}`, '달 둘레를 돌면서 본 모습');
+      return svg(`${night(40)}<radialGradient id="${e}" cx=".42" cy=".4" r=".62"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><g transform="translate(400 250) scale(1.9)"><clipPath id="${c}"><circle r="100"/></clipPath><g clip-path="url(#${c})"><circle r="100" fill="#cfd3da"/>${feats}<circle r="100" fill="url(#${e})"/></g></g>${chip(400, 484, p >= 1 ? '어느 쪽에서 보아도 둥글어요' : p > .12 ? '달 둘레를 돌면서 보기' : '지구에서 본 모습', 32)}`, '달 둘레를 돌면서 본 모습');
     }
     // 가까이 보기
     const earthSky = () => `${night(70, '#020512', '#0b1022', 9, 230)}${planet('earth', 690, 86, 44)}`;
@@ -151,7 +152,7 @@
     const WHY = ['가까이 보면 다를 것 같아서', '그림책에서 본 것 같아서', '색을 보니까', G];
     const SEE = [
       { k: 'bino', btn: '🔭 쌍안경으로', q: '<em>쌍안경</em>으로 달을 보면 무엇이 더 잘 보일까?', picks: [['T', '나무와 강이 보여요'], ['C', '둥근 구덩이가 많이 보여요'], ['S', '매끈한 한 가지 색이에요']], whys: WHY, go: '🔭 들여다보기', ans: ['C'], ms: 3600, play: bino, result: { name: '쌍안경', what: '둥근 구덩이가 많이 보여요', note: '충돌 구덩이라고 해요' } },
-      { k: 'turn', btn: '🔄 돌아가며', q: '달 <em>둘레를 돌면서</em> 보면 어떤 모양일까?', picks: [['F', '접시처럼 납작해요'], ['O', '공처럼 둥글어요'], ['B', '상자처럼 모가 났어요']], whys: WHY, go: '🚀 돌아보기', ans: ['O'], ms: 5600, play: turn, result: { name: '달의 모양', what: '둥근 공 모양이에요', note: '겉은 회색빛이에요' } },
+      { k: 'turn', btn: '🔄 돌아가며', q: '달 <em>둘레를 돌면서</em> 보면 어떤 모양일까?', picks: [['F', '접시처럼 납작해요'], ['O', '공처럼 둥글어요'], ['B', '상자처럼 각져요']], whys: WHY, go: '🚀 돌아보기', ans: ['O'], ms: 5600, play: turn, result: { name: '달의 모양', what: '둥근 공 모양이에요', note: '겉은 회색빛이에요' } },
       { k: 'bright', btn: '⚪ 밝은 곳', q: '달의 <em>밝은 곳</em>을 가까이 가서 보면?', picks: [['R', '울퉁불퉁하고 구덩이가 많아요'], ['F', '평평하고 매끈해요'], ['W', '눈이 하얗게 쌓여 있어요']], whys: WHY, go: '🛰️ 가까이 가기', ans: ['R'], ms: 3800, play: p => close('bright', p), result: { name: '밝은 곳', what: '울퉁불퉁하고 구덩이가 많아요', note: '높고 낮은 곳이 많아요' } },
       { k: 'dark', btn: '⚫ 어두운 곳', q: '달의 <em>어두운 곳</em>을 가까이 가서 보면?', picks: [['W', '깊은 물이 출렁여요'], ['T', '숲이 우거져 있어요'], ['F', '평평하고 매끈한 땅이에요']], whys: WHY, go: '🛰️ 가까이 가기', ans: ['F'], ms: 3800, play: p => close('dark', p), result: { name: '어두운 곳', what: '평평하고 매끈한 땅이에요', note: '‘달의 바다’라고 불러도 물은 없어요' } },
     ];
@@ -285,7 +286,7 @@
     const SHOW = { mercury: 11, venus: 18, earth: 19, mars: 14, jupiter: 48, saturn: 40, uranus: 28, neptune: 27 };
     const PX = [156, 206, 264, 318, 404, 532, 648, 732];
     const system = (names, t = 1) => `${night(60)}${PX.map(x => `<path d="M${x - 10} 40 Q${x + 40} 250 ${x - 10} 460" fill="none" stroke="#4a5d92" stroke-width="2.5" transform="translate(${-12} 0)"/>`).join('')}${planet('sun', -40, 250, 130)}${ORDER.map((n, i) => { const x = lerp(400, PX[i], t); return `${planet(n, x, 250, SHOW[n])}${names ? chip(PX[i], i % 2 ? 360 : 160, PN[n], 28) : ''}`; }).join('')}`;
-    const hookArt = () => svg(system(false), '태양과 그 둘레의 여러 천체');
+    const hookArt = () => svg(`${night(60)}${planet('sun', -40, 250, 130)}${planet('earth', 264, 250, 34)}${[176, 360, 456, 552, 648, 744].map(x => `<circle cx="${x}" cy="250" r="30" fill="#22305a" stroke="#9fb3e0" stroke-width="3" stroke-dasharray="8 9"/><text x="${x}" y="263" font-size="36" text-anchor="middle" fill="#cfdcff">?</text>`).join('')}${chip(264, 330, '지구', 34)}`, '태양과 지구, 그리고 아직 모르는 이웃들');
     const FIRST = ['태양', '지구', '목성', '아직 잘 모르겠어요'];
     // 태양과 행성 조사
     function look(k, p) {
@@ -479,6 +480,7 @@
         return svg(`${night(60, '#081030', '#1d3060', 11, 440)}${ghost}${lines3(lst)}${names3(lst)}${ground()}${poleTag(lst)}${hour}`, '몇 시간 뒤 북쪽 하늘');
       }
       const t = ease(seg(p, .2, .85));
+      if (p < .2) return svg(`${skyBase(L0)}${ground()}${poleTag(L0)}`, '북극성을 기준으로 본 두 별자리');
       const D = at('dip', L0), C = at('cas', L0), mean = P => [P.reduce((a, q) => a + q[0], 0) / P.length, P.reduce((a, q) => a + q[1], 0) / P.length];
       const a = mean(D), b = mean(C), o = POLE(L0);
       const arrow = q => t ? `<path d="M${o.map(f)} L${f(lerp(o[0], q[0], t * .72))} ${f(lerp(o[1], q[1], t * .72))}" stroke="#ffd23f" stroke-width="7" stroke-dasharray="16 12" ${RJ}/>` : '';
