@@ -65,11 +65,11 @@ room({
       const t = i % 6;
       if (t === 0) {
         const N = pick([12, 18, 20, 24, 28, 30, 36]), bad = pick(Array.from({ length: 10 }, (_, k) => k + 3).filter(k => N % k !== 0));
-        return { prompt: `<b>${N}</b>의 약수가 <b>아닌</b> 것은?`, visual: '<div class="mbig">🔍</div>', kind: 'choice', choices: [bad, ...shuffle(divs(N).filter(k => k > 1)).slice(0, 3)], answer: bad, hints: [`${N}을 그 수로 나눠 봐요.`, '남는 것이 있으면 약수가 아니에요.'] };
+        return { prompt: `<b>${N}</b>의 약수가 <b>아닌</b> 것은?`, visual: '<div class="mbig">🔍</div>', kind: 'choice', choices: [bad, ...shuffle(divs(N).filter(k => k > 1)).slice(0, 3)], answer: bad, hints: [`${N}${josa(N, '을', '를')} 그 수로 나눠 봐요.`, '남는 것이 있으면 약수가 아니에요.'] };
       }
       if (t === 1) {
         const a = rand(3, 12), k = rand(3, 8);
-        return { prompt: `<b>${a}</b>의 배수를<br>작은 수부터 쓸 때<br><b>${k}번째</b> 수는?`, visual: '<div class="mbig">🐾</div>', kind: 'num', answer: a * k, hints: [`첫 번째는 ${a}, 두 번째는 ${a * 2}예요.`, `${a}의 ${k}배예요.`], wrong: v => +v === a + k ? '더하지 말고 몇 배인지 생각해요.' : null };
+        return { prompt: `<b>${a}</b>의 배수를<br>작은 수부터 쓸 때<br><b>${k}번째</b> 수는?`, visual: '<div class="mbig">🐾</div>', kind: 'num', answer: a * k, hints: [`첫 번째는 ${a}, 두 번째는 ${a * 2}${josa(a * 2, '이에요', '예요')}.`, `${a}의 ${k}배예요.`], wrong: v => +v === a + k ? '더하지 말고 몇 배인지 생각해요.' : null };
       }
       if (t === 2) {
         const a = rand(3, 9), k = rand(3, 8), ok = `${a}, ${a * k}`, no = [];

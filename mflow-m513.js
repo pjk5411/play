@@ -66,7 +66,7 @@ room({
       const [b, d, L] = pick([[2, 3, 6], [3, 4, 12], [4, 6, 12], [3, 5, 15], [4, 5, 20], [6, 8, 24], [6, 9, 18], [4, 10, 20]]);
       const num = n => pick(Array.from({ length: n - 1 }, (_, k) => k + 1).filter(k => gcd(k, n) === 1));
       const a = num(b), c = num(d);
-      if (t === 2) return { prompt: `${F(a, b)}${jo(a, '과', '와')} ${F(c, d)}${jo(c, '을', '를')} 통분하면<br>${F(a * L / b, L)}${jo(a * L / b, '과', '와')} ${F('□', L)}<br><b>□</b>에 알맞은 수는?`, say: '두 분수를 통분했어요. 네모에 알맞은 수를 써요.', visual: '<div class="mbig">⚖️</div>', kind: 'num', answer: c * L / d, hints: [`분모 ${d}에 몇을 곱하면 ${L}이 될까요?`, '분자에도 같은 수를 곱해요.'], wrong: v => +v === c + (L - d) ? '같은 수를 더하지 말고 곱해요.' : null };
+      if (t === 2) return { prompt: `${F(a, b)}${jo(a, '과', '와')} ${F(c, d)}${jo(c, '을', '를')} 통분하면<br>${F(a * L / b, L)}${jo(a * L / b, '과', '와')} ${F('□', L)}<br><b>□</b>에 알맞은 수는?`, say: '두 분수를 통분했어요. 네모에 알맞은 수를 써요.', visual: '<div class="mbig">⚖️</div>', kind: 'num', answer: c * L / d, hints: [`분모 ${d}에 몇을 곱하면 ${L}${josa(L, '이', '가')} 될까요?`, '분자에도 같은 수를 곱해요.'], wrong: v => +v === c + (L - d) ? '같은 수를 더하지 말고 곱해요.' : null };
       if (t === 3) return { prompt: `${F(a, b)}${jo(a, '과', '와')} ${F(c, d)}${jo(c, '을', '를')}<br>가장 작은 공통분모로<br>통분할 때 <b>공통분모</b>는?`, say: '가장 작은 공통분모를 구해요.', visual: '<div class="mbig">🔁</div>', kind: 'num', answer: L, hints: ['두 분모의 배수를 차례로 써 봐요.', '처음 겹치는 수가 최소공배수예요.'], wrong: v => +v === b * d ? '공통분모가 될 수 있지만 더 작은 수가 있어요.' : null };
       if (t === 4) {
         const x = a * d, y = c * b;

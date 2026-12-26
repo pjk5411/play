@@ -1,5 +1,7 @@
 /* 4학년 수학 방 — 한 방 = 단원(실험·문제) + 새 「왜?」 흐름.
    기준: 2022 개정 미래엔 수학 지도서 4-1·4-2의 단원·차시. 글과 그림은 새로 만든 것이에요. */
+/* 숫자·낱말 뒤 조사: 받침이 있으면 a, 없으면 b */
+window.josa = (x, a, b) => { const t = String(x), ch = t.slice(-1), c = ch.charCodeAt(0); return (c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : '013678'.includes(ch)) ? a : b; };
 (() => {
 if (!window.MFLOW || !window.MFART) return;
 const { tx, svg, squirrel } = window.MFART;
@@ -175,7 +177,7 @@ window.MFG4 = { room, blue, cream, style };
         }
         if (t === 2) {
           const ds = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 8), p = rand(2, 6), d = ds[7 - p], val = d * 10 ** p;
-          return { prompt: `<b>${ds.join('')}</b>에서 <b>숫자 ${d}</b>의 값은?`, visual: '<div class="mbig">🔍</div>', kind: 'choice', choices: [val, val / 10, val * 10, d], answer: val, hints: ['뒤에서부터 일, 십, 백, 천 차례로 세요.', `숫자 ${d}는 뒤에서 ${p + 1}번째예요.`, '그 자리의 1은 얼마인지 생각해요.'] };
+          return { prompt: `<b>${ds.join('')}</b>에서 <b>숫자 ${d}</b>의 값은?`, visual: '<div class="mbig">🔍</div>', kind: 'choice', choices: [val, val / 10, val * 10, d], answer: val, hints: ['뒤에서부터 일, 십, 백, 천 차례로 세요.', `숫자 ${d}${josa(d, '은', '는')} 뒤에서 ${p + 1}번째예요.`, '그 자리의 1은 얼마인지 생각해요.'] };
         }
         if (t === 3) {
           const k = rand(12, 98), m = rand(12, 98) * 100 + rand(1, 9) * 10;

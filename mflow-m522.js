@@ -76,7 +76,7 @@ room({
       }
       if (t === 1) {
         const [a, b] = proper(), m = rand(2, 6), N = b * m;
-        if (rand(0, 1)) return { prompt: `<b>${N}</b>의 <b>${F(a, b)}</b>은?`, say: `${N}의 ${b}분의 ${a}는 얼마일까요?`, visual: big('🍡'), kind: 'num', answer: a * m, hints: [`${N}을 똑같이 ${b}묶음으로 나눠요.`, `그중 ${a}묶음이에요.`], wrong: v => +v === m && a > 1 ? '한 묶음만 셌어요.' : null };
+        if (rand(0, 1)) return { prompt: `<b>${N}</b>의 <b>${F(a, b)}</b>${josa(a, '은', '는')}?`, say: `${N}의 ${b}분의 ${a}${josa(a, '은', '는')} 얼마일까요?`, visual: big('🍡'), kind: 'num', answer: a * m, hints: [`${N}${josa(N, '을', '를')} 똑같이 ${b}묶음으로 나눠요.`, `그중 ${a}묶음이에요.`], wrong: v => +v === m && a > 1 ? '한 묶음만 셌어요.' : null };
         const k = rand(2, 9);
         return chq(`<b>${k} × ${F(a, b)}</b>`, '자연수에 분수를 곱해요.', k * a, b, [[a * k, b * k], [a, b * k]], ['자연수와 분자를 곱해요.', '분모는 그대로예요.']);
       }
@@ -101,7 +101,7 @@ room({
         return chq(`<b>${F(a, b)} × ${F(c, d)} × ${F(e, f)}</b>`, '세 분수를 곱해요.', a * c * e, b * d * f, [[a + c + e, b + d + f], [a * c, b * d]], ['분자 세 개를 곱해요.', '분모 세 개를 곱해요.']);
       }
       const [a, b] = proper(), [c, d] = proper();
-      return chq(`밭의 <b>${F(a, b)}</b>에 채소를 심고<br>그중 <b>${F(c, d)}</b>이 상추예요.<br>상추는 밭의 얼마?`, '밭 가운데 상추를 심은 부분은 얼마일까요?', a * c, b * d, [[a + c, b + d], [a * d, b * c]], ['“~의 ~”는 곱셈이에요.', '밭을 나눈 것을 또 나눠요.'], '🥬');
+      return chq(`밭의 <b>${F(a, b)}</b>에 채소를 심고<br>그중 <b>${F(c, d)}</b>${josa(c, '이', '가')} 상추예요.<br>상추는 밭의 얼마?`, '밭 가운데 상추를 심은 부분은 얼마일까요?', a * c, b * d, [[a + c, b + d], [a * d, b * c]], ['“~의 ~”는 곱셈이에요.', '밭을 나눈 것을 또 나눠요.'], '🥬');
     },
   },
   title: '조각의 조각은 얼마만큼일까?',

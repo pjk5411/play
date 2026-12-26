@@ -10,7 +10,7 @@ const CR = '#f59e0b', SK = '#60a5fa', BASE = '#fdf3dc';
 const F = (n, d) => `<span class="m4fr"><span>${n}</span><span>${d}</span></span>`;
 /* 'w n/d' 꼴 글자를 분수 모양으로 */
 const show = s => String(s).replace(/(\d+)\/(\d+)/g, (m, n, d) => F(n, d));
-const read = s => String(s).replace(/(\d+) (\d+)\/(\d+)/g, '$1과 $3분의 $2').replace(/(\d+)\/(\d+)/g, '$2분의 $1');
+const read = s => String(s).replace(/(\d+) (\d+)\/(\d+)/g, (_, w, n, d) => `${w}${josa(w, '과', '와')} ${d}분의 ${n}`).replace(/(\d+)\/(\d+)/g, '$2분의 $1');
 const fmt = (t, d) => { const w = Math.floor(t / d), r = t % d; return !w ? `${r}/${d}` : !r ? `${w}` : `${w} ${r}/${d}`; };
 /* 그림 속 분수: 가운데 (x,y) */
 const fr = (x, y, n, d, s = 56, c = INK) => `${tx(x, y - s * .22, n, s, c, 'middle', false)}<line x1="${x - s * .55}" y1="${y}" x2="${x + s * .55}" y2="${y}" stroke="${c}" stroke-width="${Math.max(3, s / 13)}" stroke-linecap="round"/>${tx(x, y + s * .92, d, s, c, 'middle', false)}`;
@@ -44,7 +44,7 @@ const ask = (expr, ans, wrongs, d, hints) => {
   for (const w of wrongs) if (set.length < 4 && !set.includes(w)) set.push(w);
   const val = s => { const m = s.match(/^(?:(\d+) )?(?:(\d+)\/(\d+))?$/); return m ? +(m[1] || 0) + (m[2] ? m[2] / m[3] : 0) : +s; };
   for (let k = 1; set.length < 4; k++) { const t = Math.round(val(ans) * d) + k; const s = fmt(t, d); if (!set.includes(s)) set.push(s); }
-  return { prompt: `<b>${show(expr)}</b> = ?`, say: read(expr).replace('+', '더하기').replace('−', '빼기') + '는 얼마일까요?', kind: 'choice', choices: set, answer: ans, label: show, hints };
+  return { prompt: `<b>${show(expr)}</b> = ?`, say: (r => `${r}${josa(r, '은', '는')} 얼마일까요?`)(read(expr).replace('+', '더하기').replace('−', '빼기')), kind: 'choice', choices: set, answer: ans, label: show, hints };
 };
 
 room({
