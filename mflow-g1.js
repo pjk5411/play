@@ -1578,6 +1578,25 @@ window.MFART = { tx, svg, acorn, pebble, squirrel };
   /* 구슬 줄이 그림 칸보다 길어 양옆이 잘리지 않게 */
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.mw-art .mbead{width:100%;padding-bottom:6px}.mw-art .mbead .mb-s{width:100%;box-sizing:border-box;white-space:nowrap;text-align:center;letter-spacing:0;padding:8px 4px;font-size:min(6.6cqw,36px)}` }));
 
+  /* 내가 정한 규칙으로 배열하기: 2~4개 묶음이 되풀이되면 통과 */
+  const myRule = () => {
+    const C = [['빨강', '#ef4444'], ['노랑', '#facc15'], ['파랑', '#3b82f6']], seq = [];
+    const el = h(`<div style="width:100%;max-width:420px;margin:auto;display:flex;flex-direction:column;gap:14px">
+      <div class="mr-s" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center"></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${C.map((c, k) => `<button class="bigbtn alt" data-k="${k}" aria-label="${c[0]} 구슬" style="margin:0;min-width:0;padding:10px 0"><span style="display:block;width:40px;height:40px;margin:auto;border-radius:50%;background:${c[1]}"></span></button>`).join('')}<button class="bigbtn alt" data-k="back" style="margin:0;min-width:0;padding:10px 0;font-size:22px">하나 빼기</button></div></div>`);
+    const draw = () => $('.mr-s', el).innerHTML = Array.from({ length: 8 }, (_, n) => `<span style="width:52px;height:52px;border-radius:50%;border:4px ${seq[n] == null ? 'dashed #94a3b8' : 'solid #334155'};background:${seq[n] == null ? '#fff' : C[seq[n]][1]}"></span>`).join('');
+    draw();
+    $$('button', el).forEach(b => b.onclick = () => {
+      if (b.dataset.k === 'back') seq.pop(); else if (seq.length < 8) seq.push(+b.dataset.k);
+      SFX.pop(); draw();
+    });
+    return {
+      prompt: '<b>나만의 규칙</b>을 정해 구슬 8개를 꿰어 봐요!', visual: el, kind: 'check',
+      check: () => seq.length === 8 && new Set(seq).size > 1 && [2, 3, 4].some(p => seq.every((v, n) => v === seq[n % p])),
+      hints: ['되풀이할 묶음을 먼저 정해요.', '구슬 2개나 3개를 한 묶음으로 정하고 똑같이 되풀이해요.', '처음부터 색 이름을 소리 내어 읽으며 같은 묶음이 이어지는지 봐요.'],
+    };
+  };
+
   MFLOW.add({
     id: 'm125', icon: '🔁', title: '다음은 어떻게 알까?',
     story: {
@@ -1650,7 +1669,7 @@ window.MFART = { tx, svg, acorn, pebble, squirrel };
       { t: '수에도 규칙이 있어요. <em>2씩</em> 커지는 수처럼요.', say: '수에도 규칙이 있어요. 이씩 커지는 수처럼요.' },
       { t: '수 배열표에서 색칠한 수를 읽으면 <em>규칙</em>이 보여요.' },
     ],
-    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 2), u => u.boss(0)],
+    practice: [u => u.gen(2, 0), u => u.gen(2, 1), u => u.gen(2, 2), u => u.boss(0), myRule],
     now: { art: brokenArt, q: '이제 다람이에게 <em>목걸이를 다시 꿰는 방법</em>을 알려 줄까?', sub: '그 방법이 통하는 까닭도 말해 봐요.', picks: ['맨 끝 구슬만 보면 돼', '되풀이되는 묶음을 찾으면 돼', '좋아하는 색을 꿰면 돼', '아직 잘 모르겠어요'] },
     wonder: ['되풀이가 없는 것도 있을까?', '노래나 춤에도 규칙이 있을까?', '나만의 무늬를 만들 수 있을까?', '지금은 없어요'],
     names: { count: '번갈아 놓인 규칙', same: '묶음을 찾는 까닭' },
