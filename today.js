@@ -29,10 +29,10 @@
 
   /* ---------- 오늘 할 일 고르기 (하루 한 번 정해서 저장) ---------- */
   /* ---------- 오늘 할 일: 요일별 과목, 정해진 분량, 순서대로 이어서 ----------
-     월·수·금: 수학·영어·과학·한자 / 화·목: 수학·영어·국어
-     토: 수학 복습·영어 다시 읽기·토론 / 일: 수학 복습·영어 복습·한자 복습
+     월·수·금·일: 수학·영어·과학·한자 / 화·목·토: 수학·영어·국어 (토요일은 토론 1개 더)
+     주말에도 복습 없이 다음 진도가 나가요.
      오늘 것을 끝까지 하지 않으면 내일도 같은 곳부터 이어서 해요. */
-  const PLAN_V = 2;
+  const PLAN_V = 3;
   if (!T.clear) T.clear = {};
   if (typeof T.hjNext !== 'number') T.hjNext = 0;
   const cleared = gid => !!(T.clear[gid] || (S.best && S.best[gid]));
@@ -60,9 +60,6 @@
   }
   const beforeStart = id => Object.keys(T.from).some(k => { const seq = SEQ[k] ? SEQ[k]() : [], i = fromIdx(k, seq), j = seq.indexOf(id); return j >= 0 && j < i; });
   const nextOf = (k, n) => { const seq = SEQ[k](); return seq.find(id => !seqDone(k, seq, id)) || seq[n % seq.length]; };
-  // 복습: 이미 한 것 가운데 별이 가장 적은 것
-  const reviewOf = (seq, n) => { const done = seq.filter(cleared); if (!done.length) return null; return done.slice().sort((x, y) => ((S.best[x] || 0) - (S.best[y] || 0)) || (seq.indexOf(y) - seq.indexOf(x)))[0]; };
-  const lastDone = seq => { const d = seq.filter(cleared); return d.length ? d[d.length - 1] : null; };
   // 한자 급수(8급 → 7급Ⅱ → 7급) 이름표 (hanja-levels.js가 있을 때)
   const lvOf = c => (c && window.HJLEVEL ? HJLEVEL.of(c) + ' · ' : '');
   // 아빠 진도판의 급수별(층별) 막대
@@ -72,27 +69,17 @@
   function makePlan(d) {
     const n = dayNo(d), w = d.getDay(), plan = [];
     const add = (slot, gid, extra) => { if (gid && game(gid)) plan.push(Object.assign({ slot, gid }, extra || {})); };
-    const ms = MATH_SEQ(), es = ENG_SEQ();
     const hanja = () => {
       if (game('hjday') && typeof HJ !== 'undefined' && HJ.length) {
         const from = T.hjNext % HJ.length;
         add('hanja1', 'hjday', { from, chars: [HJ[from].c, HJ[(from + 1) % HJ.length].c] });
       } else add('hanja1', 'hjcard');
     };
-    if (w === 6) { // 토: 복습 + 토론
-      add('math1', reviewOf(ms, n) || nextOf('math', n), { rev: !!reviewOf(ms, n) });
-      add('eng1', lastDone(es) || nextOf('eng', n), { rev: !!lastDone(es) });
-      add('think1', 'think', { topic: topicFor(d).id });
-    } else if (w === 0) { // 일: 복습
-      add('math1', reviewOf(ms, n + 1) || nextOf('math', n), { rev: !!reviewOf(ms, n + 1) });
-      add('eng1', reviewOf(es, n) || nextOf('eng', n), { rev: !!reviewOf(es, n) });
-      add('hanja1', 'hjmatch', { rev: true });
-    } else {
-      add('math1', nextOf('math', n));
-      add('eng1', nextOf('eng', n));
-      if (w === 1 || w === 3 || w === 5) { add('sci1', nextOf('sci', n)); hanja(); }
-      else add('kor1', nextOf('kor', n));
-    }
+    add('math1', nextOf('math', n));
+    add('eng1', nextOf('eng', n));
+    if (w === 1 || w === 3 || w === 5 || w === 0) { add('sci1', nextOf('sci', n)); hanja(); }
+    else add('kor1', nextOf('kor', n));
+    if (w === 6) add('think1', 'think', { topic: topicFor(d).id });
     // 평일에는 「다시 만나기」 한 칸(again.js): 만날 날이 된 방 가운데 가장 오래 기다린 것
     if (w >= 1 && w <= 5 && window.AGAIN) add('again1', AGAIN.pick(keyOf(d), plan.map(p => p.gid)), { rev: true, again: true });
     return plan;

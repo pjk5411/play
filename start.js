@@ -286,7 +286,7 @@
     modal(`<h3>📍 어디서부터 할까요?</h3>
       <p class="pd-mtxt">바꾸고 싶은 과목만 고르세요. 처음에 보이는 것이 지금 할 차례예요.</p>
       ${rows}
-      <p class="pd-mtxt">고른 곳부터 차례대로 나오고, 그 앞의 것은 배운 것으로 쳐요(놀이섬에서 다시 하기 가능). 별·기록은 지우지 않아요. 주말은 복습이에요.</p>
+      <p class="pd-mtxt">고른 곳부터 차례대로 나오고, 그 앞의 것은 배운 것으로 쳐요(놀이섬에서 다시 하기 가능). 별·기록은 지우지 않아요. 주말에도 이어서 나가요.</p>
       <div class="row"><button class="bigbtn" id="stYes" style="font-size:19px">이 위치로 바꾸기</button><button class="bigbtn alt" id="stNo" style="font-size:19px">← 돌아가기</button></div>`, p => {
       $('#stNo', p).onclick = () => openMenu();
       $$('[data-reset]', p).forEach(b => b.onclick = () => { saveUndo('pick'); api.reset(b.dataset.reset); reload('📍 원래 순서로 돌렸어요'); });
