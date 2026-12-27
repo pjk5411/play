@@ -7290,6 +7290,9 @@ addSci({
 // 5학년 1학기 「용해와 용액」 (내용은 sci-solve.js)
 [['s5131', 1, '물에 넣으면', '🫖'], ['s5132', 2, '녹은 뒤의 무게', '⚖️'], ['s5133', 3, '얼마나 녹을까', '🥄'], ['s5134', 4, '차가운 물, 따뜻한 물', '🌡️'], ['s5135', 5, '진한 용액 만들기', '🎨'], ['s5136', 6, '메추리알의 높이', '🥚'], ['s5137', 7, '생활 속 용액', '🧴']]
   .forEach(([id, no, name, icon]) => addSci({ id, g: 5, s: 1, unit: '용해와 용액', no, name, icon }));
+// 5학년 1학기 「우리 몸의 구조와 기능」 (내용은 sci-body.js)
+[['s5141', 1, '뼈와 근육', '🦴'], ['s5142', 2, '팔이 움직이는 원리', '💪'], ['s5143', 3, '음식물이 가는 길', '🍞'], ['s5144', 4, '온몸을 도는 혈액', '🫀'], ['s5145', 5, '숨 쉬는 길', '💨'], ['s5146', 6, '노폐물 내보내기', '🫘'], ['s5147', 7, '운동하면 생기는 일', '🏃'], ['s5148', 8, '건강 지키기', '🩺']]
+  .forEach(([id, no, name, icon]) => addSci({ id, g: 5, s: 1, unit: '우리 몸의 구조와 기능', no, name, icon }));
 SCI_UNITS.forEach(u => { const k = `${u.g}-${u.s}`, pi = (SCI_PLAN[k] || []).indexOf(u.unit); u._o = pi < 0 ? 50 : pi; });
 SCI_UNITS.sort((a, b) => a.g - b.g || a.s - b.s || a._o - b._o || a.no - b.no);
 
@@ -9136,6 +9139,7 @@ escapeGame(makeGenDef('random'));
 <script src="sci-rock.js?v=20261227s1"></script>
 <script src="sci-light.js?v=20261227s2"></script>
 <script src="sci-solve.js?v=20261227s3"></script>
+<script src="sci-body.js?v=20261227s4"></script>
 <script src="step-back.js?v=20261223b1"></script>
 <script src="hanja-art.js?v=20261224h1"></script>
 <script src="hanja-art2.js?v=20261224h1"></script>
