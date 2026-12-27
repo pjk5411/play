@@ -7287,6 +7287,9 @@ addSci({
 // 5학년 1학기 「빛의 성질」 (내용은 sci-light.js)
 [['s5121', 1, '물체를 보려면', '📦'], ['s5122', 2, '빛이 나아가는 길', '🔦'], ['s5123', 3, '거울에 닿은 빛', '🪞'], ['s5124', 4, '물과 유리를 만난 빛', '💧'], ['s5125', 5, '볼록 렌즈와 오목 렌즈', '🔍'], ['s5126', 6, '거울과 렌즈의 쓰임새', '🔭']]
   .forEach(([id, no, name, icon]) => addSci({ id, g: 5, s: 1, unit: '빛의 성질', no, name, icon }));
+// 5학년 1학기 「용해와 용액」 (내용은 sci-solve.js)
+[['s5131', 1, '물에 넣으면', '🫖'], ['s5132', 2, '녹은 뒤의 무게', '⚖️'], ['s5133', 3, '얼마나 녹을까', '🥄'], ['s5134', 4, '차가운 물, 따뜻한 물', '🌡️'], ['s5135', 5, '진한 용액 만들기', '🎨'], ['s5136', 6, '메추리알의 높이', '🥚'], ['s5137', 7, '생활 속 용액', '🧴']]
+  .forEach(([id, no, name, icon]) => addSci({ id, g: 5, s: 1, unit: '용해와 용액', no, name, icon }));
 SCI_UNITS.forEach(u => { const k = `${u.g}-${u.s}`, pi = (SCI_PLAN[k] || []).indexOf(u.unit); u._o = pi < 0 ? 50 : pi; });
 SCI_UNITS.sort((a, b) => a.g - b.g || a.s - b.s || a._o - b._o || a.no - b.no);
 
@@ -9132,6 +9135,7 @@ escapeGame(makeGenDef('random'));
 <script src="sci-climate.js?v=20261226b1"></script>
 <script src="sci-rock.js?v=20261227s1"></script>
 <script src="sci-light.js?v=20261227s2"></script>
+<script src="sci-solve.js?v=20261227s3"></script>
 <script src="step-back.js?v=20261223b1"></script>
 <script src="hanja-art.js?v=20261224h1"></script>
 <script src="hanja-art2.js?v=20261224h1"></script>
