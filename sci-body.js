@@ -51,11 +51,11 @@
       <path d="M399 70 q-6 12 3 13" fill="none" stroke="${SKINE}" stroke-width="3"/><path d="M386 96 q14 10 28 0" fill="none" stroke="#a5494a" stroke-width="4"/>`}
   </g>`;
   // 온몸 (작게 서 있는 모습): 가운데 x, 위 y
-  const kid = (x, y, s = 1, extra = '') => `<g transform="translate(${x} ${y}) scale(${s})" ${RJ}>
+  const kid = (x, y, s = 1, extra = '', oneArm = false) => `<g transform="translate(${x} ${y}) scale(${s})" ${RJ}>
     <path d="M-30 318 C-34 360 -36 396 -36 436 H-12 C-8 396 -4 360 0 330 C4 360 8 396 12 436 H36 C36 396 34 360 30 318Z" fill="#5c7cfa" stroke="#364fc7" stroke-width="4"/>
     <path d="M-38 436 q-18 4 -18 16 h46 v-16z M38 436 q18 4 18 16 h-46 v-16z" fill="#495057" stroke="#212529" stroke-width="3"/>
-    <path d="M-42 138 C-70 180 -82 232 -88 290 C-90 308 -68 312 -66 294 C-58 246 -48 214 -34 186 M42 138 C70 180 82 232 88 290 C90 308 68 312 66 294 C58 246 48 214 34 186" fill="none" stroke="${SKINE}" stroke-width="24"/>
-    <path d="M-42 138 C-70 180 -82 232 -88 290 C-90 308 -68 312 -66 294 C-58 246 -48 214 -34 186 M42 138 C70 180 82 232 88 290 C90 308 68 312 66 294 C58 246 48 214 34 186" fill="none" stroke="${SKIN}" stroke-width="16"/>
+    <path d="M-42 136 C-68 160 -80 222 -86 284 C-94 296 -92 318 -80 322 C-70 324 -66 314 -68 306 C-62 312 -56 304 -60 298 L-66 284 C-60 242 -48 212 -32 186Z" fill="${SKIN}" stroke="${SKINE}" stroke-width="4"/><path d="M-84 306 l1 12 M-76 307 l1 13" fill="none" stroke="${SKINE}" stroke-width="2.5"/>
+    ${oneArm ? '' : `<path d="M42 136 C68 160 80 222 86 284 C94 296 92 318 80 322 C70 324 66 314 68 306 C62 312 56 304 60 298 L66 284 C60 242 48 212 32 186Z" fill="${SKIN}" stroke="${SKINE}" stroke-width="4"/><path d="M84 306 l-1 12 M76 307 l-1 13" fill="none" stroke="${SKINE}" stroke-width="2.5"/>`}
     <path d="M-20 116 C-44 122 -52 134 -52 158 L-34 188 C-34 236 -36 282 -34 322 H34 C36 282 34 236 34 188 L52 158 C52 134 44 122 20 116Z" fill="#a5d8ff" stroke="#2f74c0" stroke-width="4"/>
     <rect x="-12" y="92" width="24" height="30" rx="8" fill="${SKIN}" stroke="${SKINE}" stroke-width="3"/>
     <path d="M-46 50 C-46 10 -22 0 0 0 C22 0 46 10 46 50 C46 86 24 104 0 104 C-24 104 -46 86 -46 50Z" fill="${SKIN}" stroke="${SKINE}" stroke-width="4"/>
@@ -325,7 +325,7 @@
     const vessel = d => `<path d="${d}" fill="none" stroke="#d6414e" stroke-width="6" ${RJ}/>`;
     const net = () => ['M404 246 C404 220 400 190 400 150 M400 170 C390 150 384 130 382 104 M400 170 C412 150 416 128 418 104', 'M400 196 C360 176 320 178 298 204 C282 250 272 320 262 388 M298 204 C300 230 292 260 292 280', 'M400 196 C440 176 480 178 502 204 C518 250 528 320 538 388 M502 204 C500 230 508 260 508 280', 'M410 280 C404 330 400 380 400 410 M400 410 C380 430 370 470 364 500 M400 410 C420 430 430 470 436 500', 'M402 330 C370 330 350 350 340 372 M402 330 C432 330 452 350 462 372'].map(vessel).join('');
     const bodyHeart = (beat = 1, label = true) => svg(`${day()}<g transform="translate(-160 0)">${torso()}${net()}${heart(416, 250, 1.15 * beat)}</g>${label ? `${chip(590, 170, '심장', 48, '#c2255c')}${chip(590, 230, '주먹만 한 크기', 34)}${chip(590, 340, '혈관', 48, '#c2255c')}${chip(590, 400, '온몸에 퍼져 있어요', 34)}<path d="M548 166 L274 244 M548 336 L372 310" stroke="#495057" stroke-width="4"/>` : ''}`, '심장과 온몸에 퍼진 혈관');
-    const hookArt = () => svg(`${day('#fff4ea')}${kid(400, 24, 1, `<path d="M26 150 C10 160 -4 172 -8 188 C-6 196 4 194 8 190" fill="none" stroke="${SKINE}" stroke-width="20"/><path d="M26 150 C10 160 -4 172 -8 188 C-6 196 4 194 8 190" fill="none" stroke="${SKIN}" stroke-width="13"/>`)}<g fill="none" stroke="#e03e4c" stroke-width="8" ${RJ}><path d="M500 150 q20 22 0 44 M530 134 q36 38 0 76"/></g>${chip(636, 186, '두근두근', 44, '#c2255c')}`, '가슴에 손을 댄 아이');
+    const hookArt = () => svg(`${day('#fff4ea')}${kid(400, 24, 1, `<g fill="none" ${RJ}><path d="M42 144 C68 178 74 208 58 216 C40 222 20 204 6 188" stroke="${SKINE}" stroke-width="21"/><path d="M42 144 C68 178 74 208 58 216 C40 222 20 204 6 188" stroke="${SKIN}" stroke-width="14"/></g><ellipse cx="0" cy="180" rx="15" ry="11" fill="${SKIN}" stroke="${SKINE}" stroke-width="3" transform="rotate(32 0 180)"/>`, true)}<g fill="none" stroke="#e03e4c" stroke-width="8" ${RJ}><path d="M500 150 q20 22 0 44 M530 134 q36 38 0 76"/></g>${chip(636, 186, '두근두근', 44, '#c2255c')}`, '가슴에 손을 댄 아이');
     const FIRST = ['심장이 펌프처럼 혈액을 온몸으로 보내요', '혈액은 다리 쪽에 가만히 고여 있어요', '혈액은 뼈 속을 따라 흘러요', DK];
     const WHY = ['손으로 펌프를 눌러 본 느낌이 그래서', '도로처럼 이어져 있으니까', G];
     const PK = [['S', '천천히 돌아요'], ['F', '빠르게 돌아요'], ['N', '움직이지 않아요']];
