@@ -7299,6 +7299,9 @@ addSci({
 // 5학년 2학기 「열과 우리 생활」 (내용은 sci-heat.js)
 [['s5221', 1, '온도 재기', '🌡️'], ['s5222', 2, '닿으면 열은 어디로', '🥫'], ['s5223', 3, '고체에서 열의 길', '🥄'], ['s5224', 4, '올라가고 내려오고', '🎈'], ['s5225', 5, '빛으로 오는 열', '☀️'], ['s5226', 6, '열을 막아라', '🧊']]
   .forEach(([id, no, name, icon]) => addSci({ id, g: 5, s: 2, unit: '열과 우리 생활', no, name, icon }));
+// 5학년 2학기 「날씨와 우리 생활」 (내용은 sci-weather.js)
+[['s5231', 1, '날씨를 이루는 것', '🌦️'], ['s5232', 2, '날씨 속 규칙', '📈'], ['s5233', 3, '날씨와 우리 생활', '🧥'], ['s5234', 4, '이슬·안개·구름', '☁️'], ['s5235', 5, '고기압과 저기압', '🗺️'], ['s5236', 6, '바람이 부는 까닭', '🍃']]
+  .forEach(([id, no, name, icon]) => addSci({ id, g: 5, s: 2, unit: '날씨와 우리 생활', no, name, icon }));
 SCI_UNITS.forEach(u => { const k = `${u.g}-${u.s}`, pi = (SCI_PLAN[k] || []).indexOf(u.unit); u._o = pi < 0 ? 50 : pi; });
 SCI_UNITS.sort((a, b) => a.g - b.g || a.s - b.s || a._o - b._o || a.no - b.no);
 
@@ -9168,4 +9171,5 @@ escapeGame(makeGenDef('random'));
 <script src="sci-wonder.js?v=20261225w8"></script>
 <script src="sci-kit.js?v=20261228a"></script>
 <script src="sci-heat.js?v=20261228a"></script>
+<script src="sci-weather.js?v=20261228a"></script>
 </body></html>
