@@ -4753,7 +4753,7 @@ const labGames = f => [f.lab].concat(window.SWONDER ? window.SWONDER.floor(f.g).
 const SCI_PLAN = { // 2022 개정 교과서 단원(출판사 공통): 지도서와 대조해 성취기준 확인
   '3-1': ['힘과 우리 생활', '동물의 생활', '식물의 생활', '생물의 한살이'], '3-2': ['물체와 물질', '지구와 바다', '소리의 성질', '감염병과 건강한 생활'],
   '4-1': ['자석의 이용', '물의 상태 변화', '땅의 변화', '다양한 생물과 우리 생활'], '4-2': ['밤하늘 관찰', '생물과 환경', '여러 가지 기체', '기후변화와 우리 생활'],
-  '5-1': ['지층과 화석', '빛의 성질', '용해와 용액', '우리 몸의 구조와 기능'], '5-2': ['혼합물의 분리', '날씨와 우리 생활', '열과 우리 생활', '자원과 에너지'],
+  '5-1': ['지층과 화석', '빛의 성질', '용해와 용액', '우리 몸의 구조와 기능'], '5-2': ['혼합물의 분리', '열과 우리 생활', '날씨와 우리 생활', '자원과 에너지'],
   '6-1': ['산과 염기', '물체의 운동', '식물의 구조와 기능', '지구의 운동'], '6-2': ['계절의 변화', '물질의 연소', '전기의 이용', '과학과 나의 진로'],
 };
 function sciOpen(ui) { if (window.lessonOpen) return window.lessonOpen(SCI_UNITS[ui].id); return true; } // 새 방은 「오늘의 학습」에서
@@ -7296,6 +7296,9 @@ addSci({
 // 5학년 2학기 「혼합물의 분리」 (내용은 sci-mix.js)
 [['s5211', 1, '혼합물이란', '🌾'], ['s5212', 2, '분리하는 까닭', '⛏️'], ['s5213', 3, '모래와 자갈', '🪨'], ['s5214', 4, '물과 기름', '🫗'], ['s5215', 5, '소금과 모래', '🧂'], ['s5216', 6, '분리를 이용한 장치', '🚜']]
   .forEach(([id, no, name, icon]) => addSci({ id, g: 5, s: 2, unit: '혼합물의 분리', no, name, icon }));
+// 5학년 2학기 「열과 우리 생활」 (내용은 sci-heat.js)
+[['s5221', 1, '온도 재기', '🌡️'], ['s5222', 2, '닿으면 열은 어디로', '🥫'], ['s5223', 3, '고체에서 열의 길', '🥄'], ['s5224', 4, '올라가고 내려오고', '🎈'], ['s5225', 5, '빛으로 오는 열', '☀️'], ['s5226', 6, '열을 막아라', '🧊']]
+  .forEach(([id, no, name, icon]) => addSci({ id, g: 5, s: 2, unit: '열과 우리 생활', no, name, icon }));
 SCI_UNITS.forEach(u => { const k = `${u.g}-${u.s}`, pi = (SCI_PLAN[k] || []).indexOf(u.unit); u._o = pi < 0 ? 50 : pi; });
 SCI_UNITS.sort((a, b) => a.g - b.g || a.s - b.s || a._o - b._o || a.no - b.no);
 
@@ -9163,4 +9166,6 @@ escapeGame(makeGenDef('random'));
 <script src="parent.js?v=20261225w1"></script>
 <script src="start.js?v=20261227wk1"></script>
 <script src="sci-wonder.js?v=20261225w8"></script>
+<script src="sci-kit.js?v=20261228a"></script>
+<script src="sci-heat.js?v=20261228a"></script>
 </body></html>
